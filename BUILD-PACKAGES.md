@@ -1,10 +1,10 @@
 ## Automated releases
 
-[Release](https://github.com/eastlighting1/plugness/actions/workflows/release.yml) builds the Windows x64 CLI bundle, Python wheel and npm tarball. Only the Core repository publishes packages. Its GitHub Release contains the integrated ZIP, wheel, tarball and checksums. Frontend repositories supply tagged sources.
+[Release](https://github.com/eastlighting1/Plugness/actions/workflows/release.yml) builds the Windows x64 CLI bundle, Python wheel and npm tarball. Only the Core repository publishes packages. Its GitHub Release contains the integrated ZIP, wheel, tarball and checksums. Frontend repositories supply tagged sources.
 
 ### One-time registry setup
 
-Use the same GitHub identity for both trusted publishers. The owner is `eastlighting1`, repository `plugness`, workflow filename `release.yml`. Leave the environment blank. The workflow grants each registry job its own OIDC permission.
+Use the same GitHub identity for both trusted publishers. The owner is `eastlighting1`, repository `Plugness`, workflow filename `release.yml`. Leave the environment blank. The workflow grants each registry job its own OIDC permission.
 
 * [PyPI pending publisher](https://pypi.org/manage/account/publishing/) — register project `plugness` before the first upload. For an existing project configure its Publishing settings instead. [PyPI instructions](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/).
 * [npm trusted publisher](https://docs.npmjs.com/trusted-publishers/) — in package settings select GitHub Actions and enable direct `npm publish`. This workflow uses OIDC only.

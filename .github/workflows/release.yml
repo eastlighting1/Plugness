@@ -22,7 +22,7 @@ env:
   TAG: ${{ inputs.tag || github.ref_name }}
 jobs:
   build:
-    if: github.repository == 'eastlighting1/plugness' && (github.event_name == 'push' || github.ref == 'refs/heads/main')
+    if: github.repository == 'eastlighting1/Plugness' && (github.event_name == 'push' || github.ref == 'refs/heads/main')
     runs-on: windows-2022
     timeout-minutes: 60
     defaults:

@@ -10,7 +10,7 @@ description = "Plugness runtime and async client for Windows x64"
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 [project.urls]
-Repository = "https://github.com/eastlighting1/plugness"
+Repository = "https://github.com/eastlighting1/Plugness"
 [project.scripts]
 plugness = "plugness:cli"
 [tool.setuptools]
