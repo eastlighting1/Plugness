@@ -45,17 +45,14 @@ jobs:
       - name: Assemble matching frontend tags and check package versions
         run: |
           @'
-          import json, os, tomllib, re
+          import json, os, tomllib, subprocess, sys
           from pathlib import Path
           tag = os.environ["TAG"]
           version = tag[1:]
           assert tomllib.loads(Path("Cargo.toml").read_text())["workspace"]["package"]["version"] == version
           for pkg in (tomllib.loads(Path("bindings/python/pyproject.toml").read_text())["project"], json.loads(Path("bindings/node/package.json").read_text())):
               assert (pkg["name"], pkg["version"]) == ("plugness", version)
-          # Support the initial release whose assembly script hard-coded v0.1.0.
-          source = Path("assemble.py").read_text()
-          source = re.sub(r"'--branch','v[0-9.]+',", "'--branch','"+tag+"',", source)
-          exec(compile(source, "assemble.py", "exec"), {"__file__": "assemble.py", "__name__": "__main__"})
+          subprocess.run([sys.executable, "assemble.py"], check=True)
           '@ | python -
       - name: Test IR and build production binaries
         run: |
