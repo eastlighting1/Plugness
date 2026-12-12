@@ -7,7 +7,7 @@ on:
       tag:
         description: Existing release tag in all three repositories
         required: true
-        default: v0.1.0
+        default: v0.1.2
       publish:
         description: Publish verified packages to GitHub, PyPI and npm
         type: boolean
@@ -132,5 +132,3 @@ jobs:
           sha256sum -c SHA256SUMS.txt
           npm install -g npm@11 --ignore-scripts
       - run: npm publish ./*.tgz --access public --ignore-scripts --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
