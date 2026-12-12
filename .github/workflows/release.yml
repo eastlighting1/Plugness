@@ -8,6 +8,10 @@ on:
         description: Existing release tag in all three repositories
         required: true
         default: v0.1.2
+      pypi_retry_sha256:
+        description: With Publish checked, retry only PyPI using the existing release wheel and its SHA256
+        type: string
+        required: false
       publish:
         description: Publish verified packages to GitHub, PyPI and npm
         type: boolean
@@ -22,7 +26,7 @@ env:
   TAG: ${{ inputs.tag || github.ref_name }}
 jobs:
   build:
-    if: github.repository == 'eastlighting1/Plugness' && (github.event_name == 'push' || github.ref == 'refs/heads/main')
+    if: github.repository == 'eastlighting1/Plugness' && (github.event_name == 'push' || (github.ref == 'refs/heads/main' && !inputs.pypi_retry_sha256))
     runs-on: windows-2022
     timeout-minutes: 60
     defaults:
@@ -99,8 +103,32 @@ jobs:
           sha256sum -c SHA256SUMS.txt
           gh release create "$TAG" --verify-tag --title "Plugness $TAG" --notes "Windows x64 bundle, Python wheel and npm package." *.zip *.whl *.tgz SHA256SUMS.txt
 
+  retry-pypi:
+    if: github.repository == 'eastlighting1/Plugness' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish && inputs.pypi_retry_sha256 != ''
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Verify the original release wheel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          EXPECTED: ${{ inputs.pypi_retry_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          [[ "$EXPECTED" =~ ^[a-fA-F0-9]{64}$ ]]
+          wheel="plugness-${TAG#v}-py3-none-win_amd64.whl"
+          mkdir dist
+          gh release download "$TAG" --pattern "$wheel" --dir dist
+          echo "$EXPECTED  dist/$wheel" | sha256sum --check --strict
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
   pypi:
     needs: github
+    environment: pypi
     runs-on: ubuntu-latest
     permissions:
       id-token: write

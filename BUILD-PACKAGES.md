@@ -4,7 +4,7 @@
 
 ### One-time registry setup
 
-Use the same GitHub identity for both trusted publishers. The owner is `eastlighting1`, repository `Plugness`, workflow filename `release.yml`. Leave the environment blank. The workflow grants each registry job its own OIDC permission.
+Use the same GitHub identity for both trusted publishers. The owner is `eastlighting1`, repository `Plugness`, workflow filename `release.yml`. Set the PyPI publisher environment to `pypi` and leave the npm environment blank. The workflow grants each registry job its own OIDC permission.
 
 * [PyPI pending publisher](https://pypi.org/manage/account/publishing/) — register project `plugness` before the first upload. For an existing project configure its Publishing settings instead. [PyPI instructions](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/).
 * [npm trusted publisher](https://docs.npmjs.com/trusted-publishers/) — in package settings select GitHub Actions and enable direct `npm publish`. This workflow uses OIDC only.
@@ -12,6 +12,8 @@ Use the same GitHub identity for both trusted publishers. The owner is `eastligh
 ### First release and verification
 
 For a manual verification run, select main and an existing release tag with Publish unchecked. Stable Core tags publish automatically.
+
+To retry PyPI alone after a GitHub release, run Release from main with the existing tag, check Publish and supply the original wheel SHA256 from `SHA256SUMS.txt` in `pypi_retry_sha256`. This skips the build, GitHub release creation and npm. Leave this field empty for normal runs.
 
 ### Subsequent stable versions
 
