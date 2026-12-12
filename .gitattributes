@@ -1,2 +1,4 @@
 # Conformance fixtures contain byte-exact expected outputs and digests.
 conformance/** -text
+# Shared files are compared byte for byte during assembly.
+LICENSE* -text
