@@ -1,0 +1,28 @@
+{
+  "id": "SC-brief-template",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Brief",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "BRF",
+    "CHK"
+  ],
+  "verifies": [
+    "DR-BRF-05",
+    "DR-BRF-06",
+    "FR-BRF-01",
+    "FR-BRF-02",
+    "IR-29"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

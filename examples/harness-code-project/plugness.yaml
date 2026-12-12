@@ -1,0 +1,9 @@
+apiVersion: plugness/v1alpha1
+kind: Project
+metadata: {name: harness-code-project}
+spec:
+  domains: [app]
+  default_domain: app
+  workcell: {root: .workcells, mode: auto}
+  classes:
+    standard: {model: gpt-6.2-sol, effort: low, max_turns: 6}

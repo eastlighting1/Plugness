@@ -1,0 +1,31 @@
+{
+  "id": "SC-backends-and-retention",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "ART",
+    "LDG",
+    "NFR",
+    "SVL",
+    "TRL"
+  ],
+  "verifies": [
+    "DR-ART-04",
+    "DR-LDG-05",
+    "DR-SVL-06",
+    "FR-ART-02",
+    "FR-DATA-04",
+    "FR-LDG-03"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

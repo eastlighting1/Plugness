@@ -1,0 +1,5 @@
+<https://example.org/pack#sample> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://plugness.dev/onto/core#Cache> .
+<https://example.org/pack#sample> <https://plugness.dev/onto/core#cacheTaskType> "review"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://example.org/pack#sample> <https://plugness.dev/onto/core#dataVersion> "v1"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://example.org/pack#sample> <https://plugness.dev/onto/core#maxEntries> "100"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://example.org/pack#sample> <https://plugness.dev/onto/core#ttl> "true"^^<http://www.w3.org/2001/XMLSchema#boolean> .

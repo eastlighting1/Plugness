@@ -1,0 +1,7 @@
+apiVersion: plugness/v1alpha1
+kind: Policy
+metadata: {name: code-policy}
+spec:
+  rules:
+    - {id: read, tool: Read, decide: allow}
+    - {id: patch, tool: apply_patch, decide: allow}

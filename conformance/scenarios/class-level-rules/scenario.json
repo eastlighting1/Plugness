@@ -1,0 +1,28 @@
+{
+  "id": "SC-class-level-rules",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Project",
+    "Blueprint",
+    "Policy"
+  ],
+  "components": [
+    "POL"
+  ],
+  "verifies": [
+    "FR-ONT-09",
+    "FR-ONT-10",
+    "VT-PAR-05",
+    "VT-PAR-08"
+  ],
+  "milestone": "M6",
+  "compareLocation": false,
+  "variants": [],
+  "fixtureTools": [
+    "SendEmail"
+  ]
+}

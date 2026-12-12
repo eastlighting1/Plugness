@@ -1,0 +1,28 @@
+{
+  "id": "SC-budget-per-review",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Budget",
+    "Project"
+  ],
+  "components": [
+    "BUD",
+    "CHK"
+  ],
+  "verifies": [
+    "DR-BUD-05",
+    "DR-BUD-08",
+    "DR-BUD-10",
+    "FR-BUD-01",
+    "RS-TYPE-07"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": [],
+  "coreDiagnostics": []
+}

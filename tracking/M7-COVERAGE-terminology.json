@@ -1,0 +1,40 @@
+{
+  "source_hashes": {
+    "docs/design/SRS.md": "a73c2d0141017c5284aaab07484e2ca772e1ae88f7971123876aac93ce8a55a0",
+    "docs/design/SRS-Annexes/00-conventions.md": "34e72ac859c648aca9ac87ca31f9244200ba53e68b2816a41e766105b2a7820d",
+    "docs/design/SRS-Annexes/A1-components-space-boundary.md": "88445ad92a361af7d418947c800225e424b46f04e753c18c138684e5e064e847",
+    "docs/design/SRS-Annexes/A2-components-execution-information.md": "593cf76a664fd25d6fbc4ead91a416192fcc4ee20c78efcdf31a684fa3bb8832",
+    "docs/design/SRS-Annexes/A3-components-observation-core.md": "4da6bb71f11b89c7759656b5a3bb1085181c57386e99432314c5cbc09dd078b2",
+    "docs/design/SRS-Annexes/B-ir-and-resource-specification.md": "e4fe415d2d71558eb4f6d4555ee5b5ecff11618bab3b435266cce6cf32a40b80",
+    "docs/design/SRS-Annexes/C-interface-specification.md": "b62990fc19e9268d8fadc6b4d6d532c3375538a27fa8983ca8e9bfc03436a5ae",
+    "docs/design/SRS-Annexes/D1-yaml-frontend-specification.md": "26573f34f232efc34b78059c27b114846b2969c06186381584810f2809b86873",
+    "docs/design/SRS-Annexes/D2-ontology-frontend-specification.md": "fa54871cb6fa0febd4e302ec39494051951ba91e4e18980463b5f375aa517d42",
+    "docs/design/SRS-Annexes/E-runtime-behavior-specification.md": "d540c5b1caaf640528b2efad66a973e64fb2f460274fde0f7e501d1c56115ea5",
+    "docs/design/SRS-Annexes/F-verification-specification.md": "64d4af89f18ebce747cb3fcd62598d5297a7068e93bc1fbcd90e85a525769085",
+    "docs/design/SRS-Annexes/G-design-baseline.md": "6e1c7085597120b98459e8ec57e0110c8f13234d670569a381da206ebd59567d"
+  },
+  "cases": [
+    {
+      "id": "TC-PHI-099",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "TC-PHI-110",
+      "status": "pass",
+      "findings": []
+    },
+    {
+      "id": "TC-PHI-109",
+      "status": "pass",
+      "templates": 31,
+      "findings": []
+    },
+    {
+      "id": "TC-PHI-107",
+      "status": "partial-pass",
+      "findings": [],
+      "remaining": "Actual MCP delegate call with acceptance_criteria must return invalid_input."
+    }
+  ]
+}

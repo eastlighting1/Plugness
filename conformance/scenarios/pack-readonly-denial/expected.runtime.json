@@ -1,0 +1,17 @@
+[
+  {
+    "id": "readonly-write",
+    "op": "decide",
+    "input": {
+      "tool": "Write",
+      "tool_input": {
+        "file_path": "src/a.rs"
+      },
+      "network": "none"
+    },
+    "expect": {
+      "decision": "deny",
+      "reason": "not_in_port"
+    }
+  }
+]

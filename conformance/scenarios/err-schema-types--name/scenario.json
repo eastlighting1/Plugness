@@ -1,0 +1,25 @@
+{
+  "id": "SC-err-schema-types--name",
+  "expect": "diagnostics",
+  "frontends": [
+    "yaml"
+  ],
+  "kinds": [
+    "Project",
+    "Blueprint"
+  ],
+  "components": [
+    "RBL"
+  ],
+  "verifies": [
+    "FR-IR-02",
+    "FR-IR-03",
+    "IR-10",
+    "RS-ENV-13"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": [],
+  "reason": "The native authoring syntax is frontend-specific; corresponding core meaning is covered by the normalized resource and condition tests.",
+  "parentScenario": "SC-err-schema-types"
+}

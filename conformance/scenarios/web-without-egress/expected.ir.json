@@ -1,0 +1,49 @@
+[
+  {
+    "kind": "Project",
+    "name": "demo",
+    "spec": {
+      "domains": [
+        {
+          "id": "main",
+          "paths": [
+            "."
+          ]
+        }
+      ],
+      "default_domain": "main",
+      "classes": {
+        "standard": {
+          "model": "m",
+          "max_turns": 20
+        }
+      }
+    }
+  },
+  {
+    "kind": "Blueprint",
+    "name": "worker",
+    "spec": {
+      "instructions": "Perform the task.",
+      "tools": [
+        "Read"
+      ],
+      "shield": [],
+      "web": "on"
+    }
+  },
+  {
+    "kind": "Blueprint",
+    "name": "network",
+    "spec": {
+      "instructions": "Network use.",
+      "tools": [
+        "Read"
+      ],
+      "shield": [],
+      "fence": {
+        "net": "egress"
+      }
+    }
+  }
+]

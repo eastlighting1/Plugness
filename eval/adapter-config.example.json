@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "bridge": "ABSOLUTE_PATH_TO_COMPILED_eval-host-bridge",
+  "bridge_sha256": "REPLACE_WITH_REVIEWED_EXECUTABLE_SHA256",
+  "output_root": "ABSOLUTE_PATH_TO_EXISTING_PRIVATE_EVIDENCE_DIRECTORY",
+  "models": {
+    "EXACT_REPORTED_MODEL_ID": {
+      "provider": "openai",
+      "upstream": "https://api.openai.com",
+      "api_key_env": "EVALUATION_PROVIDER_API_KEY",
+      "effort": "REQUIRED_SUPPORTED_EFFORT",
+      "host": {"name": "codex", "version": "0.118.0"},
+      "timeout_seconds": 600,
+      "pricing": {
+        "max_input_tokens": 0,
+        "max_output_tokens": 0,
+        "input_micro_usd_per_million": 0,
+        "output_micro_usd_per_million": 0,
+        "cache_write_micro_usd_per_million": 0
+      }
+    }
+  }
+}

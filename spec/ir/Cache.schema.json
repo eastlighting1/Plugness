@@ -1,0 +1,54 @@
+{
+  "$id": "https://plugness.dev/schema/ir/v1alpha1/Cache.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "data_version": {
+      "default": "",
+      "maxLength": 64,
+      "minLength": 0,
+      "type": "string",
+      "x-plugness-apply": "P4",
+      "x-plugness-mutability": "immutable"
+    },
+    "max_entries": {
+      "default": 10000,
+      "maximum": 10000000,
+      "minimum": 1,
+      "type": "integer",
+      "x-plugness-apply": "P4",
+      "x-plugness-mutability": "immutable"
+    },
+    "task_types": {
+      "items": {
+        "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+        "type": "string",
+        "x-plugness-apply": "P4",
+        "x-plugness-mutability": "immutable",
+        "x-plugness-type": "TaskType"
+      },
+      "maxItems": 64,
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true,
+      "x-plugness-apply": "P4",
+      "x-plugness-collection": "set",
+      "x-plugness-mutability": "immutable"
+    },
+    "ttl": {
+      "default": "1h",
+      "pattern": "^[1-9][0-9]*(ms|s|m|h|d)$",
+      "type": "string",
+      "x-plugness-apply": "P3",
+      "x-plugness-mutability": "free",
+      "x-plugness-type": "Duration"
+    }
+  },
+  "required": [
+    "task_types"
+  ],
+  "title": "Cache spec",
+  "type": "object",
+  "x-plugness-apply": "P4",
+  "x-plugness-mutability": "immutable"
+}

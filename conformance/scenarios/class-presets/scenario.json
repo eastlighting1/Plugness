@@ -1,0 +1,26 @@
+{
+  "id": "SC-class-presets",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "CLS"
+  ],
+  "verifies": [
+    "DR-CLS-01",
+    "DR-CLS-04",
+    "FR-CLS-01",
+    "RS-PROJECT-09",
+    "RS-PROJECT-35"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

@@ -1,0 +1,9 @@
+apiVersion: plugness/v1alpha1
+kind: Brief
+metadata: {name: code-task}
+spec:
+  template: |-
+    Goal: {{goal}}
+    Base: {{base_commit}}
+    Acceptance: {{#each done_criteria}}{{this}}; {{/each}}
+  types: {done_criteria: list}

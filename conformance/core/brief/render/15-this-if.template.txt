@@ -1,0 +1,1 @@
+{{#each xs}}{{#if this}}{{this}}{{/if}}{{/each}}

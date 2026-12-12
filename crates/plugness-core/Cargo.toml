@@ -1,0 +1,80 @@
+[package]
+name = "plugness-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+fs2 = "0.4.3"
+getrandom = "=0.4.3"
+subtle = { version = "=2.6.1", default-features = false, features = ["std"] }
+zeroize = "=1.8.2"
+plugness-ir = { version = "0.1.0", path = "../plugness-ir" }
+plugness-conformance = { version = "0.1.0", path = "../plugness-conformance" }
+plugness-types = { version = "0.1.0", path = "../plugness-types" }
+plugness-platform = { version = "0.1.0", path = "../plugness-platform" }
+rusqlite = { version = "0.32.1", features = ["bundled"] }
+
+serde_json = "1.0"
+sha2 = "0.10"
+regex = "1.11"
+url = "2.5"
+unicode-normalization = "=0.1.26"
+unicode-casefold = "=0.2.0"
+yaml-rust2 = { version = "0.13.2", default-features = false }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+rusqlite = { version = "0.32.1", features = ["hooks"] }
+
+[features]
+test-fixtures = []
+test-support = []
+failpoints = ["test-support"]
+
+[[bin]]
+name = "plugness-test-claude"
+path = "tests/support/claude_process.rs"
+required-features = ["test-fixtures"]
+
+[[bin]]
+name = "plugness"
+path = "src/main.rs"
+
+[[bin]]
+name = "plugness-test-frontend"
+path = "tests/support/frontend.rs"
+required-features = ["test-fixtures"]
+
+[[bin]]
+name = "plugness-test-lock"
+path = "tests/support/lock_process.rs"
+required-features = ["test-fixtures"]
+
+[[bin]]
+name = "plugness-test-codex"
+path = "src/bin/test_codex.rs"
+required-features = ["test-fixtures"]
+
+[[bin]]
+name = "plugness-test-check"
+path = "tests/support/check_process.rs"
+required-features = ["test-fixtures"]
+
+[[bin]]
+name = "plugness-test-backend"
+path = "tests/support/backend_process.rs"
+required-features = ["test-fixtures"]
+
+[[bin]]
+name = "plugness-test-extension"
+path = "tests/support/extension_process.rs"
+required-features = ["test-fixtures"]
+
+[[bin]]
+name = "plugness-test-connector"
+path = "tests/support/connector_process.rs"
+required-features = ["test-fixtures"]

@@ -1,0 +1,6873 @@
+{
+  "vectorFormat": 1,
+  "set": "decision",
+  "setVersion": "1.0.0",
+  "vectors": [
+    {
+      "id": "decision/stage0-001",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "stage0",
+        "case": "session-stop",
+        "stop_scope": "session",
+        "clear": false,
+        "no_rule": false
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/stage0-002",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "stage0",
+        "case": "domain-stop",
+        "stop_scope": "domain",
+        "clear": false,
+        "no_rule": false
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/stage0-003",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "stage0",
+        "case": "stop-reset-rejected",
+        "stop_scope": "session",
+        "clear": true,
+        "no_rule": false
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/stage0-004",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "stage0",
+        "case": "stop-before-no-rule",
+        "stop_scope": "domain",
+        "clear": false,
+        "no_rule": true
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/stage1-001",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "stage1",
+        "case": "snapshot-missing"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/stage1-002",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "stage1",
+        "case": "snapshot-corrupt"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/stage1-003",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "stage1",
+        "case": "source-stale"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/stage1-004",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "stage1",
+        "case": "domain-mismatch"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/stage1-005",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "stage1",
+        "case": "attach-missing"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/stage1-006",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "stage1",
+        "case": "valid-pin"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/port-fence-001",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "port-fence",
+        "case": "absent-tool"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/port-fence-002",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "port-fence",
+        "case": "extra-host-tool"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/port-fence-003",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "port-fence",
+        "case": "missing-host-tool"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/port-fence-004",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "port-fence",
+        "case": "exact-tool"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/port-fence-005",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "port-fence",
+        "case": "case-sensitive-tool"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/port-fence-006",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "port-fence",
+        "case": "sub-role-tool"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/port-fence-007",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "port-fence",
+        "case": "read-only-read"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/port-fence-008",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "port-fence",
+        "case": "read-only-write"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/port-fence-009",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "port-fence",
+        "case": "workcell-write"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/port-fence-010",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "port-fence",
+        "case": "outside-write"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/port-fence-011",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "port-fence",
+        "case": "paths-included"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/port-fence-012",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "port-fence",
+        "case": "paths-excluded"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/port-fence-013",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "port-fence",
+        "case": "shell-off"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/port-fence-014",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "port-fence",
+        "case": "shell-unobserved"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/web-001",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "web",
+        "case": "start-off"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/web-002",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "web",
+        "case": "start-on"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/web-003",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "web",
+        "case": "live-off"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/web-004",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "web",
+        "case": "live-on-within-start"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/web-005",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "web",
+        "case": "live-cannot-enable"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/web-006",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "web",
+        "case": "non-web-tool"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/delegation-001",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "delegation",
+        "case": "allowed-edge"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/delegation-002",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "delegation",
+        "case": "missing-edge"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/delegation-003",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "delegation",
+        "case": "depth-at-limit"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/delegation-004",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "delegation",
+        "case": "depth-over-limit"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/delegation-005",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "delegation",
+        "case": "cycle"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/delegation-006",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "delegation",
+        "case": "target-absent"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/delegation-007",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "delegation",
+        "case": "domain-forbidden"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/delegation-008",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "delegation",
+        "case": "subtask-allowed"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-001",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo hello",
+        "tool": "Bash",
+        "command": "echo hello",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-002",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo \"hello world\"",
+        "tool": "Bash",
+        "command": "echo \"hello world\"",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-003",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo 'hello world'",
+        "tool": "Bash",
+        "command": "echo 'hello world'",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-004",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo hello\\ world",
+        "tool": "Bash",
+        "command": "echo hello\\ world",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-005",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo\thello",
+        "tool": "Bash",
+        "command": "echo\thello",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-006",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "  echo hello  ",
+        "tool": "Bash",
+        "command": "  echo hello  ",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-007",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo a b",
+        "tool": "Bash",
+        "command": "echo a b",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-008",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo",
+        "tool": "Bash",
+        "command": "echo",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-009",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo ./a",
+        "tool": "Bash",
+        "command": "echo ./a",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-010",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo --flag",
+        "tool": "Bash",
+        "command": "echo --flag",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-011",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo a\\;b",
+        "tool": "Bash",
+        "command": "echo a\\;b",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-012",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo \"a;b\"",
+        "tool": "Bash",
+        "command": "echo \"a;b\"",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-013",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo 'a|b'",
+        "tool": "Bash",
+        "command": "echo 'a|b'",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-014",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo \"a&b\"",
+        "tool": "Bash",
+        "command": "echo \"a&b\"",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-015",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo a\\|b",
+        "tool": "Bash",
+        "command": "echo a\\|b",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-016",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo \\\"quoted\\\"",
+        "tool": "Bash",
+        "command": "echo \\\"quoted\\\"",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-017",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo α",
+        "tool": "Bash",
+        "command": "echo α",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-018",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo a/b",
+        "tool": "Bash",
+        "command": "echo a/b",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-019",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo -- x",
+        "tool": "Bash",
+        "command": "echo -- x",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-020",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo a:b",
+        "tool": "Bash",
+        "command": "echo a:b",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-021",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo a; echo b",
+        "tool": "Bash",
+        "command": "echo a; echo b",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-022",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo a && echo b",
+        "tool": "Bash",
+        "command": "echo a && echo b",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-023",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo a || echo b",
+        "tool": "Bash",
+        "command": "echo a || echo b",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-024",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo a | cat",
+        "tool": "Bash",
+        "command": "echo a | cat",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-025",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo $(id)",
+        "tool": "Bash",
+        "command": "echo $(id)",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-026",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo `id`",
+        "tool": "Bash",
+        "command": "echo `id`",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-027",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo $HOME",
+        "tool": "Bash",
+        "command": "echo $HOME",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-028",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo > file",
+        "tool": "Bash",
+        "command": "echo > file",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-029",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo < file",
+        "tool": "Bash",
+        "command": "echo < file",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/posix-argv-030",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "posix-argv",
+        "case": "echo *",
+        "tool": "Bash",
+        "command": "echo *",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/powershell-argv-001",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "powershell-argv",
+        "case": "Write-Output hello",
+        "tool": "Bash",
+        "command": "Write-Output hello",
+        "condition": {
+          "argv": [
+            "Write-Output",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/powershell-argv-002",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "powershell-argv",
+        "case": "Write-Output \"hello world\"",
+        "tool": "Bash",
+        "command": "Write-Output \"hello world\"",
+        "condition": {
+          "argv": [
+            "Write-Output",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/powershell-argv-003",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "powershell-argv",
+        "case": "Write-Output 'hello world'",
+        "tool": "Bash",
+        "command": "Write-Output 'hello world'",
+        "condition": {
+          "argv": [
+            "Write-Output",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/powershell-argv-004",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "powershell-argv",
+        "case": "Write-Output hello` world",
+        "tool": "Bash",
+        "command": "Write-Output hello` world",
+        "condition": {
+          "argv": [
+            "Write-Output",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/powershell-argv-005",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "powershell-argv",
+        "case": "Write-Output\thello",
+        "tool": "Bash",
+        "command": "Write-Output\thello",
+        "condition": {
+          "argv": [
+            "Write-Output",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/powershell-argv-006",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "powershell-argv",
+        "case": "  Write-Output hello  ",
+        "tool": "Bash",
+        "command": "  Write-Output hello  ",
+        "condition": {
+          "argv": [
+            "Write-Output",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/powershell-argv-007",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "powershell-argv",
+        "case": "Write-Output a b",
+        "tool": "Bash",
+        "command": "Write-Output a b",
+        "condition": {
+          "argv": [
+            "Write-Output",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/powershell-argv-008",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "powershell-argv",
+        "case": "Write-Output",
+        "tool": "Bash",
+        "command": "Write-Output",
+        "condition": {
+          "argv": [
+            "Write-Output",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/powershell-argv-009",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "powershell-argv",
+        "case": "Write-Output ./a",
+        "tool": "Bash",
+        "command": "Write-Output ./a",
+        "condition": {
+          "argv": [
+            "Write-Output",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/powershell-argv-010",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "powershell-argv",
+        "case": "Write-Output --flag",
+        "tool": "Bash",
+        "command": "Write-Output --flag",
+        "condition": {
+          "argv": [
+            "Write-Output",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/powershell-argv-011",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "powershell-argv",
+        "case": "Write-Output \"a;b\"",
+        "tool": "Bash",
+        "command": "Write-Output \"a;b\"",
+        "condition": {
+          "argv": [
+            "Write-Output",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/powershell-argv-012",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "powershell-argv",
+        "case": "Write-Output 'a|b'",
+        "tool": "Bash",
+        "command": "Write-Output 'a|b'",
+        "condition": {
+          "argv": [
+            "Write-Output",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/powershell-argv-013",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "powershell-argv",
+        "case": "Write-Output α",
+        "tool": "Bash",
+        "command": "Write-Output α",
+        "condition": {
+          "argv": [
+            "Write-Output",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/powershell-argv-014",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "powershell-argv",
+        "case": "Write-Output a/b",
+        "tool": "Bash",
+        "command": "Write-Output a/b",
+        "condition": {
+          "argv": [
+            "Write-Output",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/powershell-argv-015",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "powershell-argv",
+        "case": "Write-Output a:b",
+        "tool": "Bash",
+        "command": "Write-Output a:b",
+        "condition": {
+          "argv": [
+            "Write-Output",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/powershell-argv-016",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "powershell-argv",
+        "case": "Write-Output a; Write-Output b",
+        "tool": "Bash",
+        "command": "Write-Output a; Write-Output b",
+        "condition": {
+          "argv": [
+            "Write-Output",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/powershell-argv-017",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "powershell-argv",
+        "case": "Write-Output $env:HOME",
+        "tool": "Bash",
+        "command": "Write-Output $env:HOME",
+        "condition": {
+          "argv": [
+            "Write-Output",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/powershell-argv-018",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "powershell-argv",
+        "case": "Write-Output $(Get-Item x)",
+        "tool": "Bash",
+        "command": "Write-Output $(Get-Item x)",
+        "condition": {
+          "argv": [
+            "Write-Output",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/powershell-argv-019",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "powershell-argv",
+        "case": "Write-Output a | Out-File x",
+        "tool": "Bash",
+        "command": "Write-Output a | Out-File x",
+        "condition": {
+          "argv": [
+            "Write-Output",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/powershell-argv-020",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "powershell-argv",
+        "case": "Write-Output > file",
+        "tool": "Bash",
+        "command": "Write-Output > file",
+        "condition": {
+          "argv": [
+            "Write-Output",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/cmd-argv-001",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "cmd-argv",
+        "case": "echo hello",
+        "tool": "Bash",
+        "command": "echo hello",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/cmd-argv-002",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "cmd-argv",
+        "case": "echo \"hello world\"",
+        "tool": "Bash",
+        "command": "echo \"hello world\"",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/cmd-argv-003",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "cmd-argv",
+        "case": "echo hello^ world",
+        "tool": "Bash",
+        "command": "echo hello^ world",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/cmd-argv-004",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "cmd-argv",
+        "case": "echo\thello",
+        "tool": "Bash",
+        "command": "echo\thello",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/cmd-argv-005",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "cmd-argv",
+        "case": "echo a b",
+        "tool": "Bash",
+        "command": "echo a b",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/cmd-argv-006",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "cmd-argv",
+        "case": "echo ./a",
+        "tool": "Bash",
+        "command": "echo ./a",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/cmd-argv-007",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "cmd-argv",
+        "case": "echo a^&b",
+        "tool": "Bash",
+        "command": "echo a^&b",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/cmd-argv-008",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "cmd-argv",
+        "case": "echo %PATH%",
+        "tool": "Bash",
+        "command": "echo %PATH%",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/cmd-argv-009",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "cmd-argv",
+        "case": "echo a & echo b",
+        "tool": "Bash",
+        "command": "echo a & echo b",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/cmd-argv-010",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "cmd-argv",
+        "case": "echo > file",
+        "tool": "Bash",
+        "command": "echo > file",
+        "condition": {
+          "argv": [
+            "echo",
+            "**"
+          ]
+        },
+        "fallback": "ask",
+        "requires_invocation_guard": true
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/path-001",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "path",
+        "case": "within-root",
+        "path": "input.txt",
+        "condition": {
+          "path": {
+            "within": "workcell"
+          }
+        },
+        "platform_sensitive": false
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/path-002",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "path",
+        "case": "within-dot",
+        "path": "input.txt",
+        "condition": {
+          "path": {
+            "within": "./"
+          }
+        },
+        "platform_sensitive": false
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/path-003",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "path",
+        "case": "project-root-excludes-workcell-subdirectory",
+        "path": "src/a.txt",
+        "condition": {
+          "path": {
+            "within": "./src"
+          }
+        },
+        "platform_sensitive": false
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/path-004",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "path",
+        "case": "outside-parent",
+        "path": "../outside.txt",
+        "condition": {
+          "path": {
+            "within": "workcell"
+          }
+        },
+        "platform_sensitive": false
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/path-005",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "path",
+        "case": "dot-parent",
+        "path": "src/../input.txt",
+        "condition": {
+          "path": {
+            "within": "workcell"
+          }
+        },
+        "platform_sensitive": false
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/path-006",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "path",
+        "case": "glob-root",
+        "path": "input.txt",
+        "condition": {
+          "path": {
+            "glob": [
+              "*.txt"
+            ]
+          }
+        },
+        "platform_sensitive": false
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/path-007",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "path",
+        "case": "glob-recursive",
+        "path": "src/a.txt",
+        "condition": {
+          "path": {
+            "glob": [
+              "**/*.txt"
+            ]
+          }
+        },
+        "platform_sensitive": false
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/path-008",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "path",
+        "case": "glob-miss",
+        "path": "src/a.bin",
+        "condition": {
+          "path": {
+            "glob": [
+              "**/*.txt"
+            ]
+          }
+        },
+        "platform_sensitive": false
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/path-009",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "path",
+        "case": "missing-path",
+        "path": "missing.txt",
+        "condition": {
+          "path": {
+            "within": "workcell"
+          }
+        },
+        "platform_sensitive": false
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/path-010",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "path",
+        "case": "symlink-in",
+        "path": "link-in/a.txt",
+        "condition": {
+          "path": {
+            "within": "workcell"
+          }
+        },
+        "platform_sensitive": false
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/path-011",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "path",
+        "case": "symlink-out",
+        "path": "link-out/a.txt",
+        "condition": {
+          "path": {
+            "within": "workcell"
+          }
+        },
+        "platform_sensitive": false
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/path-012",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "windows"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "path",
+        "case": "junction-in",
+        "path": "junction-in/a.txt",
+        "condition": {
+          "path": {
+            "within": "workcell"
+          }
+        },
+        "platform_sensitive": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/path-013",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "windows"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "path",
+        "case": "junction-out",
+        "path": "junction-out/a.txt",
+        "condition": {
+          "path": {
+            "within": "workcell"
+          }
+        },
+        "platform_sensitive": true
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/path-014",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "windows"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "path",
+        "case": "reserved-name",
+        "path": "CON",
+        "condition": {
+          "path": {
+            "within": "workcell"
+          }
+        },
+        "platform_sensitive": true
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/path-015",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "windows"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "path",
+        "case": "case-path",
+        "path": "INPUT.TXT",
+        "condition": {
+          "path": {
+            "glob": [
+              "input.txt"
+            ]
+          }
+        },
+        "platform_sensitive": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/path-016",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "path",
+        "case": "multiple-paths",
+        "path": "input.txt",
+        "condition": {
+          "path": {
+            "glob": [
+              "*.txt",
+              "*.md"
+            ]
+          }
+        },
+        "platform_sensitive": false
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/url-001",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "url",
+        "case": "https://example.com/a",
+        "url": "https://example.com/a",
+        "condition": {
+          "url": {
+            "host": {
+              "equals": "example.com"
+            }
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/url-002",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "url",
+        "case": "https://other.com/a",
+        "url": "https://other.com/a",
+        "condition": {
+          "url": {
+            "host": {
+              "equals": "example.com"
+            }
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/url-003",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "url",
+        "case": "HTTPS://EXAMPLE.COM/a",
+        "url": "HTTPS://EXAMPLE.COM/a",
+        "condition": {
+          "url": {
+            "host": {
+              "equals": "example.com"
+            }
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/url-004",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "url",
+        "case": "https://api.example.com/a",
+        "url": "https://api.example.com/a",
+        "condition": {
+          "url": {
+            "host": {
+              "glob": "*.example.com"
+            }
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/url-005",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "url",
+        "case": "https://example.com:443/a",
+        "url": "https://example.com:443/a",
+        "condition": {
+          "url": {
+            "port": {
+              "equals": 443
+            }
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/url-006",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "url",
+        "case": "https://example.com/a",
+        "url": "https://example.com/a",
+        "condition": {
+          "url": {
+            "scheme": {
+              "equals": "http"
+            }
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/url-007",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "url",
+        "case": "https://example.com/a",
+        "url": "https://example.com/a",
+        "condition": {
+          "url": {
+            "path": {
+              "glob": "/a*"
+            }
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/url-008",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "url",
+        "case": "https://example.com/private",
+        "url": "https://example.com/private",
+        "condition": {
+          "url": {
+            "path": {
+              "glob": "/public/**"
+            }
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/url-009",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "url",
+        "case": "not-a-url",
+        "url": "not-a-url",
+        "condition": {
+          "url": {
+            "host": {
+              "equals": "example.com"
+            }
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/url-010",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "url",
+        "case": "https://example.com/a?x=1",
+        "url": "https://example.com/a?x=1",
+        "condition": {
+          "url": {
+            "path": {
+              "equals": "/a"
+            }
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/arg-001",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "arg",
+        "case": "yes",
+        "input": {
+          "value": "yes"
+        },
+        "condition": {
+          "arg": {
+            "pointer": "/value",
+            "equals": "yes"
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/arg-002",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "arg",
+        "case": "no",
+        "input": {
+          "value": "no"
+        },
+        "condition": {
+          "arg": {
+            "pointer": "/value",
+            "equals": "yes"
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/arg-003",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "arg",
+        "case": "7",
+        "input": {
+          "value": 7
+        },
+        "condition": {
+          "arg": {
+            "pointer": "/value",
+            "equals": 7
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/arg-004",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "arg",
+        "case": "True",
+        "input": {
+          "value": true
+        },
+        "condition": {
+          "arg": {
+            "pointer": "/value",
+            "equals": true
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/arg-005",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "arg",
+        "case": "one",
+        "input": {
+          "value": "one"
+        },
+        "condition": {
+          "arg": {
+            "pointer": "/value",
+            "in": [
+              "one",
+              "two"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/arg-006",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "arg",
+        "case": "file.md",
+        "input": {
+          "value": "file.md"
+        },
+        "condition": {
+          "arg": {
+            "pointer": "/value",
+            "glob": "*.md"
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/arg-007",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "arg",
+        "case": "abc",
+        "input": {
+          "value": "abc"
+        },
+        "condition": {
+          "arg": {
+            "pointer": "/value",
+            "matches": "^a.*c$"
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/arg-008",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "arg",
+        "case": "None",
+        "input": {},
+        "condition": {
+          "arg": {
+            "pointer": "/value",
+            "equals": "yes"
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/boolean-001",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "boolean",
+        "case": "all-tt",
+        "input": {
+          "value": "yes"
+        },
+        "condition": {
+          "all": [
+            {
+              "arg": {
+                "pointer": "/value",
+                "equals": "yes"
+              }
+            },
+            {
+              "arg": {
+                "pointer": "/value",
+                "equals": "yes"
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/boolean-002",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "boolean",
+        "case": "all-tf",
+        "input": {
+          "value": "yes"
+        },
+        "condition": {
+          "all": [
+            {
+              "arg": {
+                "pointer": "/value",
+                "equals": "yes"
+              }
+            },
+            {
+              "arg": {
+                "pointer": "/value",
+                "equals": "no"
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/boolean-003",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "boolean",
+        "case": "all-tu",
+        "input": {
+          "value": "yes"
+        },
+        "condition": {
+          "all": [
+            {
+              "arg": {
+                "pointer": "/value",
+                "equals": "yes"
+              }
+            },
+            {
+              "path": {
+                "within": "workcell"
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/boolean-004",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "boolean",
+        "case": "all-fu",
+        "input": {
+          "value": "yes"
+        },
+        "condition": {
+          "all": [
+            {
+              "arg": {
+                "pointer": "/value",
+                "equals": "no"
+              }
+            },
+            {
+              "path": {
+                "within": "workcell"
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/boolean-005",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "boolean",
+        "case": "any-tf",
+        "input": {
+          "value": "yes"
+        },
+        "condition": {
+          "any": [
+            {
+              "arg": {
+                "pointer": "/value",
+                "equals": "yes"
+              }
+            },
+            {
+              "arg": {
+                "pointer": "/value",
+                "equals": "no"
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/boolean-006",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "boolean",
+        "case": "any-fu",
+        "input": {
+          "value": "yes"
+        },
+        "condition": {
+          "any": [
+            {
+              "arg": {
+                "pointer": "/value",
+                "equals": "no"
+              }
+            },
+            {
+              "path": {
+                "within": "workcell"
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/boolean-007",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "boolean",
+        "case": "any-tu",
+        "input": {
+          "value": "yes"
+        },
+        "condition": {
+          "any": [
+            {
+              "arg": {
+                "pointer": "/value",
+                "equals": "yes"
+              }
+            },
+            {
+              "path": {
+                "within": "workcell"
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/boolean-008",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "boolean",
+        "case": "any-ff",
+        "input": {
+          "value": "yes"
+        },
+        "condition": {
+          "any": [
+            {
+              "arg": {
+                "pointer": "/value",
+                "equals": "no"
+              }
+            },
+            {
+              "arg": {
+                "pointer": "/value",
+                "equals": "no"
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/boolean-009",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "boolean",
+        "case": "not-t",
+        "input": {
+          "value": "yes"
+        },
+        "condition": {
+          "not": {
+            "arg": {
+              "pointer": "/value",
+              "equals": "yes"
+            }
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/boolean-010",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "boolean",
+        "case": "not-f",
+        "input": {
+          "value": "yes"
+        },
+        "condition": {
+          "not": {
+            "arg": {
+              "pointer": "/value",
+              "equals": "no"
+            }
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/boolean-011",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "boolean",
+        "case": "not-u",
+        "input": {
+          "value": "yes"
+        },
+        "condition": {
+          "not": {
+            "path": {
+              "within": "workcell"
+            }
+          }
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/boolean-012",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "boolean",
+        "case": "nested",
+        "input": {
+          "value": "yes"
+        },
+        "condition": {
+          "all": [
+            {
+              "any": [
+                {
+                  "arg": {
+                    "pointer": "/value",
+                    "equals": "no"
+                  }
+                },
+                {
+                  "arg": {
+                    "pointer": "/value",
+                    "equals": "yes"
+                  }
+                }
+              ]
+            },
+            {
+              "not": {
+                "arg": {
+                  "pointer": "/value",
+                  "equals": "no"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/live-strictness-001",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "live-strictness",
+        "case": "allow-allow",
+        "start": "allow",
+        "live": "allow"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/live-strictness-002",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "live-strictness",
+        "case": "allow-ask",
+        "start": "allow",
+        "live": "ask"
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/live-strictness-003",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "live-strictness",
+        "case": "allow-deny",
+        "start": "allow",
+        "live": "deny"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/live-strictness-004",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "live-strictness",
+        "case": "ask-allow",
+        "start": "ask",
+        "live": "allow"
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/live-strictness-005",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "live-strictness",
+        "case": "ask-ask",
+        "start": "ask",
+        "live": "ask"
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/live-strictness-006",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "live-strictness",
+        "case": "ask-deny",
+        "start": "ask",
+        "live": "deny"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/live-strictness-007",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "live-strictness",
+        "case": "deny-allow",
+        "start": "deny",
+        "live": "allow"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/live-strictness-008",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "live-strictness",
+        "case": "deny-ask",
+        "start": "deny",
+        "live": "ask"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/live-strictness-009",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "live-strictness",
+        "case": "deny-deny",
+        "start": "deny",
+        "live": "deny"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/live-strictness-010",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "live-strictness",
+        "case": "override-absent",
+        "start": "allow"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/extension-001",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "extension",
+        "case": "timeout"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/extension-002",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "extension",
+        "case": "crash"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/extension-003",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "extension",
+        "case": "malformed"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/extension-004",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "extension",
+        "case": "stricter-deny"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/extension-005",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "extension",
+        "case": "stricter-ask"
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/extension-006",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "extension",
+        "case": "relax-attempt"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/extension-007",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "extension",
+        "case": "missing-result"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/extension-008",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "extension",
+        "case": "allow-unchanged"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/shield-001",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "shield",
+        "case": "mark-read",
+        "flag": "mark",
+        "effect": "read"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/shield-002",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "shield",
+        "case": "mark-write",
+        "flag": "mark",
+        "effect": "write"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/shield-003",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "shield",
+        "case": "ask-read",
+        "flag": "ask",
+        "effect": "read"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/shield-004",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "shield",
+        "case": "ask-write",
+        "flag": "ask",
+        "effect": "write"
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/shield-005",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "shield",
+        "case": "deny-read",
+        "flag": "deny",
+        "effect": "read"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/shield-006",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "shield",
+        "case": "deny-write",
+        "flag": "deny",
+        "effect": "write"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/error-matrix-001",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "error-matrix",
+        "case": "invalid-envelope"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/error-matrix-002",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "error-matrix",
+        "case": "missing-tool"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/error-matrix-003",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "error-matrix",
+        "case": "missing-input"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/error-matrix-004",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "error-matrix",
+        "case": "missing-session"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/error-matrix-005",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "error-matrix",
+        "case": "unknown-event"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/error-matrix-006",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "error-matrix",
+        "case": "invalid-snapshot"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/error-matrix-007",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "error-matrix",
+        "case": "stale-snapshot"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/error-matrix-008",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "error-matrix",
+        "case": "corrupt-live"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/error-matrix-009",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "error-matrix",
+        "case": "unreadable-live"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/error-matrix-010",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "error-matrix",
+        "case": "trail-failure"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/error-matrix-011",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "error-matrix",
+        "case": "unattached"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/error-matrix-012",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "error-matrix",
+        "case": "unknown-domain"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/record-001",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "record",
+        "case": "domain-session-task",
+        "record_assertion": "domain-session-task"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/record-002",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "record",
+        "case": "snapshot-id",
+        "record_assertion": "snapshot-id"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/record-003",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "record",
+        "case": "rule-id",
+        "record_assertion": "rule-id"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/record-004",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "record",
+        "case": "live-revision",
+        "record_assertion": "live-revision"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/record-005",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "record",
+        "case": "stage-order",
+        "record_assertion": "stage-order"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/record-006",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "record",
+        "case": "committed-trail",
+        "record_assertion": "committed-trail"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/path-017",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "linux"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "path",
+        "case": "directory-link-in",
+        "path": "junction-in/a.txt",
+        "condition": {
+          "path": {
+            "within": "workcell"
+          }
+        },
+        "platform_sensitive": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/path-018",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "linux"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "path",
+        "case": "directory-link-out",
+        "path": "junction-out/a.txt",
+        "condition": {
+          "path": {
+            "within": "workcell"
+          }
+        },
+        "platform_sensitive": true
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/path-019",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "linux"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "path",
+        "case": "reserved-name-posix",
+        "path": "CON",
+        "condition": {
+          "path": {
+            "within": "workcell"
+          }
+        },
+        "platform_sensitive": true
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "decision/path-020",
+      "verifies": [
+        "VT-CNF-15",
+        "FR-DEC-08"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "linux"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "category": "path",
+        "case": "case-path-posix",
+        "path": "INPUT.TXT",
+        "condition": {
+          "path": {
+            "glob": [
+              "input.txt"
+            ]
+          }
+        },
+        "platform_sensitive": true
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    }
+  ]
+}

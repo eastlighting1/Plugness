@@ -1,0 +1,29 @@
+{
+  "id": "SC-shield-input-output",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Project",
+    "Shield",
+    "Extension"
+  ],
+  "components": [
+    "CHK",
+    "ISH",
+    "OSH",
+    "PII"
+  ],
+  "verifies": [
+    "FR-ISH-02",
+    "FR-OSH-01",
+    "FR-OSH-02",
+    "RS-SHIELD"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

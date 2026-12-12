@@ -1,0 +1,55 @@
+[
+  {
+    "kind": "Project",
+    "name": "demo",
+    "spec": {
+      "domains": [
+        {
+          "id": "main",
+          "paths": [
+            "."
+          ]
+        }
+      ],
+      "default_domain": "main",
+      "classes": {
+        "standard": {
+          "model": "m",
+          "max_turns": 20
+        }
+      }
+    }
+  },
+  {
+    "kind": "Blueprint",
+    "name": "coder",
+    "spec": {
+      "instructions": "Review tool access.",
+      "tools": [
+        "Bash",
+        "Read",
+        "SendEmail"
+      ],
+      "policy": [
+        "coder-policy"
+      ],
+      "shield": [],
+      "fence": {
+        "shell": "on"
+      }
+    }
+  },
+  {
+    "kind": "Policy",
+    "name": "coder-policy",
+    "spec": {
+      "rules": [
+        {
+          "id": "no-secret-tools_sendemail",
+          "tool": "SendEmail",
+          "decide": "deny"
+        }
+      ]
+    }
+  }
+]

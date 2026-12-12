@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "operation": "decision_gates",
+  "requirements": [
+    "NFR-DC-03",
+    "CON-7",
+    "CON-8"
+  ],
+  "input": {
+    "phase": "pre_tool",
+    "clock": 1234,
+    "request_domain": "a",
+    "stop_flag": true,
+    "target_domain": "a",
+    "in_port": true,
+    "fence_allows": true,
+    "live_revision": 7
+  },
+  "id": "m0-decision-stopped",
+  "expected": {
+    "rule_id": null,
+    "time": 1234,
+    "live_revision": 7,
+    "decision": "deny",
+    "reason": "stopped",
+    "stages": [
+      {
+        "reason": "stopped",
+        "result": "deny",
+        "stage": 0
+      }
+    ]
+  }
+}

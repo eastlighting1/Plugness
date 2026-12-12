@@ -1,0 +1,1114 @@
+{
+  "vectorFormat": 1,
+  "set": "decision",
+  "setVersion": "1.0.0",
+  "vectors": [
+    {
+      "id": "decision/combine-2-001",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "allow",
+          "allow"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-2-002",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "allow",
+          "ask"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-2-003",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "allow",
+          "deny"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-2-004",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "ask",
+          "allow"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-2-005",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "ask",
+          "ask"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-2-006",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "ask",
+          "deny"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-2-007",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "deny",
+          "allow"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-2-008",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "deny",
+          "ask"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-2-009",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "deny",
+          "deny"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-010",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "allow",
+          "allow",
+          "allow"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "allow"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-011",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "allow",
+          "allow",
+          "ask"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-012",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "allow",
+          "allow",
+          "deny"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-013",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "allow",
+          "ask",
+          "allow"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-014",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "allow",
+          "ask",
+          "ask"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-015",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "allow",
+          "ask",
+          "deny"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-016",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "allow",
+          "deny",
+          "allow"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-017",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "allow",
+          "deny",
+          "ask"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-018",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "allow",
+          "deny",
+          "deny"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-019",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "ask",
+          "allow",
+          "allow"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-020",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "ask",
+          "allow",
+          "ask"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-021",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "ask",
+          "allow",
+          "deny"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-022",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "ask",
+          "ask",
+          "allow"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-023",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "ask",
+          "ask",
+          "ask"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "ask"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-024",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "ask",
+          "ask",
+          "deny"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-025",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "ask",
+          "deny",
+          "allow"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-026",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "ask",
+          "deny",
+          "ask"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-027",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "ask",
+          "deny",
+          "deny"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-028",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "deny",
+          "allow",
+          "allow"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-029",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "deny",
+          "allow",
+          "ask"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-030",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "deny",
+          "allow",
+          "deny"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-031",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "deny",
+          "ask",
+          "allow"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-032",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "deny",
+          "ask",
+          "ask"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-033",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "deny",
+          "ask",
+          "deny"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-034",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "deny",
+          "deny",
+          "allow"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-035",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "deny",
+          "deny",
+          "ask"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "decision/combine-3-036",
+      "verifies": [
+        "VT-CNF-15",
+        "RT-DEC-20"
+      ],
+      "op": "combine",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "decisions": [
+          "deny",
+          "deny",
+          "deny"
+        ]
+      },
+      "expect": {
+        "result": {
+          "decision": "deny"
+        }
+      },
+      "normalize": []
+    }
+  ]
+}

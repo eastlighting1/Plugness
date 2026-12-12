@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "id": "m0-ir23-nested-utf16",
+  "requirements": ["IR-23", "IR-25", "IR-26"],
+  "input": {"\ue000": false, "😀": true, "z": "\u0001\n/", "a": [-9007199254740991, 9007199254740991, {"é": "composed", "e\u0301": "decomposed"}]},
+  "canonical": "{\"a\":[-9007199254740991,9007199254740991,{\"é\":\"decomposed\",\"é\":\"composed\"}],\"z\":\"\\u0001\\n/\",\"😀\":true,\"\":false}",
+  "sha256": "f9a63205ca03bbc04049433037cd7f3e6fac04d592636462e2e1183cf7e232db"
+}

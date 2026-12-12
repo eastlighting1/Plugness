@@ -1,0 +1,10 @@
+[
+  {
+    "code": "PLG-6003",
+    "severity": "warning",
+    "resource": {
+      "kind": "Policy",
+      "name": "try-allow"
+    }
+  }
+]

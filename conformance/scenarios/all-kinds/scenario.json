@@ -1,0 +1,39 @@
+{
+  "id": "SC-all-kinds",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Brief",
+    "Budget",
+    "Cache",
+    "Check",
+    "Connector",
+    "Egress",
+    "Extension",
+    "Knowledge",
+    "Operations",
+    "Policy",
+    "Project",
+    "Routes",
+    "Shield",
+    "Watch"
+  ],
+  "components": [
+    "CNV",
+    "ONT",
+    "RBL",
+    "SCN"
+  ],
+  "verifies": [
+    "FR-CNV-04",
+    "FR-IR-03",
+    "FR-ONT-05"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

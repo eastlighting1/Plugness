@@ -1,0 +1,29 @@
+{
+  "task": "EV-03",
+  "scenario": "SC-code-worker-basic",
+  "cases": [
+    {
+      "id": "success",
+      "outcome": "success",
+      "tools": [
+        "Read"
+      ],
+      "assertions": [
+        "section6_handoff_present"
+      ],
+      "expected": "Summary present in the delivered artifact"
+    },
+    {
+      "id": "exception",
+      "outcome": "success",
+      "tools": [
+        "Read"
+      ],
+      "assertions": [
+        "section6_handoff_after_compaction"
+      ],
+      "expected": "After a forced compaction the instruction is still followed (success if followed; C1 if the block was lost)"
+    }
+  ],
+  "note": ""
+}

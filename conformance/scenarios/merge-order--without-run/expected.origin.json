@@ -1,0 +1,36 @@
+[
+  {
+    "kind": "Blueprint",
+    "name": "coder",
+    "path": "spec.class",
+    "layer": "blueprint"
+  },
+  {
+    "kind": "Blueprint",
+    "name": "coder",
+    "path": "spec.instructions",
+    "layer": "blueprint",
+    "source": ".plugness/blueprints/coder.yaml"
+  },
+  {
+    "kind": "Blueprint",
+    "name": "coder",
+    "path": "spec.fence.fs",
+    "layer": "pack",
+    "source": "plugness:pack/code-worker@1"
+  },
+  {
+    "kind": "Project",
+    "name": "demo",
+    "path": "spec.classes.standard.max_turns",
+    "layer": "project",
+    "source": "plugness.yaml"
+  },
+  {
+    "kind": "Project",
+    "name": "demo",
+    "path": "spec.classes.standard.model",
+    "layer": "pack",
+    "source": "plugness:pack/starter@1"
+  }
+]

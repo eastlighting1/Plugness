@@ -1,0 +1,33 @@
+# Dynamic file-broker profile. Every native run qualifies the selected binary,
+# private configuration, actual model/effort and actual outgoing tool registry.
+# The open version range is not a compatibility certificate.
+formatVersion: 1
+profile:
+  host: codex
+  manifest_version: codex-dynamic-broker-v1
+  version_range: {min: null, max: null}
+  achievable: {EGR: L1, FNC: L1, POL: L1}
+  mechanisms: {EGR: [core_broker], FNC: [core_broker], POL: [core_broker]}
+  hook_timeout: none
+  # Normative authoring vocabulary, not a loaded-tool observation (D2 4.3.4).
+  tools: [Read, apply_patch]
+  instruction_limit: 4096
+  codex_settings: {sandbox_mode: read-only, approval_policy: never}
+input_extractors:
+  - {tool: Read, matcher: path, pointer: /path, format: path}
+  - {tool: apply_patch, matcher: path, pointer: /path, format: path}
+tool_metadata:
+  Read: {kind: other, effect: read}
+  apply_patch: {kind: other, effect: write}
+payload_fields: {}
+controlled_options: [--config, --profile, --model, --sandbox, --ask-for-approval, --cd, --add-dir]
+argument_options:
+  --config: value
+  --profile: value
+  --model: value
+  --sandbox: value
+  --ask-for-approval: value
+  --cd: value
+  --add-dir: value
+  --help: flag
+  --version: flag

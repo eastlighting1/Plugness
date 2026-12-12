@@ -1,0 +1,655 @@
+{
+  "vectorFormat": 1,
+  "set": "hook",
+  "setVersion": "1.0.0",
+  "vectors": [
+    {
+      "id": "hook/invalid-input-001",
+      "verifies": [
+        "VT-CNF-21",
+        "IF-HOST-07"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "scenario": "invalid-input"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny",
+          "exit": 2,
+          "prefix": "PLG-9074"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "hook/unknown-event-002",
+      "verifies": [
+        "VT-CNF-21",
+        "IF-HOST-07"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "scenario": "unknown-event"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny",
+          "exit": 2,
+          "prefix": "PLG-9075"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "hook/timeout-003",
+      "verifies": [
+        "VT-CNF-21",
+        "IF-HOST-07"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "scenario": "timeout"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny",
+          "exit": 2,
+          "prefix": "PLG-9001"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "hook/panic-004",
+      "verifies": [
+        "VT-CNF-21",
+        "IF-HOST-07"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "scenario": "panic"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny",
+          "exit": 2,
+          "prefix": "PLG-9011"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "hook/unreachable-failed-005",
+      "verifies": [
+        "VT-CNF-21",
+        "IF-HOST-07"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "scenario": "unreachable-failed"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny",
+          "exit": 2,
+          "prefix": "PLG-9001"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "hook/unreachable-success-006",
+      "verifies": [
+        "VT-CNF-21",
+        "IF-HOST-07"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "scenario": "unreachable-success"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow",
+          "exit": 0,
+          "prefix": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "hook/snapshot-invalid-007",
+      "verifies": [
+        "VT-CNF-21",
+        "IF-HOST-07"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "scenario": "snapshot-invalid"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny",
+          "exit": 2,
+          "prefix": "PLG-9002"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "hook/snapshot-stale-008",
+      "verifies": [
+        "VT-CNF-21",
+        "IF-HOST-07"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "scenario": "snapshot-stale"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny",
+          "exit": 2,
+          "prefix": "PLG-9003"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "hook/live-corrupt-009",
+      "verifies": [
+        "VT-CNF-21",
+        "IF-HOST-07"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "scenario": "live-corrupt"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny",
+          "exit": 2,
+          "prefix": "PLG-9004"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "hook/live-unreadable-010",
+      "verifies": [
+        "VT-CNF-21",
+        "IF-HOST-07"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "scenario": "live-unreadable"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny",
+          "exit": 2,
+          "prefix": "PLG-9057"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "hook/trail-failed-011",
+      "verifies": [
+        "VT-CNF-21",
+        "IF-HOST-07"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "scenario": "trail-failed"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny",
+          "exit": 2,
+          "prefix": "PLG-9005"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "hook/level-below-012",
+      "verifies": [
+        "VT-CNF-21",
+        "IF-HOST-07"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "scenario": "level-below"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny",
+          "exit": 2,
+          "prefix": "PLG-9008"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "hook/no-domain-013",
+      "verifies": [
+        "VT-CNF-21",
+        "IF-HOST-07"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "scenario": "no-domain"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny",
+          "exit": 2,
+          "prefix": "PLG-9021"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "hook/not-attached-014",
+      "verifies": [
+        "VT-CNF-21",
+        "IF-HOST-07"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "scenario": "not-attached"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny",
+          "exit": 2,
+          "prefix": "PLG-9010"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "hook/observe-closed-015",
+      "verifies": [
+        "VT-CNF-21",
+        "IF-HOST-07"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "scenario": "observe-closed"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny",
+          "exit": 2,
+          "prefix": "PLG-9001"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "hook/observe-open-016",
+      "verifies": [
+        "VT-CNF-21",
+        "IF-HOST-07"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "scenario": "observe-open"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow",
+          "exit": 0,
+          "prefix": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "hook/first-attach-017",
+      "verifies": [
+        "VT-CNF-21",
+        "IF-HOST-07"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "scenario": "first-attach"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow",
+          "exit": 0,
+          "prefix": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "hook/second-call-018",
+      "verifies": [
+        "VT-CNF-21",
+        "IF-HOST-07"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "scenario": "second-call"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow",
+          "exit": 0,
+          "prefix": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "hook/prefix-unreachable-019",
+      "verifies": [
+        "VT-CNF-21",
+        "IF-HOST-07"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "scenario": "prefix-unreachable"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny",
+          "exit": 2,
+          "prefix": "PLG-9001"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "hook/prefix-snapshot-020",
+      "verifies": [
+        "VT-CNF-21",
+        "IF-HOST-07"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "scenario": "prefix-snapshot"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny",
+          "exit": 2,
+          "prefix": "PLG-9002"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "hook/prefix-stale-021",
+      "verifies": [
+        "VT-CNF-21",
+        "IF-HOST-07"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "scenario": "prefix-stale"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny",
+          "exit": 2,
+          "prefix": "PLG-9003"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "hook/prefix-unattached-022",
+      "verifies": [
+        "VT-CNF-21",
+        "IF-HOST-07"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "scenario": "prefix-unattached"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny",
+          "exit": 2,
+          "prefix": "PLG-9010"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "hook/parallel-allow-023",
+      "verifies": [
+        "VT-CNF-21",
+        "IF-HOST-07"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "scenario": "parallel-allow"
+      },
+      "expect": {
+        "result": {
+          "decision": "allow",
+          "exit": 0,
+          "prefix": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "hook/parallel-deny-024",
+      "verifies": [
+        "VT-CNF-21",
+        "IF-HOST-07"
+      ],
+      "op": "hook.decide",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "cli",
+        "daemon",
+        "hook"
+      ],
+      "input": {
+        "scenario": "parallel-deny"
+      },
+      "expect": {
+        "result": {
+          "decision": "deny",
+          "exit": 2,
+          "prefix": "PLG-9002"
+        }
+      },
+      "normalize": []
+    }
+  ]
+}

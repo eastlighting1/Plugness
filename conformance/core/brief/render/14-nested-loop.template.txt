@@ -1,0 +1,1 @@
+{{#each xs}}[{{this}}:{{#each ys}}{{this}}{{/each}}:{{this}}]{{/each}}

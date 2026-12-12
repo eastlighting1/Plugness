@@ -1,0 +1,35 @@
+{
+  "id": "SC-merge-order",
+  "expect": "ir+diagnostics",
+  "frontends": [
+    "yaml"
+  ],
+  "reason": "YAML authoring layer precedence and source provenance have no literal ontology layer counterpart; other paired scenarios cover all resulting resource meanings.",
+  "kinds": [
+    "Blueprint",
+    "Policy",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "RBL"
+  ],
+  "verifies": [
+    "FR-YML-08",
+    "FR-YML-16",
+    "DR-RBL-18",
+    "DR-RBL-19"
+  ],
+  "milestone": "M3",
+  "variants": [
+    "SC-merge-order--without-run"
+  ],
+  "args": {
+    "set": [
+      "Blueprint/coder:spec.class=deep"
+    ]
+  },
+  "pendingRules": [
+    "CHK-6013"
+  ]
+}

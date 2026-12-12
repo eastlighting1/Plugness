@@ -1,0 +1,26 @@
+{
+  "id": "SC-err-duplicate-key",
+  "expect": "diagnostics",
+  "frontends": [
+    "yaml"
+  ],
+  "kinds": [
+    "Project",
+    "Blueprint"
+  ],
+  "components": [
+    "RBL"
+  ],
+  "verifies": [
+    "DR-RBL-17",
+    "FR-YML-01"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": [
+    "SC-err-duplicate-key--syntax",
+    "SC-err-duplicate-key--depth",
+    "SC-err-duplicate-key--utf8"
+  ],
+  "reason": "The native authoring syntax is frontend-specific; corresponding core meaning is covered by the normalized resource and condition tests."
+}

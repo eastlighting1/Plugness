@@ -1,0 +1,38 @@
+{
+  "id": "SC-code-worker-basic",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Brief",
+    "Check",
+    "Policy",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "BPT",
+    "BRF",
+    "CLS",
+    "FNC",
+    "OCK",
+    "POL",
+    "SRS",
+    "TPT"
+  ],
+  "verifies": [
+    "DR-FNC-05",
+    "DR-OCK-01",
+    "FR-BPT-01",
+    "FR-BRF-01",
+    "FR-OCK-01",
+    "FR-POL-01"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": [],
+  "coreDiagnostics": []
+}

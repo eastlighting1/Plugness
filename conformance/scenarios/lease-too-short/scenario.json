@@ -1,0 +1,26 @@
+{
+  "id": "SC-lease-too-short",
+  "expect": "diagnostics",
+  "phase": "core",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Operations",
+    "Project"
+  ],
+  "components": [
+    "CHK",
+    "DSC",
+    "PLG"
+  ],
+  "verifies": [
+    "DR-DSC-08",
+    "RS-OPERATIONS-19"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

@@ -1,0 +1,173 @@
+{
+  "schema": 1,
+  "source": "docs/design/SRS.md",
+  "requirements": [
+    "FR-OPS-01",
+    "FR-OPS-03"
+  ],
+  "sourceRowsSha256": "83bea850e6afe28e7597226f728c56a8100b65859cb53a5051dc0eae10cfae87",
+  "operations": [
+    {
+      "name": "config.validate",
+      "pattern": false
+    },
+    {
+      "name": "config.plan",
+      "pattern": false
+    },
+    {
+      "name": "config.apply",
+      "pattern": false
+    },
+    {
+      "name": "config.drift",
+      "pattern": false
+    },
+    {
+      "name": "config.explain",
+      "pattern": false
+    },
+    {
+      "name": "config.diff",
+      "pattern": false
+    },
+    {
+      "name": "config.freeze",
+      "pattern": false
+    },
+    {
+      "name": "config.convert",
+      "pattern": false
+    },
+    {
+      "name": "reader.query",
+      "pattern": false
+    },
+    {
+      "name": "ir.query",
+      "pattern": false
+    },
+    {
+      "name": "session.run",
+      "pattern": false
+    },
+    {
+      "name": "session.resume",
+      "pattern": false
+    },
+    {
+      "name": "hook.decide",
+      "pattern": false
+    },
+    {
+      "name": "live.get",
+      "pattern": false
+    },
+    {
+      "name": "live.set",
+      "pattern": false
+    },
+    {
+      "name": "live.history",
+      "pattern": false
+    },
+    {
+      "name": "control.send",
+      "pattern": false
+    },
+    {
+      "name": "approval.list",
+      "pattern": false
+    },
+    {
+      "name": "approval.decide",
+      "pattern": false
+    },
+    {
+      "name": "ledger.list",
+      "pattern": false
+    },
+    {
+      "name": "ledger.show",
+      "pattern": false
+    },
+    {
+      "name": "task.*",
+      "pattern": true
+    },
+    {
+      "name": "hub.send",
+      "pattern": false
+    },
+    {
+      "name": "knowledge.build",
+      "pattern": false
+    },
+    {
+      "name": "knowledge.search",
+      "pattern": false
+    },
+    {
+      "name": "trail.verify",
+      "pattern": false
+    },
+    {
+      "name": "trail.query",
+      "pattern": false
+    },
+    {
+      "name": "doctor.run",
+      "pattern": false
+    },
+    {
+      "name": "cache.purge",
+      "pattern": false
+    },
+    {
+      "name": "watch.metrics",
+      "pattern": false
+    },
+    {
+      "name": "serve.start",
+      "pattern": false
+    },
+    {
+      "name": "backend.test",
+      "pattern": false
+    },
+    {
+      "name": "pack.*",
+      "pattern": true
+    },
+    {
+      "name": "schema.export",
+      "pattern": false
+    },
+    {
+      "name": "fmt",
+      "pattern": false
+    },
+    {
+      "name": "migrate",
+      "pattern": false
+    },
+    {
+      "name": "init",
+      "pattern": false
+    }
+  ],
+  "agentTools": [
+    "plugness_read",
+    "plugness_status",
+    "plugness_delegate",
+    "plugness_collect",
+    "plugness_accept",
+    "plugness_request_changes",
+    "plugness_cancel",
+    "plugness_report_done",
+    "plugness_hub_send",
+    "plugness_knowledge_search",
+    "plugness_note_append"
+  ],
+  "scope": "Vocabulary only. Wildcards are not authorization. Each concrete method needs a handler and authenticated context; no execution or parity is certified."
+}

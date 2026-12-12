@@ -1,0 +1,29 @@
+{
+  "id": "SC-policy-argv-first-match",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Policy",
+    "Project"
+  ],
+  "components": [
+    "CHK",
+    "ONT",
+    "POL"
+  ],
+  "verifies": [
+    "DR-POL-01",
+    "DR-POL-02",
+    "FR-ONT-10",
+    "FR-POL-01",
+    "FR-POL-02"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": [],
+  "coreDiagnostics": []
+}

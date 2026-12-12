@@ -1,0 +1,22 @@
+{
+  "id": "SC-err-derivation-conflict",
+  "expect": "diagnostics",
+  "frontends": [
+    "onto"
+  ],
+  "kinds": [
+    "Project",
+    "Blueprint"
+  ],
+  "components": [
+    "RBL"
+  ],
+  "verifies": [
+    "FR-ONT-06",
+    "FR-ONT-08"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": [],
+  "reason": "The native authoring syntax is frontend-specific; corresponding core meaning is covered by the normalized resource and condition tests."
+}

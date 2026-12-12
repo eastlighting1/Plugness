@@ -1,0 +1,27 @@
+{
+  "id": "SC-watch-metrics",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Project",
+    "Shield",
+    "Watch"
+  ],
+  "components": [
+    "WCH"
+  ],
+  "verifies": [
+    "DR-WCH-03",
+    "DR-WCH-05",
+    "DR-WCH-06",
+    "FR-WCH-01",
+    "FR-WCH-02"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

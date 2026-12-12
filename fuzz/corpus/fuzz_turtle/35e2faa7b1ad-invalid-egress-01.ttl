@@ -1,0 +1,7 @@
+<https://example.org/pack#sample> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://plugness.dev/onto/core#Egress> .
+<https://example.org/pack#sample> <https://plugness.dev/onto/core#allowHost> "true"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://example.org/pack#sample> <https://plugness.dev/onto/core#allowIp> "192.0.2.0/24"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://example.org/pack#sample> <https://plugness.dev/onto/core#allowPort> "443"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://example.org/pack#sample> <https://plugness.dev/onto/core#maxRequestBytes> "1024"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://example.org/pack#sample> <https://plugness.dev/onto/core#maxResponseBytes> "4096"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://example.org/pack#sample> <https://plugness.dev/onto/core#requires> <https://plugness.dev/onto/core#L1> .

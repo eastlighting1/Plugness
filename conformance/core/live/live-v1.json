@@ -1,0 +1,3546 @@
+{
+  "vectorFormat": 1,
+  "set": "live",
+  "setVersion": "1.0.0",
+  "vectors": [
+    {
+      "id": "live/intersect-absent-01",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "intersect",
+        "start": [
+          "a",
+          "b"
+        ]
+      },
+      "expect": {
+        "result": {
+          "value": [
+            "a",
+            "b"
+          ],
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/intersect-tighter-02",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "intersect",
+        "start": [
+          "a",
+          "b"
+        ],
+        "domain": [
+          "a"
+        ]
+      },
+      "expect": {
+        "result": {
+          "value": [
+            "a"
+          ],
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/intersect-equal-03",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "intersect",
+        "start": [
+          "a",
+          "b"
+        ],
+        "domain": [
+          "a",
+          "b"
+        ]
+      },
+      "expect": {
+        "result": {
+          "value": [
+            "a",
+            "b"
+          ],
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/intersect-looser-04",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "intersect",
+        "start": [
+          "a",
+          "b"
+        ],
+        "domain": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "expect": {
+        "result": {
+          "value": [
+            "a",
+            "b"
+          ],
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/intersect-session-precedence-05",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "intersect",
+        "start": [
+          "a",
+          "b"
+        ],
+        "domain": [
+          "a"
+        ],
+        "session": [
+          "a",
+          "b"
+        ]
+      },
+      "expect": {
+        "result": {
+          "value": [
+            "a",
+            "b"
+          ],
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/intersect-revert-06",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "intersect",
+        "start": [
+          "a",
+          "b"
+        ],
+        "domain": [
+          "a",
+          "b"
+        ]
+      },
+      "expect": {
+        "result": {
+          "value": [
+            "a",
+            "b"
+          ],
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/min-absent-07",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "min",
+        "start": 20
+      },
+      "expect": {
+        "result": {
+          "value": 20,
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/min-tighter-08",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "min",
+        "start": 20,
+        "domain": 10
+      },
+      "expect": {
+        "result": {
+          "value": 10,
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/min-equal-09",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "min",
+        "start": 20,
+        "domain": 20
+      },
+      "expect": {
+        "result": {
+          "value": 20,
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/min-looser-10",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "min",
+        "start": 20,
+        "domain": 30
+      },
+      "expect": {
+        "result": {
+          "value": 20,
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/min-session-precedence-11",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "min",
+        "start": 20,
+        "domain": 10,
+        "session": 20
+      },
+      "expect": {
+        "result": {
+          "value": 20,
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/min-revert-12",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "min",
+        "start": 20,
+        "domain": 20
+      },
+      "expect": {
+        "result": {
+          "value": 20,
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/max-absent-13",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "max",
+        "start": 20
+      },
+      "expect": {
+        "result": {
+          "value": 20,
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/max-tighter-14",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "max",
+        "start": 20,
+        "domain": 30
+      },
+      "expect": {
+        "result": {
+          "value": 30,
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/max-equal-15",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "max",
+        "start": 20,
+        "domain": 20
+      },
+      "expect": {
+        "result": {
+          "value": 20,
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/max-looser-16",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "max",
+        "start": 20,
+        "domain": 10
+      },
+      "expect": {
+        "result": {
+          "value": 20,
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/max-session-precedence-17",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "max",
+        "start": 20,
+        "domain": 30,
+        "session": 20
+      },
+      "expect": {
+        "result": {
+          "value": 20,
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/max-revert-18",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "max",
+        "start": 20,
+        "domain": 20
+      },
+      "expect": {
+        "result": {
+          "value": 20,
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/stricter-policy-absent-19",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "stricter_policy",
+        "start": [
+          {
+            "id": "read",
+            "tool": "Read",
+            "decide": "ask"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "value": "ask",
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/stricter-policy-tighter-20",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "stricter_policy",
+        "start": [
+          {
+            "id": "read",
+            "tool": "Read",
+            "decide": "ask"
+          }
+        ],
+        "domain": [
+          {
+            "id": "read",
+            "tool": "Read",
+            "decide": "deny"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "value": "deny",
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/stricter-policy-equal-21",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "stricter_policy",
+        "start": [
+          {
+            "id": "read",
+            "tool": "Read",
+            "decide": "ask"
+          }
+        ],
+        "domain": [
+          {
+            "id": "read",
+            "tool": "Read",
+            "decide": "ask"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "value": "ask",
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/stricter-policy-looser-22",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "stricter_policy",
+        "start": [
+          {
+            "id": "read",
+            "tool": "Read",
+            "decide": "ask"
+          }
+        ],
+        "domain": [
+          {
+            "id": "read",
+            "tool": "Read",
+            "decide": "allow"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "value": "ask",
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/stricter-policy-session-precedence-23",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "stricter_policy",
+        "start": [
+          {
+            "id": "read",
+            "tool": "Read",
+            "decide": "ask"
+          }
+        ],
+        "domain": [
+          {
+            "id": "read",
+            "tool": "Read",
+            "decide": "deny"
+          }
+        ],
+        "session": [
+          {
+            "id": "read",
+            "tool": "Read",
+            "decide": "ask"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "value": "ask",
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/stricter-policy-revert-24",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "stricter_policy",
+        "start": [
+          {
+            "id": "read",
+            "tool": "Read",
+            "decide": "ask"
+          }
+        ],
+        "domain": [
+          {
+            "id": "read",
+            "tool": "Read",
+            "decide": "ask"
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "value": "ask",
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/enum-order-absent-25",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "enum_order",
+        "start": "ask",
+        "order": [
+          "allow",
+          "ask",
+          "deny"
+        ]
+      },
+      "expect": {
+        "result": {
+          "value": "ask",
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/enum-order-tighter-26",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "enum_order",
+        "start": "ask",
+        "order": [
+          "allow",
+          "ask",
+          "deny"
+        ],
+        "domain": "deny"
+      },
+      "expect": {
+        "result": {
+          "value": "deny",
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/enum-order-equal-27",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "enum_order",
+        "start": "ask",
+        "order": [
+          "allow",
+          "ask",
+          "deny"
+        ],
+        "domain": "ask"
+      },
+      "expect": {
+        "result": {
+          "value": "ask",
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/enum-order-looser-28",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "enum_order",
+        "start": "ask",
+        "order": [
+          "allow",
+          "ask",
+          "deny"
+        ],
+        "domain": "allow"
+      },
+      "expect": {
+        "result": {
+          "value": "ask",
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/enum-order-session-precedence-29",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "enum_order",
+        "start": "ask",
+        "order": [
+          "allow",
+          "ask",
+          "deny"
+        ],
+        "domain": "deny",
+        "session": "ask"
+      },
+      "expect": {
+        "result": {
+          "value": "ask",
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/enum-order-revert-30",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "enum_order",
+        "start": "ask",
+        "order": [
+          "allow",
+          "ask",
+          "deny"
+        ],
+        "domain": "ask"
+      },
+      "expect": {
+        "result": {
+          "value": "ask",
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/bool-strict-absent-31",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "bool_strict",
+        "start": false,
+        "strict": true
+      },
+      "expect": {
+        "result": {
+          "value": false,
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/bool-strict-tighter-32",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "bool_strict",
+        "start": false,
+        "strict": true,
+        "domain": true
+      },
+      "expect": {
+        "result": {
+          "value": true,
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/bool-strict-equal-33",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "bool_strict",
+        "start": false,
+        "strict": true,
+        "domain": false
+      },
+      "expect": {
+        "result": {
+          "value": false,
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/bool-strict-looser-34",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "bool_strict",
+        "start": false,
+        "strict": true,
+        "domain": false
+      },
+      "expect": {
+        "result": {
+          "value": false,
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/bool-strict-session-precedence-35",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "bool_strict",
+        "start": false,
+        "strict": true,
+        "domain": true,
+        "session": false
+      },
+      "expect": {
+        "result": {
+          "value": false,
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/bool-strict-revert-36",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "bool_strict",
+        "start": false,
+        "strict": true,
+        "domain": false
+      },
+      "expect": {
+        "result": {
+          "value": false,
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/free-absent-37",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "free",
+        "start": "old"
+      },
+      "expect": {
+        "result": {
+          "value": "old",
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/free-tighter-38",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "free",
+        "start": "old",
+        "domain": "new"
+      },
+      "expect": {
+        "result": {
+          "value": "new",
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/free-equal-39",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "free",
+        "start": "old",
+        "domain": "old"
+      },
+      "expect": {
+        "result": {
+          "value": "old",
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/free-looser-40",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "free",
+        "start": "old",
+        "domain": "newer"
+      },
+      "expect": {
+        "result": {
+          "value": "newer",
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/free-session-precedence-41",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "free",
+        "start": "old",
+        "domain": "new",
+        "session": "old"
+      },
+      "expect": {
+        "result": {
+          "value": "old",
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/free-revert-42",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "free",
+        "start": "old",
+        "domain": "old"
+      },
+      "expect": {
+        "result": {
+          "value": "old",
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/approval-absent-43",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "approval",
+        "start": "old"
+      },
+      "expect": {
+        "result": {
+          "value": "old",
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/approval-tighter-44",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "approval",
+        "start": "old",
+        "domain": "new"
+      },
+      "expect": {
+        "result": {
+          "value": "old",
+          "approval_pending": true
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/approval-equal-45",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "approval",
+        "start": "old",
+        "domain": "old"
+      },
+      "expect": {
+        "result": {
+          "value": "old",
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/approval-looser-46",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "approval",
+        "start": "old",
+        "domain": "newer"
+      },
+      "expect": {
+        "result": {
+          "value": "old",
+          "approval_pending": true
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/approval-session-precedence-47",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "approval",
+        "start": "old",
+        "domain": "new",
+        "session": "old"
+      },
+      "expect": {
+        "result": {
+          "value": "old",
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/approval-revert-48",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "approval",
+        "start": "old",
+        "domain": "old"
+      },
+      "expect": {
+        "result": {
+          "value": "old",
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/immutable-absent-49",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "immutable",
+        "start": "old"
+      },
+      "expect": {
+        "result": {
+          "value": "old",
+          "approval_pending": false
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/immutable-tighter-50",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "immutable",
+        "start": "old",
+        "domain": "new"
+      },
+      "expect": {
+        "error": {
+          "code": "invalid_params",
+          "reason": "immutable"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/immutable-equal-51",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "immutable",
+        "start": "old",
+        "domain": "old"
+      },
+      "expect": {
+        "error": {
+          "code": "invalid_params",
+          "reason": "immutable"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/immutable-looser-52",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "immutable",
+        "start": "old",
+        "domain": "newer"
+      },
+      "expect": {
+        "error": {
+          "code": "invalid_params",
+          "reason": "immutable"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/immutable-session-precedence-53",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "immutable",
+        "start": "old",
+        "domain": "new",
+        "session": "old"
+      },
+      "expect": {
+        "error": {
+          "code": "invalid_params",
+          "reason": "immutable"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/immutable-revert-54",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-02"
+      ],
+      "op": "live.effective",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "kind": "immutable",
+        "start": "old",
+        "domain": "old"
+      },
+      "expect": {
+        "error": {
+          "code": "invalid_params",
+          "reason": "immutable"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "live/revision-1-55",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-24"
+      ],
+      "op": "live.set",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default"
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                }
+              }
+            },
+            {
+              "kind": "Blueprint",
+              "name": "main",
+              "spec": {
+                "instructions": "Work",
+                "tools": [
+                  "Read"
+                ],
+                "shield": [],
+                "domains": [
+                  "default"
+                ]
+              }
+            }
+          ]
+        },
+        "steps": [
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "session",
+              "id": "session",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 20
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "result": {
+                "revision": 1,
+                "effective": 20,
+                "previous": null,
+                "applied_at_point": "P2"
+              }
+            }
+          ]
+        }
+      },
+      "match": "exact",
+      "normalize": [
+        "rand"
+      ]
+    },
+    {
+      "id": "live/revision-2-56",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-24"
+      ],
+      "op": "live.set",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default"
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                }
+              }
+            },
+            {
+              "kind": "Blueprint",
+              "name": "main",
+              "spec": {
+                "instructions": "Work",
+                "tools": [
+                  "Read"
+                ],
+                "shield": [],
+                "domains": [
+                  "default"
+                ]
+              }
+            }
+          ]
+        },
+        "steps": [
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "session",
+              "id": "session",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 20
+            }
+          },
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "domain",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 19
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "result": {
+                "revision": 1,
+                "effective": 20,
+                "previous": null,
+                "applied_at_point": "P2"
+              }
+            },
+            {
+              "result": {
+                "revision": 2,
+                "effective": 19,
+                "previous": null,
+                "applied_at_point": "P2"
+              }
+            }
+          ]
+        }
+      },
+      "match": "exact",
+      "normalize": [
+        "rand"
+      ]
+    },
+    {
+      "id": "live/revision-3-57",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-24"
+      ],
+      "op": "live.set",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default"
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                }
+              }
+            },
+            {
+              "kind": "Blueprint",
+              "name": "main",
+              "spec": {
+                "instructions": "Work",
+                "tools": [
+                  "Read"
+                ],
+                "shield": [],
+                "domains": [
+                  "default"
+                ]
+              }
+            }
+          ]
+        },
+        "steps": [
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "session",
+              "id": "session",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 20
+            }
+          },
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "domain",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 19
+            }
+          },
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "session",
+              "id": "session",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 18
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "result": {
+                "revision": 1,
+                "effective": 20,
+                "previous": null,
+                "applied_at_point": "P2"
+              }
+            },
+            {
+              "result": {
+                "revision": 2,
+                "effective": 19,
+                "previous": null,
+                "applied_at_point": "P2"
+              }
+            },
+            {
+              "result": {
+                "revision": 3,
+                "effective": 18,
+                "previous": 20,
+                "applied_at_point": "P2"
+              }
+            }
+          ]
+        }
+      },
+      "match": "exact",
+      "normalize": [
+        "rand"
+      ]
+    },
+    {
+      "id": "live/revision-4-58",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-24"
+      ],
+      "op": "live.set",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default"
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                }
+              }
+            },
+            {
+              "kind": "Blueprint",
+              "name": "main",
+              "spec": {
+                "instructions": "Work",
+                "tools": [
+                  "Read"
+                ],
+                "shield": [],
+                "domains": [
+                  "default"
+                ]
+              }
+            }
+          ]
+        },
+        "steps": [
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "session",
+              "id": "session",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 20
+            }
+          },
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "domain",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 19
+            }
+          },
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "session",
+              "id": "session",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 18
+            }
+          },
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "domain",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 17
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "result": {
+                "revision": 1,
+                "effective": 20,
+                "previous": null,
+                "applied_at_point": "P2"
+              }
+            },
+            {
+              "result": {
+                "revision": 2,
+                "effective": 19,
+                "previous": null,
+                "applied_at_point": "P2"
+              }
+            },
+            {
+              "result": {
+                "revision": 3,
+                "effective": 18,
+                "previous": 20,
+                "applied_at_point": "P2"
+              }
+            },
+            {
+              "result": {
+                "revision": 4,
+                "effective": 17,
+                "previous": 19,
+                "applied_at_point": "P2"
+              }
+            }
+          ]
+        }
+      },
+      "match": "exact",
+      "normalize": [
+        "rand"
+      ]
+    },
+    {
+      "id": "live/revision-5-59",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-24"
+      ],
+      "op": "live.set",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default"
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                }
+              }
+            },
+            {
+              "kind": "Blueprint",
+              "name": "main",
+              "spec": {
+                "instructions": "Work",
+                "tools": [
+                  "Read"
+                ],
+                "shield": [],
+                "domains": [
+                  "default"
+                ]
+              }
+            }
+          ]
+        },
+        "steps": [
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "session",
+              "id": "session",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 20
+            }
+          },
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "domain",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 19
+            }
+          },
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "session",
+              "id": "session",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 18
+            }
+          },
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "domain",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 17
+            }
+          },
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "session",
+              "id": "session",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 16
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "result": {
+                "revision": 1,
+                "effective": 20,
+                "previous": null,
+                "applied_at_point": "P2"
+              }
+            },
+            {
+              "result": {
+                "revision": 2,
+                "effective": 19,
+                "previous": null,
+                "applied_at_point": "P2"
+              }
+            },
+            {
+              "result": {
+                "revision": 3,
+                "effective": 18,
+                "previous": 20,
+                "applied_at_point": "P2"
+              }
+            },
+            {
+              "result": {
+                "revision": 4,
+                "effective": 17,
+                "previous": 19,
+                "applied_at_point": "P2"
+              }
+            },
+            {
+              "result": {
+                "revision": 5,
+                "effective": 16,
+                "previous": 18,
+                "applied_at_point": "P2"
+              }
+            }
+          ]
+        }
+      },
+      "match": "exact",
+      "normalize": [
+        "rand"
+      ]
+    },
+    {
+      "id": "live/revision-6-60",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-24"
+      ],
+      "op": "live.set",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default"
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                }
+              }
+            },
+            {
+              "kind": "Blueprint",
+              "name": "main",
+              "spec": {
+                "instructions": "Work",
+                "tools": [
+                  "Read"
+                ],
+                "shield": [],
+                "domains": [
+                  "default"
+                ]
+              }
+            }
+          ]
+        },
+        "steps": [
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "session",
+              "id": "session",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 20
+            }
+          },
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "domain",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 19
+            }
+          },
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "session",
+              "id": "session",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 18
+            }
+          },
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "domain",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 17
+            }
+          },
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "session",
+              "id": "session",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 16
+            }
+          },
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "domain",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 15
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "result": {
+                "revision": 1,
+                "effective": 20,
+                "previous": null,
+                "applied_at_point": "P2"
+              }
+            },
+            {
+              "result": {
+                "revision": 2,
+                "effective": 19,
+                "previous": null,
+                "applied_at_point": "P2"
+              }
+            },
+            {
+              "result": {
+                "revision": 3,
+                "effective": 18,
+                "previous": 20,
+                "applied_at_point": "P2"
+              }
+            },
+            {
+              "result": {
+                "revision": 4,
+                "effective": 17,
+                "previous": 19,
+                "applied_at_point": "P2"
+              }
+            },
+            {
+              "result": {
+                "revision": 5,
+                "effective": 16,
+                "previous": 18,
+                "applied_at_point": "P2"
+              }
+            },
+            {
+              "result": {
+                "revision": 6,
+                "effective": 15,
+                "previous": 17,
+                "applied_at_point": "P2"
+              }
+            }
+          ]
+        }
+      },
+      "match": "exact",
+      "normalize": [
+        "rand"
+      ]
+    },
+    {
+      "id": "live/reject-boundary-61",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-24"
+      ],
+      "op": "live.set",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default"
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                }
+              }
+            },
+            {
+              "kind": "Blueprint",
+              "name": "main",
+              "spec": {
+                "instructions": "Work",
+                "tools": [
+                  "Read"
+                ],
+                "shield": [],
+                "domains": [
+                  "default"
+                ]
+              }
+            }
+          ]
+        },
+        "steps": [
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "domain",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 21
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "error": "relaxation_beyond_start"
+            }
+          ]
+        }
+      },
+      "match": "exact",
+      "normalize": [
+        "rand"
+      ]
+    },
+    {
+      "id": "live/reject-boundary-62",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-24"
+      ],
+      "op": "live.set",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default"
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                }
+              }
+            },
+            {
+              "kind": "Blueprint",
+              "name": "main",
+              "spec": {
+                "instructions": "Work",
+                "tools": [
+                  "Read"
+                ],
+                "shield": [],
+                "domains": [
+                  "default"
+                ]
+              }
+            }
+          ]
+        },
+        "steps": [
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "domain",
+              "key_path": "Blueprint/main:spec.tools",
+              "value": [
+                "Read",
+                "Write"
+              ]
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "error": "immutable_field"
+            }
+          ]
+        }
+      },
+      "match": "exact",
+      "normalize": [
+        "rand"
+      ]
+    },
+    {
+      "id": "live/reject-boundary-63",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-24"
+      ],
+      "op": "live.set",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default"
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                }
+              }
+            },
+            {
+              "kind": "Blueprint",
+              "name": "main",
+              "spec": {
+                "instructions": "Work",
+                "tools": [
+                  "Read"
+                ],
+                "shield": [],
+                "domains": [
+                  "default"
+                ]
+              }
+            }
+          ]
+        },
+        "steps": [
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "domain",
+              "key_path": "Blueprint/main:spec.fence.fs",
+              "value": "read_only"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "error": "immutable_field"
+            }
+          ]
+        }
+      },
+      "match": "exact",
+      "normalize": [
+        "rand"
+      ]
+    },
+    {
+      "id": "live/revert-within-start-64",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-24"
+      ],
+      "op": "live.set",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default"
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                }
+              }
+            },
+            {
+              "kind": "Blueprint",
+              "name": "main",
+              "spec": {
+                "instructions": "Work",
+                "tools": [
+                  "Read"
+                ],
+                "shield": [],
+                "domains": [
+                  "default"
+                ]
+              }
+            }
+          ]
+        },
+        "steps": [
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "domain",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 10
+            }
+          },
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "domain",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 15
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "result": {
+                "revision": 1,
+                "effective": 10,
+                "previous": null,
+                "applied_at_point": "P2"
+              }
+            },
+            {
+              "result": {
+                "revision": 2,
+                "effective": 15,
+                "previous": 10,
+                "applied_at_point": "P2"
+              }
+            }
+          ]
+        }
+      },
+      "match": "exact",
+      "normalize": [
+        "rand"
+      ]
+    },
+    {
+      "id": "live/reject-does-not-increment-65",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-24"
+      ],
+      "op": "live.set",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default"
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                }
+              }
+            },
+            {
+              "kind": "Blueprint",
+              "name": "main",
+              "spec": {
+                "instructions": "Work",
+                "tools": [
+                  "Read"
+                ],
+                "shield": [],
+                "domains": [
+                  "default"
+                ]
+              }
+            }
+          ]
+        },
+        "steps": [
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "domain",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 21
+            }
+          },
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "domain",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 10
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "error": "relaxation_beyond_start"
+            },
+            {
+              "result": {
+                "revision": 1,
+                "previous": null,
+                "effective": 10,
+                "applied_at_point": "P2"
+              }
+            }
+          ]
+        }
+      },
+      "match": "exact",
+      "normalize": [
+        "rand"
+      ]
+    },
+    {
+      "id": "live/free-change-66",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-24"
+      ],
+      "op": "live.set",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default"
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                }
+              }
+            },
+            {
+              "kind": "Blueprint",
+              "name": "main",
+              "spec": {
+                "instructions": "Work",
+                "tools": [
+                  "Read"
+                ],
+                "shield": [],
+                "domains": [
+                  "default"
+                ]
+              }
+            }
+          ]
+        },
+        "steps": [
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "domain",
+              "key_path": "Project/demo:spec.approvals.timeout",
+              "value": "2m"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "result": {
+                "revision": 1,
+                "effective": "2m",
+                "previous": null,
+                "applied_at_point": "P1"
+              }
+            }
+          ]
+        }
+      },
+      "match": "exact",
+      "normalize": [
+        "rand"
+      ]
+    },
+    {
+      "id": "live/approval-required-67",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-24"
+      ],
+      "op": "live.set",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default"
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                }
+              }
+            },
+            {
+              "kind": "Blueprint",
+              "name": "main",
+              "spec": {
+                "instructions": "Work",
+                "tools": [
+                  "Read"
+                ],
+                "shield": [],
+                "domains": [
+                  "default"
+                ]
+              }
+            }
+          ]
+        },
+        "steps": [
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "domain",
+              "key_path": "Project/demo:spec.classes.standard.model",
+              "value": "other"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "result": {
+                "approval_required": true,
+                "applied": false,
+                "request_id": "<RAND>"
+              }
+            }
+          ]
+        }
+      },
+      "match": "exact",
+      "normalize": [
+        "rand"
+      ]
+    },
+    {
+      "id": "live/approval-authorized-68",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-24"
+      ],
+      "op": "live.set",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default"
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                }
+              }
+            },
+            {
+              "kind": "Blueprint",
+              "name": "main",
+              "spec": {
+                "instructions": "Work",
+                "tools": [
+                  "Read"
+                ],
+                "shield": [],
+                "domains": [
+                  "default"
+                ]
+              }
+            }
+          ]
+        },
+        "steps": [
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "domain",
+              "key_path": "Project/demo:spec.classes.standard.model",
+              "value": "other"
+            }
+          },
+          {
+            "method": "fixture.approve_last",
+            "params": {}
+          },
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "domain",
+              "key_path": "Project/demo:spec.classes.standard.model",
+              "value": "other",
+              "approval_id": "$last"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "result": {
+                "approval_required": true,
+                "applied": false,
+                "request_id": "<RAND>"
+              }
+            },
+            {
+              "result": {
+                "approved": true
+              }
+            },
+            {
+              "result": {
+                "revision": 1,
+                "effective": "other",
+                "previous": null,
+                "applied_at_point": "P2"
+              }
+            }
+          ]
+        }
+      },
+      "match": "exact",
+      "normalize": [
+        "rand"
+      ]
+    },
+    {
+      "id": "live/corrupt-file-69",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-24"
+      ],
+      "op": "live.set",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default"
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                }
+              }
+            },
+            {
+              "kind": "Blueprint",
+              "name": "main",
+              "spec": {
+                "instructions": "Work",
+                "tools": [
+                  "Read"
+                ],
+                "shield": [],
+                "domains": [
+                  "default"
+                ]
+              }
+            }
+          ]
+        },
+        "steps": [
+          {
+            "method": "fixture.corrupt_live",
+            "params": {}
+          },
+          {
+            "method": "live.get",
+            "params": {
+              "scope": "domain"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "result": {
+                "corrupted": true
+              }
+            },
+            {
+              "error": "integrity_error"
+            }
+          ]
+        }
+      },
+      "match": "exact",
+      "normalize": [
+        "rand"
+      ]
+    },
+    {
+      "id": "live/recover-from-history-70",
+      "verifies": [
+        "VT-CNF-20",
+        "RT-LIV-24"
+      ],
+      "op": "live.set",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default"
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                }
+              }
+            },
+            {
+              "kind": "Blueprint",
+              "name": "main",
+              "spec": {
+                "instructions": "Work",
+                "tools": [
+                  "Read"
+                ],
+                "shield": [],
+                "domains": [
+                  "default"
+                ]
+              }
+            }
+          ]
+        },
+        "steps": [
+          {
+            "method": "live.set",
+            "params": {
+              "scope": "domain",
+              "key_path": "Project/demo:spec.classes.standard.max_turns",
+              "value": 10
+            }
+          },
+          {
+            "method": "fixture.corrupt_live",
+            "params": {}
+          },
+          {
+            "method": "live.get",
+            "params": {
+              "scope": "domain"
+            }
+          }
+        ]
+      },
+      "expect": {
+        "result": {
+          "steps": [
+            {
+              "result": {
+                "revision": 1,
+                "previous": null,
+                "effective": 10,
+                "applied_at_point": "P2"
+              }
+            },
+            {
+              "result": {
+                "corrupted": true
+              }
+            },
+            {
+              "result": {
+                "revision": 1,
+                "values": {
+                  "Project/demo:spec.classes.standard.max_turns": 10
+                },
+                "effective": {
+                  "Project/demo:spec.classes.standard.max_turns": 10
+                }
+              }
+            }
+          ]
+        }
+      },
+      "match": "exact",
+      "normalize": [
+        "rand"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "SC-roundtrip-yaml-to-onto--code-worker-basic",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Brief",
+    "Check",
+    "Policy",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "BPT",
+    "BRF",
+    "CLS",
+    "FNC",
+    "OCK",
+    "POL",
+    "SRS",
+    "TPT"
+  ],
+  "verifies": [
+    "FR-CNV-03"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": [],
+  "coreDiagnostics": [],
+  "sourceScenario": "SC-code-worker-basic",
+  "conversionFrom": "yaml",
+  "parentScenario": "SC-roundtrip-yaml-to-onto"
+}

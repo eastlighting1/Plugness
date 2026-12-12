@@ -1,0 +1,29 @@
+{
+  "id": "SC-readonly-reviewer",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Check",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "FNC",
+    "OCK",
+    "PLG",
+    "TPT"
+  ],
+  "verifies": [
+    "DR-FNC-08",
+    "FR-FNC-01",
+    "RS-BLUEPRINT-39"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": [],
+  "coreDiagnostics": []
+}

@@ -1,0 +1,26 @@
+{
+  "id": "SC-multi-domain-monorepo",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "DOM",
+    "WCL",
+    "YML"
+  ],
+  "verifies": [
+    "DR-DOM-07",
+    "FR-DOM-01",
+    "FR-YML-18"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

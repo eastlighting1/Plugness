@@ -1,0 +1,28 @@
+{
+  "id": "SC-fence-vs-write",
+  "expect": "ir+diagnostics",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Project"
+  ],
+  "components": [
+    "CHK",
+    "FNC",
+    "PLG"
+  ],
+  "verifies": [
+    "DR-FNC-08",
+    "FR-IR-08"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": [],
+  "coreDiagnostics": [
+    "PLG-6001"
+  ],
+  "coreOutcome": "rejected"
+}

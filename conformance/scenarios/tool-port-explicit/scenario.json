@@ -1,0 +1,29 @@
+{
+  "id": "SC-tool-port-explicit",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Connector",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "PCN",
+    "TPT"
+  ],
+  "verifies": [
+    "DR-TPT-01",
+    "DR-TPT-06",
+    "DR-TPT-07",
+    "FR-TPT-01",
+    "RS-BLUEPRINT-38",
+    "RS-BLUEPRINT-41"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

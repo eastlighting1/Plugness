@@ -1,0 +1,1778 @@
+{
+  "formatVersion": 1,
+  "source": "docs/design/SRS-Annexes/B-ir-and-resource-specification.md#72-and-76",
+  "errors": [
+    {
+      "code": "PLG-1001",
+      "owner": "F",
+      "severity": "error",
+      "message": "no entry file found from {directory} upward",
+      "hint": "run plugness init, or pass --frontend and the project root",
+      "source": "Baseline; PROPOSED"
+    },
+    {
+      "code": "PLG-1002",
+      "owner": "F",
+      "severity": "error",
+      "message": "reference \"{ref}\" resolves to \"{resolved}\", outside the project root",
+      "hint": "keep references below the project root",
+      "source": "FR-YML-04"
+    },
+    {
+      "code": "PLG-1003",
+      "owner": "F",
+      "severity": "error",
+      "message": "reference cycle: {chain}",
+      "hint": "remove one reference of the cycle",
+      "source": "Baseline"
+    },
+    {
+      "code": "PLG-1004",
+      "owner": "F",
+      "severity": "error",
+      "message": "cannot read \"{path}\": {reason}",
+      "hint": "check the file and its permissions",
+      "source": "PROPOSED"
+    },
+    {
+      "code": "PLG-1005",
+      "owner": "F",
+      "severity": "error",
+      "message": "file \"{path}\" is {size} bytes; the limit is {limit}",
+      "hint": "split the file",
+      "source": "FR-YML-01; PROPOSED"
+    },
+    {
+      "code": "PLG-1006",
+      "owner": "F",
+      "severity": "error",
+      "message": "link or junction \"{path}\" leads outside the project root",
+      "hint": "replace the link by a real directory",
+      "source": "FR-YML-04"
+    },
+    {
+      "code": "PLG-1007",
+      "owner": "F",
+      "severity": "error",
+      "message": "path \"{path}\" is not allowed ({reason})",
+      "hint": "use a path without reserved names, \"..\" or backslashes",
+      "source": "AC-WCL-6; PROPOSED"
+    },
+    {
+      "code": "PLG-1101",
+      "owner": "F",
+      "severity": "error",
+      "message": "pack reference \"{ref}\" has no version",
+      "hint": "write plugness:pack/{name}@<integer>",
+      "source": "Baseline"
+    },
+    {
+      "code": "PLG-1102",
+      "owner": "F",
+      "severity": "error",
+      "message": "unknown pack \"{name}\"",
+      "hint": "run plugness pack list",
+      "source": "Baseline; PROPOSED"
+    },
+    {
+      "code": "PLG-1103",
+      "owner": "F",
+      "severity": "error",
+      "message": "pack \"{name}\" has no version {version}; available: {list}",
+      "hint": "use an available version",
+      "source": "PROPOSED"
+    },
+    {
+      "code": "PLG-1201",
+      "owner": "F",
+      "severity": "warning",
+      "message": "content of pack {name}@{version} differs from packs.lock",
+      "hint": "review the pack change, then run plugness pack lock",
+      "source": "Baseline; ADR-040"
+    },
+    {
+      "code": "PLG-1301",
+      "owner": "F",
+      "severity": "error",
+      "message": "include path \"{path}\" matches no file",
+      "hint": "fix spec.include",
+      "source": "Baseline; PROPOSED"
+    },
+    {
+      "code": "PLG-1401",
+      "owner": "F",
+      "severity": "error",
+      "message": "remote import \"{iri}\" is not allowed",
+      "hint": "import through the local catalog",
+      "source": "FR-ONT-02"
+    },
+    {
+      "code": "PLG-1402",
+      "owner": "F",
+      "severity": "error",
+      "message": "import \"{iri}\" is not in the local catalog",
+      "hint": "add it to the catalog",
+      "source": "FR-ONT-02; PROPOSED"
+    },
+    {
+      "code": "PLG-2001",
+      "owner": "F",
+      "severity": "error",
+      "message": "duplicate key \"{key}\" (first defined at line {line})",
+      "hint": "remove one of the keys",
+      "source": "FR-YML-01"
+    },
+    {
+      "code": "PLG-2002",
+      "owner": "F",
+      "severity": "error",
+      "message": "YAML alias \"{name}\" is not allowed",
+      "hint": "use use: to reuse content",
+      "source": "X-07"
+    },
+    {
+      "code": "PLG-2003",
+      "owner": "F",
+      "severity": "error",
+      "message": "YAML tag \"{tag}\" is not allowed",
+      "hint": "remove the tag",
+      "source": "X-07"
+    },
+    {
+      "code": "PLG-2004",
+      "owner": "F",
+      "severity": "error",
+      "message": "YAML merge key \"<<\" is not allowed",
+      "hint": "use use: to reuse content",
+      "source": "X-07"
+    },
+    {
+      "code": "PLG-2005",
+      "owner": "F",
+      "severity": "error",
+      "message": "syntax error: {detail}",
+      "hint": null,
+      "source": "PROPOSED"
+    },
+    {
+      "code": "PLG-2006",
+      "owner": "F",
+      "severity": "error",
+      "message": "{limitName} {value} exceeds the limit {limit}",
+      "hint": "reduce the file size, depth, or node count",
+      "source": "FR-YML-01"
+    },
+    {
+      "code": "PLG-2007",
+      "owner": "F",
+      "severity": "error",
+      "message": "invalid UTF-8 at byte {offset}",
+      "hint": "save the file as UTF-8",
+      "source": "PROPOSED"
+    },
+    {
+      "code": "PLG-2008",
+      "owner": "F",
+      "severity": "error",
+      "message": "document {n} of \"{path}\" is not a mapping",
+      "hint": "start each document with apiVersion",
+      "source": "FR-YML-05; PROPOSED"
+    },
+    {
+      "code": "PLG-2101",
+      "owner": "F",
+      "severity": "error",
+      "message": "Turtle syntax error: {detail}",
+      "hint": null,
+      "source": "FR-ONT-01; PROPOSED"
+    },
+    {
+      "code": "PLG-2102",
+      "owner": "F",
+      "severity": "error",
+      "message": "Catalog syntax error, DTD, entity, or foreign element",
+      "hint": null,
+      "source": "Annex D2; PROPOSED"
+    },
+    {
+      "code": "PLG-2103",
+      "owner": "F",
+      "severity": "error",
+      "message": "JSON-LD feature not allowed",
+      "hint": null,
+      "source": "Annex D2; PROPOSED"
+    },
+    {
+      "code": "PLG-2104",
+      "owner": "F",
+      "severity": "warning",
+      "message": "Formatter skipped a file because a comment cannot be kept",
+      "hint": null,
+      "source": "Annex D2; PROPOSED"
+    },
+    {
+      "code": "PLG-3001",
+      "owner": "C",
+      "severity": "error",
+      "message": "irVersion \"{value}\" is not supported; supported: {range}",
+      "hint": "compile with a matching frontend",
+      "source": "FR-IR-13"
+    },
+    {
+      "code": "PLG-3002",
+      "owner": "C",
+      "severity": "error",
+      "message": "IR document has unknown or missing top-level member \"{member}\"",
+      "hint": null,
+      "source": "IR-07; PROPOSED"
+    },
+    {
+      "code": "PLG-3003",
+      "owner": "C",
+      "severity": "error",
+      "message": "IR exceeds the limit {limitName} ({value} > {limit})",
+      "hint": null,
+      "source": "IR-12; PROPOSED"
+    },
+    {
+      "code": "PLG-3004",
+      "owner": "C",
+      "severity": "error",
+      "message": "number at {keyPath} is not an integer in the safe range",
+      "hint": "write an integer, or a decimal string for money",
+      "source": "IR-09; PROPOSED"
+    },
+    {
+      "code": "PLG-3005",
+      "owner": "C",
+      "severity": "error",
+      "message": "null at {keyPath} is not allowed",
+      "hint": "omit the member",
+      "source": "IR-08; PROPOSED"
+    },
+    {
+      "code": "PLG-3101",
+      "owner": "F, C",
+      "severity": "error",
+      "message": "envelope member \"{member}\" is missing or invalid",
+      "hint": "write apiVersion, kind, metadata.name, spec",
+      "source": "Baseline"
+    },
+    {
+      "code": "PLG-3102",
+      "owner": "F",
+      "severity": "error",
+      "message": "apiVersion \"{value}\" is not supported",
+      "hint": "run plugness migrate",
+      "source": "Baseline"
+    },
+    {
+      "code": "PLG-3103",
+      "owner": "F, C",
+      "severity": "error",
+      "message": "unknown kind \"{kind}\"",
+      "hint": "use one of: {kinds}",
+      "source": "Baseline"
+    },
+    {
+      "code": "PLG-3104",
+      "owner": "F, C",
+      "severity": "error",
+      "message": "unknown key \"{key}\" in {Kind}.spec",
+      "hint": "did you mean \"{suggestion}\"?",
+      "source": "Baseline"
+    },
+    {
+      "code": "PLG-3105",
+      "owner": "F, C",
+      "severity": "error",
+      "message": "required key \"{key}\" is missing in {Kind}.spec",
+      "hint": "add \"{key}\"",
+      "source": "Baseline"
+    },
+    {
+      "code": "PLG-3106",
+      "owner": "F, C",
+      "severity": "error",
+      "message": "{keyPath} must be of type {expected}, found {actual}",
+      "hint": null,
+      "source": "Baseline"
+    },
+    {
+      "code": "PLG-3107",
+      "owner": "F, C",
+      "severity": "error",
+      "message": "{keyPath}: value \"{value}\" violates {constraint}",
+      "hint": "{constraintHint}",
+      "source": "Baseline"
+    },
+    {
+      "code": "PLG-3108",
+      "owner": "F, C",
+      "severity": "error",
+      "message": "name \"{name}\" is invalid; use lower-case letters, digits, and hyphens, at most 64",
+      "hint": null,
+      "source": "FR-IR-03"
+    },
+    {
+      "code": "PLG-3109",
+      "owner": "F, C",
+      "severity": "error",
+      "message": "{Kind} \"{name}\" is defined twice",
+      "hint": "rename one",
+      "source": "FR-IR-03"
+    },
+    {
+      "code": "PLG-3110",
+      "owner": "C",
+      "severity": "error",
+      "message": "duplicate element \"{value}\" in {keyPath}",
+      "hint": "remove the duplicate",
+      "source": "RS-TYPE-22"
+    },
+    {
+      "code": "PLG-3111",
+      "owner": "F, C",
+      "severity": "error",
+      "message": "{keyPath}: \"{value}\" is not one of {allowed}",
+      "hint": null,
+      "source": "Baseline"
+    },
+    {
+      "code": "PLG-3112",
+      "owner": "C",
+      "severity": "error",
+      "message": "no origin for {keyPath}",
+      "hint": "report this as a frontend defect",
+      "source": "FR-IR-11"
+    },
+    {
+      "code": "PLG-3113",
+      "owner": "C",
+      "severity": "error",
+      "message": "the IR must contain exactly one Project; found {count}",
+      "hint": null,
+      "source": "IR-11"
+    },
+    {
+      "code": "PLG-3114",
+      "owner": "F, C",
+      "severity": "error",
+      "message": "{keyPath} is not allowed here: {condition}",
+      "hint": null,
+      "source": "RS-ENV-13"
+    },
+    {
+      "code": "PLG-3115",
+      "owner": "F, C",
+      "severity": "error",
+      "message": "{keyPath}: {rule}",
+      "hint": null,
+      "source": "RS-ENV-13; PROPOSED"
+    },
+    {
+      "code": "PLG-3201",
+      "owner": "F",
+      "severity": "error",
+      "message": "shape \"{shape}\" violated at {subject}: {detail}",
+      "hint": null,
+      "source": "FR-ONT-04; PROPOSED"
+    },
+    {
+      "code": "PLG-3202",
+      "owner": "F",
+      "severity": "error",
+      "message": "blank node used as a resource at {subject}",
+      "hint": "name the resource with an IRI",
+      "source": "FR-ONT-04"
+    },
+    {
+      "code": "PLG-3203",
+      "owner": "F",
+      "severity": "error",
+      "message": "invariant \"{name}\" violated at {subject}",
+      "hint": null,
+      "source": "FR-ONT-11"
+    },
+    {
+      "code": "PLG-3204",
+      "owner": "F",
+      "severity": "error",
+      "message": "Unknown term of the `plg:` namespace",
+      "hint": null,
+      "source": "Annex D2; PROPOSED"
+    },
+    {
+      "code": "PLG-3205",
+      "owner": "F",
+      "severity": "error",
+      "message": "Malformed `rdf:List`",
+      "hint": null,
+      "source": "Annex D2; PROPOSED"
+    },
+    {
+      "code": "PLG-3206",
+      "owner": "F",
+      "severity": "error",
+      "message": "Ambiguous property for a node of several kinds",
+      "hint": null,
+      "source": "Annex D2; PROPOSED"
+    },
+    {
+      "code": "PLG-3207",
+      "owner": "F",
+      "severity": "error",
+      "message": "Blank node shared, cyclic, or of a wrong class",
+      "hint": null,
+      "source": "Annex D2; PROPOSED"
+    },
+    {
+      "code": "PLG-3208",
+      "owner": "F",
+      "severity": "error",
+      "message": "One IRI has incompatible roles (for example Domain and Tool)",
+      "hint": null,
+      "source": "Annex D2; PROPOSED"
+    },
+    {
+      "code": "PLG-3209",
+      "owner": "F",
+      "severity": "error",
+      "message": "Two Tool nodes have the same ToolName",
+      "hint": null,
+      "source": "Annex D2; PROPOSED"
+    },
+    {
+      "code": "PLG-3210",
+      "owner": "F",
+      "severity": "error",
+      "message": "Invalid JSON text literal",
+      "hint": null,
+      "source": "Annex D2; PROPOSED"
+    },
+    {
+      "code": "PLG-3211",
+      "owner": "F",
+      "severity": "warning",
+      "message": "Orphan value object",
+      "hint": null,
+      "source": "Annex D2; PROPOSED"
+    },
+    {
+      "code": "PLG-3212",
+      "owner": "F",
+      "severity": "error",
+      "message": "Fragment or pack not applicable to the kind; malformed profile",
+      "hint": null,
+      "source": "Annex D2; PROPOSED"
+    },
+    {
+      "code": "PLG-3213",
+      "owner": "F",
+      "severity": "error",
+      "message": "A Policy has both `plg:rulesOrdered` and `plg:inPolicy` members",
+      "hint": null,
+      "source": "Annex D2; PROPOSED"
+    },
+    {
+      "code": "PLG-3214",
+      "owner": "F",
+      "severity": "warning",
+      "message": "`plg:priority` on a rule in an ordered list (no effect)",
+      "hint": null,
+      "source": "Annex D2; PROPOSED"
+    },
+    {
+      "code": "PLG-4001",
+      "owner": "F, C",
+      "severity": "error",
+      "message": "{Kind} \"{name}\" referenced at {keyPath} does not exist",
+      "hint": "define it or fix the name; defined: {candidates}",
+      "source": "Baseline"
+    },
+    {
+      "code": "PLG-4002",
+      "owner": "F, C",
+      "severity": "error",
+      "message": "{Kind} \"{name}\" is defined in {fileA} and {fileB}",
+      "hint": null,
+      "source": "Baseline"
+    },
+    {
+      "code": "PLG-4003",
+      "owner": "F, C",
+      "severity": "error",
+      "message": "\"{name}\" referenced at {keyPath} is a {actualKind}, expected {expectedKind}",
+      "hint": null,
+      "source": "RS-ENV-08"
+    },
+    {
+      "code": "PLG-4004",
+      "owner": "F, C",
+      "severity": "error",
+      "message": "domain \"{id}\" referenced at {keyPath} is not declared",
+      "hint": "add it to Project.spec.domains",
+      "source": "AC-DOM-1"
+    },
+    {
+      "code": "PLG-4005",
+      "owner": "C",
+      "severity": "error",
+      "message": "secret \"{ref}\" of connector \"{connector}\" is not mapped in Blueprint \"{blueprint}\"",
+      "hint": "add it to secrets.{connector}",
+      "source": "RS-CONNECTOR-51; PROPOSED"
+    },
+    {
+      "code": "PLG-4006",
+      "owner": "C",
+      "severity": "error",
+      "message": "Secret reference `{ref}` of connector `{connector}` is not known to the secret backend (found at `plan`)",
+      "hint": "Define the secret in the backend or fix the reference",
+      "source": "Annex A1; PROPOSED"
+    },
+    {
+      "code": "PLG-4007",
+      "owner": "C",
+      "severity": "error",
+      "message": "A `Watch` alarm names metric `{name}`, which is not in the metric catalog",
+      "hint": "Use a metric of the catalog",
+      "source": "Annex A3; PROPOSED"
+    },
+    {
+      "code": "PLG-5001",
+      "owner": "F",
+      "severity": "error",
+      "message": "cannot merge {typeA} from {layerA} with {typeB} from {layerB} at {keyPath}",
+      "hint": null,
+      "source": "Baseline; PROPOSED"
+    },
+    {
+      "code": "PLG-5002",
+      "owner": "F",
+      "severity": "error",
+      "message": "$append or $prepend at {keyPath} needs a list",
+      "hint": null,
+      "source": "Baseline; PROPOSED"
+    },
+    {
+      "code": "PLG-5003",
+      "owner": "F",
+      "severity": "error",
+      "message": "rules {ruleA} and {ruleB} conflict for target {target}: {conditionA} against {conditionB}",
+      "hint": "change one rule; file order does not resolve conflicts",
+      "source": "AC-RBL-5, FR-IR-09"
+    },
+    {
+      "code": "PLG-5004",
+      "owner": "F",
+      "severity": "warning",
+      "message": "A rule edits a resource that other Blueprints also use.",
+      "hint": "Give the target its own resource, or accept the effect on all users.",
+      "source": "Annex D1; PROPOSED"
+    },
+    {
+      "code": "PLG-5101",
+      "owner": "C",
+      "severity": "error",
+      "message": "{Kind}/{name} {keyPath} = {value} exceeds limit {limitPath} = {limit} (set at {limitOrigin})",
+      "hint": "lower the value or raise the limit in Project.spec.limits",
+      "source": "FR-IR-04, AC-RBL-6"
+    },
+    {
+      "code": "PLG-5102",
+      "owner": "C",
+      "severity": "error",
+      "message": "{Kind}/{name} has no {bound}, but limit {limitPath} exists",
+      "hint": "define the bound",
+      "source": "IR-47; PROPOSED"
+    },
+    {
+      "code": "PLG-5201",
+      "owner": "F",
+      "severity": "error",
+      "message": "inference did not reach a fixed point in {steps} steps",
+      "hint": null,
+      "source": "FR-ONT-06; PROPOSED"
+    },
+    {
+      "code": "PLG-5202",
+      "owner": "F",
+      "severity": "error",
+      "message": "unsupported construct {construct} at {subject} in a policy or target position",
+      "hint": "use a construct of the profile",
+      "source": "FR-ONT-07"
+    },
+    {
+      "code": "PLG-5203",
+      "owner": "F",
+      "severity": "error",
+      "message": "rules {ruleA} and {ruleB} derive different values for {keyPath}",
+      "hint": null,
+      "source": "FR-ONT-10; PROPOSED"
+    },
+    {
+      "code": "PLG-5204",
+      "owner": "F",
+      "severity": "warning",
+      "message": "Type of a kind class by domain or range ignored",
+      "hint": null,
+      "source": "Annex D2; PROPOSED"
+    },
+    {
+      "code": "PLG-5205",
+      "owner": "F",
+      "severity": "warning",
+      "message": "Class-level rule matches no tool",
+      "hint": null,
+      "source": "Annex D2; PROPOSED"
+    },
+    {
+      "code": "PLG-5206",
+      "owner": "F",
+      "severity": "warning",
+      "message": "Unsupported construct in a vocabulary position, ignored",
+      "hint": null,
+      "source": "Annex D2; PROPOSED"
+    },
+    {
+      "code": "PLG-5207",
+      "owner": "F",
+      "severity": "warning",
+      "message": "Two policy rules with different decisions, equal priority, and overlapping targets were ordered by strictness alone",
+      "hint": null,
+      "source": "Annex D2 (OF-ORD-10); ADR-027"
+    },
+    {
+      "code": "PLG-5301",
+      "owner": "F",
+      "severity": "error",
+      "message": "Forbidden SPARQL construct",
+      "hint": null,
+      "source": "Annex D2; PROPOSED"
+    },
+    {
+      "code": "PLG-5302",
+      "owner": "F",
+      "severity": "error",
+      "message": "SPARQL limit or timeout",
+      "hint": null,
+      "source": "Annex D2; PROPOSED"
+    },
+    {
+      "code": "PLG-5303",
+      "owner": "F",
+      "severity": "error",
+      "message": "SPARQL syntax error",
+      "hint": null,
+      "source": "Annex D2; PROPOSED"
+    },
+    {
+      "code": "PLG-6001",
+      "owner": "C",
+      "severity": "error",
+      "message": "Blueprint \"{blueprint}\" has fence.fs read_only but lists write tool \"{tool}\"",
+      "hint": "remove \"{tool}\" from tools, or set fence.fs to workcell",
+      "source": "CHK-6001; FR-IR-08"
+    },
+    {
+      "code": "PLG-6002",
+      "owner": "C",
+      "severity": "error",
+      "message": "tools entry \"{value}\" at {keyPath} contains wildcard \"{char}\"",
+      "hint": "list each tool by its exact name",
+      "source": "CHK-6002; AC-TPT-1, FR-IR-08"
+    },
+    {
+      "code": "PLG-6003",
+      "owner": "C",
+      "severity": "warning",
+      "message": "rule \"{policyJ}/{ruleJ}\" is shadowed by \"{policyI}/{ruleI}\" and is never evaluated",
+      "hint": "move rule \"{ruleJ}\" before \"{ruleI}\" or remove it",
+      "source": "CHK-6003; Baseline"
+    },
+    {
+      "code": "PLG-6004",
+      "owner": "C",
+      "severity": "warning",
+      "message": "allow rule \"{policy}/{rule}\" accepts any command of tool \"{tool}\"",
+      "hint": "name the commands in argv, for example [\"git\", \"status\", \"**\"]",
+      "source": "CHK-6004; FR-IR-08"
+    },
+    {
+      "code": "PLG-6005",
+      "owner": "C",
+      "severity": "error",
+      "message": "value at {keyPath} looks like a plaintext secret ({reason}); the value is not shown",
+      "hint": "store the value in the secret store and write secret://<name>",
+      "source": "CHK-6005; FR-IR-08; forms PROPOSED[P113]"
+    },
+    {
+      "code": "PLG-6006",
+      "owner": "C",
+      "severity": "error",
+      "message": "link cycle: {a} -> {b} -> ... -> {a}",
+      "hint": "remove one link of the cycle",
+      "source": "CHK-6006; AC-LNK-5, FR-LNK-02"
+    },
+    {
+      "code": "PLG-6007",
+      "owner": "C",
+      "severity": "error",
+      "message": "connector tool \"{connector}.{tool}\" accepts a free {sql|url|command|path} argument ({reason})",
+      "hint": "`use a fixed statement with :name parameters` (sql); `fix the destination in base_url and bind only values` (http); `write the program name literally in argv[0]` (command); `start path with a fixed directory name` (file)",
+      "source": "CHK-6007; AC-PCN-2, FR-PCN-01, FR-IR-08; condition list PROPOSED[P113]"
+    },
+    {
+      "code": "PLG-6008",
+      "owner": "C",
+      "severity": "error",
+      "message": "Blueprint \"{blueprint}\" requires {k} {blueprintLevel}, below the Project value {projectLevel}",
+      "hint": "remove requires.{k} from the Blueprint or raise it to {projectLevel}",
+      "source": "CHK-6008; FR-IR-08"
+    },
+    {
+      "code": "PLG-6009",
+      "owner": "C",
+      "severity": "warning",
+      "message": "{kind} \"{name}\" is defined but never referenced",
+      "hint": "remove the resource or reference it from a Blueprint",
+      "source": "CHK-6009; Baseline"
+    },
+    {
+      "code": "PLG-6010",
+      "owner": "C",
+      "severity": "error",
+      "message": "Blueprint \"{blueprint}\" has {web on|fence.net egress} but no egress reference",
+      "hint": "add egress: <name> or set web off",
+      "source": "CHK-6010; AC-WEB-4, FR-IR-08"
+    },
+    {
+      "code": "PLG-6011",
+      "owner": "C",
+      "severity": "error",
+      "message": "domains \"{a}\" and \"{b}\" overlap at \"{path}\"",
+      "hint": "make the Domain paths disjoint",
+      "source": "CHK-6011; PROPOSED[P113]; AC-DOM-2"
+    },
+    {
+      "code": "PLG-6012",
+      "owner": "C",
+      "severity": "error",
+      "message": "Blueprint \"{blueprint}\" lists shell tool \"{tool}\" but fence.shell is off",
+      "hint": "set fence.shell on or remove the tool",
+      "source": "CHK-6012; PROPOSED[P113]"
+    },
+    {
+      "code": "PLG-6013",
+      "owner": "C",
+      "severity": "warning",
+      "message": "rule \"{policy}/{rule}\" uses {matcher} on tool \"{tool}\", which has no {matcher} input; the condition never matches",
+      "hint": "use arg with a JSON pointer, or match another tool",
+      "source": "CHK-6013; RS-POLICY-27; PROPOSED[P113]"
+    },
+    {
+      "code": "PLG-6014",
+      "owner": "C",
+      "severity": "warning",
+      "message": "write tool \"{connector}.{tool}\" has no {idempotency|status} declaration",
+      "hint": "declare idempotency.key and status, or start the tool with an ask rule in Policy",
+      "source": "CHK-6014; Baseline"
+    },
+    {
+      "code": "PLG-6015",
+      "owner": "C",
+      "severity": "error",
+      "message": "handle \"{handle}\" {is used by \"{other}\"|names domain \"{domain}\" outside the Blueprint domains}",
+      "hint": "give each Blueprint a unique handle in one of its domains",
+      "source": "CHK-6015; AC-HDL-4; PROPOSED[P113]"
+    },
+    {
+      "code": "PLG-6016",
+      "owner": "C",
+      "severity": "error",
+      "message": "Budget \"{budget}\" has no price for model \"{model}\" of class \"{class}\"",
+      "hint": "add the model to pricing.models",
+      "source": "CHK-6016; AC-BUD-1; PROPOSED[P113]"
+    },
+    {
+      "code": "PLG-6017",
+      "owner": "C",
+      "severity": "error",
+      "message": "variable \"{name}\" is used in Brief \"{brief}\" but not declared",
+      "hint": "add \"{name}\" to required or optional",
+      "source": "CHK-6017; AC-BRF-2; PROPOSED[P113]"
+    },
+    {
+      "code": "PLG-6018",
+      "owner": "C",
+      "severity": "error",
+      "message": "egress allow entry \"{value}\" is an IP address",
+      "hint": "put IP addresses in allow_ip",
+      "source": "CHK-6018; AC-EGR-6; PROPOSED[P113]"
+    },
+    {
+      "code": "PLG-6019",
+      "owner": "C",
+      "severity": "error",
+      "message": "lease {lease} is shorter than 3 x heartbeat {heartbeat}",
+      "hint": "raise lease or lower heartbeat",
+      "source": "CHK-6019; RS-OPERATIONS-19; PROPOSED[P113]"
+    },
+    {
+      "code": "PLG-6020",
+      "owner": "C",
+      "severity": "error",
+      "message": "Blueprint \"{blueprint}\" uses cache \"{cache}\" but is not read-only",
+      "hint": "use a read-only fence and no write tool, or remove cache",
+      "source": "CHK-6020; AC-RCH-2; PROPOSED[P113]"
+    },
+    {
+      "code": "PLG-6021",
+      "owner": "C",
+      "severity": "warning",
+      "message": "extension \"{name}\" has no code_sha256; its code is not pinned",
+      "hint": "add code_sha256 with the hash of the extension directory (Annex C Section 8.3)",
+      "source": "CHK-6021; NFR-SEC-08; PROPOSED[P113]"
+    },
+    {
+      "code": "PLG-6022",
+      "owner": "C",
+      "severity": "error",
+      "message": "more than one {Operations|Watch} resource: {names}",
+      "hint": "keep one resource",
+      "source": "CHK-6022; RS-ENV-11; PROPOSED[P113]"
+    },
+    {
+      "code": "PLG-6023",
+      "owner": "C",
+      "severity": "error",
+      "message": "delegate \"{to}\" in Blueprint \"{blueprint}\" grants \"{tool}\", which \"{to}\" does not list",
+      "hint": "remove \"{tool}\" or add it to \"{to}\"",
+      "source": "CHK-6023; AC-DSP-1; PROPOSED[P113]"
+    },
+    {
+      "code": "PLG-6024",
+      "owner": "C",
+      "severity": "error",
+      "message": "Knowledge \"{name}\" needs an index adapter for mode {mode}",
+      "hint": "declare backends.index.extension or use mode keyword",
+      "source": "CHK-6024; AC-KIX-5; PROPOSED[P113]"
+    },
+    {
+      "code": "PLG-6025",
+      "owner": "C",
+      "severity": "error",
+      "message": "Shield \"{name}\" has a classifier but no classifier backend is declared",
+      "hint": "declare backends.classifier.extension or remove classifier",
+      "source": "CHK-6025; AC-ISH-3; PROPOSED[P113]"
+    },
+    {
+      "code": "PLG-6026",
+      "owner": "C",
+      "severity": "error",
+      "message": "A path in `fence.fs: paths` is outside the project root and outside the declared shared paths after normalization and resolution of symbolic links and junctions. A path that does not satisfy the `ProjectPath` type (absolute, drive letter, `..` segment) is reported first as PLG-3107 at the schema stage; PLG-6026 is reported for a valid `ProjectPath` that leaves the root after link resolution",
+      "hint": "Move the path below the project root or declare a shared path",
+      "source": "Annex A1; PROPOSED"
+    },
+    {
+      "code": "PLG-6027",
+      "owner": "C",
+      "severity": "error",
+      "message": "More than one Domain entry has `default: true`",
+      "hint": "Keep one default Domain",
+      "source": "Annex A1; PROPOSED"
+    },
+    {
+      "code": "PLG-6028",
+      "owner": "C",
+      "severity": "error",
+      "message": "A Blueprint without `delegate` lists a delegation tool in `tools`",
+      "hint": "Add `delegate` or remove the tool",
+      "source": "Annex A1; PROPOSED"
+    },
+    {
+      "code": "PLG-6029",
+      "owner": "C",
+      "severity": "warning",
+      "message": "The `window` of an alarm is shorter than the alarm evaluation cycle (60 s), so the alarm cannot fire twice per window",
+      "hint": "Lengthen the window",
+      "source": "Annex A3; PROPOSED"
+    },
+    {
+      "code": "PLG-6030",
+      "owner": "C",
+      "severity": "error",
+      "message": "A static section of the system prompt contains a volatile value (time, random, or per-session data), which breaks the shared byte prefix (DR-RCH-03)",
+      "hint": "Move the value to a per-session section",
+      "source": "Annex A2; ADR-086"
+    },
+    {
+      "code": "PLG-7001",
+      "owner": "C",
+      "severity": "error",
+      "message": "{component} requires {required} but host {host} can achieve {achievable}",
+      "hint": "lower the requirement, change host, or provide an isolated environment",
+      "source": "D11; PROPOSED code"
+    },
+    {
+      "code": "PLG-7002",
+      "owner": "C",
+      "severity": "error",
+      "message": "measured level {measured} of {component} is below the required {required}",
+      "hint": "run plugness doctor",
+      "source": "AC-EGR-3; PROPOSED code"
+    },
+    {
+      "code": "PLG-7003",
+      "owner": "C",
+      "severity": "warning",
+      "message": "declared level {declared} of {component} differs from the measured level {measured}",
+      "hint": null,
+      "source": "Baseline; PROPOSED code"
+    },
+    {
+      "code": "PLG-7004",
+      "owner": "C",
+      "severity": "warning",
+      "severities": [
+        "warning",
+        "error"
+      ],
+      "message": "host {host} version {version} is outside {range}",
+      "hint": "install a supported version",
+      "source": "Baseline; PROPOSED code"
+    },
+    {
+      "code": "PLG-7005",
+      "owner": "C",
+      "severity": "error",
+      "message": "no capability manifest for host \"{host}\"",
+      "hint": null,
+      "source": "PROPOSED"
+    },
+    {
+      "code": "PLG-7006",
+      "owner": "C",
+      "severity": "error",
+      "message": "hooks.timeout {value} is above the host hook timeout {limit}",
+      "hint": "lower hooks.timeout",
+      "source": "PROPOSED"
+    },
+    {
+      "code": "PLG-7007",
+      "owner": "C",
+      "severity": "error",
+      "message": "tool \"{tool}\" of Blueprint \"{blueprint}\" is not available in host \"{host}\"",
+      "hint": null,
+      "source": "AC-TPT-2; PROPOSED"
+    },
+    {
+      "code": "PLG-7008",
+      "owner": "C",
+      "severity": "info",
+      "message": "argument-level control of \"{tool}\" is not possible on Codex built-in tools; turn off the shell tool and provide the action as a Private Connector",
+      "hint": null,
+      "source": "AC-POL-6"
+    },
+    {
+      "code": "PLG-7009",
+      "owner": "C",
+      "severity": "warning",
+      "message": "instruction block uses {percent} % of the limit",
+      "hint": "shorten the instructions",
+      "source": "Baseline; PROPOSED"
+    },
+    {
+      "code": "PLG-7010",
+      "owner": "C",
+      "severity": "error",
+      "message": "control {component} has no mechanism that passes its probe on {host}",
+      "hint": "see plugness doctor",
+      "source": "B.4; PROPOSED"
+    },
+    {
+      "code": "PLG-7011",
+      "owner": "C",
+      "severity": "error",
+      "message": "A Class names a model or an effort level that the host manifest does not list (found at `plan`)",
+      "hint": "Use a model and effort of the manifest",
+      "source": "Annex A2; ADR-086"
+    },
+    {
+      "code": "PLG-7012",
+      "owner": "C",
+      "severity": "error",
+      "message": "A Blueprint has `knowledge` but no index exists; the session does not start (DR-KIX-01)",
+      "hint": "Run `plugness knowledge build`",
+      "source": "Annex A2; ADR-086"
+    },
+    {
+      "code": "PLG-8001",
+      "owner": "C",
+      "severity": "error",
+      "message": "value at {keyPath} cannot be canonicalized: {reason}",
+      "hint": null,
+      "source": "IR-24, IR-25; PROPOSED"
+    },
+    {
+      "code": "PLG-8002",
+      "owner": "C",
+      "severity": "error",
+      "message": "frontend output exceeds {limit} bytes",
+      "hint": null,
+      "source": "FR-FEP-07; PROPOSED"
+    },
+    {
+      "code": "PLG-8003",
+      "owner": "C",
+      "severity": "error",
+      "message": "cannot write snapshot file \"{path}\": {reason}",
+      "hint": "check disk space and permissions",
+      "source": "PROPOSED"
+    },
+    {
+      "code": "PLG-8004",
+      "owner": "C",
+      "severity": "error",
+      "message": "cannot write origin file \"{path}\": {reason}",
+      "hint": null,
+      "source": "PROPOSED"
+    },
+    {
+      "code": "PLG-8005",
+      "owner": "C",
+      "severity": "error",
+      "message": "cannot replace the active snapshot: {reason}",
+      "hint": null,
+      "source": "FR-IR-06; PROPOSED"
+    },
+    {
+      "code": "PLG-8101",
+      "owner": "C",
+      "severity": "error",
+      "message": "compile is not reproducible: snapshot ids {idA} and {idB} differ",
+      "hint": "fix the nondeterminism in the frontend",
+      "source": "FR-FEP-09"
+    },
+    {
+      "code": "PLG-8102",
+      "owner": "C",
+      "severity": "error",
+      "message": "frontend \"{name}\" hash {actual} differs from frontends.lock ({expected})",
+      "hint": "reinstall the frontend or update the lock after review",
+      "source": "FR-FEP-06; PROPOSED code"
+    },
+    {
+      "code": "PLG-8103",
+      "owner": "C",
+      "severity": "error",
+      "message": "frontend \"{name}\" speaks protocol {protocol} and IR {irRange}; the core needs {needed}",
+      "hint": null,
+      "source": "FR-FEP-02; PROPOSED code"
+    },
+    {
+      "code": "PLG-8104",
+      "owner": "C",
+      "severity": "error",
+      "message": "frontend \"{name}\" exceeded the time limit {limit}",
+      "hint": null,
+      "source": "FR-FEP-07; PROPOSED"
+    },
+    {
+      "code": "PLG-8201",
+      "owner": "C",
+      "severity": "error",
+      "message": "golden image {id} differs from the sources",
+      "hint": "run plugness freeze",
+      "source": "FR-GLD-04; PROPOSED code"
+    },
+    {
+      "code": "PLG-8202",
+      "owner": "C",
+      "severity": "error",
+      "message": "golden image {id} is incomplete: {missing}",
+      "hint": null,
+      "source": "FR-GLD-02; PROPOSED"
+    },
+    {
+      "code": "PLG-8301",
+      "owner": "C",
+      "severity": "error",
+      "message": "{none|several} frontends found an entry file: {names}",
+      "hint": "pass --frontend",
+      "source": "FR-FEP-04; PROPOSED code"
+    },
+    {
+      "code": "PLG-8302",
+      "owner": "C",
+      "severity": "error",
+      "message": "frontend \"{name}\" failed: {reason}",
+      "hint": null,
+      "source": "FR-FEP-12; PROPOSED code"
+    },
+    {
+      "code": "PLG-8401",
+      "owner": "C",
+      "severity": "error",
+      "message": "The Workcell cannot be set up: invalid path segment, unusable or too long root, unresolvable `base_commit`, worktree mode on a non-git path, copy error, or reuse mismatch",
+      "hint": "Fix the root, base commit, or mode",
+      "source": "Annex A1; PROPOSED"
+    },
+    {
+      "code": "PLG-8402",
+      "owner": "C",
+      "severity": "error",
+      "message": "The Workcell diff or artifact could not be saved; the Workcell is kept",
+      "hint": "Free disk space; the Workcell is kept until retention ends",
+      "source": "Annex A1; PROPOSED"
+    },
+    {
+      "code": "PLG-8403",
+      "owner": "C",
+      "severity": "error",
+      "message": "The tool list reported by the host differs from the Blueprint Tool Port (missing and extra names listed)",
+      "hint": "Fix the host options or the Blueprint tools",
+      "source": "Annex A1; PROPOSED"
+    },
+    {
+      "code": "PLG-8404",
+      "owner": "C",
+      "severity": "error",
+      "message": "The host could not be started or its options could not be applied (including a user-global file read)",
+      "hint": "See `plugness doctor`",
+      "source": "Annex A1; PROPOSED"
+    },
+    {
+      "code": "PLG-8405",
+      "owner": "C",
+      "severity": "error",
+      "message": "The Egress Proxy, connector gateway, or Credential Broker could not start (for example the port is taken)",
+      "hint": "Free the port or change the setting",
+      "source": "Annex A1; PROPOSED"
+    },
+    {
+      "code": "PLG-8406",
+      "owner": "C",
+      "severity": "error",
+      "message": "The hash of connector `{name}` differs from `packs.lock` or from its declared pin; the connector is not loaded",
+      "hint": "Review the change, then run `plugness pack lock`",
+      "source": "Annex A1; PROPOSED; ADR-040"
+    },
+    {
+      "code": "PLG-8407",
+      "owner": "C",
+      "severity": "error",
+      "message": "The Brief cannot be rendered or lacks a required field at session start step 7",
+      "hint": "Fix the Brief template or variables",
+      "source": "Annex E; PROPOSED"
+    },
+    {
+      "code": "PLG-8408",
+      "owner": "C",
+      "severity": "error",
+      "message": "The adapter of backend `{backend}` failed `plugness backend test` and is not loaded",
+      "hint": "Run `plugness backend test` and fix the adapter",
+      "source": "Annex A3; PROPOSED"
+    },
+    {
+      "code": "PLG-9001",
+      "owner": "C",
+      "severity": "error",
+      "message": "plugness hook unreachable; denied by fail-closed",
+      "hint": null,
+      "source": "FR-HST-06"
+    },
+    {
+      "code": "PLG-9002",
+      "owner": "C",
+      "severity": "error",
+      "message": "snapshot missing or invalid; all calls are denied",
+      "hint": null,
+      "source": "Baseline; PROPOSED code"
+    },
+    {
+      "code": "PLG-9003",
+      "owner": "C",
+      "severity": "error",
+      "message": "configuration changed since the snapshot; run plugness apply",
+      "hint": null,
+      "source": "FR-FEP-11; PROPOSED code"
+    },
+    {
+      "code": "PLG-9004",
+      "owner": "C",
+      "severity": "error",
+      "message": "live configuration is corrupt; all calls are denied",
+      "hint": null,
+      "source": "Baseline; PROPOSED code"
+    },
+    {
+      "code": "PLG-9005",
+      "owner": "C",
+      "severity": "error",
+      "message": "decision record could not be written; denied",
+      "hint": null,
+      "source": "AC-TRL-7; PROPOSED code"
+    },
+    {
+      "code": "PLG-9006",
+      "owner": "C",
+      "severity": "error",
+      "message": "extension \"{name}\" {timed out|failed|answered deny}",
+      "hint": null,
+      "source": "AC-POL-5; PROPOSED code"
+    },
+    {
+      "code": "PLG-9007",
+      "owner": "C",
+      "severity": "error",
+      "message": "no policy rule matches tool \"{tool}\"",
+      "hint": null,
+      "source": "AC-POL-2; PROPOSED code"
+    },
+    {
+      "code": "PLG-9008",
+      "owner": "C",
+      "severity": "error",
+      "message": "measured level {measured} is below the required {required}; all calls are denied",
+      "hint": null,
+      "source": "X-04; PROPOSED code"
+    },
+    {
+      "code": "PLG-9009",
+      "owner": "C",
+      "severity": "error",
+      "message": "request domain \"{request}\" differs from target domain \"{target}\"",
+      "hint": null,
+      "source": "AC-DOM-3; PROPOSED code"
+    },
+    {
+      "code": "PLG-9010",
+      "owner": "C",
+      "severity": "error",
+      "message": "session is not attached to a Plugness session",
+      "hint": null,
+      "source": "FR-HST-12; PROPOSED code"
+    },
+    {
+      "code": "PLG-9011",
+      "owner": "C",
+      "severity": "error",
+      "message": "plugness internal error; denied",
+      "hint": null,
+      "source": "D2; PROPOSED code"
+    },
+    {
+      "code": "PLG-9012",
+      "owner": "C",
+      "severity": "error",
+      "message": "session was stopped",
+      "hint": null,
+      "source": "AC-CTL-3; PROPOSED code"
+    },
+    {
+      "code": "PLG-9013",
+      "owner": "C",
+      "severity": "error",
+      "message": "schema of tool \"{tool}\" differs from the pinned schema",
+      "hint": null,
+      "source": "RS-CONNECTOR-50; PROPOSED code"
+    },
+    {
+      "code": "PLG-9014",
+      "owner": "C",
+      "severity": "error",
+      "message": "approval request {id} timed out; denied",
+      "hint": null,
+      "source": "AC-ATT-2; PROPOSED code"
+    },
+    {
+      "code": "PLG-9015",
+      "owner": "C",
+      "severity": "error",
+      "message": "denied by rule {policy}/{rule}",
+      "hint": null,
+      "source": "AC-POL-9; PROPOSED code"
+    },
+    {
+      "code": "PLG-9016",
+      "owner": "C",
+      "severity": "error",
+      "message": "tool \"{tool}\" is not in the Tool Port",
+      "hint": null,
+      "source": "AC-TPT-5; PROPOSED code"
+    },
+    {
+      "code": "PLG-9017",
+      "owner": "C",
+      "severity": "error",
+      "message": "tool call is outside the fence: {detail}",
+      "hint": null,
+      "source": "AC-FNC-4; PROPOSED code"
+    },
+    {
+      "code": "PLG-9018",
+      "owner": "C",
+      "severity": "error",
+      "message": "web access is off",
+      "hint": null,
+      "source": "AC-WEB-1; PROPOSED code"
+    },
+    {
+      "code": "PLG-9019",
+      "owner": "C",
+      "severity": "error",
+      "message": "delegation to \"{to}\" is not allowed",
+      "hint": null,
+      "source": "AC-DSP-2; PROPOSED code"
+    },
+    {
+      "code": "PLG-9020",
+      "owner": "C",
+      "severity": "error",
+      "message": "input was flagged by the Input Shield; the decision is raised",
+      "hint": null,
+      "source": "FR-DEC-04; PROPOSED code"
+    },
+    {
+      "code": "PLG-9021",
+      "owner": "C",
+      "severity": "error",
+      "message": "domain could not be determined and no default domain exists",
+      "hint": null,
+      "source": "AC-DOM-6; PROPOSED code"
+    },
+    {
+      "code": "PLG-9022",
+      "owner": "C",
+      "severity": "error",
+      "message": "A resource write without a Domain ID was rejected by the storage layer",
+      "hint": "Report this as a defect of the caller",
+      "source": "Annex A1; PROPOSED"
+    },
+    {
+      "code": "PLG-9023",
+      "owner": "C",
+      "severity": "error",
+      "message": "A start value (Domain, Blueprint, Brief, Workcell path, base commit, index version, snapshot ID) was changed in a running session (`immutable_start_value`)",
+      "hint": "Start a new session",
+      "source": "Annex A1; Annex E; PROPOSED"
+    },
+    {
+      "code": "PLG-9024",
+      "owner": "C",
+      "severity": "error",
+      "message": "Update of the Handle mapping conflicted after the retry limit",
+      "hint": "Retry the call",
+      "source": "Annex A1; PROPOSED"
+    },
+    {
+      "code": "PLG-9025",
+      "owner": "C",
+      "severity": "error",
+      "message": "Handle `{handle}` is already attached to an active session (`handle_in_use`)",
+      "hint": "End the active session first",
+      "source": "Annex A1; PROPOSED"
+    },
+    {
+      "code": "PLG-9026",
+      "owner": "C",
+      "severity": "error",
+      "message": "Handle `{handle}` is unknown or inactive (`unknown_handle`)",
+      "hint": "Start the target session",
+      "source": "Annex A1; PROPOSED"
+    },
+    {
+      "code": "PLG-9027",
+      "owner": "C",
+      "severity": "error",
+      "message": "A delegation requests more than the delegator may give (`delegation_exceeds_authority`)",
+      "hint": "Lower the requested values",
+      "source": "Annex A1; PROPOSED"
+    },
+    {
+      "code": "PLG-9028",
+      "owner": "C",
+      "severity": "error",
+      "message": "The input of a connector tool violates its schema (`schema_violation`); the call is not executed",
+      "hint": "Fix the arguments",
+      "source": "Annex A1; PROPOSED"
+    },
+    {
+      "code": "PLG-9029",
+      "owner": "C",
+      "severity": "error",
+      "message": "A connector call exceeded `Connector.spec.timeout` (`connector_timeout`)",
+      "hint": "Retry, or raise the timeout within the limit",
+      "source": "Annex A1; PROPOSED"
+    },
+    {
+      "code": "PLG-9030",
+      "owner": "C",
+      "severity": "error",
+      "message": "A secret needed by a connector call is not available (`secret_unavailable`); fail closed",
+      "hint": "Provide the secret in the backend",
+      "source": "Annex A1; PROPOSED"
+    },
+    {
+      "code": "PLG-9031",
+      "owner": "C",
+      "severity": "error",
+      "message": "The Hub queue limit is reached; the message is not stored (`backpressure`)",
+      "hint": "Retry later",
+      "source": "Annex A1; PROPOSED"
+    },
+    {
+      "code": "PLG-9032",
+      "owner": "C",
+      "severity": "error",
+      "message": "The Input Shield classifier failed, timed out, or returned an invalid score; the input is blocked (`classifier_error`)",
+      "hint": "Check the classifier backend",
+      "source": "Annex A1; PROPOSED"
+    },
+    {
+      "code": "PLG-9033",
+      "owner": "C",
+      "severity": "error",
+      "message": "The Input Shield blocked the user input; the turn is not started",
+      "hint": "Change the input",
+      "source": "Annex A1; PROPOSED"
+    },
+    {
+      "code": "PLG-9034",
+      "owner": "C",
+      "severity": "error",
+      "message": "The external scanner of the Output Shield failed, timed out, or answered in a wrong form; the result is a violation",
+      "hint": "Run `plugness backend test scanner`",
+      "source": "Annex A1; PROPOSED"
+    },
+    {
+      "code": "PLG-9035",
+      "owner": "C",
+      "severity": "error",
+      "message": "Output Shield violations remain at the retry limit (`output_shield_block`)",
+      "hint": "Remove the flagged content",
+      "source": "Annex A1; PROPOSED"
+    },
+    {
+      "code": "PLG-9036",
+      "owner": "C",
+      "severity": "error",
+      "message": "The delivery content changed after the check more often than the re-check limit (`unstable_content`)",
+      "hint": "Stop editing during delivery",
+      "source": "Annex A1; PROPOSED"
+    },
+    {
+      "code": "PLG-9037",
+      "owner": "C",
+      "severity": "error",
+      "message": "`trail verify` found a hash, `prev_hash`, or sequence mismatch (`TRAIL_CHAIN_BROKEN`)",
+      "hint": "See the reported Domain and seq",
+      "source": "Annex A3; PROPOSED"
+    },
+    {
+      "code": "PLG-9038",
+      "owner": "C",
+      "severity": "error",
+      "message": "The control command is not one of the five names (`CONTROL_UNKNOWN_COMMAND`)",
+      "hint": "Use one of the five commands",
+      "source": "Annex A3; PROPOSED"
+    },
+    {
+      "code": "PLG-9039",
+      "owner": "C",
+      "severity": "error",
+      "message": "The issuer is not allowed to give this control command (`CONTROL_ISSUER_DENIED`)",
+      "hint": "Use an issuer listed in `Project.control.issuers` (ADR-019)",
+      "source": "Annex A3; PROPOSED"
+    },
+    {
+      "code": "PLG-9040",
+      "owner": "C",
+      "severity": "error",
+      "message": "The control command is not valid in the current session state (`CONTROL_BAD_STATE`); when the stop flag is set the reason is `already_stopping` or `already_stopped`",
+      "hint": "Check the session state",
+      "source": "Annex A3; PROPOSED"
+    },
+    {
+      "code": "PLG-9041",
+      "owner": "C",
+      "severity": "error",
+      "message": "Approval request `{id}` does not exist (`APPROVAL_NOT_FOUND`)",
+      "hint": "Check the request ID",
+      "source": "Annex A3; PROPOSED"
+    },
+    {
+      "code": "PLG-9042",
+      "owner": "C",
+      "severity": "error",
+      "message": "Approval request `{id}` is already decided (`APPROVAL_ALREADY_DECIDED`)",
+      "hint": null,
+      "source": "Annex A3; PROPOSED"
+    },
+    {
+      "code": "PLG-9043",
+      "owner": "C",
+      "severity": "error",
+      "message": "The caller is not an operator and may not decide approval request `{id}` (`APPROVAL_NOT_AUTHORIZED`)",
+      "hint": "Use the operator token",
+      "source": "Annex A3; PROPOSED"
+    },
+    {
+      "code": "PLG-9044",
+      "owner": "C",
+      "severity": "error",
+      "message": "A Live Config change targets an immutable or unannotated field (`LIVE_IMMUTABLE_FIELD`)",
+      "hint": "Change the source and run `plugness apply`",
+      "source": "Annex A3; PROPOSED"
+    },
+    {
+      "code": "PLG-9045",
+      "owner": "C",
+      "severity": "error",
+      "message": "A Live Config change would relax a value beyond the start value (`LIVE_RELAXATION_REJECTED`)",
+      "hint": "Tighten the value instead",
+      "source": "Annex A3; PROPOSED"
+    },
+    {
+      "code": "PLG-9046",
+      "owner": "C",
+      "severity": "error",
+      "message": "A Live Config change of grade `approval` has no valid approval ID (`LIVE_APPROVAL_REQUIRED`)",
+      "hint": "Request approval first",
+      "source": "Annex A3; PROPOSED"
+    },
+    {
+      "code": "PLG-9047",
+      "owner": "C",
+      "severity": "error",
+      "message": "The Live Config lock was not acquired in time (`LIVE_LOCK_TIMEOUT`)",
+      "hint": "Retry",
+      "source": "Annex A3; PROPOSED"
+    },
+    {
+      "code": "PLG-9048",
+      "owner": "C",
+      "severity": "error",
+      "message": "The Live Config file could not be replaced after bounded retry (`LIVE_WRITE_FAILED`)",
+      "hint": "Check file permissions",
+      "source": "Annex A3; PROPOSED"
+    },
+    {
+      "code": "PLG-9049",
+      "owner": "C",
+      "severity": "error",
+      "message": "An operator operation was called without the operator token (`OPERATOR_TOKEN_REQUIRED`)",
+      "hint": "Provide the operator token",
+      "source": "Annex A3; PROPOSED"
+    },
+    {
+      "code": "PLG-9050",
+      "owner": "C",
+      "severity": "error",
+      "message": "A change targets a session that has ended (`SESSION_ENDED`)",
+      "hint": null,
+      "source": "Annex A3; PROPOSED"
+    },
+    {
+      "code": "PLG-9051",
+      "owner": "C",
+      "severity": "error",
+      "message": "The usage row of a turn could not be written (`USAGE_WRITE_FAILED`)",
+      "hint": "Check the database",
+      "source": "Annex A3; PROPOSED"
+    },
+    {
+      "code": "PLG-9052",
+      "owner": "C",
+      "severity": "error",
+      "message": "A delegation budget is larger than the headroom of the delegating agent (`BUDGET_EXCEEDS_PARENT`)",
+      "hint": "Lower the delegated budget",
+      "source": "Annex A3; PROPOSED"
+    },
+    {
+      "code": "PLG-9053",
+      "owner": "C",
+      "severity": "error",
+      "message": "Reader cause `absent`: the requested item is not present (`READER_ABSENT`)",
+      "hint": null,
+      "source": "Annex A3; PROPOSED"
+    },
+    {
+      "code": "PLG-9054",
+      "owner": "C",
+      "severity": "error",
+      "message": "Reader cause `config_error`: the configuration cannot be read (`READER_CONFIG_ERROR`)",
+      "hint": null,
+      "source": "Annex A3; PROPOSED"
+    },
+    {
+      "code": "PLG-9055",
+      "owner": "C",
+      "severity": "error",
+      "message": "Reader cause `access_denied`: the caller may not read the item (`READER_ACCESS_DENIED`)",
+      "hint": null,
+      "source": "Annex A3; PROPOSED"
+    },
+    {
+      "code": "PLG-9056",
+      "owner": "C",
+      "severity": "error",
+      "message": "Reader cause `reader_failure`: internal failure of the Reader (`READER_FAILURE`)",
+      "hint": null,
+      "source": "Annex A3; PROPOSED"
+    },
+    {
+      "code": "PLG-9057",
+      "owner": "C",
+      "severity": "error",
+      "message": "The Live Config read failed after the allowed retries or passes (`live_read_failed`)",
+      "hint": "Check the Live Config file",
+      "source": "Annex E; PROPOSED"
+    },
+    {
+      "code": "PLG-9058",
+      "owner": "C",
+      "severity": "error",
+      "message": "A Ledger transition was rejected (`transition_rejected`, with a `cause`)",
+      "hint": "See the `cause`",
+      "source": "Annex E; PROPOSED"
+    },
+    {
+      "code": "PLG-9059",
+      "owner": "C",
+      "severity": "error",
+      "message": "A coordinator request carries an epoch that differs from the root task epoch (`stale_coordinator`)",
+      "hint": "Re-read the task epoch",
+      "source": "Annex E; PROPOSED"
+    },
+    {
+      "code": "PLG-9060",
+      "owner": "C",
+      "severity": "error",
+      "message": "The Run Fingerprint cannot be computed at session start step 4 (`fingerprint_failed`); the task stays `queued`",
+      "hint": "Check the host binary",
+      "source": "Annex E; PROPOSED"
+    },
+    {
+      "code": "PLG-9061",
+      "owner": "C",
+      "severity": "error",
+      "message": "The task could not be claimed at step 5: no row changed, or the concurrency or budget gate is closed",
+      "hint": "Retry later",
+      "source": "Annex E; PROPOSED"
+    },
+    {
+      "code": "PLG-9062",
+      "owner": "C",
+      "severity": "error",
+      "message": "The lease was lost or expired at the move to `running`",
+      "hint": null,
+      "source": "Annex E; PROPOSED"
+    },
+    {
+      "code": "PLG-9063",
+      "owner": "C",
+      "severity": "error",
+      "message": "Artifacts or the Workcell diff could not be stored at the end of a session (`cleanup_failed`)",
+      "hint": "Free disk space",
+      "source": "Annex E; PROPOSED"
+    },
+    {
+      "code": "PLG-9064",
+      "owner": "C",
+      "severity": "error",
+      "message": "The task row could not be inserted at the end of step 3",
+      "hint": "Check the database",
+      "source": "Annex E; PROPOSED"
+    },
+    {
+      "code": "PLG-9065",
+      "owner": "C",
+      "severity": "error",
+      "message": "Recovery routine R0 failed at daemon start; the daemon does not start",
+      "hint": "See the daemon log",
+      "source": "Annex E; PROPOSED"
+    },
+    {
+      "code": "PLG-9066",
+      "owner": "C",
+      "severity": "error",
+      "message": "Resume refused: the task is `queued` and has no stored session ID (`resume_no_session_id`); exit 3, the task is unchanged (DR-SVL-01)",
+      "hint": "Start a new attempt",
+      "source": "Annex A2; ADR-086"
+    },
+    {
+      "code": "PLG-9067",
+      "owner": "C",
+      "severity": "error",
+      "message": "Resume refused: the recomputed Blueprint hash differs from the stored hash (`blueprint_hash_mismatch`); the host is not started (DR-BPT-02)",
+      "hint": "Start a new session",
+      "source": "Annex A2; ADR-086"
+    },
+    {
+      "code": "PLG-9068",
+      "owner": "C",
+      "severity": "error",
+      "message": "A `steer` would make the active Steering exceed its limit (`steer_limit`); no Live Config change (DR-WKC-05)",
+      "hint": "Clear a Steering directive first",
+      "source": "Annex A2; ADR-086"
+    },
+    {
+      "code": "PLG-9069",
+      "owner": "C",
+      "severity": "error",
+      "message": "An artifact key breaks the key rules (`invalid_artifact_key`); nothing is written (DR-ART-01, DR-ART-06)",
+      "hint": "Fix the key",
+      "source": "Annex A2; ADR-086"
+    },
+    {
+      "code": "PLG-9070",
+      "owner": "C",
+      "severity": "error",
+      "message": "The checksum of an artifact read differs from the stored checksum (`checksum_mismatch`); no content is returned (DR-ART-03)",
+      "hint": "Restore the artifact or write a new version",
+      "source": "Annex A2; ADR-086"
+    },
+    {
+      "code": "PLG-9071",
+      "owner": "C",
+      "severity": "error",
+      "message": "A write to an existing artifact key was rejected (`already_exists`) (DR-ART-05)",
+      "hint": "Write a new version (`@v2`)",
+      "source": "Annex A2; ADR-086"
+    },
+    {
+      "code": "PLG-9072",
+      "owner": "C",
+      "severity": "error",
+      "message": "Removal of a Knowledge index version that a session has pinned was refused (`index_version_pinned`) (DR-KIX-04)",
+      "hint": "Remove it after the sessions end",
+      "source": "Annex A2; ADR-086"
+    },
+    {
+      "code": "PLG-9073",
+      "owner": "C",
+      "severity": "error",
+      "message": "A hash chain break was found in a shared notes file; later calls of the Agent are denied (`notes_chain_broken`) (DR-SWS-02)",
+      "hint": "Run `plugness trail verify` and review the notes",
+      "source": "Annex A2; ADR-086"
+    },
+    {
+      "code": "PLG-9074",
+      "owner": "C",
+      "severity": "error",
+      "message": "A hook call carried input that is not valid JSON, lacks a required field, or is larger than `hook.max_input` (`invalid_hook_input`); the call is denied (IF-HOST-03)",
+      "hint": "Check the host hook configuration",
+      "source": "Annex C; ADR-087"
+    },
+    {
+      "code": "PLG-9075",
+      "owner": "C",
+      "severity": "error",
+      "message": "A hook call named an event that Plugness does not know (`unknown_event`); the call is denied (IF-HOST-03)",
+      "hint": "Check the host version and the generated hook entries",
+      "source": "Annex C; ADR-087"
+    }
+  ]
+}

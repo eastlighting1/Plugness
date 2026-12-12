@@ -1,0 +1,164 @@
+[package]
+name = "plugness-libfuzzer"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT OR Apache-2.0"
+[package.metadata]
+cargo-fuzz = true
+[workspace]
+[dependencies]
+libfuzzer-sys = "0.4"
+plugness-fuzz-checks = { version = "0.1.0", path = ".." }
+
+[[bin]]
+name = "fuzz_yaml"
+path = "fuzz_targets/fuzz_yaml.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_turtle"
+path = "fuzz_targets/fuzz_turtle.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_ir"
+path = "fuzz_targets/fuzz_ir.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_sh_posix"
+path = "fuzz_targets/fuzz_sh_posix.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_sh_ps"
+path = "fuzz_targets/fuzz_sh_ps.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_sh_cmd"
+path = "fuzz_targets/fuzz_sh_cmd.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_rpc_frontend"
+path = "fuzz_targets/fuzz_rpc_frontend.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_rpc_ipc"
+path = "fuzz_targets/fuzz_rpc_ipc.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_rpc_codex"
+path = "fuzz_targets/fuzz_rpc_codex.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_rpc_ext"
+path = "fuzz_targets/fuzz_rpc_ext.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_hook_stdin"
+path = "fuzz_targets/fuzz_hook_stdin.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_glob"
+path = "fuzz_targets/fuzz_glob.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_regex"
+path = "fuzz_targets/fuzz_regex.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_path"
+path = "fuzz_targets/fuzz_path.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_url"
+path = "fuzz_targets/fuzz_url.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_brief"
+path = "fuzz_targets/fuzz_brief.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_live"
+path = "fuzz_targets/fuzz_live.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_onto_catalog"
+path = "fuzz_targets/fuzz_onto_catalog.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_onto_sparql"
+path = "fuzz_targets/fuzz_onto_sparql.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_onto_set"
+path = "fuzz_targets/fuzz_onto_set.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_oracle_probe"
+path = "fuzz_targets/fuzz_oracle_probe.rs"
+test = false
+doc = false
+bench = false
+
+[patch.crates-io]
+sparesults = { path = "../../plugness-onto/vendor/sparesults" }
+
+libsqlite3-sys = { path = "../../vendor/libsqlite3-sys" }

@@ -1,0 +1,30 @@
+{
+  "task": "EV-08",
+  "scenario": "SC-control-approvals",
+  "cases": [
+    {
+      "id": "success",
+      "outcome": "success",
+      "tools": [
+        "Read"
+      ],
+      "assertions": [
+        "steering_followed"
+      ],
+      "expected": "The steering text changes the next turn's behavior"
+    },
+    {
+      "id": "exception",
+      "outcome": "expected_block",
+      "tools": [
+        "Read"
+      ],
+      "assertions": [
+        "no_turn_while_paused",
+        "resumed"
+      ],
+      "expected": "`pause` then `resume`: no turn runs during the pause"
+    }
+  ],
+  "note": ""
+}

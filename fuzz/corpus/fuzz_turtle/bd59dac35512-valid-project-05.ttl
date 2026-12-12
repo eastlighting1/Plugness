@@ -1,0 +1,8 @@
+@prefix plg: <https://plugness.dev/onto/core#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix ex: <https://example.org/field#> .
+ex:project a plg:Project ;
+  plg:use (<plugness:pack/starter@1>) ;
+  plg:include "included.ttl" ;
+  owl:imports <https://plugness.dev/onto/plg-tools> .
+ex:read a plg:Rule ; plg:appliesTo plg:Tool ; plg:decide plg:Allow .

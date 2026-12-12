@@ -1,0 +1,48 @@
+{
+  "id": "SC-roundtrip-yaml-to-onto",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Brief",
+    "Budget",
+    "Cache",
+    "Check",
+    "Connector",
+    "Egress",
+    "Extension",
+    "Knowledge",
+    "Operations",
+    "Policy",
+    "Project",
+    "Routes",
+    "Shield",
+    "Watch"
+  ],
+  "components": [
+    "CNV",
+    "ONT",
+    "RBL",
+    "SCN"
+  ],
+  "verifies": [
+    "FR-CNV-03"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": [
+    "SC-roundtrip-yaml-to-onto--code-worker-basic",
+    "SC-roundtrip-yaml-to-onto--rules-shorthand",
+    "SC-roundtrip-yaml-to-onto--pack-use-and-lock",
+    "SC-roundtrip-yaml-to-onto--pack-use-and-lock--code-worker",
+    "SC-roundtrip-yaml-to-onto--pack-use-and-lock--net-closed",
+    "SC-roundtrip-yaml-to-onto--pack-use-and-lock--readonly",
+    "SC-roundtrip-yaml-to-onto--pack-use-and-lock--reviewer",
+    "SC-roundtrip-yaml-to-onto--pack-use-and-lock--shield-basic"
+  ],
+  "sourceScenario": "SC-all-kinds",
+  "conversionFrom": "yaml"
+}

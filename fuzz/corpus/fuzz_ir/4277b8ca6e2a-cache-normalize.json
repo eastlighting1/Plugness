@@ -1,0 +1,1 @@
+{"schema":1,"id":"m0-cache-duration-defaults","operation":"normalize_spec","requirements":["RS-CACHE-01","RS-CACHE-02","RS-CACHE-03","RS-CACHE-04","IR-27","IR-28"],"kind":"Cache","name":"cache","project":{},"spec":{"task_types":["review","build"],"ttl":"120s"},"expected":{"value":{"task_types":["build","review"],"ttl":"2m","data_version":"","max_entries":10000}}}

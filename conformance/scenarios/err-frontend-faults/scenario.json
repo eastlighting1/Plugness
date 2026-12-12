@@ -1,0 +1,22 @@
+{
+  "id": "SC-err-frontend-faults",
+  "expect": "workflow",
+  "workflow": "frontend-faults",
+  "frontends": [
+    "fake"
+  ],
+  "reason": "Protocol adversary subprocesses exercise core supervision rather than either authoring language.",
+  "verifies": [
+    "VT-ENV-19",
+    "FR-FEP-02",
+    "FR-FEP-04",
+    "FR-FEP-06",
+    "FR-FEP-07",
+    "FR-FEP-08",
+    "FR-FEP-09",
+    "FR-FEP-12"
+  ],
+  "deferredVerification": [
+    "local Docker bridge positive controls and --network none via ci/run-parity-network-linux.ps1"
+  ]
+}

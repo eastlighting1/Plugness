@@ -1,0 +1,456 @@
+{
+  "$id": "https://plugness.dev/schema/ir/v1alpha1/Blueprint.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "budget": {
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+      "type": "string",
+      "x-plugness-apply": "P4",
+      "x-plugness-mutability": "immutable",
+      "x-plugness-type": "Name"
+    },
+    "cache": {
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+      "type": "string",
+      "x-plugness-apply": "P4",
+      "x-plugness-mutability": "immutable",
+      "x-plugness-type": "Name"
+    },
+    "check": {
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+      "type": "string",
+      "x-plugness-apply": "P4",
+      "x-plugness-mutability": "immutable",
+      "x-plugness-type": "Name"
+    },
+    "class": {
+      "default": "standard",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+      "type": "string",
+      "x-plugness-apply": "P2",
+      "x-plugness-mutability": "approval",
+      "x-plugness-type": "Name"
+    },
+    "delegate": {
+      "default": [],
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "task_types": {
+            "default": [],
+            "items": {
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+              "type": "string",
+              "x-plugness-apply": "P4",
+              "x-plugness-mutability": "immutable",
+              "x-plugness-type": "TaskType"
+            },
+            "minItems": 0,
+            "type": "array",
+            "uniqueItems": true,
+            "x-plugness-apply": "P4",
+            "x-plugness-collection": "set",
+            "x-plugness-mutability": "immutable"
+          },
+          "to": {
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+            "type": "string",
+            "x-plugness-apply": "P4",
+            "x-plugness-mutability": "immutable",
+            "x-plugness-type": "Name"
+          },
+          "tools": {
+            "items": {
+              "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f]{1,128}$",
+              "type": "string",
+              "x-plugness-apply": "P4",
+              "x-plugness-mutability": "immutable",
+              "x-plugness-type": "ToolName"
+            },
+            "minItems": 0,
+            "type": "array",
+            "uniqueItems": true,
+            "x-plugness-apply": "P1",
+            "x-plugness-collection": "set",
+            "x-plugness-merge": "intersect",
+            "x-plugness-mutability": "tighten"
+          }
+        },
+        "required": [
+          "to",
+          "tools"
+        ],
+        "type": "object",
+        "x-plugness-apply": "P4",
+        "x-plugness-mutability": "immutable"
+      },
+      "minItems": 0,
+      "type": "array",
+      "uniqueItems": true,
+      "x-plugness-apply": "P1",
+      "x-plugness-collection": "set",
+      "x-plugness-merge": "intersect",
+      "x-plugness-mutability": "tighten",
+      "x-plugness-unique-key": "to"
+    },
+    "domains": {
+      "items": {
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+        "type": "string",
+        "x-plugness-apply": "P4",
+        "x-plugness-mutability": "immutable",
+        "x-plugness-type": "DomainId"
+      },
+      "minItems": 0,
+      "type": "array",
+      "uniqueItems": true,
+      "x-plugness-apply": "P4",
+      "x-plugness-collection": "set",
+      "x-plugness-mutability": "immutable"
+    },
+    "egress": {
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+      "type": "string",
+      "x-plugness-apply": "P4",
+      "x-plugness-mutability": "immutable",
+      "x-plugness-type": "Name"
+    },
+    "fence": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "else": {
+            "not": {
+              "required": [
+                "paths"
+              ]
+            }
+          },
+          "if": {
+            "properties": {
+              "fs": {
+                "const": "paths",
+                "x-plugness-apply": "P4",
+                "x-plugness-mutability": "immutable"
+              }
+            },
+            "required": [
+              "fs"
+            ]
+          },
+          "then": {
+            "required": [
+              "paths"
+            ]
+          }
+        }
+      ],
+      "default": {},
+      "properties": {
+        "fs": {
+          "default": "workcell",
+          "enum": [
+            "read_only",
+            "workcell",
+            "paths"
+          ],
+          "type": "string",
+          "x-plugness-apply": "P4",
+          "x-plugness-mutability": "immutable"
+        },
+        "net": {
+          "default": "off",
+          "enum": [
+            "off",
+            "egress"
+          ],
+          "type": "string",
+          "x-plugness-apply": "P4",
+          "x-plugness-mutability": "immutable"
+        },
+        "paths": {
+          "items": {
+            "maxLength": 240,
+            "minLength": 1,
+            "pattern": "^[^\\\\\\u0000-\\u001f\\u007f-\\u009f]+$",
+            "type": "string",
+            "x-plugness-apply": "P4",
+            "x-plugness-mutability": "immutable",
+            "x-plugness-type": "ProjectPath"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true,
+          "x-plugness-apply": "P4",
+          "x-plugness-collection": "set",
+          "x-plugness-mutability": "immutable"
+        },
+        "shell": {
+          "default": "off",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "type": "string",
+          "x-plugness-apply": "P4",
+          "x-plugness-mutability": "immutable"
+        }
+      },
+      "type": "object",
+      "x-plugness-apply": "P4",
+      "x-plugness-mutability": "immutable"
+    },
+    "handle": {
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}@[a-z0-9][a-z0-9-]{0,63}$",
+      "type": "string",
+      "x-plugness-apply": "P4",
+      "x-plugness-mutability": "immutable",
+      "x-plugness-type": "Handle"
+    },
+    "instructions": {
+      "maxLength": 65536,
+      "minLength": 1,
+      "type": "string",
+      "x-plugness-apply": "P4",
+      "x-plugness-max-utf8-bytes": 65536,
+      "x-plugness-mutability": "immutable"
+    },
+    "knowledge": {
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+      "type": "string",
+      "x-plugness-apply": "P4",
+      "x-plugness-mutability": "immutable",
+      "x-plugness-type": "Name"
+    },
+    "links": {
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "allow": {
+          "default": [],
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "to": {
+                "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+                "type": "string",
+                "x-plugness-apply": "P4",
+                "x-plugness-mutability": "immutable",
+                "x-plugness-type": "Name"
+              }
+            },
+            "required": [
+              "to"
+            ],
+            "type": "object",
+            "x-plugness-apply": "P4",
+            "x-plugness-mutability": "immutable"
+          },
+          "minItems": 0,
+          "type": "array",
+          "uniqueItems": true,
+          "x-plugness-apply": "P1",
+          "x-plugness-collection": "set",
+          "x-plugness-merge": "intersect",
+          "x-plugness-mutability": "tighten",
+          "x-plugness-unique-key": "to"
+        },
+        "max_depth": {
+          "default": 2,
+          "maximum": 16,
+          "minimum": 1,
+          "type": "integer",
+          "x-plugness-apply": "P1",
+          "x-plugness-merge": "min",
+          "x-plugness-mutability": "tighten"
+        }
+      },
+      "type": "object",
+      "x-plugness-apply": "P4",
+      "x-plugness-mutability": "immutable"
+    },
+    "on_unavailable": {
+      "default": "reject_assignment",
+      "enum": [
+        "reject_assignment",
+        "warn"
+      ],
+      "type": "string",
+      "x-plugness-apply": "P4",
+      "x-plugness-mutability": "immutable"
+    },
+    "policy": {
+      "items": {
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+        "type": "string",
+        "x-plugness-apply": "P4",
+        "x-plugness-mutability": "immutable",
+        "x-plugness-type": "Name"
+      },
+      "minItems": 0,
+      "type": "array",
+      "uniqueItems": true,
+      "x-plugness-apply": "P4",
+      "x-plugness-mutability": "immutable"
+    },
+    "purpose": {
+      "maxLength": 512,
+      "minLength": 1,
+      "type": "string",
+      "x-plugness-apply": "P4",
+      "x-plugness-mutability": "immutable"
+    },
+    "requires": {
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "egress": {
+          "pattern": "^L[0-3]$",
+          "type": "string",
+          "x-plugness-apply": "P4",
+          "x-plugness-mutability": "immutable",
+          "x-plugness-type": "Level"
+        },
+        "fence": {
+          "pattern": "^L[0-3]$",
+          "type": "string",
+          "x-plugness-apply": "P4",
+          "x-plugness-mutability": "immutable",
+          "x-plugness-type": "Level"
+        },
+        "policy": {
+          "pattern": "^L[0-3]$",
+          "type": "string",
+          "x-plugness-apply": "P4",
+          "x-plugness-mutability": "immutable",
+          "x-plugness-type": "Level"
+        }
+      },
+      "type": "object",
+      "x-plugness-apply": "P4",
+      "x-plugness-mutability": "immutable"
+    },
+    "secrets": {
+      "additionalProperties": false,
+      "default": {},
+      "minProperties": 0,
+      "patternProperties": {
+        "^[\\s\\S]*$": {
+          "items": {
+            "pattern": "^secret://[a-z0-9][a-z0-9_-]{0,63}$",
+            "type": "string",
+            "x-plugness-apply": "P4",
+            "x-plugness-mutability": "immutable",
+            "x-plugness-type": "SecretRef"
+          },
+          "minItems": 0,
+          "type": "array",
+          "uniqueItems": true,
+          "x-plugness-apply": "P4",
+          "x-plugness-collection": "set",
+          "x-plugness-mutability": "immutable"
+        }
+      },
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+        "type": "string",
+        "x-plugness-type": "Name"
+      },
+      "type": "object",
+      "x-plugness-apply": "P4",
+      "x-plugness-mutability": "immutable"
+    },
+    "shared": {
+      "additionalProperties": false,
+      "properties": {
+        "notes": {
+          "maxLength": 240,
+          "minLength": 1,
+          "pattern": "^[^\\\\\\u0000-\\u001f\\u007f-\\u009f]+$",
+          "type": "string",
+          "x-plugness-apply": "P4",
+          "x-plugness-mutability": "immutable",
+          "x-plugness-type": "PathSegment"
+        },
+        "path": {
+          "maxLength": 240,
+          "minLength": 1,
+          "pattern": "^[^\\\\\\u0000-\\u001f\\u007f-\\u009f]+$",
+          "type": "string",
+          "x-plugness-apply": "P4",
+          "x-plugness-mutability": "immutable",
+          "x-plugness-type": "ProjectPath"
+        },
+        "write_subdir": {
+          "maxLength": 240,
+          "minLength": 1,
+          "pattern": "^[^\\\\\\u0000-\\u001f\\u007f-\\u009f]+$",
+          "type": "string",
+          "x-plugness-apply": "P4",
+          "x-plugness-mutability": "immutable",
+          "x-plugness-type": "PathSegment"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object",
+      "x-plugness-apply": "P4",
+      "x-plugness-mutability": "immutable"
+    },
+    "shield": {
+      "default": [
+        "shield-basic"
+      ],
+      "items": {
+        "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+        "type": "string",
+        "x-plugness-apply": "P4",
+        "x-plugness-mutability": "immutable",
+        "x-plugness-type": "Name"
+      },
+      "minItems": 0,
+      "type": "array",
+      "uniqueItems": true,
+      "x-plugness-apply": "P4",
+      "x-plugness-collection": "set",
+      "x-plugness-mutability": "immutable"
+    },
+    "tools": {
+      "items": {
+        "pattern": "^[^\\s\\u0000-\\u001f\\u007f-\\u009f]{1,128}$",
+        "type": "string",
+        "x-plugness-apply": "P4",
+        "x-plugness-mutability": "immutable",
+        "x-plugness-type": "ToolName"
+      },
+      "maxItems": 256,
+      "minItems": 0,
+      "type": "array",
+      "uniqueItems": true,
+      "x-plugness-apply": "P4",
+      "x-plugness-collection": "set",
+      "x-plugness-mutability": "immutable"
+    },
+    "web": {
+      "default": "off",
+      "enum": [
+        "on",
+        "off"
+      ],
+      "type": "string",
+      "x-plugness-apply": "P1",
+      "x-plugness-merge": "stricter",
+      "x-plugness-mutability": "tighten"
+    }
+  },
+  "required": [
+    "instructions",
+    "tools"
+  ],
+  "title": "Blueprint spec",
+  "type": "object",
+  "x-plugness-apply": "P4",
+  "x-plugness-mutability": "immutable"
+}

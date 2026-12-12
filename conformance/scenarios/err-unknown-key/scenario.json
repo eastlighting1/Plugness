@@ -1,0 +1,23 @@
+{
+  "id": "SC-err-unknown-key",
+  "expect": "diagnostics",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Project",
+    "Blueprint"
+  ],
+  "components": [
+    "RBL"
+  ],
+  "verifies": [
+    "FR-IR-02",
+    "FR-POL-01",
+    "FR-YML-07"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

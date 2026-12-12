@@ -1,0 +1,247 @@
+{
+  "type": "object",
+  "properties": {
+    "vectorFormat": {
+      "const": 1
+    },
+    "set": {
+      "enum": [
+        "decision",
+        "snapshot-id",
+        "cjson",
+        "reader",
+        "fingerprint",
+        "live",
+        "hook",
+        "cmp",
+        "ledger",
+        "diag"
+      ]
+    },
+    "setVersion": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$"
+    },
+    "vectors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9/-]+-[0-9]+$"
+          },
+          "verifies": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "op": {
+            "type": "string",
+            "minLength": 1
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "any",
+                "windows",
+                "linux"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "surfaces": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "rust",
+                "node",
+                "python",
+                "cli",
+                "daemon",
+                "hook"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "fixture": {
+            "type": "object",
+            "properties": {
+              "ir": {
+                "type": "string",
+                "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.?/)(?!.*[\\\\:]).+$"
+              },
+              "irInline": {
+                "type": "object"
+              },
+              "live": {
+                "type": "object"
+              },
+              "clock": {
+                "type": "object",
+                "properties": {
+                  "now_ms": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "now_ms"
+                ],
+                "additionalProperties": false
+              },
+              "extensions": {
+                "type": "object"
+              },
+              "files": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "trail": {
+                "type": "array"
+              },
+              "ledger": {
+                "type": [
+                  "object",
+                  "array"
+                ]
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "not": {
+              "required": [
+                "ir",
+                "irInline"
+              ]
+            }
+          },
+          "input": {
+            "type": "object"
+          },
+          "expect": {
+            "type": "object",
+            "properties": {
+              "result": {},
+              "error": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "pattern": "^(?:PLG-[0-9]{4}|parse_error|invalid_request|method_not_found|invalid_params|internal_error|ipc_not_initialized|ipc_version_mismatch|ipc_unauthorized|ipc_forbidden|ipc_cancelled|ipc_busy)$"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "result"
+                ],
+                "not": {
+                  "required": [
+                    "error"
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "error"
+                ],
+                "not": {
+                  "required": [
+                    "result"
+                  ]
+                }
+              }
+            ]
+          },
+          "match": {
+            "enum": [
+              "exact",
+              "subset"
+            ]
+          },
+          "normalize": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "time",
+                "pid",
+                "rand",
+                "paths"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "ignore": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?:/(?:[^~]|~[01])*)*$"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "verifies",
+          "op",
+          "platforms",
+          "surfaces",
+          "input",
+          "expect"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "surfaces": {
+                  "contains": {
+                    "const": "hook"
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "op": {
+                  "const": "hook.decide"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "vectorFormat",
+    "set",
+    "setVersion",
+    "vectors"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plugness.dev/conformance/vector-format.schema.json",
+  "$comment": "Corpus-wide ID uniqueness, set/op matching, fixture path confinement and manifest hashes are additionally enforced by plugness-conformance::vector."
+}

@@ -1,0 +1,15 @@
+<https://example.org/pack#sample> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://plugness.dev/onto/core#Connector> .
+<https://example.org/pack#sample> <https://plugness.dev/onto/core#codeSha256> "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://example.org/pack#sample> <https://plugness.dev/onto/core#connectorType> "file"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://example.org/pack#sample> <https://plugness.dev/onto/core#fileRoot> "src"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://example.org/pack#sample> <https://plugness.dev/onto/core#hasTool> <https://example.org/pack/tool#sample.run> .
+<https://example.org/pack#sample> <https://plugness.dev/onto/core#timeout> "1s"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://example.org/pack/tool#sample.run> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <https://plugness.dev/onto/core#ConnectorTool> .
+<https://example.org/pack/tool#sample.run> <https://plugness.dev/onto/core#connectorToolName> "run"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://example.org/pack/tool#sample.run> <https://plugness.dev/onto/core#toolDescription> "Field coverage tool."^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://example.org/pack/tool#sample.run> <https://plugness.dev/onto/core#toolInput> "{\"properties\":{\"request_id\":{\"type\":\"string\"}},\"type\":\"object\"}"^^<https://plugness.dev/onto/core#JsonText> .
+<https://example.org/pack/tool#sample.run> <https://plugness.dev/onto/core#toolMaxBytes> "4096"^^<http://www.w3.org/2001/XMLSchema#integer> .
+<https://example.org/pack/tool#sample.run> <https://plugness.dev/onto/core#toolOp> "true"^^<http://www.w3.org/2001/XMLSchema#boolean> .
+<https://example.org/pack/tool#sample.run> <https://plugness.dev/onto/core#toolPath> "README.md"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://example.org/pack/tool#sample.run> <https://plugness.dev/onto/core#toolReturns> "output"^^<http://www.w3.org/2001/XMLSchema#string> .
+<https://example.org/pack/tool#sample.run> <https://plugness.dev/onto/core#toolWrite> "false"^^<http://www.w3.org/2001/XMLSchema#boolean> .

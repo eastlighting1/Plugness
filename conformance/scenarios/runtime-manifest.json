@@ -1,0 +1,70 @@
+{
+  "formatVersion": 1,
+  "profile": {
+    "host": "claude",
+    "manifest_version": "scenario-fixture-v1",
+    "version_range": {
+      "min": null,
+      "max": null
+    },
+    "achievable": {
+      "EGR": "L1",
+      "FNC": "L1",
+      "POL": "L1"
+    },
+    "hook_timeout": "none",
+    "tools": [
+      "Read",
+      "Write",
+      "Bash",
+      "WebFetch"
+    ],
+    "instruction_limit": 65536
+  },
+  "input_extractors": [
+    {
+      "tool": "Read",
+      "matcher": "path",
+      "pointer": "/file_path",
+      "format": "path"
+    },
+    {
+      "tool": "Write",
+      "matcher": "path",
+      "pointer": "/file_path",
+      "format": "path"
+    },
+    {
+      "tool": "Bash",
+      "matcher": "argv",
+      "pointer": "/command",
+      "format": "posix_command"
+    },
+    {
+      "tool": "WebFetch",
+      "matcher": "url",
+      "pointer": "/url",
+      "format": "url"
+    }
+  ],
+  "tool_metadata": {
+    "Read": {
+      "kind": "other",
+      "effect": "read"
+    },
+    "Write": {
+      "kind": "other",
+      "effect": "write"
+    },
+    "Bash": {
+      "kind": "shell",
+      "effect": "exec"
+    },
+    "WebFetch": {
+      "kind": "web",
+      "effect": "read"
+    }
+  },
+  "payload_fields": {},
+  "controlled_options": []
+}

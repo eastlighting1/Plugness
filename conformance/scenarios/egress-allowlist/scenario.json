@@ -1,0 +1,28 @@
+{
+  "id": "SC-egress-allowlist",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Egress",
+    "Project"
+  ],
+  "components": [
+    "CHK",
+    "EGR",
+    "WEB"
+  ],
+  "verifies": [
+    "DR-EGR-08",
+    "DR-EGR-09",
+    "FR-EGR-04",
+    "FR-WEB-02"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": [],
+  "coreDiagnostics": []
+}

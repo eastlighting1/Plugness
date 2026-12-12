@@ -1,0 +1,2 @@
+{"schema":1,"id":"m0-cache-independent-field-errors","operation":"normalize_spec","requirements":["RS-CACHE-04","RS-ENV-15"],"kind":"Cache","name":"cache","project":{},"spec":{"task_types":["review"],"max_entries":0,"future_option":true},"expected":{"diagnostics":[{"code":"PLG-3104","key_path":"spec.future_option"},{"code":"PLG-3107","key_path":"spec.max_entries"}]}}
+

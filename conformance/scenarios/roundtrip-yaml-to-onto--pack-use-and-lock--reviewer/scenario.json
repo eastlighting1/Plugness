@@ -1,0 +1,28 @@
+{
+  "id": "SC-roundtrip-yaml-to-onto--pack-use-and-lock--reviewer",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Check",
+    "Policy",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "RBL"
+  ],
+  "verifies": [
+    "FR-CNV-03"
+  ],
+  "milestone": "M3",
+  "compareLocation": false,
+  "pack": "reviewer",
+  "variants": [],
+  "parentScenario": "SC-roundtrip-yaml-to-onto",
+  "sourceScenario": "SC-pack-use-and-lock--reviewer",
+  "conversionFrom": "yaml"
+}

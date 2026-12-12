@@ -1,0 +1,234 @@
+#!/usr/bin/env python3
+"""Deterministic requirement/case traceability. Candidates never imply a PASS.
+Run python tools/spec/trace-check [--check] [--gate] from any directory.
+"""
+import argparse, hashlib, json, re
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+ID=re.compile(r"(?<![\w-])(?:(?:FR|NFR|DR|RS|IF|YF|OF|RT|VT)-[A-Z0-9]+-\d+|(?:IR|CHK|CON|EI)-\d+)(?![\w-])")
+def rows(text):
+    return [re.split(r"(?<!\\)\|",line)[1:-1] for line in text.splitlines() if line.startswith('|')]
+def relink(text):
+    # Rendered links point at today's files; the review tables themselves keep their historical paths.
+    for old,new in LEGACY_PATHS:text=text.replace('](../../'+old,'](../../'+new)
+    return text
+LEGACY_PATHS=[('plugness/crates/','crates/'),('plugness-iac/crates/','crates/'),('plugness-onto/crates/','crates/'),('test-hosts/','crates/test-hosts/'),('Test/conformance/','conformance/core/')]
+def read(path): return (ROOT/path).read_text(encoding='utf-8-sig')
+def digest(path): return hashlib.sha256((ROOT/path).read_bytes()).hexdigest()
+def validate_cases(cases):
+    ids=[x['id'] for x in cases]
+    if len(set(ids))!=len(ids):raise ValueError('duplicate test case ID')
+    for area,count in [('PHI',112),('NFR',81)]:
+        wanted={f'TC-{area}-{n:03}' for n in range(1,count+1)}
+        if {k for k in ids if k.startswith('TC-'+area+'-')}!=wanted:raise ValueError(area+' exact case set mismatch')
+def gate_passes(report):
+    return not report['mandatory_gaps'] and not report['unknown_priority']
+def imported_evidence(requirements):
+    # Existing reviewed per-requirement rows predate verifies: syntax. Preserve
+    # their exact scope instead of inventing an uncovered gap from spelling.
+    rust_files=[p for p in (ROOT/'crates').rglob('*.rs') if p.relative_to(ROOT/'crates').parts[0]!='test-hosts']
+    test_functions={}
+    test_modules={}
+    for file in rust_files:
+        text=file.read_text(encoding='utf-8-sig')
+        for match in re.finditer(r'#\[test\]\s*fn (\w+)',text):test_functions.setdefault(match[1],[]).append((file,text[:match.start()].count('\n')+1))
+        if '#[test]' in text:test_modules.setdefault(file.stem,[]).append((file,1))
+        for match in re.finditer(r'#\[test\]\s*fn ((?:yf|of|vt)_[a-z]+_(?:\d+_)+[a-zA-Z0-9_]*)',text):
+            name=match[1];parts=name.split('_');family=parts[0].upper()+'-'+parts[1].upper()
+            for part in parts[2:]:
+                if not part.isdigit():break
+                key=family+'-'+part.zfill(2)
+                if key not in requirements:raise ValueError('unknown named test requirement '+key)
+                requirements[key]['verification_artifacts'].append({'path':file.relative_to(ROOT).as_posix(),'line':text[:match.start()].count('\n')+1,'method':'U','scope':'Existing requirement-named test '+name+'; individual assertions only','source':'legacy test-name verification declaration'})
+
+    for path in sorted((ROOT/'tracking').glob('*.md')):
+        if path.name.startswith('M7-'):continue
+        for number,line in enumerate(path.read_text(encoding='utf-8-sig').splitlines(),1):
+            if not line.startswith('|'):continue
+            cells=[x.strip() for x in re.split(r'(?<!\\)\|',line)[1:-1]]
+            if not cells:continue
+            key=re.sub(r'^\[([^]]+)\]\([^)]*\)$',r'\1',cells[0]).strip('` ')
+            if key not in requirements or len(cells)<3:continue
+            status=cells[1]
+            if re.match(r'^(U(?:[ ;/]|$)|unreviewed|not.reviewed)',status,re.I):continue
+            requirements[key].setdefault('inspection_records',[]).append({'path':path.relative_to(ROOT).as_posix(),'line':number,'scope':' | '.join(cells[1:]),'method':'I','status':'historical scoped review; retained limitations'})
+            rowtext=' '.join(cells[1:])
+            exact=set(re.findall(r'\b[A-Za-z_][A-Za-z0-9_]*\b',rowtext)) & test_functions.keys()
+            resolved=[entry for name in sorted(exact) for entry in test_functions[name]]
+            modules=set(re.findall(r'\b([a-z][a-z0-9_]*)\.rs\b|\b([a-z][a-z0-9_]*)::',rowtext))
+            for pair in sorted(modules):
+                module=pair[0] or pair[1]
+                matches=test_modules.get(module,[])
+                if len(matches)==1:resolved+=matches
+            for file,line_no in resolved:
+                requirements[key]['verification_artifacts'].append({'path':file.relative_to(ROOT).as_posix(),'line':line_no,'method':'U','scope':rowtext,'review':path.relative_to(ROOT).as_posix()+':'+str(number),'source':'existing reviewed named test/module'})
+            for link in re.findall(r'\[[^]]*\]\(([^)]+)\)',cells[-1]):
+                target=(path.parent/link.split('#')[0]).resolve()
+                try:rel=target.relative_to(ROOT.resolve()).as_posix()
+                except ValueError:continue
+                if not target.is_file():
+                    # Historical review tables keep the paths of their time; follow the 2026-12-12 relocation.
+                    for old,new in LEGACY_PATHS:
+                        if rel.startswith(old):rel=new+rel[len(old):];target=ROOT.resolve()/rel;break
+                if not target.is_file() or target.suffix not in ('.rs','.py','.mjs'):continue
+                contents=target.read_text(encoding='utf-8-sig')
+                if '/tests/' not in rel and '#[test]' not in contents and not target.name.startswith('test-'):continue
+                requirements[key]['verification_artifacts'].append({'path':rel,'line':1,'method':'U','scope':cells[-1],'review':path.relative_to(ROOT).as_posix()+':'+str(number),'review_status':status,'source':'existing requirement assertion review'})
+    manifest=ROOT/'conformance/core/m0-manifest.json'
+    data=json.loads(manifest.read_text(encoding='utf-8'))
+    for fixture in data['files']:
+        path=manifest.parent/data['corpus']/fixture['path'];rel=path.relative_to(ROOT).as_posix()
+        if not path.is_file() or digest(rel)!=fixture['sha256']:raise ValueError('conformance fixture hash mismatch '+rel)
+        for key in fixture['requirements']:
+            if key not in requirements:raise ValueError('unknown conformance requirement '+key)
+            requirements[key]['verification_artifacts'].append({'path':rel,'line':1,'method':'C','scope':'Versioned executable '+fixture['operation']+' vector '+fixture['id'],'source':'m0-manifest.json requirements member'})
+    # Normative mapping is evidence of intended coverage, not an executed test.
+    source='docs/design/SRS-Annexes/F-verification-specification.md'
+    section=read(source).split('### 12.2 Requirement-to-test mapping',1)[1].split('### 12.3 Release gate',1)[0]
+    for cells in rows(section):
+        cells=[x.strip() for x in cells]
+        if len(cells)!=3 or cells[0] in ('Component','Family / IDs','Family','---'):continue
+        first,second,verifier=cells
+        selectors=second if re.fullmatch(r'[A-Z]{3}',first) and second.startswith('DR-') else first
+        selected=set();prefix=None
+        for token in selectors.split(','):
+            token=token.strip().strip('`')
+            m=re.fullmatch(r'((?:[A-Z]+-)*[A-Z]+)-(\d+)(?:\.\.(\d+))?',token)
+            if m:
+                prefix=m[1];lo=int(m[2]);hi=int(m[3] or m[2]);selected.update(k for k in requirements if k.startswith(prefix+'-') and k.rsplit('-',1)[1].isdigit() and lo<=int(k.rsplit('-',1)[1])<=hi)
+            elif re.fullmatch(r'\d+(?:\.\.\d+)?',token) and prefix:
+                parts=token.split('..');lo=int(parts[0]);hi=int(parts[-1]);selected.update(k for k in requirements if k.startswith(prefix+'-') and k.rsplit('-',1)[1].isdigit() and lo<=int(k.rsplit('-',1)[1])<=hi)
+            else:
+                family=token.split(' (',1)[0]
+                selected.update(k for k in requirements if k.startswith(family+'-'))
+        for key in selected:requirements[key].setdefault('normative_mapping',[]).append({'source':source,'selector':selectors,'verifiers':verifier,'status':'planned verifier; execution and complete assertion coverage separate'})
+    # D1/D2 requirement definitions carry the named verifier required by TRC05.
+    for key,item in requirements.items():
+        if key.startswith(('YF-','OF-')):
+            for loc in item['locations']:
+                line=read(loc['path']).splitlines()[loc['line']-1]
+                refs=sorted(set(re.findall(r'(?:VT-[A-Z]+-\d+|SC-[A-Za-z0-9*-]+)',line)))
+                if refs:item.setdefault('definition_verifiers',[]).append({'source':loc,'verifiers':refs})
+
+def build():
+    baseline=json.loads(read('tracking/baseline.json'))
+    for source in baseline['sources']:
+        if digest(source['path'])!=source['sha256']: raise ValueError('stale requirement baseline: '+source['path'])
+    requirements={item['id']:{**item,'priority':None,'verification_artifacts':[],'candidate_artifacts':[],'case_ids':[]} for item in baseline['requirements']}
+    for item in requirements.values():
+        for loc in item['locations']:
+            line=read(loc['path']).splitlines()[loc['line']-1]
+            cells=[x.strip() for x in re.split(r"(?<!\\)\|",line)]
+            priority=next((x for x in reversed(cells) if x in ('M','S','C')),None)
+            methods=next((re.findall(r'\b[UPCFERMID]\b',x) for x in reversed(cells) if re.match(r'^(?:[UPCFERMID](?:, ?[UPCFERMID])*)(?::|$)',x)),[])
+            if methods:item['verification_methods']=methods
+            if priority: item['priority']=priority;item['priority_basis']='explicit table cell'
+        if item['priority'] is None:
+            item['priority']='M';item['priority_basis']='00-conventions section 3: every requirement mandatory unless explicitly S/C'
+    cases=[]
+    for path in sorted((ROOT/'docs/development/testing/cases').glob('TC-*.md')):
+        for cells in rows(path.read_text(encoding='utf-8')):
+            cells=[x.strip() for x in cells]
+            if not re.fullmatch(r'TC-[A-Z]+-\d+',cells[0]):continue
+            refs=sorted(set(ID.findall(cells[2])))
+            execution=cells[9]
+            status='real-host-pending' if execution.startswith('H') else 'inspection-pending' if execution=='M' else 'composite-verdict-pending'
+            case={'id':cells[0],'title':cells[1],'priority':cells[3],'execution':execution,'source':path.relative_to(ROOT).as_posix(),'requirements':[r for r in refs if r in requirements],'unresolved_trace_ids':[r for r in refs if r not in requirements],'expected':cells[8],'obligations':[{'expected':step.strip(),'verdict':'not individually certified'} for step in cells[8].split('<br>')],'status':status,'candidate_artifacts':[],'scoped_regressions':[]}
+            for ref in refs:
+                if ref in requirements:requirements[ref]['case_ids'].append(case['id'])
+            cases.append(case)
+    by_case={x['id']:x for x in cases}
+    validate_cases(cases)
+    paths=[]
+    for directory in ['crates','tools','conformance/core']:
+        for path in (ROOT/directory).rglob('*'):
+            if path.is_file() and path.suffix in ('.rs','.py','.mjs','.json') and not any(x.startswith('target') or x in ('node_modules','__pycache__') for x in path.parts) and not path.relative_to(ROOT).as_posix().startswith('crates/test-hosts/'): paths.append(path)
+    unknown=[]
+    for path in sorted(paths):
+        rel=path.relative_to(ROOT).as_posix()
+        if rel.endswith('trace-check') or rel.endswith('test-trace-check.py'):continue
+        text=path.read_text(encoding='utf-8-sig')
+        is_test='/tests/' in rel or '#[test]' in text or rel.startswith('conformance/core/') or Path(rel).name.startswith('test-')
+        seen=set()
+        for n,line in enumerate(text.splitlines(),1):
+            for ref in set(ID.findall(line)):
+                if ref in requirements and is_test and ref not in seen:
+                    requirements[ref]['candidate_artifacts'].append({'path':rel,'line':n});seen.add(ref)
+            if re.search(r'(?:^|[ /#])verifies:',line):
+                for ref in set(ID.findall(line.split('verifies:',1)[1])):
+                    if ref not in requirements: unknown.append({'id':ref,'path':rel,'line':n})
+                    elif is_test: requirements[ref]['verification_artifacts'].append({'path':rel,'line':n,'method':'U' if path.suffix=='.rs' else 'C','scope':'explicit verification tag; execution result tracked separately'})
+            if 'case-scope:' in line:
+                for cid in re.findall(r'TC-[A-Z]+-\d+',line.split('case-scope:',1)[1]):
+                    if cid not in by_case:raise ValueError('unknown scoped case '+cid)
+                    by_case[cid]['scoped_regressions'].append({'path':rel,'line':n,'scope':line.split(';',1)[-1].strip()})
+    if unknown:raise ValueError('unknown verifies IDs: '+json.dumps(unknown))
+    for area,count in [('PHI',112),('NFR',81)]:
+        review_path=ROOT/f'tracking/M7-COVERAGE-{area}-review.json'
+        if not review_path.exists():raise ValueError('missing reviewed area '+area)
+        reviews=json.loads(review_path.read_text(encoding='utf-8'))
+        if {x['case_id'] for x in reviews}!={f'TC-{area}-{i:03}' for i in range(1,count+1)}:raise ValueError(area+' review exact ID mismatch')
+        for review in reviews:
+            if review['case_id'] not in by_case:raise ValueError('unknown review case')
+            for artifact in review['artifacts']:
+                source=read(artifact['path'])
+                match=re.search(r'\b(?:fn|def) '+re.escape(artifact['name'])+r'\b',source)
+                if not match:raise ValueError('missing reviewed test '+artifact['name'])
+                artifact['line']=source[:match.start()].count('\n')+1
+            by_case[review['case_id']]['assertion_review']=review
+    inspection_path=ROOT/'tracking/M7-COVERAGE-terminology.json'
+    if inspection_path.exists():
+        inspection=json.loads(inspection_path.read_text(encoding='utf-8'))
+        for path,sha in inspection['source_hashes'].items():
+            if digest(path)!=sha:raise ValueError('stale terminology inspection '+path)
+        for case in inspection['cases']:
+            by_case[case['id']]['inspection_result']=case
+            if case['status'] in ('pass','fail'):by_case[case['id']]['status']='inspection-'+case['status']
+    for case in cases:
+        candidates={x['path'] for rid in case['requirements'] for x in requirements[rid]['candidate_artifacts']}
+        case['candidate_artifacts']=sorted(candidates)
+    imported_evidence(requirements)
+    observed_reports=[]
+    report_paths=sorted((ROOT/'tracking').glob('M7-vt-*.json'))
+    if (ROOT/'target/vt-report.json').is_file():report_paths.append(ROOT/'target/vt-report.json')
+    for report_path in report_paths:
+        report=json.loads(report_path.read_text(encoding='utf-8'))
+        if report.get('schema')=='vt-aggregate/1':continue
+        if report.get('schema')!='vt-report/1':raise ValueError('unsupported verification report schema')
+        log=Path(report['log']['path'])
+        if not log.is_file() or hashlib.sha256(log.read_bytes()).hexdigest()!=report['log']['sha256']:raise ValueError('verification log hash mismatch')
+        observed_reports.append({'path':report_path.relative_to(ROOT).as_posix(),'state':report['collection_state'],'counts':report['counts']})
+        for test in report['tests']:
+            for key in test['requirements']:
+                if key not in requirements:raise ValueError('unknown executed requirement '+key)
+                requirements[key].setdefault('execution_observations',[]).append({'report':report_path.relative_to(ROOT).as_posix(),'suite':test['suite'],'test':test['name'],'result':test['result'],'duration_ms':test['duration_ms'],'source_binding':'report source mapping, not independently proven run-source identity'})
+    reqs=sorted(requirements.values(),key=lambda x:x['id'])
+    inspection_only=lambda r:bool(r.get('verification_methods')) and set(r['verification_methods'])<=set('ID')
+    missing=[r['id'] for r in reqs if r['priority']=='M' and not r['verification_artifacts'] and not (inspection_only(r) and r.get('inspection_records'))]
+    unknown_priority=[r['id'] for r in reqs if r['priority'] is None]
+    summary={'requirements':len(reqs),'cases':len(cases),'phi':112,'nfr':81,'mandatory_without_resolved_artifact':len(missing),'unknown_priority':len(unknown_priority),'certified_composite_cases':0,'resolved_automated_requirement_artifacts':sum(bool(r['verification_artifacts']) for r in reqs),'normative_mapping_requirements':sum(bool(r.get('normative_mapping')) for r in reqs),'inventory_complete':True}
+    return {'format_version':1,'meaning':'Inventory and scoped traceability, never evidence of composite PASS. Lexical candidates require assertion review.','summary':summary,'mandatory_gaps':missing,'optional_gaps':[r['id'] for r in reqs if r['priority'] in ('S','C') and not r['verification_artifacts']],'unknown_priority':unknown_priority,'requirements':reqs,'cases':cases,'execution_reports':observed_reports}
+def outputs(report):
+    matrix=['# Requirement traceability','', 'Generated by `python tools/spec/trace-check`. Candidate links are not verification verdicts.','', '| Requirement | Priority | Explicit artifacts | Candidate artifacts | Cases |','| --- | --- | --- | --- | --- |']
+    for row in report['requirements']:
+        link=lambda x:f"[{x['path']}:{x['line']}](../../{x['path']}#L{x['line']})"
+        matrix.append('| '+ ' | '.join([row['id'],row['priority'] or 'unresolved',', '.join(map(link,row['verification_artifacts'])) or 'missing',', '.join(map(link,row['candidate_artifacts'])) or 'none',', '.join(row['case_ids']) or 'none'])+' |')
+    inspections=['# Named inspection records','', 'Generated from existing scoped requirement reviews. Retained limitations are not silently accepted.','']
+    for row in report['requirements']:
+        for record in row.get('inspection_records',[]):inspections.append(f"- {row['id']}: [{record['path']}:{record['line']}](../../{record['path']}#L{record['line']}) — {relink(record['scope'].replace('](../','](../../'))}")
+    gaps=['# Explicit test gaps','', 'These are missing resolved verification artifacts, not missing implementation claims. Complete-case assertions remain separately recorded in M7-COVERAGE.json.','', '## Mandatory mapping gaps','']+[f'- {key}: no resolved executable artifact or permitted inspection-only record; assignment/assertion review required.' for key in report['mandatory_gaps']]+['','## Optional mapping gaps','']+[f'- {key}: S/C priority; explicit verification mapping remains unresolved; not claimed passed.' for key in report['optional_gaps']]
+    return {'docs/development/inspections.md':'\n'.join(inspections)+'\n','docs/development/test-gaps.md':'\n'.join(gaps)+'\n','tracking/M7-COVERAGE.json':json.dumps(report,indent=2,ensure_ascii=False)+'\n','docs/development/traceability.md':'\n'.join(matrix)+'\n','target/trace.json':json.dumps(report,indent=2,ensure_ascii=False)+'\n'}
+def main():
+    p=argparse.ArgumentParser();p.add_argument('--check',action='store_true');p.add_argument('--gate',action='store_true');args=p.parse_args()
+    report=build()
+    for name,value in outputs(report).items():
+        path=ROOT/name
+        if args.check:
+            if not path.exists() or path.read_text(encoding='utf-8')!=value:raise ValueError('trace output drift: '+name)
+        else:path.parent.mkdir(parents=True,exist_ok=True);path.write_text(value,encoding='utf-8',newline='\n')
+    print(json.dumps(report['summary'],sort_keys=True))
+    if args.gate and not gate_passes(report):
+        print('RED: unresolved mandatory verification artifacts or requirement priorities; no coverage acceptance claimed.')
+        return 1
+    return 0
+if __name__=='__main__':raise SystemExit(main())

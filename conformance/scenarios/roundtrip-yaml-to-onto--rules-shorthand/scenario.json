@@ -1,0 +1,35 @@
+{
+  "id": "SC-roundtrip-yaml-to-onto--rules-shorthand",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "authoringFrontends": [
+    "yaml"
+  ],
+  "reason": "YAML rules have no ontology shorthand; the ontology source explicitly expresses the independently specified expanded resources.",
+  "kinds": [
+    "Blueprint",
+    "Budget",
+    "Check",
+    "Policy",
+    "Project",
+    "Shield",
+    "Watch"
+  ],
+  "components": [
+    "RBL",
+    "POL",
+    "OCK",
+    "BPT"
+  ],
+  "verifies": [
+    "FR-CNV-03"
+  ],
+  "milestone": "M3",
+  "variants": [],
+  "sourceScenario": "SC-rules-shorthand",
+  "conversionFrom": "yaml",
+  "parentScenario": "SC-roundtrip-yaml-to-onto"
+}

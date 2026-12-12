@@ -1,0 +1,29 @@
+{
+  "id": "SC-policy-extension",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Extension",
+    "Policy",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "CHK",
+    "OPS",
+    "POL"
+  ],
+  "verifies": [
+    "DR-POL-05",
+    "FR-OPS-06",
+    "FR-POL-04",
+    "RS-POLICY-07"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

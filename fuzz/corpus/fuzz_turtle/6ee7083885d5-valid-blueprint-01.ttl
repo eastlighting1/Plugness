@@ -1,0 +1,4 @@
+@prefix plg: <https://plugness.dev/onto/core#> .
+@prefix ex: <https://example.org/field#> .
+ex:worker a plg:Blueprint ; plg:use (<plugness:pack/readonly@1>) ;
+  plg:instructions "Inspect the source." ; plg:uses plg:Read .

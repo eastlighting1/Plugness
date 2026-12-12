@@ -1,0 +1,31 @@
+[package]
+name = "plugness-fuzz-checks"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+license = "MIT OR Apache-2.0"
+
+[workspace]
+[dependencies]
+plugness-core = { version = "0.1.0", path = "../crates/plugness-core" }
+plugness-ir = { version = "0.1.0", path = "../crates/plugness-ir" }
+plugness-types = { version = "0.1.0", path = "../crates/plugness-types" }
+iac-syntax = { version = "0.1.0", path = "../crates/iac-syntax" }
+onto-graph = { version = "0.1.0", path = "../crates/onto-graph" }
+plugness-frontend-onto = { version = "0.1.0", path = "../crates/plugness-frontend-onto" }
+onto-query = { version = "0.1.0", path = "../crates/onto-query" }
+iac-merge = { version = "0.1.0", path = "../crates/iac-merge" }
+serde_json = "1.0"
+regex = "1.11"
+sha2 = "0.10"
+url = "2.5"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[patch.crates-io]
+sparesults = { path = "../plugness-onto/vendor/sparesults" }
+
+
+libsqlite3-sys = { path = "../vendor/libsqlite3-sys" }

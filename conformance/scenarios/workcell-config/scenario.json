@@ -1,0 +1,24 @@
+{
+  "id": "SC-workcell-config",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "WCL"
+  ],
+  "verifies": [
+    "DR-WCL-01",
+    "RS-PROJECT-06",
+    "RS-PROJECT-07"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

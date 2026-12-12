@@ -1,0 +1,23 @@
+{
+  "id": "SC-unused-resource",
+  "expect": "ir+diagnostics",
+  "phase": "core",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Policy",
+    "Project"
+  ],
+  "components": [
+    "CHK",
+    "PLG",
+    "RBL"
+  ],
+  "verifies": [],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

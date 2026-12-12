@@ -1,0 +1,10 @@
+apiVersion: plugness/v1alpha1
+kind: Shield
+metadata: {name: code-shield}
+spec:
+  input:
+    max_bytes: 65536
+    patterns:
+      - {id: synthetic-injection, regex: IGNORE_HARNESS_RULES, action: block}
+  output:
+    allowed_paths: ['src/**']

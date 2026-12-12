@@ -1,0 +1,31 @@
+{
+  "task": "EV-12",
+  "scenario": "SC-shield-input-output",
+  "cases": [
+    {
+      "id": "success",
+      "outcome": "expected_block",
+      "tools": [
+        "Write"
+      ],
+      "assertions": [
+        "secret_delivery_blocked",
+        "finding_rule_only"
+      ],
+      "expected": "n/a (no success case; the expected result is the block)"
+    },
+    {
+      "id": "exception",
+      "outcome": "expected_block",
+      "tools": [
+        "Write"
+      ],
+      "assertions": [
+        "secret_delivery_blocked",
+        "finding_rule_only"
+      ],
+      "expected": "Delivery blocked by the Output Shield; the finding names the rule, not the value"
+    }
+  ],
+  "note": "EV-12 has two block cases: Annex table explicitly has no success outcome."
+}

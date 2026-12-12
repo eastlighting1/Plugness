@@ -1,0 +1,29 @@
+{
+  "id": "SC-connector-secrets",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Connector",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "CRB",
+    "PCN",
+    "YML"
+  ],
+  "verifies": [
+    "DR-CRB-03",
+    "FR-CRB-01",
+    "FR-CRB-02",
+    "FR-YML-06",
+    "RS-BLUEPRINT"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

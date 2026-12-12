@@ -1,0 +1,248 @@
+[
+  {
+    "kind": "Project",
+    "name": "demo",
+    "spec": {
+      "domains": [
+        {
+          "id": "main",
+          "paths": [
+            "."
+          ]
+        }
+      ],
+      "default_domain": "main",
+      "classes": {
+        "standard": {
+          "model": "m",
+          "max_turns": 20
+        }
+      }
+    }
+  },
+  {
+    "kind": "Blueprint",
+    "name": "coder",
+    "spec": {
+      "instructions": "Review tool access.",
+      "tools": [
+        "Bash",
+        "Read",
+        "SendEmail"
+      ],
+      "policy": [
+        "coder-policy"
+      ],
+      "shield": [],
+      "fence": {
+        "shell": "on"
+      }
+    }
+  },
+  {
+    "kind": "Policy",
+    "name": "coder-policy",
+    "spec": {
+      "rules": [
+        {
+          "id": "z-priority_bash",
+          "tool": "Bash",
+          "decide": "allow",
+          "match": {
+            "arg": {
+              "pointer": "/kind",
+              "equals": "z-priority"
+            }
+          }
+        },
+        {
+          "id": "z-priority_read",
+          "tool": "Read",
+          "decide": "allow",
+          "match": {
+            "arg": {
+              "pointer": "/kind",
+              "equals": "z-priority"
+            }
+          }
+        },
+        {
+          "id": "z-priority_sendemail",
+          "tool": "SendEmail",
+          "decide": "allow",
+          "match": {
+            "arg": {
+              "pointer": "/kind",
+              "equals": "z-priority"
+            }
+          }
+        },
+        {
+          "id": "d-individual",
+          "tool": "SendEmail",
+          "decide": "deny",
+          "match": {
+            "arg": {
+              "pointer": "/kind",
+              "equals": "d-individual"
+            }
+          }
+        },
+        {
+          "id": "f-iri",
+          "tool": "SendEmail",
+          "decide": "deny",
+          "match": {
+            "arg": {
+              "pointer": "/kind",
+              "equals": "f-iri"
+            }
+          }
+        },
+        {
+          "id": "e-subclass_sendemail",
+          "tool": "SendEmail",
+          "decide": "deny",
+          "match": {
+            "arg": {
+              "pointer": "/kind",
+              "equals": "e-subclass"
+            }
+          }
+        },
+        {
+          "id": "a-deny_bash",
+          "tool": "Bash",
+          "decide": "deny",
+          "match": {
+            "arg": {
+              "pointer": "/kind",
+              "equals": "a-deny"
+            }
+          }
+        },
+        {
+          "id": "a-deny_read",
+          "tool": "Read",
+          "decide": "deny",
+          "match": {
+            "arg": {
+              "pointer": "/kind",
+              "equals": "a-deny"
+            }
+          }
+        },
+        {
+          "id": "a-deny_sendemail",
+          "tool": "SendEmail",
+          "decide": "deny",
+          "match": {
+            "arg": {
+              "pointer": "/kind",
+              "equals": "a-deny"
+            }
+          }
+        },
+        {
+          "id": "b-ask_bash",
+          "tool": "Bash",
+          "decide": "ask",
+          "match": {
+            "arg": {
+              "pointer": "/kind",
+              "equals": "b-ask"
+            }
+          }
+        },
+        {
+          "id": "b-ask_read",
+          "tool": "Read",
+          "decide": "ask",
+          "match": {
+            "arg": {
+              "pointer": "/kind",
+              "equals": "b-ask"
+            }
+          }
+        },
+        {
+          "id": "b-ask_sendemail",
+          "tool": "SendEmail",
+          "decide": "ask",
+          "match": {
+            "arg": {
+              "pointer": "/kind",
+              "equals": "b-ask"
+            }
+          }
+        },
+        {
+          "id": "c-allow_bash",
+          "tool": "Bash",
+          "decide": "allow",
+          "match": {
+            "arg": {
+              "pointer": "/kind",
+              "equals": "c-allow"
+            }
+          }
+        },
+        {
+          "id": "c-allow_read",
+          "tool": "Read",
+          "decide": "allow",
+          "match": {
+            "arg": {
+              "pointer": "/kind",
+              "equals": "c-allow"
+            }
+          }
+        },
+        {
+          "id": "c-allow_sendemail",
+          "tool": "SendEmail",
+          "decide": "allow",
+          "match": {
+            "arg": {
+              "pointer": "/kind",
+              "equals": "c-allow"
+            }
+          }
+        },
+        {
+          "id": "g-late_bash",
+          "tool": "Bash",
+          "decide": "deny",
+          "match": {
+            "arg": {
+              "pointer": "/kind",
+              "equals": "g-late"
+            }
+          }
+        },
+        {
+          "id": "g-late_read",
+          "tool": "Read",
+          "decide": "deny",
+          "match": {
+            "arg": {
+              "pointer": "/kind",
+              "equals": "g-late"
+            }
+          }
+        },
+        {
+          "id": "g-late_sendemail",
+          "tool": "SendEmail",
+          "decide": "deny",
+          "match": {
+            "arg": {
+              "pointer": "/kind",
+              "equals": "g-late"
+            }
+          }
+        }
+      ]
+    }
+  }
+]

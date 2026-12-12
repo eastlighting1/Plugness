@@ -1,0 +1,347 @@
+# CS-F 여러 팀이 공유하는 Agent 플랫폼과 감사
+
+> **핵심 질문:** 여러 팀의 Agent를 하나의 기준으로 묶고, 나중에 무슨 일이 있었는지 증명할 수 있는가?
+> **주연:** Agent Domain · 설정 병합 순서와 `Project.limits` · 확장 규칙 · Agent Link · Agent Hub · Action Trail · Run Fingerprint
+> **조연:** Reader(→ [CS-A](cs-a-first-agent-team.md)) · Credential Broker(→ [CS-B](cs-b-customer-data.md)) · Egress Proxy(→ [CS-C](cs-c-web-research.md)) · Live Config(→ [CS-E](cs-e-live-intervention.md)) · Artifact Store(→ [CS-A](cs-a-first-agent-team.md))
+> **검증 상태:** `설계`
+
+## 1. 등장인물과 상황
+
+**오현우**는 전자금융업 인가를 받은 핀테크 회사의 플랫폼 거버넌스 엔지니어다. 회사에는 Agent를 운영하는 팀이 둘 있다.
+
+- **정산팀**은 가맹점 정산 Agent를 운영한다. 정산 내역을 조회하고, 환율이 필요하면 환율 Agent를 부른다.
+- **고객지원팀**은 가맹점 문의 Agent를 운영한다. "이번 주 정산 왜 늦어요?"라는 문의에 답하려면 정산팀 Agent에게 물어야 한다.
+
+현우의 일은 두 팀이 각자 빠르게 움직이되 **회사의 바닥선**은 아무도 넘지 못하게 하는 것이다. 그리고 분기마다 내부감사팀 **윤가람**이 묻는다. "12월 3일 R가맹점 문의에 Agent가 '정산 보류'라고 답했습니다. 그 답의 근거와 당시 적용된 규칙을 보여 주세요."
+
+이번 분기에는 사고도 하나 있었다. 보안관제 담당 **남궁선**이 제휴 PG사 API 키가 외부 저장소에 노출된 정황을 발견했다.
+
+## 2. Plugness 없이 하면
+
+현우의 회사도 처음에는 팀별로 각자 Agent를 운영했다. 회사 차원의 통제는 기존 인프라로 했다.
+
+| 대체 수단 | 할 수 있는 것 | 현우가 겪은 어려움 |
+|---|---|---|
+| 팀별 하네스와 설정 | 팀 자율성 | 두 팀의 "금지 명령" 목록이 달랐다. 고객지원팀 Agent는 정산 DB 읽기 전용 계정을 그대로 받아 쓰고 있었다 (**사고 1**) |
+| 회사 공통 설정 템플릿 배포 | 기준선 공유 | 템플릿을 받은 팀이 값을 덮어쓰면 막을 방법이 없었다. 한 팀이 작업당 예산을 템플릿의 네 배로 올렸다 (**사고 2**) |
+| API 게이트웨이와 서비스 메시 | 서비스 간 호출 통제 | 서비스 단위로는 통제되지만 "어느 Agent가 어느 Agent를 어떤 체인으로 불렀는가"는 모른다. 환율 Agent가 정산 Agent를 되부르는 순환으로 호출이 폭증했다 (**사고 3**) |
+| 팀 간 메시지를 공용 Slack 채널로 | Agent 간 질의 | 형식이 없는 메시지가 오갔다. 잘못된 메시지는 그냥 사라져 질의가 응답 없이 묻혔다 (**사고 4**) |
+| 중앙 로그 수집(ELK, Splunk) | 사후 검색 | 감사팀이 물었다. "이 로그가 수정되지 않았다는 것을 어떻게 증명하나요?" 답할 수 없었다 (**사고 5**) |
+| Git 기록으로 설정 이력 추적 | 설정 변경 추적 | 12월 3일에 **실제로 적용된** 설정이 무엇이었는지는 git에 없다. 실행 중 바뀐 값, 호스트 버전, 확장 코드 버전이 빠져 있다 (**사고 6**) |
+| 키 교체 후 전 서비스 재시작 | 사고 대응 | 키를 바꾸려고 모든 Agent를 재시작해야 했다. 재시작하는 동안 문의 처리가 멈췄다 (**사고 7**) |
+
+각 수단은 자기 층에서는 충분하다. 빠진 것은 **Agent라는 층**의 경계와 기록이다.
+
+## 3. Best practice
+
+### 3.1 설정 파일
+
+```yaml
+# plugness.yaml — 플랫폼팀(현우)이 관리한다
+apiVersion: plugness/v1alpha1
+kind: Project
+metadata: {name: fin-agent-platform}
+spec:
+  include: [.plugness/extensions/after-hours-write.yaml, .plugness/extensions/worm-trail-store.yaml,
+            .plugness/extensions/vault-secrets.yaml,
+            teams/payments/agents, teams/support/agents]   # 팀 폴더의 YAML 파일을 함께 읽는다
+  domains:
+    - {id: payments, paths: [teams/payments]}
+    - {id: support,  paths: [teams/support]}
+  classes:
+    standard: {model: claude-sonnet-5-5, max_turns: 40}
+  limits:
+    budget: {task_usd: "5", day_usd: "400"}
+    max_turns: 120
+    link_depth: 2
+    requires: {fence: L3, egress: L3, policy: L2}
+    net: {web: off, allow: [api.pg-partner.example, api.fx-provider.example], max_response_bytes: 1048576}
+    deny_rules:
+      - {id: no-raw-sql-export, tool: Bash, decide: deny,
+         match: {argv: [{any: [pg_dump, mysqldump]}]}, reason: 원시 DB 덤프 금지}
+  requires:
+    hosts: {codex: {min: 0.175.0}}
+  retention: {trail: 1825d, ledger: 1825d, sessions: 90d, payload: redacted}
+  backends:
+    trail:  {extension: worm-trail-store}
+    secret: {extension: vault-secrets}
+```
+
+```yaml
+# .plugness/extensions/after-hours-write.yaml — 회사 공통 확장 규칙
+apiVersion: plugness/v1alpha1
+kind: Extension
+metadata: {name: after-hours-write}
+spec:
+  type: rule
+  protocol: 1
+  run: [node, plugness_ext/after-hours-write/main.mjs]   # 평일 18시~09시 정산 쓰기 도구 → ask
+  timeout: 1s
+  code_sha256: "0000000000000000000000000000000000000000000000000000000000000000"   # 실제 값: plugness_ext/<이름>/ 파일들로 계산한 해시. 다르면 로드하지 않는다
+```
+
+```yaml
+# teams/payments/agents/settlement.yaml — 정산팀이 관리한다
+apiVersion: plugness/v1alpha1
+kind: Blueprint
+metadata: {name: settlement}
+spec:
+  purpose: 가맹점 정산 상태를 조회하고 설명한다.
+  instructions: |-
+    Answer settlement questions using the settlement connector.
+    Ask fx-rate for currency conversion.
+  handle: settlement@payments
+  class: standard
+  budget: payments-budget
+  requires: {fence: L3, egress: L3, policy: L2}
+  domains: [payments]
+  tools: [settle.get_status, settle.get_hold_reason]
+  secrets: {settle: [secret://settle_db_ro]}
+  links:
+    allow: [{to: fx-rate}]
+    max_depth: 2
+  policy: [payments-policy]
+  shield: [payments-shield]
+```
+
+```yaml
+# teams/payments/agents/fx-rate.yaml
+spec:
+  handle: fx-rate@payments
+  budget: payments-budget
+  requires: {fence: L3, egress: L3, policy: L2}
+  domains: [payments]
+  tools: [fx.get_rate]
+  secrets: {fx: [secret://fx_api]}
+  egress: fx-net
+  fence: {fs: read_only, net: egress, shell: off}
+  # links 없음: fx-rate는 아무도 부를 수 없다
+```
+
+```yaml
+# .plugness/routes/cross-team.yaml — 팀 사이 메시지는 Hub의 라우팅 표로만 오간다
+apiVersion: plugness/v1alpha1
+kind: Routes
+metadata: {name: cross-team}
+spec:
+  hub:
+    max_payload_bytes: 16384
+    queue_limit: 500
+    routes:
+      - {id: support-asks-settlement, from: support-bot@support, to: settlement@payments,
+         types: [question], cross_domain: true}
+      - {id: settlement-answers, from: settlement@payments, to: support-bot@support,
+         types: [submit], cross_domain: true}
+```
+
+### 3.2 실행과 결과
+
+**① 정산팀이 예산을 올리려 한다.** 정산팀이 `payments-budget`의 `task_usd`를 `"20"`으로 올렸다.
+
+```powershell
+plugness --root . validate
+```
+
+```text
+Configuration validation failed
+teams/payments/agents/payments-budget.yaml:5:12  error  PLG-5101
+Budget/payments-budget spec.limits.task_usd = "20" exceeds limit spec.limits.budget.task_usd = "5" (set at {"column":14,"layer":"project","line":15,"source":"plugness.yaml"})
+hint: lower the value or raise the limit in Project.spec.limits
+```
+
+정산팀은 현우에게 상향을 요청하거나 작업을 나눠야 한다. 팀 설정이 회사 상한을 조용히 덮어쓰지 못한다.
+
+새로 합류한 팀원이 Blueprint를 하나 더 만들면서 `budget`과 `requires`를 빠뜨려도 같은 단계에서 걸린다.
+
+```text
+error  PLG-5102
+Blueprint/refund-helper has no spec.budget, but limit spec.limits.budget.task_usd exists
+error  PLG-5101
+Blueprint/refund-helper spec.requires.egress = "L1" exceeds limit spec.limits.requires.egress = "L3"
+```
+
+**② 가맹점 문의가 팀 경계를 넘는다.** 12월 3일 R가맹점이 "이번 주 정산이 왜 안 들어왔나요?"라고 묻는다. 나올 만한 기록은 다음과 같다.
+
+```text
+[support-bot@support] hub_send → settlement@payments  type question  route support-asks-settlement  ok
+[settlement@payments] settle.get_status {merchant: M-20931}        allow
+[settlement@payments] settle.get_hold_reason {merchant: M-20931}   allow
+[settlement@payments] link → fx-rate@payments  chain [support-bot@support, settlement@payments]  depth 1  ok
+[fx-rate@payments]    fx.get_rate {pair: USD/KRW}                  allow (egress api.fx-provider.example)
+[settlement@payments] hub_send → support-bot@support  type submit   ok
+[support-bot@support] draft: "해외 결제분의 환율 확정 대기로 정산이 12월 5일로 보류되었습니다."
+```
+
+같은 날 고객지원팀 Agent가 정산 DB를 직접 보려 하면 Domain 검사가 먼저 막는다.
+
+```text
+[support-bot@support] settle.get_status  DENY  PLG-9009 domain_mismatch (support → payments)
+```
+
+정산팀 개발자가 환율 Agent에 "정산 상태도 확인해 줘" 기능을 넣으려고 `fx-rate`가 `settlement`를 부르게 했다면 순환이 거부된다.
+
+```text
+[fx-rate@payments] link → settlement@payments  DENY  not in link allowlist (fx-rate has no links)
+                   (allowlist가 있었더라도: chain already contains settlement@payments → cycle rejected)
+```
+
+형식이 틀린 Hub 메시지는 dead-letter 큐로 간다.
+
+```text
+[hub] message from support-bot@support type "urgent" → schema invalid (types) → dead-letter dl-0412
+```
+
+**③ 2027년 2월, 감사.** 윤가람의 질문에 현우는 세 가지를 보여준다.
+
+먼저 기록이 수정되지 않았음을 증명한다.
+
+```powershell
+plugness trail verify --domain payments
+```
+
+```text
+trail payments  records 1,284,551  chain ok  head sha256:c03e…71fa
+```
+
+다음으로 그 작업에 실제로 일어난 일을 본다.
+
+```powershell
+plugness trail query --domain payments --task sup-77120 --limit 50
+```
+
+```text
+seq 902114  tool_decision  settle.get_status         allow  rule read-status   live_rev 41
+seq 902115  tool_decision  settle.get_hold_reason    allow  rule read-hold     live_rev 41
+seq 902118  link_call      settlement → fx-rate      ok     depth 1
+seq 902121  hub_message    settlement → support-bot  submit  payload sha256:9ab2…
+seq 902122  delivery       artifact payments/sup-77120/answer.json  sha256:51e0…
+```
+
+마지막으로 당시의 설정과 실행 환경을 재현한다.
+
+```powershell
+plugness --json read run_config --snapshot sha256:aa19…3e07
+plugness --json read effective_config --role settlement --snapshot sha256:aa19…3e07
+```
+
+```json
+{
+  "plugness_version": "0.1.0",
+  "host": "claude",
+  "blueprint_hash": "sha256:5d0c…",
+  "snapshot_id": "sha256:aa19…3e07",
+  "extension_code_hashes": {"after-hours-write": "sha256:77f1…"},
+  "connector_code_hashes": {"settle": "sha256:0b4e…", "fx": "sha256:e912…"},
+  "live_revision_at_start": 39,
+  "price_table_version": "2026-12",
+  "measured_levels": {"fence": "L3", "egress": "L3", "policy": "L2"}
+}
+```
+
+윤가람은 "그 답은 이 규칙, 이 코드, 이 설정에서 나왔고 기록은 변조되지 않았다"는 근거를 받는다.
+
+**④ 키 노출 사고.** 남궁선이 제휴 PG 키 노출 정황을 알린다. 현우는 Agent를 멈추지 않고 대응한다.
+
+```text
+[vault]  secret settle_db_ro, pg_partner rotated → v2
+[broker] settle connector next call uses v2 (P1)          ← 재시작 없음
+[live]   config_change rev 52 egress allow -= api.pg-partner.example  (tighten, P1)
+[proxy]  api.pg-partner.example  403 (live rev 52)
+```
+
+## 4. 톺아보기
+
+### 조각 1. 팀마다 Domain — 모든 검사의 첫 번째
+
+```yaml
+domains:
+  - {id: payments, paths: [teams/payments]}
+  - {id: support,  paths: [teams/support]}
+```
+
+- **무엇을 했나.** 팀마다 Agent Domain을 나눴다. 세션 시작에는 Domain ID가 필수다. Workcell, Trail 레코드, Ledger 행, 산출물 키 같은 모든 리소스에 Domain ID가 붙는다. 판정 엔진은 "요청 Domain = 대상 Domain"을 가장 먼저 검사한다.
+- **팀이 자기 파일을 관리한다.** 팀 설정은 `teams/<팀>/agents/`에 두고 회사 `plugness.yaml`의 `include`로 읽는다. 팀은 자기 폴더만 고치고, 회사 상한과 공통 규칙은 플랫폼팀 파일에 남는다. 모든 파일은 하나의 스냅샷으로 함께 검증된다.
+- **왜 필요한가.** **사고 1**은 팀 경계가 계정 공유로 무너졌기 때문이다. Domain이 다르면 데이터와 Agent에 접근할 수 없다. 팀 사이에 필요한 교류는 조각 5의 Hub로만 한다. Domain은 세션 중에 바꿀 수 없다.
+
+### 조각 2. 회사의 바닥선은 팀 설정이 넘을 수 없다
+
+```yaml
+limits:
+  budget: {task_usd: "5", day_usd: "400"}
+  requires: {fence: L3, egress: L3, policy: L2}
+  deny_rules: [...]
+```
+
+- **무엇을 했나.** 설정 병합 순서는 고정이다. Plugness 기본값, `plugness.yaml`, Blueprint, 실행 인자 순서로 뒤의 값이 앞의 값을 덮는다. 단 `Project.limits`를 넘는 값은 덮어쓰지 않고 구성 오류로 처리한다. `deny_rules`는 모든 팀의 정책 위에 거부 규칙으로 얹힌다.
+- **왜 필요한가.** **사고 2**는 템플릿이 권고였기 때문이다. 여기서는 상한을 넘는 설정으로는 스냅샷 자체가 만들어지지 않는다(3.2 ①). 팀은 상한 **안에서는** 자유롭다. 정산팀은 자기 정책과 Blueprint를 스스로 관리한다.
+- **빠뜨림도 오류다.** 회사가 예산 상한을 두면 모든 Blueprint는 `budget`을 선언해야 하고(PLG-5102), 요구 집행 수준도 회사 기준 이상으로 명시해야 한다. 선언하지 않은 Blueprint의 기본 요구 수준(L1)은 회사 기준 L3보다 약하므로 거부된다(PLG-5101). "안 적으면 기본값"이 바닥선을 뚫는 길이 되지 않는다.
+
+### 조각 3. 규칙 언어 밖의 회사 정책은 확장 규칙으로 — 더 엄격하게만
+
+```yaml
+kind: Extension
+spec: {type: rule, run: [node, plugness_ext/after-hours-write/main.mjs], timeout: 1s}
+```
+
+- **무엇을 했나.** "평일 18시 이후 정산 쓰기 도구는 승인 필요" 같은 시간 조건을 회사 공통 확장 규칙으로 넣었다.
+- **왜 필요한가.** 확장 코드는 판정을 더 엄격하게만 바꿀 수 있다. 최종 판정은 규칙 판정과 확장 판정 중 더 엄격한 쪽이다. 그래서 회사가 확장을 추가해도 팀 정책이 허용하지 않은 일이 허용되는 일은 없다. 타임아웃과 예외는 거부로 처리된다. 확장 코드의 해시는 Fingerprint에 남아 감사 때 "어떤 코드가 판정했는가"까지 답할 수 있다. 금액 조건 예시는 [CS-B](cs-b-customer-data.md)에 있다.
+
+### 조각 4. 팀 안의 직접 호출은 방향과 깊이가 정해져 있다
+
+```yaml
+# settlement.yaml                         # fx-rate.yaml
+links:                                    # links 없음
+  allow: [{to: fx-rate}]
+  max_depth: 2
+```
+
+- **무엇을 했나.** Agent Link는 한 Agent가 다른 Agent를 도구처럼 부르는 관계다. 허용 목록은 "호출자 → 피호출자" 방향으로 쓴다. 호출 체인은 메시지에 실려 다니고, 같은 Handle이 체인에 다시 나오면 거부된다. 입력과 출력은 스키마로 검증된다. 회사 상한 `link_depth: 2`가 깊이의 최대치다.
+- **왜 필요한가.** **사고 3**의 순환은 서비스 메시가 Agent 호출 체인을 몰랐기 때문이다. Link 허용 목록과 깊이 상한은 실행 중 줄이는 방향으로만 바꿀 수 있다.
+
+### 조각 5. 팀 사이 메시지는 Hub의 라우팅 표로만
+
+```yaml
+routes:
+  - {id: support-asks-settlement, from: support-bot@support, to: settlement@payments,
+     types: [question], cross_domain: true}
+```
+
+- **무엇을 했나.** Domain을 넘는 메시지는 Agent Hub가 중개한다. Hub는 모델을 쓰지 않고 라우팅 표로만 전달한다. 메시지 형식(`from`, `to`, `task_id`, `type`, `payload`, `chain`)은 Plugness 버전에 고정된다. 표에 없는 경로, 허용되지 않은 유형, 스키마 오류는 전달되지 않고 dead-letter 큐로 간다.
+- **왜 필요한가.** **사고 4**는 형식 없는 채널이 실패를 삼켰기 때문이다. dead-letter 큐에 남은 메시지는 원인과 함께 다시 볼 수 있다. 고객지원팀은 정산 데이터를 직접 보지 않는다. **질문**만 보낼 수 있고, 정산팀 Agent가 **답**을 보낸다. Link가 팀 안의 직접 호출이라면 Hub는 팀 사이의 중개다.
+- **변경.** 라우팅 표는 세션 밖 계층이므로 자유롭게 바꿀 수 있고 다음 메시지부터 적용된다. 메시지 스키마는 바꿀 수 없다. 큐 저장소는 Backend로 바꿀 수 있다([CS-D](cs-d-resident-service.md)).
+
+### 조각 6. 지울 수 없는 기록 — 기록한 다음 실행한다
+
+```yaml
+retention: {trail: 1825d, payload: redacted}
+backends: {trail: {extension: worm-trail-store}}
+```
+
+- **무엇을 했나.** Action Trail은 추가만 가능하고, 레코드는 해시 체인으로 연결된다. 레코드에는 그 판정이 쓴 Live Config revision이 들어간다. Claude에서는 `PreToolUse` 단계에서 먼저 기록하고 그다음 허용한다. 보관 기간은 5년, 페이로드는 개인정보를 가린 형태로 저장한다. 저장소는 회사의 WORM 스토리지 어댑터다.
+- **왜 필요한가.** **사고 5**의 질문("수정되지 않았음을 어떻게 증명하나")에 `trail verify`가 답한다. 레코드 하나라도 바뀌면 체인이 깨진다. "기록한 다음 실행"이므로 기록 없이 일어난 행동은 없다. 기록에 실패하면 실행하지 않는다.
+
+### 조각 7. 그날 그 설정을 다시 꺼낸다
+
+```powershell
+plugness read run_config --snapshot sha256:aa19…3e07
+plugness read effective_config --role settlement --snapshot sha256:aa19…3e07
+```
+
+- **무엇을 했나.** 모든 세션은 Run Fingerprint를 남긴다. Plugness·SDK·CLI 버전, Blueprint 해시, 병합된 설정 해시, 확장 코드와 Connector 코드 해시, 시작 시점의 Live Config revision, 단가표 버전, 측정한 집행 수준이 들어간다. Reader는 최신 설정이 아니라 **그 실행에 고정된 스냅샷** 기준으로 조회할 수 있다.
+- **왜 필요한가.** **사고 6**은 git이 "선언된 설정"만 알기 때문이다. Fingerprint와 스냅샷 조회는 "실제로 적용된 설정"을 알려 준다. Agent의 출력은 비결정적이어서 같은 답을 다시 만들 수는 없다. 대신 "항상 같은 경계 안의 결과"였다는 것을 증명할 수 있다.
+
+### 조각 8. 사고 대응은 멈추지 않고, 좁히는 방향으로
+
+```text
+[broker] settle connector next call uses v2 (P1)
+[live]   egress allow -= api.pg-partner.example  (tighten, P1)
+```
+
+- **무엇을 했나.** 비밀값 자체는 실행 중 자유롭게 교체할 수 있다. Connector가 호출마다 Credential Broker에서 값을 받기 때문이다. Egress allowlist는 줄이는 방향으로 즉시 적용된다.
+- **왜 필요한가.** **사고 7**은 키가 프로세스에 박혀 있었기 때문이다. 여기서는 키 회전이 다음 호출부터 적용되고, 위험한 목적지는 다음 요청부터 막힌다. 반대로 Connector와 비밀값의 **대응 관계**는 바꿀 수 없다. 사고 중이라도 "이 Connector가 다른 키를 쓰게" 하려면 새 세션이 필요하다. 실행 중 변경의 전체 규칙은 [CS-E](cs-e-live-intervention.md)에 있다.
+
+## 5. 이 케이스의 경계
+
+- 팀이 Agent로 무엇을 할지는 팀이 정한다. 플랫폼은 바닥선과 기록을 제공한다.
+- Trail은 Agent 층의 기록이다. DB 접근 로그, 네트워크 로그 같은 다른 층의 감사 기록을 대체하지 않는다.
+- WORM 저장소, Vault 같은 인프라는 회사가 제공한다. Plugness는 Backend 인터페이스로 그것을 쓴다.

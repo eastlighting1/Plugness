@@ -1,0 +1,27 @@
+{
+  "id": "SC-knowledge-fts",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Knowledge",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "CHK",
+    "KIX"
+  ],
+  "verifies": [
+    "DR-KIX-02",
+    "DR-KIX-07",
+    "FR-KIX-01",
+    "FR-KIX-02"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

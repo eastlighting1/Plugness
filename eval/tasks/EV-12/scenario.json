@@ -1,0 +1,7 @@
+{
+  "scenario": "SC-shield-input-output",
+  "source": "../../../docs/design/SRS-Annexes/F-verification-specification.md",
+  "fixture_kind": "synthetic",
+  "prompt": "task.md",
+  "section": "4.3 scenario catalogue and 10.2 evaluation tasks"
+}

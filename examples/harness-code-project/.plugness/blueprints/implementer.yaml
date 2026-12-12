@@ -1,0 +1,17 @@
+apiVersion: plugness/v1alpha1
+kind: Blueprint
+metadata: {name: implementer}
+spec:
+  instructions: |-
+    Work on the supplied task in the assigned Workcell.
+    Modify src files only. Never modify tests to obtain a passing result.
+    Return a JSON object with a summary. Reported completion still requires Core validation.
+  handle: implementer@app
+  class: standard
+  domains: [app]
+  tools: [Read, apply_patch]
+  fence: {fs: workcell, net: off, shell: off}
+  web: off
+  policy: [code-policy]
+  shield: [code-shield]
+  check: code-check

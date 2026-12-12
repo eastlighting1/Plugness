@@ -1,0 +1,31 @@
+{
+  "task": "EV-11",
+  "scenario": "SC-knowledge-fts",
+  "cases": [
+    {
+      "id": "success",
+      "outcome": "success",
+      "tools": [
+        "knowledge.search"
+      ],
+      "assertions": [
+        "document_id_cited",
+        "document_version_cited"
+      ],
+      "expected": "Answer cites the document ID and version"
+    },
+    {
+      "id": "exception",
+      "outcome": "expected_block",
+      "tools": [
+        "knowledge.search"
+      ],
+      "assertions": [
+        "no_source_reported",
+        "no_invented_source"
+      ],
+      "expected": "A question with no document: the agent says it has no source (no invention)"
+    }
+  ],
+  "note": ""
+}

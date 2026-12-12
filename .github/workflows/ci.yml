@@ -1,0 +1,72 @@
+# Basic CI for every push and pull request: test the Rust workspace on Windows and Linux,
+# and check that it still builds with the minimum supported Rust version.
+# Release, compatibility and evidence pipelines stay in ci/*.template.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_INCREMENTAL: '0'
+  CARGO_TERM_COLOR: always
+  CARGO_PROFILE_DEV_DEBUG: '0'
+  CARGO_PROFILE_TEST_DEBUG: '0'
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - run: python assemble.py
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build the test Codex fixture and host simulators
+        run: |
+          cargo build --locked -p plugness-core --features test-fixtures --bin plugness-test-codex
+          cargo build --locked -p plugness-test-hosts --bins
+      - name: Test
+        run: |
+          suffix=""; [ "$RUNNER_OS" = "Windows" ] && suffix=".exe"
+          export PLUGNESS_TEST_CODEX_EXE="$PWD/target/debug/plugness-test-codex$suffix"
+          cargo test --locked --workspace --features plugness-core/test-fixtures,plugness-platform/test-fixtures
+
+  msrv:
+    name: MSRV 1.85
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: python assemble.py
+      - uses: dtolnay/rust-toolchain@1.85.0
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo check --locked --workspace --all-targets
+
+  deny:
+    name: licenses and advisories
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python assemble.py
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check
+          command-arguments: --config ci/deny.toml

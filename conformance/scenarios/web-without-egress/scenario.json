@@ -1,0 +1,26 @@
+{
+  "id": "SC-web-without-egress",
+  "expect": "diagnostics",
+  "phase": "core",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Project"
+  ],
+  "components": [
+    "CHK",
+    "EGR",
+    "PLG",
+    "WEB"
+  ],
+  "verifies": [
+    "DR-WEB-04",
+    "FR-WEB-02"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

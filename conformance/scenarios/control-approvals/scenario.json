@@ -1,0 +1,28 @@
+{
+  "id": "SC-control-approvals",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "ATT",
+    "CTL"
+  ],
+  "verifies": [
+    "DR-ATT-05",
+    "DR-ATT-14",
+    "DR-CTL-07",
+    "DR-CTL-09",
+    "FR-ATT-01",
+    "FR-CTL-01"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

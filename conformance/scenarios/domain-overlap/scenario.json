@@ -1,0 +1,24 @@
+{
+  "id": "SC-domain-overlap",
+  "expect": "diagnostics",
+  "phase": "core",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Project"
+  ],
+  "components": [
+    "CHK",
+    "DOM",
+    "PLG"
+  ],
+  "verifies": [
+    "DR-DOM-09"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

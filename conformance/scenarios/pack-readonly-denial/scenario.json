@@ -1,0 +1,27 @@
+{
+  "id": "SC-pack-readonly-denial",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Policy",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "RBL"
+  ],
+  "verifies": [
+    "FR-YML-19",
+    "FR-YML-10"
+  ],
+  "milestone": "M3",
+  "compareLocation": false,
+  "pack": "readonly",
+  "variants": [],
+  "runtime": true,
+  "blueprint": "worker"
+}

@@ -1,0 +1,25 @@
+[package]
+name = "plugness-test-hosts"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+license.workspace = true
+
+[dependencies]
+serde_json = "1.0"
+
+[[bin]]
+name = "fake-codex"
+path = "src/codex.rs"
+
+[[bin]]
+name = "fake-claude"
+path = "src/claude.rs"
+
+[lints]
+workspace = true
+
+[[bin]]
+name = 'fake-fault-dependency'
+path = 'src/fault_dependency.rs'

@@ -1,0 +1,26 @@
+{
+  "id": "SC-shadowed-rule",
+  "expect": "ir+diagnostics",
+  "phase": "core",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Policy",
+    "Project"
+  ],
+  "components": [
+    "CHK",
+    "PLG",
+    "POL"
+  ],
+  "verifies": [
+    "DR-POL-15",
+    "FR-IR-08"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

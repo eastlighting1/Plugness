@@ -1,0 +1,28 @@
+{
+  "id": "SC-operations-dispatch-scale",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Operations",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "CHK",
+    "DSC",
+    "SCL"
+  ],
+  "verifies": [
+    "DR-DSC-05",
+    "DR-SCL-04",
+    "FR-DSC-01",
+    "FR-SCL-01"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

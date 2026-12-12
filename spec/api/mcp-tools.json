@@ -1,0 +1,448 @@
+[
+  {
+    "name": "plugness_delegate",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "blueprint",
+        "task"
+      ],
+      "properties": {
+        "task_type": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "blueprint": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]{1,64}$"
+        },
+        "task": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "goal",
+            "done_criteria"
+          ],
+          "properties": {
+            "goal": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8000
+            },
+            "inputs": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "string",
+                "maxLength": 1024
+              }
+            },
+            "done_criteria": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 50,
+              "items": {
+                "type": "string",
+                "maxLength": 2000
+              }
+            },
+            "scope": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "paths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "tools": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "web": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "base_commit": {
+              "type": "string",
+              "default": "HEAD",
+              "maxLength": 128
+            }
+          }
+        },
+        "budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "session_usd": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "task_usd": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "day_usd": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "plugness_status",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "task_id": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "queued",
+            "claimed",
+            "running",
+            "waiting",
+            "checking",
+            "reconcile",
+            "cancelling",
+            "done",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        }
+      }
+    }
+  },
+  {
+    "name": "plugness_collect",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_id"
+      ],
+      "properties": {
+        "task_id": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "plugness_accept",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_id",
+        "attempt_id",
+        "rationale"
+      ],
+      "properties": {
+        "task_id": {
+          "type": "string"
+        },
+        "attempt_id": {
+          "type": "string"
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        }
+      }
+    }
+  },
+  {
+    "name": "plugness_request_changes",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_id",
+        "changes",
+        "mode"
+      ],
+      "properties": {
+        "task_id": {
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "add",
+            "replace"
+          ]
+        },
+        "changes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "goal": {
+              "type": "string",
+              "maxLength": 8000
+            },
+            "done_criteria": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "inputs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "scope": {
+              "type": "object"
+            },
+            "budget": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "plugness_cancel",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_id"
+      ],
+      "properties": {
+        "task_id": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "plugness_report_done",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "summary",
+        "artifacts",
+        "evidence"
+      ],
+      "properties": {
+        "task_id": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16000
+        },
+        "artifacts": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "string",
+            "maxLength": 1024
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "required": [
+              "kind"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "command",
+                  "file",
+                  "note"
+                ]
+              },
+              "ref": {
+                "type": "string"
+              },
+              "result": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "uncertain": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "next_step": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      }
+    }
+  },
+  {
+    "name": "plugness_read",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operation"
+      ],
+      "properties": {
+        "operation": {
+          "enum": [
+            "role",
+            "effective_config",
+            "provenance",
+            "run_config",
+            "diagnostics",
+            "list"
+          ]
+        },
+        "role": {
+          "type": "string"
+        },
+        "phase": {
+          "enum": [
+            "before_assignment",
+            "before_turn",
+            "on_input",
+            "before_tool",
+            "after_tool",
+            "on_complete",
+            "on_period"
+          ]
+        },
+        "task_conditions": {
+          "type": "object"
+        },
+        "include": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rule_id": {
+          "type": "string"
+        },
+        "key_path": {
+          "type": "string"
+        },
+        "attempt_id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "filter": {
+          "type": "object"
+        },
+        "cursor": {
+          "type": "string"
+        },
+        "config": {
+          "type": "string"
+        },
+        "context": {
+          "type": "object"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        }
+      }
+    }
+  },
+  {
+    "name": "plugness_hub_send",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "to",
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "to": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+@[a-z0-9-]+$"
+        },
+        "type": {
+          "enum": [
+            "question",
+            "progress"
+          ]
+        },
+        "payload": {
+          "type": "object"
+        }
+      }
+    }
+  },
+  {
+    "name": "plugness_knowledge_search",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "query"
+      ],
+      "properties": {
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "k": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "plugness_note_append",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "text"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        }
+      }
+    }
+  }
+]

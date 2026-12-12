@@ -1,0 +1,32 @@
+{
+  "id": "SC-pack-use-and-lock",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "RBL"
+  ],
+  "verifies": [
+    "FR-YML-09",
+    "FR-YML-10",
+    "FR-ONT-12",
+    "VT-PAR-10"
+  ],
+  "milestone": "M3",
+  "compareLocation": false,
+  "pack": "starter",
+  "variants": [
+    "SC-pack-use-and-lock--readonly",
+    "SC-pack-use-and-lock--code-worker",
+    "SC-pack-use-and-lock--reviewer",
+    "SC-pack-use-and-lock--net-closed",
+    "SC-pack-use-and-lock--shield-basic"
+  ]
+}

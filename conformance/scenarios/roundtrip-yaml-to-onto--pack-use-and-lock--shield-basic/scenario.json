@@ -1,0 +1,26 @@
+{
+  "id": "SC-roundtrip-yaml-to-onto--pack-use-and-lock--shield-basic",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "RBL"
+  ],
+  "verifies": [
+    "FR-CNV-03"
+  ],
+  "milestone": "M3",
+  "compareLocation": false,
+  "pack": "shield-basic",
+  "variants": [],
+  "parentScenario": "SC-roundtrip-yaml-to-onto",
+  "sourceScenario": "SC-pack-use-and-lock--shield-basic",
+  "conversionFrom": "yaml"
+}

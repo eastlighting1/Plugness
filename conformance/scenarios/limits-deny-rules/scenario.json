@@ -1,0 +1,30 @@
+{
+  "id": "SC-limits-deny-rules",
+  "expect": "ir+diagnostics",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Policy",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "CTL",
+    "NFR",
+    "POL",
+    "SEC",
+    "YML"
+  ],
+  "verifies": [
+    "FR-SEC-07",
+    "FR-YML-11",
+    "RS-POLICY-29",
+    "RS-PROJECT-37"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

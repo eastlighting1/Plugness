@@ -1,0 +1,1209 @@
+{
+  "vectorFormat": 1,
+  "set": "cjson",
+  "setVersion": "1.0.0",
+  "vectors": [
+    {
+      "id": "cjson/canonical-01",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": ""
+      },
+      "expect": {
+        "result": {
+          "canonical": "\"\"",
+          "sha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-02",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": "\""
+      },
+      "expect": {
+        "result": {
+          "canonical": "\"\\\"\"",
+          "sha256": "0c926fba014b31b506cd4ceb60d646c0c867432650fa0671fcafed6b772614a3"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-03",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": "\\"
+      },
+      "expect": {
+        "result": {
+          "canonical": "\"\\\\\"",
+          "sha256": "687a9ed5a2b7019504648f874bb683f56e7787e1a4738493d84349c8d4e72b23"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-04",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": "\b"
+      },
+      "expect": {
+        "result": {
+          "canonical": "\"\\b\"",
+          "sha256": "764b71f1436ed52909511f169b4a41282426dc60382846132cd6c2a02f4df149"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-05",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": "\f"
+      },
+      "expect": {
+        "result": {
+          "canonical": "\"\\f\"",
+          "sha256": "28712b453e305cb36748f9f0aed7bf52bdc87fc8666627c3cd647d3fba5f61c1"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-06",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": "\n"
+      },
+      "expect": {
+        "result": {
+          "canonical": "\"\\n\"",
+          "sha256": "d7a5e915306d21dc1937ad5616f1dc9682e759e75ef51dd05fd9ddc98a078ea1"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-07",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": "\r"
+      },
+      "expect": {
+        "result": {
+          "canonical": "\"\\r\"",
+          "sha256": "8eb852fe331310caa37e80df8a4d52ee8deb3ddc0a5143b52c662d984d9e8018"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-08",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": "\t"
+      },
+      "expect": {
+        "result": {
+          "canonical": "\"\\t\"",
+          "sha256": "729e2865c247816a9f99d1f7fe87f8b8fe1e74815fdb5547de30a0e570b275ea"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-09",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": " / "
+      },
+      "expect": {
+        "result": {
+          "canonical": "\" / \"",
+          "sha256": "5c9b3f1f9f3f0b91310d5f195b55aa8757f3d29ac2954b8b4ba4968946264c55"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-10",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": "\u00e9"
+      },
+      "expect": {
+        "result": {
+          "canonical": "\"\u00e9\"",
+          "sha256": "f2886017e9c7abacf804b54d64787dce2b611c9544ba21f3affdd126a6e50086"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-11",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": "e\u0301"
+      },
+      "expect": {
+        "result": {
+          "canonical": "\"e\u0301\"",
+          "sha256": "3d68ce21f2899a475713cdbe7562ba9bdb6b1dfde8af1f221bdff4a0935b53b2"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-12",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": "\ud55c\uae00"
+      },
+      "expect": {
+        "result": {
+          "canonical": "\"\ud55c\uae00\"",
+          "sha256": "4d251a69d5dfca9708c59e85e7e25376b41dbc3e01893193d8c3079dab9308cb"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-13",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": "\ud83d\ude00"
+      },
+      "expect": {
+        "result": {
+          "canonical": "\"\ud83d\ude00\"",
+          "sha256": "7a0c50b92434b015545fe93ab723db2d4b2cdd14a441405624a9ce8be29f1d5a"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-14",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": "\u2028"
+      },
+      "expect": {
+        "result": {
+          "canonical": "\"\u2028\"",
+          "sha256": "8aa716ff98153a8b537e4e21f27cb75d7ebe92f4754aca11a38ee7a27b714941"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-15",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": "\u2029"
+      },
+      "expect": {
+        "result": {
+          "canonical": "\"\u2029\"",
+          "sha256": "301d777bfad5f47e69141d3dfebb34b4f16b755845525ec6076a99c4bc194135"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-16",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": "a\tb\nc"
+      },
+      "expect": {
+        "result": {
+          "canonical": "\"a\\tb\\nc\"",
+          "sha256": "01f91949b9ff01aaeee0f1cf187bd050b8cada58ca36215dbaa00715ef4555c2"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-17",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": {
+          "b": 2,
+          "a": 1
+        }
+      },
+      "expect": {
+        "result": {
+          "canonical": "{\"a\":1,\"b\":2}",
+          "sha256": "43258cff783fe7036d8a43033f830adfc60ec037382473548ac742b888292777"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-18",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": {
+          "\u20ac": 1,
+          "\r": 2,
+          "1": 3,
+          "\ud83d\ude00": 4,
+          "\u00f6": 5
+        }
+      },
+      "expect": {
+        "result": {
+          "canonical": "{\"\\r\":2,\"1\":3,\"\u00f6\":5,\"\u20ac\":1,\"\ud83d\ude00\":4}",
+          "sha256": "99ff59316378d996af8a8b32e4505f268431808dfda9d5323b0fcfe4e2864521"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-19",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": {
+          "\ud83d\ude00": 1,
+          "\ue000": 2
+        }
+      },
+      "expect": {
+        "result": {
+          "canonical": "{\"\ud83d\ude00\":1,\"\ue000\":2}",
+          "sha256": "04208f6cdb854e2ab1b07dd3633a39dec854344fe72824cf7f2fdb4e2e33129e"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-20",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": {
+          "a": {
+            "z": 0,
+            "a": 1
+          },
+          "b": []
+        }
+      },
+      "expect": {
+        "result": {
+          "canonical": "{\"a\":{\"a\":1,\"z\":0},\"b\":[]}",
+          "sha256": "8ed98aa1e753717bf2fc4822469958dfd9596908f517b6cd7a6d3c27a7c900de"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-21",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": 0
+      },
+      "expect": {
+        "result": {
+          "canonical": "0",
+          "sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-22",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": 1
+      },
+      "expect": {
+        "result": {
+          "canonical": "1",
+          "sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-23",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": -1
+      },
+      "expect": {
+        "result": {
+          "canonical": "-1",
+          "sha256": "1bad6b8cf97131fceab8543e81f7757195fbb1d36b376ee994ad1cf17699c464"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-24",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": 9007199254740991
+      },
+      "expect": {
+        "result": {
+          "canonical": "9007199254740991",
+          "sha256": "f40b423c2dd95ff2b2f027e22208f438cf7242862e5e746860e697308c9add26"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-25",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": -9007199254740991
+      },
+      "expect": {
+        "result": {
+          "canonical": "-9007199254740991",
+          "sha256": "4c933a456bb8f2e9894b2d0b26480439cd72d52fb8a27cbf8fd7f323f22c7815"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-26",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": 1000000000000000
+      },
+      "expect": {
+        "result": {
+          "canonical": "1000000000000000",
+          "sha256": "6a4ef24cb01aa0e97da4186c067128b828532db703db8872fa736a0cc0b363b1"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-27",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": -1000000000000000
+      },
+      "expect": {
+        "result": {
+          "canonical": "-1000000000000000",
+          "sha256": "0fda4f53f62759f7525854ae148d9d4a9be0a0ee2a9ec40d3eeccbdf75f81e11"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-28",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": []
+      },
+      "expect": {
+        "result": {
+          "canonical": "[]",
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-29",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": {}
+      },
+      "expect": {
+        "result": {
+          "canonical": "{}",
+          "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-30",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": [
+          1,
+          2,
+          3
+        ]
+      },
+      "expect": {
+        "result": {
+          "canonical": "[1,2,3]",
+          "sha256": "a615eeaee21de5179de080de8c3052c8da901138406ba71c38c032845f7d54f4"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-31",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": [
+          true,
+          false,
+          null
+        ]
+      },
+      "expect": {
+        "result": {
+          "canonical": "[true,false,null]",
+          "sha256": "4d0f18de2133118249c26acc481838d4f6bb6bc1de882d99abbd19ae9397e8df"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-32",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": {
+          "empty": {},
+          "list": []
+        }
+      },
+      "expect": {
+        "result": {
+          "canonical": "{\"empty\":{},\"list\":[]}",
+          "sha256": "5be8b92bdb087c1005c506a9c388e6bd2e44963ba609f6a8de9f8ae9e4440ec2"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-33",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": [
+          [
+            [
+              1
+            ]
+          ]
+        ]
+      },
+      "expect": {
+        "result": {
+          "canonical": "[[[1]]]",
+          "sha256": "ae973b0501aa804743d67badc7de3645e565b60a1aa115316bb493a205c13843"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-34",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": {
+          "x": [
+            {
+              "b": 2,
+              "a": 1
+            }
+          ]
+        }
+      },
+      "expect": {
+        "result": {
+          "canonical": "{\"x\":[{\"a\":1,\"b\":2}]}",
+          "sha256": "55882bde72d5fca15006da0de50d007e00dabb068a0a079f0aee055670954e3a"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-35",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": true
+      },
+      "expect": {
+        "result": {
+          "canonical": "true",
+          "sha256": "b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-36",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": false
+      },
+      "expect": {
+        "result": {
+          "canonical": "false",
+          "sha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-37",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": null
+      },
+      "expect": {
+        "result": {
+          "canonical": "null",
+          "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/canonical-38",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": {
+          "slash/key": "~value"
+        }
+      },
+      "expect": {
+        "result": {
+          "canonical": "{\"slash/key\":\"~value\"}",
+          "sha256": "7365afcd5fbe422b2fe870cd6123f9ba126843f8d4c374b98eb0d25d276f58bf"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/nul-rejected-39",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "value": "\u0000"
+      },
+      "expect": {
+        "error": {
+          "code": "PLG-8001"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "cjson/unpaired-surrogate-40",
+      "verifies": [
+        "VT-CNF-17",
+        "IR-23"
+      ],
+      "op": "canonicalize",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "raw": "\"\\ud800\""
+      },
+      "expect": {
+        "error": {
+          "code": "PLG-8001"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    }
+  ]
+}

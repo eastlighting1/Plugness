@@ -1,0 +1,27 @@
+{
+  "id": "SC-routes-hub",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Project",
+    "Routes",
+    "Shield"
+  ],
+  "components": [
+    "HUB"
+  ],
+  "verifies": [
+    "DR-HUB-02",
+    "DR-HUB-09",
+    "FR-HUB-01",
+    "FR-HUB-02",
+    "RS-ROUTES"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

@@ -1,0 +1,4 @@
+Task {{task_id}}: {{goal}}
+Done criteria:
+{{#each done_criteria}}- {{this}}
+{{/each}}

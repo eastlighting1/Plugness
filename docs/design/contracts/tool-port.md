@@ -1,0 +1,9 @@
+# Immutable expected session Tool Port
+
+WBS3.4 / Tool Port component; DR-TPT01/02/04/05/06/07 and RS-PROJECT22. Port::compile consumes already verified Project/Blueprint specs and explicit trusted role/task session facts. It reuses BlueprintExposure's common MCP table, including Main-only delegation, task-bound Sub report_done and conditional knowledge/shared tools. No duplicate role table is maintained.
+
+The authored Blueprint tools are exact case-sensitive names with no wildcards or duplicates. Optional Project limits.tools bounds every authored Blueprint and delegation tool; excess is rejected rather than intersected away. Derived MCP grants are added after that authored-tools ceiling, as DR-TPT07 scopes the limit to Blueprint declarations. Unknown plugness_* names are refused, and author-listed known MCP names cannot grant a tool unavailable to the supplied session. Operator APIs are never automatically added; arbitrary dotted names are not blanket-banned because they may be valid Connector tools. Full reference validation and operator routing remain upstream responsibilities.
+
+Port owns a private immutable sorted set with read-only contains/tools access. It does not provide Live tool mutation. compare_loaded accepts a host-supplied actual inventory, rejects malformed names and duplicate reporting, ignores order, and returns sorted expected/loaded/missing/unexpected sets plus ok. The result is data for startup orchestration, not a probe or proof that the report came from the real host.
+
+Tests cover Main/Sub/task-bound grants, authored privileged-name refusal, Project ceilings including delegation tools, derived tools, exact case comparison, deterministic differences and duplicate/malformed loaded lists. Host timeout/report authentication, mismatch Trail recording, stopping/refusing a session, actual tool disablement, connector existence and full start admission remain outside this module.

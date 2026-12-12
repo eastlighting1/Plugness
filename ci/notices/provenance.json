@@ -1,0 +1,22 @@
+[
+  {
+    "file": "oxigraph-0a6f4b3-LICENSE-MIT",
+    "sha256": "1f4f6736adc52ebfda18bb84947e0ef492bd86a408c0e83872efb75ed5e02838",
+    "source": "https://raw.githubusercontent.com/oxigraph/oxigraph/0a6f4b3bce38cd628911558cf6c7a37e6dcb9704/LICENSE-MIT"
+  },
+  {
+    "file": "oxigraph-716dfca-LICENSE-MIT",
+    "sha256": "1f4f6736adc52ebfda18bb84947e0ef492bd86a408c0e83872efb75ed5e02838",
+    "source": "https://raw.githubusercontent.com/oxigraph/oxigraph/716dfcac15dd08f35354875dbc42eb0d84d8f83a/LICENSE-MIT"
+  },
+  {
+    "file": "oxigraph-f4a45e1-LICENSE-MIT",
+    "sha256": "1f4f6736adc52ebfda18bb84947e0ef492bd86a408c0e83872efb75ed5e02838",
+    "source": "https://raw.githubusercontent.com/oxigraph/oxigraph/f4a45e14511e52aeacc060eddca88c9d798ddcdb/LICENSE-MIT"
+  },
+  {
+    "file": "winapi-0.3.9-LICENSE-MIT",
+    "sha256": "ce7bc3499fee93d5022ef430d5e4201e79a6d9154f3974e42f41349f0569e09b",
+    "source": "https://raw.githubusercontent.com/retep998/winapi-rs/0.3.9/LICENSE-MIT"
+  }
+]

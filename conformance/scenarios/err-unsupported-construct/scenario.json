@@ -1,0 +1,22 @@
+{
+  "id": "SC-err-unsupported-construct",
+  "expect": "diagnostics",
+  "frontends": [
+    "onto"
+  ],
+  "kinds": [
+    "Project",
+    "Blueprint"
+  ],
+  "components": [
+    "RBL"
+  ],
+  "verifies": [
+    "DR-014",
+    "FR-ONT-07"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": [],
+  "reason": "The native authoring syntax is frontend-specific; corresponding core meaning is covered by the normalized resource and condition tests."
+}

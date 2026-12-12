@@ -1,0 +1,392 @@
+# 4. 바깥과 연결하기
+
+이 장은 Agent를 공개 웹, 내부 서비스, 사내 지식, 프로젝트 코드와 연결하는 기능을 다룬다. 모든 연결에는 같은 원칙이 적용된다.
+
+- **좁게 연다.** 필요한 대상과 필요한 동작만 노출한다.
+- **들어오는 것은 검사한다.** 연결로 들어온 모든 결과는 Input Shield를 지난다.
+- **나간 것은 기록한다.** 모든 요청과 호출은 Action Trail에 남는다.
+
+| 기능 | 연결 대상 | 설정 |
+|---|---|---|
+| [Web Gate](#41-web-gate) | 공개 인터넷 | `Blueprint.spec.web` |
+| [Egress Proxy](#42-egress-proxy) | 외부로 나가는 모든 연결 | `.plugness/egress/` |
+| [Private Connector](#43-private-connector) | 내부 서비스 하나 | `.plugness/connectors/` |
+| [Knowledge Index](#44-knowledge-index) | 사내 문서 | `.plugness/knowledge/` |
+| [Result Cache](#45-result-cache) | 이전 결과 재사용 | `.plugness/caches/` |
+| [Extension](#46-extension) | 프로젝트가 직접 만든 코드 | `kind: Extension` + `plugness_ext/` |
+
+## 4.1 Web Gate
+
+**Web Gate는 공개 인터넷으로 가는 통로다.** 가장 넓은 접근 경로이자 가장 큰 오염 입구이므로 기본값은 닫혀 있다.
+
+```yaml
+# .plugness/blueprints/scout.yaml (일부)
+spec:
+  tools: [WebFetch]
+  web: on
+  egress: research-net
+  fence: {fs: read_only, net: egress, shell: off}
+  requires: {egress: L3}
+  shield: [research-shield]
+```
+
+**규칙.**
+
+- `web: on`이면 `egress` 참조가 필요하다(PLG-6010). 웹 요청은 모두 Egress Proxy를 지나고, 응답은 모두 Input Shield를 지난다.
+- `web: off`인 Agent의 웹 호출은 PLG-9018로 거부된다.
+- 조사 Agent처럼 웹 내용을 읽어야 하는 역할에는 Input Shield의 `on_flag: mark`를 함께 쓴다([3.4](03-boundaries.md#34-input-shield)).
+
+**실행 중 변경.**
+
+| 변경 | 가능 여부 | 반영 |
+|---|---|---|
+| `off → on` | 불가(불변) | 다음 세션 |
+| `on → off` | 축소만 | Claude Code P1(hook이 웹 도구 호출 거부), Codex P2(네트워크를 끈 sandbox로 resume) |
+
+## 4.2 Egress Proxy
+
+**Egress Proxy는 Agent가 시작한 모든 외부 연결을 중개한다.** 도메인 허용 목록과 크기 제한을 적용하고, 데이터가 밖으로 나가는 경로를 한곳에 모은다.
+
+```yaml
+# .plugness/egress/research-net.yaml
+apiVersion: plugness/v1alpha1
+kind: Egress
+metadata: {name: research-net}
+spec:
+  allow:
+    - dart.fss.or.kr
+    - "*.rival-a.example"
+    - news.trusted-wire.example
+  ports: [443]
+  max_response_bytes: 2097152
+  requires: L3
+```
+
+| 필드 | 기본값 | 뜻 |
+|---|---|---|
+| `allow` | — | 허용할 호스트. `*.example.com` 형태의 패턴 가능. IP 주소는 넣지 않는다(PLG-6018) |
+| `allow_ip` | `[]` | IP로만 접근해야 하는 대상 |
+| `ports` | `[80, 443]` | 허용 포트 |
+| `max_request_bytes` | 1 MiB | 요청 크기 상한 |
+| `max_response_bytes` | 10 MiB | 응답 크기 상한 |
+| `requires` | `L1` | 이 Egress의 최소 집행 수준 |
+
+### 동작
+
+- 세션마다 로컬 루프백 프록시가 시작된다. 프록시 주소와 인증 정보는 호스트 실행 환경에만 전달된다.
+- 허용 목록에 없는 요청에는 403을 돌려준다. 허용·거부와 관계없이 모든 요청이 Action Trail에 기록된다.
+- **프록시만으로는 우회를 막지 못한다.** 프록시 환경 변수는 협조하는 프로그램만 따른다(L2). 프록시를 무시하는 프로그램까지 막으려면 sandbox 네트워크 차단이나 컨테이너 정책이 필요하다(L3). `requires: L3`를 두면 `doctor`가 실측해서 L3가 아니면 세션을 시작하지 않는다.
+
+```text
+# doctor 출력 예시 (형태 설명용)
+egress  required L3  measured L2  (proxy env only; direct socket not blocked)
+PLG-9008 measured level L2 is below the required L3; all calls are denied
+```
+
+**실행 중 변경.** 허용 목록과 크기 상한은 축소만, P1이다. 프록시가 요청마다 Live Config를 읽는다. 유효 허용 목록은 시작 값과 Live 값의 교집합이다.
+
+```powershell
+plugness live set "Egress/research-net:spec.allow" '["dart.fss.or.kr"]' --scope domain --id strategy
+```
+
+## 4.3 Private Connector
+
+**Private Connector는 내부 서비스 하나에만 연결되는 좁은 도구 묶음이다.** Agent는 서비스 주소와 자격 증명을 모른 채, 미리 정한 동작만 호출한다.
+
+**왜 범용 도구 대신 Connector인가.** 범용 HTTP 도구나 DB 클라이언트를 주면 Agent가 임의의 URL·SQL을 만들 수 있다. Connector는 고정된 요청 틀에 파라미터만 채우므로, 무엇을 할 수 있는지가 설정에 그대로 드러난다.
+
+### HTTP Connector 예
+
+```yaml
+# .plugness/connectors/orders.yaml
+apiVersion: plugness/v1alpha1
+kind: Connector
+metadata: {name: orders}
+spec:
+  type: http
+  base_url: https://orders.internal.example
+  auth: {scheme: bearer, secret: secret://orders_api}
+  timeout: 5s
+  tools:
+    - name: get_order
+      description: 티켓에 연결된 주문 1건의 상태를 조회한다.
+      method: GET
+      path: /v2/orders/{order_id}
+      input:
+        type: object
+        properties: {order_id: {type: string, pattern: '^ORD-[0-9]{8}$'}}
+        required: [order_id]
+        additionalProperties: false
+      returns: [order_id, status, items, shipping.eta]
+      max_bytes: 8192
+    - name: issue_refund
+      description: 오배송 주문을 환불한다.
+      method: POST
+      path: /v2/refunds
+      input:
+        type: object
+        properties:
+          ticket_id: {type: string}
+          order_id: {type: string, pattern: '^ORD-[0-9]{8}$'}
+          amount: {type: integer, minimum: 1}
+        required: [ticket_id, order_id, amount]
+        additionalProperties: false
+      returns: [refund_id, status, amount]
+      write: true
+      idempotency: {key: ticket_id}
+      status: {path: "/v2/refunds/by-ticket/{ticket_id}"}
+```
+
+Blueprint에서는 `<connector>.<tool>` 이름으로 부른다.
+
+```yaml
+spec:
+  tools: [orders.get_order, orders.issue_refund]
+  secrets: {orders: [secret://orders_api]}
+```
+
+### Connector 종류
+
+| `type` | 연결 대상 | 종류별 필수 필드 | 도구별 필수 필드 |
+|---|---|---|---|
+| `http` | 내부 HTTP API | `base_url` | `path` (+ `method`, `params`, `headers`, `body`) |
+| `sql` | 데이터베이스 | `driver`, `target` | `query` (+ `max_rows`) |
+| `command` | 로컬 명령 | — (`cwd`, `env` 선택) | `argv` (+ `output`, `ok_exit`) |
+| `file` | 파일 저장소 | `root` | `op`(`read`·`list`), `path` |
+| `mcp` | 기존 MCP 서버 | `server` (+ `transport`) | — |
+
+모든 도구는 `name`, `description`, `input`(JSON Schema), `returns`가 필수다.
+
+### 집행되는 것
+
+- **입력 스키마.** 호출마다 `input`으로 검증한다. 어긋나면 실행하지 않는다(PLG-9028). 스키마의 각 속성에는 `type`이 필요하다(`enum`만 쓰면 PLG-3105).
+- **고정 요청.** 경로·쿼리·명령의 틀은 설정에 고정되고, `{변수}` 자리에 입력 값만 들어간다. 자유 SQL·URL·명령·경로를 받는 입력은 오류(PLG-6007)다.
+- **반환 필드 허용 목록.** `returns`에 적은 필드만 Agent에게 돌아간다. `max_bytes`로 결과 크기를 제한한다.
+- **시한.** `timeout`을 넘기면 실패(PLG-9029).
+- **스키마 고정.** 실행 중 도구 스키마가 바뀌면 호출을 거부한다(PLG-9013).
+- 결과는 반환 필터를 거친 뒤 Input Shield를 지나 Agent에게 간다.
+
+### 쓰기 도구: 중복 실행과 불확실한 결과
+
+`write: true` 도구는 두 가지를 선언한다.
+
+| 선언 | 목적 |
+|---|---|
+| `idempotency.key` | 같은 키의 재요청은 서비스가 한 번만 처리하게 한다 |
+| `status` | 결과가 불확실할 때 실제로 실행됐는지 조회하는 경로 |
+
+- 키를 선언하지 않으면 Plugness가 Domain, 작업, 도구, 입력 해시, 호출 순번으로 키를 만들어 보관한다. 응답이 유실된 재시도는 같은 키를 다시 쓴다.
+- 응답 없이 시한이 지나는 등 **실행 여부가 불확실하면 작업은 `reconcile` 상태**가 된다. Plugness는 `status`로 실제 결과를 확인해 작업을 이어 간다. 승인 시한까지 확인되지 않으면 `failed(unreconciled)`로 끝난다.
+- **새 키로 다시 보내 reconcile을 우회하지 않는다.** 중복 실행(이중 환불 등)이 생긴다.
+- `idempotency`·`status`가 없는 쓰기 도구는 경고(PLG-6014)다.
+
+> **현재 빌드의 공백.** `command` 타입 도구에는 `idempotency`·`status` 필드가 없어서, `write: true`인 Command 도구에는 PLG-6014 경고가 항상 남는다. 경고의 힌트는 Policy에서 `ask`로 시작하라고 안내하지만, `ask` 규칙을 두어도 현재 빌드에서는 경고가 남는다. 경고는 스냅샷 생성을 막지 않는다.
+
+### Codex에서 셸 대신 Command Connector
+
+여기서 내장 셸은 일반 SDK 실행 경로를 뜻한다. Native 관리 경로의 Core 파일 도구 adapter와는 구분한다([3.3](03-boundaries.md#codex에서-인자-단위로-통제하려면)).
+
+Codex 내장 셸은 호출 단위로 가로챌 수 없다. 필요한 명령만 Command Connector로 노출하면 인자 단위 판정과 실행 중 통제(P1)가 가능해진다.
+
+```yaml
+# .plugness/connectors/devtools.yaml
+apiVersion: plugness/v1alpha1
+kind: Connector
+metadata: {name: devtools}
+spec:
+  type: command
+  timeout: 15m
+  tools:
+    - name: run_tests
+      description: 지정한 테스트 경로를 실행한다.
+      argv: [python, -m, pytest, "{path}", -q]
+      input: {type: object, properties: {path: {type: string, pattern: '^tests/[a-z_/]+$'}},
+              required: [path], additionalProperties: false}
+      output: lines
+      returns: [output]
+      ok_exit: [0, 1]
+```
+
+`output: lines` 또는 `text`인 도구는 `returns: [output]`을 쓴다.
+
+**실행 중 변경.** 도구 목록과 스키마는 불변이다. 반환 필드 목록과 결과 크기 상한은 축소만, P1이다.
+
+## 4.4 Knowledge Index
+
+**Knowledge Index는 사내 문서를 검색해 Agent에게 필요한 부분만 찾아 준다.** 결과에는 문서 ID와 인덱스 버전이 붙는다.
+
+```yaml
+# .plugness/knowledge/strategy-wiki.yaml
+apiVersion: plugness/v1alpha1
+kind: Knowledge
+metadata: {name: strategy-wiki}
+spec:
+  sources:
+    - {id: competitor-notes, paths: [wiki/competitors/**]}
+    - {id: roadmap, paths: [wiki/roadmap/**], exclude: [wiki/roadmap/drafts/**]}
+  chunking: {strategy: headings, max_lines: 80}
+  search: {mode: keyword, top_k: 8, min_score: 40}
+```
+
+```yaml
+# Blueprint (일부)
+spec:
+  knowledge: strategy-wiki     # plugness_knowledge_search 도구가 붙는다
+```
+
+| 필드 | 기본값 | 뜻 |
+|---|---|---|
+| `sources[]` | — | `id`, `paths`(glob), `exclude` |
+| `chunking.strategy` | `lines` | `lines`, `paragraphs`, `headings` |
+| `chunking.max_lines` / `overlap_lines` | 40 / 5 | 조각 크기와 겹침 |
+| `search.mode` | `keyword` | `keyword`, `vector`, `hybrid`. 뒤의 둘은 인덱스 Backend가 필요(PLG-6024) |
+| `search.top_k`, `min_score`, `snippet_max_chars` | 5, 0, 800 | 검색 파라미터 |
+| `max_file_bytes` | 1 MiB | 색인할 파일 크기 상한 |
+| `pin.index_version` | — | 특정 인덱스 버전에 고정 |
+
+### 사용
+
+```powershell
+plugness knowledge build strategy-wiki
+plugness knowledge search "경쟁사 가격 정책" --k 5
+plugness knowledge search "경쟁사 가격 정책" --index-version 14
+```
+
+### 동작
+
+- **세션 시작 시점의 인덱스 버전이 그 세션에 고정된다.** 실행 중에 인덱스를 다시 만들어도 진행 중인 세션은 이전 버전을 계속 쓴다. 새 버전은 다음 세션부터 쓴다. 결과물의 근거 버전을 정확히 말할 수 있다.
+- 세션이 고정한 버전은 지울 수 없다(PLG-9072).
+- 검색 파라미터는 Blueprint 수준에서 고정된다. Agent가 바꿀 수 없다.
+- 검색 결과는 Input Shield(`applies_to: retrieval`)를 지난다. 문서 안의 문장도 명령이 아니라 데이터로 다룬다.
+- 인덱스가 없거나 빌드에 실패하면 오류다. 빈 결과로 성공 처리하지 않는다.
+
+**실행 중 변경:** 불변.
+
+## 4.5 Result Cache
+
+**Result Cache는 같은 읽기 전용 작업의 결과를 재사용한다.** 정기 조사처럼 같은 자료를 반복해서 읽는 작업의 비용과 시간을 줄인다.
+
+```yaml
+# .plugness/caches/research-cache.yaml
+apiVersion: plugness/v1alpha1
+kind: Cache
+metadata: {name: research-cache}
+spec:
+  task_types: [source-digest]
+  ttl: 6d
+  max_entries: 2000
+```
+
+```yaml
+# Blueprint (일부)
+spec:
+  cache: research-cache
+  fence: {fs: read_only, net: egress, shell: off}
+```
+
+| 필드 | 기본값 | 뜻 |
+|---|---|---|
+| `task_types` | — | 캐시할 작업 유형 |
+| `ttl` | `1h` | 보관 기간 |
+| `max_entries` | 10000 | 최대 항목 수 |
+| `data_version` | `""` | 원천 데이터 버전. 바꾸면 이전 항목이 쓰이지 않는다 |
+
+### 동작
+
+- 캐시 키는 Blueprint 해시, 정규화한 입력, 데이터 버전, Plugness 버전의 해시다. Blueprint를 고치면 자동으로 새 키가 된다.
+- **읽기 전용 작업에만 쓴다.** 캐시를 쓰는 Blueprint가 읽기 전용이 아니면 오류(PLG-6020)다. 쓰기가 섞인 작업을 캐시하면 부작용을 건너뛰게 되기 때문이다.
+- prompt cache 적중률을 위해 Plugness는 시스템 프롬프트와 도구 목록의 순서를 고정한다.
+
+**무효화와 변경.**
+
+```powershell
+plugness cache purge --blueprint scout
+plugness cache purge --older-than 3d
+```
+
+TTL은 자유, P3(다음 조회)다. 키 규칙은 불변이다.
+
+## 4.6 Extension
+
+**Extension은 YAML 선언만으로 표현할 수 없는 판단이나 연결을 프로젝트 코드로 붙이는 방법이다.** Plugness는 Extension을 정해진 계약으로 호출하고, 결과를 다른 판정과 결합한다.
+
+| `type` | 하는 일 | 참조하는 곳 |
+|---|---|---|
+| `rule` | 판정 추가 (예: 금액 한도, 업무 시간) | `Policy.spec.extensions` |
+| `check` | 완료 조건 검사 추가 | `Check.spec.extensions` |
+| `scanner` | Output Shield의 외부 스캐너 | `Project.backends.scanner` |
+| `classifier` | Input Shield의 분류기 | `Project.backends.classifier` |
+| `backend` | 저장소·큐·비밀 등 인프라 어댑터 | `Project.backends.*` |
+| `connector` | Connector 구현 | Connector |
+
+### 선언과 코드
+
+```yaml
+# .plugness/extensions/refund-limit.yaml
+apiVersion: plugness/v1alpha1
+kind: Extension
+metadata: {name: refund-limit}
+spec:
+  type: rule
+  protocol: 1
+  run: [node, plugness_ext/refund-limit/main.mjs]
+  timeout: 2s
+  code_sha256: "<plugness_ext/refund-limit/ 파일들로 계산한 해시>"
+```
+
+```yaml
+# plugness.yaml (일부)
+spec:
+  include: [.plugness/extensions/refund-limit.yaml]
+```
+
+```yaml
+# .plugness/policies/support-policy.yaml (일부)
+spec:
+  extensions: [refund-limit]
+```
+
+```js
+// plugness_ext/refund-limit/main.mjs — 10만 원 이상 환불은 사람에게
+// command 모드: 표준 입력으로 요청 JSON 한 줄을 받고, 표준 출력으로 응답 JSON 한 줄을 쓴다.
+let raw = "";
+process.stdin.on("data", (chunk) => (raw += chunk));
+process.stdin.on("end", () => {
+  const { request } = JSON.parse(raw);
+  const tooLarge = request.tool === "orders.issue_refund" && request.input.amount >= 100000;
+  const answer = tooLarge
+    ? { decision: "deny", reason: "10만 원 이상 환불은 정산팀 절차로 처리" }
+    : { decision: "allow", reason: "한도 이내" };   // allow는 기존 판정을 바꾸지 않는다
+  process.stdout.write(JSON.stringify(answer) + "\n");
+});
+```
+
+rule 확장이 받는 요청과 돌려줄 응답은 다음 형태로 고정되어 있다.
+
+```text
+요청: {"protocol":1, "extension":"refund-limit", "call_id":"…", "type":"rule",
+       "request":{"domain","session","role","host","phase","tool","input","chain","snapshot_id","live_revision"},
+       "clock":"2026-12-11T09:00:00Z"}
+응답: {"decision":"deny"|"ask"|"allow", "reason":"…"}
+```
+
+응답에는 `decision`과 `reason` 두 키만 둔다. 키가 빠지거나 더 있거나 값이 셋 중 하나가 아니면 형식 오류로 보고 `deny`한다. 종료 코드가 0이 아니어도 `deny`다. `mode: resident`는 세션 동안 프로세스를 유지하고 JSON-RPC 2.0(`extension.call`)으로 주고받는다.
+
+| 필드 | 뜻 |
+|---|---|
+| `type`, `protocol` | 종류와 계약 버전 |
+| `run` | 실행 명령 |
+| `mode` | `command`(호출마다 실행, 기본) 또는 `resident`(상주) |
+| `timeout`, `startup_timeout` | 호출·시작 시한 |
+| `env`, `cwd` | 실행 환경 |
+| `code_sha256` | 코드 고정 해시 |
+
+### 규칙
+
+- **선언 파일은 `spec.include`로 읽는다.** Extension에는 종류별 폴더가 없다.
+- **확장은 판정을 더 엄격하게만 바꾼다.** 최종 판정은 규칙 판정과 확장 판정 중 더 엄격한 쪽이다. 확장이 `allow`를 돌려줘도 규칙의 `deny`·`ask`는 바뀌지 않는다.
+- **실패는 거부다.** 시한 초과, 예외, 계약에 맞지 않는 응답은 `deny`다(PLG-9006). 로드할 수 없는 rule 확장이 붙은 판정은 모두 거부되고 `doctor`가 실패한다.
+- **코드를 고정한다.** `code_sha256`은 `plugness_ext/<이름>/` 아래 모든 파일의 경로와 SHA-256 쌍을 경로순으로 정렬한 JSON 배열의 SHA-256이다. 값이 다르면 확장을 로드하지 않는다. 생략하면 경고(PLG-6021)다. 해시는 Run Fingerprint에도 기록된다.
+- 확장은 Plugness 프로세스 권한으로 실행되며 sandbox가 없다. `doctor`가 이 사실과 각 확장의 해시를 출력한다. 신뢰할 수 있는 코드만 넣는다.
+
+> **주의.** 현재 빌드에서 `code_sha256`이 실제 코드와 다르면 `validate`가 `Configuration validation failed`만 출력하고 진단 목록을 보여주지 않는다. 진단 없는 실패를 보면 먼저 확장 해시를 다시 계산한다. 선언 파일(`extension.yaml`)을 `plugness_ext/<이름>/` 안에 두면 선언 파일 자체가 해시 대상에 들어가므로, 선언은 `.plugness/extensions/`에 두고 `include`한다.

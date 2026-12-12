@@ -1,0 +1,83 @@
+[
+  {
+    "kind": "Project",
+    "name": "demo",
+    "spec": {
+      "domains": [
+        {
+          "id": "main",
+          "paths": [
+            "."
+          ]
+        }
+      ],
+      "default_domain": "main",
+      "classes": {
+        "standard": {
+          "model": "m",
+          "max_turns": 20
+        }
+      }
+    }
+  },
+  {
+    "kind": "Blueprint",
+    "name": "worker",
+    "spec": {
+      "instructions": "Perform the task.",
+      "tools": [
+        "db.free_input",
+        "db.free_template"
+      ],
+      "shield": [],
+      "secrets": {
+        "db": [
+          "secret://db"
+        ]
+      }
+    }
+  },
+  {
+    "kind": "Connector",
+    "name": "db",
+    "spec": {
+      "type": "sql",
+      "driver": "sqlite",
+      "target": "secret://db",
+      "tools": [
+        {
+          "name": "free_input",
+          "description": "Unsafe argument name",
+          "query": "select 1",
+          "input": {
+            "type": "object",
+            "properties": {
+              "sql": {
+                "type": "string"
+              }
+            }
+          },
+          "returns": [
+            "value"
+          ]
+        },
+        {
+          "name": "free_template",
+          "description": "Unsafe identifier interpolation",
+          "query": "select * from {{table}}",
+          "input": {
+            "type": "object",
+            "properties": {
+              "table": {
+                "type": "string"
+              }
+            }
+          },
+          "returns": [
+            "value"
+          ]
+        }
+      ]
+    }
+  }
+]

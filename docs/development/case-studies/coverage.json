@@ -1,0 +1,1440 @@
+{
+  "source_sha256": "e8c7b3d2d5ee5511c2fdaad847769277ae0fe473da123ad7c1c219cd258a92bb",
+  "components": [
+    {
+      "id": "F01",
+      "section": "10.1.1",
+      "name": "Agent Domain",
+      "cases": "CS01, CS06, CS08",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F02",
+      "section": "10.1.2",
+      "name": "Workcell",
+      "cases": "CS01, CS05",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F03",
+      "section": "10.1.3",
+      "name": "Tool Port",
+      "cases": "CS01",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F04",
+      "section": "10.1.4",
+      "name": "Agent Handle",
+      "cases": "CS04, CS05",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F05",
+      "section": "10.1.5",
+      "name": "Dispatch Table",
+      "cases": "CS01, CS04",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F06",
+      "section": "10.1.6",
+      "name": "Web Gate",
+      "cases": "CS07",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F07",
+      "section": "10.1.7",
+      "name": "Egress Proxy",
+      "cases": "CS07",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F08",
+      "section": "10.1.8",
+      "name": "Private Connector",
+      "cases": "CS02, CS06, CS07",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F09",
+      "section": "10.1.9",
+      "name": "Agent Link",
+      "cases": "CS01",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F10",
+      "section": "10.1.10",
+      "name": "Agent Hub",
+      "cases": "CS04",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F11",
+      "section": "10.2.1",
+      "name": "Tool Fence",
+      "cases": "CS01, CS07",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F12",
+      "section": "10.2.2",
+      "name": "Action Policy",
+      "cases": "CS01, CS02, CS08",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F13",
+      "section": "10.2.3",
+      "name": "Input Shield",
+      "cases": "CS02, CS06, CS07",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F14",
+      "section": "10.2.4",
+      "name": "Output Shield",
+      "cases": "CS02, CS08",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F15",
+      "section": "10.2.5",
+      "name": "Credential Broker",
+      "cases": "CS02, CS07",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F16",
+      "section": "11.1.1",
+      "name": "Agent Blueprint",
+      "cases": "CS01, CS06",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F17",
+      "section": "11.1.2",
+      "name": "Boot Brief",
+      "cases": "CS01, CS03, CS05",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F18",
+      "section": "11.1.3",
+      "name": "Agent Class",
+      "cases": "CS03",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F19",
+      "section": "11.1.4",
+      "name": "Agent Instance",
+      "cases": "CS01, CS03~CS05",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F20",
+      "section": "11.1.5",
+      "name": "Intent Router",
+      "cases": "CS04",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F21",
+      "section": "11.1.6",
+      "name": "Work Dispatcher",
+      "cases": "CS04",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F22",
+      "section": "11.1.7",
+      "name": "Result Cache",
+      "cases": "CS04, CS06",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F23",
+      "section": "11.1.8",
+      "name": "Agent Scaler",
+      "cases": "CS04",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F24",
+      "section": "11.1.9",
+      "name": "Output Check",
+      "cases": "CS01, CS02, CS08",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F25",
+      "section": "11.2.1",
+      "name": "Working Context",
+      "cases": "CS03, CS05, CS06",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F26",
+      "section": "11.2.2",
+      "name": "Session Volume",
+      "cases": "CS05",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F27",
+      "section": "11.2.3",
+      "name": "Shared Workspace",
+      "cases": "CS05",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F28",
+      "section": "11.2.4",
+      "name": "Artifact Store",
+      "cases": "CS01, CS06, CS08",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F29",
+      "section": "11.2.5",
+      "name": "Task Ledger",
+      "cases": "CS01, CS04, CS05, CS08",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F30",
+      "section": "11.2.6",
+      "name": "Knowledge Index",
+      "cases": "CS06",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F31",
+      "section": "11.3.1",
+      "name": "Agent Watch",
+      "cases": "CS03, CS04, CS08",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F32",
+      "section": "11.3.2",
+      "name": "Action Trail",
+      "cases": "全 사례",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F33",
+      "section": "11.3.3",
+      "name": "Agent Control",
+      "cases": "CS03, CS05, CS07",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F34",
+      "section": "11.3.4",
+      "name": "Human Attach",
+      "cases": "CS02, CS03, CS05, CS08",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "F35",
+      "section": "11.3.5",
+      "name": "Budget Guard",
+      "cases": "CS03, CS04, CS08",
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    }
+  ],
+  "taxonomy": [
+    {
+      "id": "H001",
+      "section": "9.1",
+      "name": "Instruction Sources",
+      "purpose": "여러 출처의 지시를 빠짐없이 모은다",
+      "criterion": "system, developer, user 지시는 권한이 서로 다르다. 출처를 잃으면 지시의 권한을 판단할 수 없다.",
+      "cases": [
+        "CS01",
+        "CS03"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H002",
+      "section": "9.1",
+      "name": "Instruction Resolver",
+      "purpose": "충돌하는 지시의 우선순위를 정한다",
+      "criterion": "우선순위는 출처와 범위로 미리 고정한다. 같은 순위의 충돌은 오류로 드러낸다.",
+      "cases": [
+        "CS01",
+        "CS03"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H003",
+      "section": "9.1",
+      "name": "Prompt Template",
+      "purpose": "반복 프롬프트의 골격을 고정한다",
+      "criterion": "같은 골격은 같은 지시 구조를 만든다. 바뀌는 부분만 변수로 둔다.",
+      "cases": [
+        "CS01",
+        "CS03"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H004",
+      "section": "9.1",
+      "name": "Role / Task Definition",
+      "purpose": "역할, 목표, 과업 범위를 명시한다",
+      "criterion": "범위가 없으면 Agent는 맡지 않은 작업을 한다. Main Agent 절의 역할 정의가 이 항목에 대응한다.",
+      "cases": [
+        "CS01",
+        "CS03"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H005",
+      "section": "9.1",
+      "name": "Dynamic Instruction Injection",
+      "purpose": "실행 상황에 맞춰 지시를 추가한다",
+      "criterion": "추가한 지시는 출처와 시점을 기록한다. Steering 지시가 이 항목의 예다.",
+      "cases": [
+        "CS01",
+        "CS03"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H006",
+      "section": "9.2",
+      "name": "Context Assembly",
+      "purpose": "instruction, memory, retrieval, tool 결과를 하나의 입력으로 합친다",
+      "criterion": "조립 순서와 구분자를 고정한다. 데이터를 지시로 착각하지 않도록 경계를 표시한다. Input Shield가 이 경계를 감싼다.",
+      "cases": [
+        "CS05",
+        "CS06"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H007",
+      "section": "9.2",
+      "name": "Context Selection",
+      "purpose": "현재 작업에 필요한 정보만 고른다",
+      "criterion": "관련 없는 자료는 판단을 흐린다. 선택 기준을 명시한다.",
+      "cases": [
+        "CS05",
+        "CS06"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H008",
+      "section": "9.2",
+      "name": "Context Packing",
+      "purpose": "고른 정보를 컨텍스트 창에 배치한다",
+      "criterion": "중요한 정보가 중간에 묻히면 모델이 놓친다. 배치 순서는 중요도를 따른다.",
+      "cases": [
+        "CS05",
+        "CS06"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H009",
+      "section": "9.2",
+      "name": "Window Management",
+      "purpose": "토큰 한도를 넘지 않게 관리한다",
+      "criterion": "한도를 넘으면 오래된 정보부터 밀려난다. 빠진 정보를 기록한다.",
+      "cases": [
+        "CS05",
+        "CS06"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H010",
+      "section": "9.2",
+      "name": "Compression / Summarization",
+      "purpose": "긴 정보를 의미를 보존하며 압축한다",
+      "criterion": "압축은 확률적이어서 손실이 생긴다. 잃으면 안 되는 정보는 압축 대상에서 뺀다.",
+      "cases": [
+        "CS05",
+        "CS06"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H011",
+      "section": "9.2",
+      "name": "Context Provenance",
+      "purpose": "각 정보의 출처와 계보를 유지한다",
+      "criterion": "출처가 있어야 오래되었거나 신뢰할 수 없는 정보를 걸러낸다. 출처가 없는 내용은 근거로 쓰지 않는다.",
+      "cases": [
+        "CS05",
+        "CS06"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H012",
+      "section": "9.3",
+      "name": "Working / Session Memory",
+      "purpose": "현재 세션의 단기 상태를 유지한다",
+      "criterion": "세션이 끝나면 사라지는 것이 원칙이다. Session Volume이 이 기능을 맡는다.",
+      "cases": [
+        "CS05"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H013",
+      "section": "9.3",
+      "name": "Long-term Memory",
+      "purpose": "세션을 넘어 재사용할 정보를 저장한다",
+      "criterion": "검증된 정보만 저장한다. 잘못된 장기 기억은 반복해서 피해를 준다.",
+      "cases": [
+        "CS05"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H014",
+      "section": "9.3",
+      "name": "User / Entity Memory",
+      "purpose": "사용자나 객체별 지속 정보를 관리한다",
+      "criterion": "개인정보가 섞이기 쉽다. 접근 권한과 삭제 절차를 함께 정한다.",
+      "cases": [
+        "CS05"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H015",
+      "section": "9.3",
+      "name": "Memory Read",
+      "purpose": "현재 작업과 관련된 기억을 찾아 불러온다",
+      "criterion": "관련 없는 기억은 Context를 낭비한다. 조회 조건을 명시한다.",
+      "cases": [
+        "CS05"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H016",
+      "section": "9.3",
+      "name": "Memory Write",
+      "purpose": "저장할 가치가 있는 정보만 기록한다",
+      "criterion": "모든 정보를 저장하면 잡음이 쌓인다. 쓰기 전에 검증하고 출처를 남긴다.",
+      "cases": [
+        "CS05"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H017",
+      "section": "9.3",
+      "name": "Memory Update / Consolidation",
+      "purpose": "기존 기억을 수정, 병합, 요약한다",
+      "criterion": "병합하면 모순이 생길 가능성이 있다. 원본을 보존해서 정리를 되돌린다.",
+      "cases": [
+        "CS05"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H018",
+      "section": "9.3",
+      "name": "Memory Retention / Forgetting",
+      "purpose": "보존 기간과 삭제 조건을 관리한다",
+      "criterion": "오래된 기억은 현재와 어긋난다. 사용자 요청에 따라 삭제한다.",
+      "cases": [
+        "CS05"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H019",
+      "section": "9.4",
+      "name": "Query Generation",
+      "purpose": "사용자 요청을 검색 질의로 바꾼다",
+      "criterion": "모호한 질의는 검색 결과를 흩어 놓는다. 생성된 질의를 기록한다.",
+      "cases": [
+        "CS06"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H020",
+      "section": "9.4",
+      "name": "Query Expansion / Rewrite",
+      "purpose": "질의를 확장하거나 다시 쓴다",
+      "criterion": "확장은 재현율을 높이고 정밀도를 낮춘다. 확장 규칙을 고정한다.",
+      "cases": [
+        "CS06"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H021",
+      "section": "9.4",
+      "name": "Search / Vector Retrieval",
+      "purpose": "검색엔진, DB, 벡터 인덱스에서 후보를 가져온다",
+      "criterion": "인덱스 버전을 세션에 고정한다. 결과가 바뀌지 않게 한다.",
+      "cases": [
+        "CS06"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H022",
+      "section": "9.4",
+      "name": "Hybrid Retrieval",
+      "purpose": "keyword 검색과 semantic 검색을 결합한다",
+      "criterion": "한 방식이 놓친 자료를 다른 방식이 찾는다. 결합 가중치는 Blueprint에 고정한다.",
+      "cases": [
+        "CS06"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H023",
+      "section": "9.4",
+      "name": "Reranking",
+      "purpose": "후보를 질문과의 관련도에 따라 다시 정렬한다",
+      "criterion": "재정렬 기준과 임계값을 명시한다.",
+      "cases": [
+        "CS06"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H024",
+      "section": "9.4",
+      "name": "Document / Chunk Selection",
+      "purpose": "컨텍스트에 넣을 문서나 조각을 정한다",
+      "criterion": "조각을 잘못 자르면 문맥이 깨진다. 조각마다 원문 위치를 남긴다.",
+      "cases": [
+        "CS06"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H025",
+      "section": "9.4",
+      "name": "Retrieval Result Normalization",
+      "purpose": "서로 다른 검색원의 결과를 공통 형식으로 정리한다",
+      "criterion": "정규화하면서 출처를 지우면 안 된다. 출처가 없으면 Citation Check를 수행할 수 없다.",
+      "cases": [
+        "CS06"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H026",
+      "section": "9.5",
+      "name": "Model Client / Adapter",
+      "purpose": "서로 다른 모델 API를 공통 인터페이스로 감싼다",
+      "criterion": "모델을 바꿔도 상위 계층은 같은 방식으로 호출한다. 'SDK 비교와 참조 구조' 절이 어댑터별 차이를 설명한다.",
+      "cases": [
+        "CS01",
+        "CS02",
+        "CS03"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H027",
+      "section": "9.5",
+      "name": "Request Builder",
+      "purpose": "모델 API에 보낼 요청 객체를 만든다",
+      "criterion": "같은 입력은 같은 요청 구조를 만든다.",
+      "cases": [
+        "CS01",
+        "CS02",
+        "CS03"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H028",
+      "section": "9.5",
+      "name": "Inference Configuration",
+      "purpose": "temperature, token limit, reasoning level을 적용한다",
+      "criterion": "설정이 다르면 같은 모델도 결과가 다르다. 설정을 Run Fingerprint에 남긴다.",
+      "cases": [
+        "CS01",
+        "CS02",
+        "CS03"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H029",
+      "section": "9.5",
+      "name": "Structured Output Binding",
+      "purpose": "JSON이나 schema 형식의 응답을 요구한다",
+      "criterion": "응답 형식이 계약이 되면 후속 단계가 파싱 오류 없이 동작한다. Output Check의 형식 검사와 짝을 이룬다.",
+      "cases": [
+        "CS01",
+        "CS02",
+        "CS03"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H030",
+      "section": "9.5",
+      "name": "Streaming Handler",
+      "purpose": "생성되는 토큰 스트림을 받아 처리한다",
+      "criterion": "스트림이 끊기면 부분 결과가 남는다. 부분 결과를 완료된 결과로 취급하지 않는다.",
+      "cases": [
+        "CS01",
+        "CS02",
+        "CS03"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H031",
+      "section": "9.5",
+      "name": "Cancellation / Interruption",
+      "purpose": "진행 중인 모델 호출을 중단한다",
+      "criterion": "중단 뒤에도 결과가 도착할 가능성이 있다. 중단 뒤의 결과는 검토 대상으로 분리한다('작업 위임과 실행 관리' 절).",
+      "cases": [
+        "CS01",
+        "CS02",
+        "CS03"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H032",
+      "section": "9.6",
+      "name": "Tool Registry",
+      "purpose": "사용 가능한 도구의 목록과 메타데이터를 관리한다",
+      "criterion": "목록에 없는 도구는 호출하지 않는다. 세션 시작 시 목록을 고정한다.",
+      "cases": [
+        "CS01",
+        "CS02",
+        "CS07"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H033",
+      "section": "9.6",
+      "name": "Tool Schema",
+      "purpose": "도구의 이름, 인자, 반환 형식을 정의한다",
+      "criterion": "모호한 스키마는 모델이 인자를 잘못 채우게 한다. 호출 전에 스키마를 검증한다.",
+      "cases": [
+        "CS01",
+        "CS02",
+        "CS07"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H034",
+      "section": "9.6",
+      "name": "Tool Adapter",
+      "purpose": "외부 API나 프로그램을 표준 인터페이스에 맞춘다",
+      "criterion": "어댑터마다 오류 방식이 다르다. 표준 형태로 통일한다.",
+      "cases": [
+        "CS01",
+        "CS02",
+        "CS07"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H035",
+      "section": "9.6",
+      "name": "Tool Executor",
+      "purpose": "선택된 도구를 실제로 실행한다",
+      "criterion": "실행 전에 Action Policy 판정을 거친다. 판정 없이 실행하면 권한 통제가 무력해진다.",
+      "cases": [
+        "CS01",
+        "CS02",
+        "CS07"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H036",
+      "section": "9.6",
+      "name": "Sandbox / Execution Environment",
+      "purpose": "위험한 작업을 격리된 환경에서 실행한다",
+      "criterion": "격리 수준은 집행 수준(D11)으로 측정한다. 격리가 없으면 피해가 호스트 전체로 번진다.",
+      "cases": [
+        "CS01",
+        "CS02",
+        "CS07"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H037",
+      "section": "9.6",
+      "name": "Result Normalization",
+      "purpose": "도구 출력을 공통 형태로 바꾼다",
+      "criterion": "정규화 과정에서 원본을 버리면 검증 근거가 사라진다. 원본과 정규화본을 함께 보존한다.",
+      "cases": [
+        "CS01",
+        "CS02",
+        "CS07"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H038",
+      "section": "9.6",
+      "name": "Tool Error Mapping",
+      "purpose": "오류를 모델과 오케스트레이터가 이해할 형태로 바꾼다",
+      "criterion": "오류 종류마다 재시도, 대안, 중단을 다르게 정한다. 같은 오류를 다르게 번역하면 복구가 어긋난다.",
+      "cases": [
+        "CS01",
+        "CS02",
+        "CS07"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H039",
+      "section": "9.7",
+      "name": "Planner",
+      "purpose": "목표를 하위 작업과 단계로 나눈다",
+      "criterion": "계획은 실행 전에 기록한다. 계획이 바뀌면 변경 이력을 남긴다. Main Agent 절의 작업 분해가 여기에 대응한다.",
+      "cases": [
+        "CS03",
+        "CS04",
+        "CS05"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H040",
+      "section": "9.7",
+      "name": "Model Router",
+      "purpose": "작업 특성에 따라 호출할 모델을 고른다",
+      "criterion": "선택 기준을 고정한다. 그래야 비용과 품질을 예측한다.",
+      "cases": [
+        "CS03",
+        "CS04",
+        "CS05"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H041",
+      "section": "9.7",
+      "name": "Tool Router / Dispatcher",
+      "purpose": "현재 단계에서 쓸 도구를 고르고 호출을 전달한다",
+      "criterion": "도구 선택을 모델에만 맡기지 않는다. Dispatch Table로 허용 범위를 제한한다.",
+      "cases": [
+        "CS03",
+        "CS04",
+        "CS05"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H042",
+      "section": "9.7",
+      "name": "Agent Loop",
+      "purpose": "판단, 행동, 관찰, 재판단을 반복한다",
+      "criterion": "반복 횟수와 무진전 조건을 정한다. 무한 루프를 막는다(Output Check).",
+      "cases": [
+        "CS03",
+        "CS04",
+        "CS05"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H043",
+      "section": "9.7",
+      "name": "State Machine",
+      "purpose": "현재 단계와 다음 상태를 명시한다",
+      "criterion": "정의되지 않은 전이는 거부한다. 프로젝트는 상태 기계를 바꾸지 않는다(D4).",
+      "cases": [
+        "CS03",
+        "CS04",
+        "CS05"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H044",
+      "section": "9.7",
+      "name": "Workflow / DAG Executor",
+      "purpose": "의존 관계가 있는 작업을 순서대로 또는 병렬로 실행한다",
+      "criterion": "의존 관계를 어기면 준비되지 않은 입력으로 작업이 실행된다. '작업 위임과 실행 관리' 절의 실행 순서를 따른다.",
+      "cases": [
+        "CS03",
+        "CS04",
+        "CS05"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H045",
+      "section": "9.7",
+      "name": "Parallelism / Scheduling",
+      "purpose": "병렬 실행과 순서를 조절한다",
+      "criterion": "병렬화는 조정 비용을 늘린다. 독립성이 낮은 작업은 병렬로 실행하지 않는다.",
+      "cases": [
+        "CS03",
+        "CS04",
+        "CS05"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H046",
+      "section": "9.7",
+      "name": "Human-in-the-loop",
+      "purpose": "중요한 단계에 사람의 확인과 승인을 넣는다",
+      "criterion": "승인 시간이 지나면 거부로 처리한다(Human Attach).",
+      "cases": [
+        "CS03",
+        "CS04",
+        "CS05"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H047",
+      "section": "9.7",
+      "name": "Retry",
+      "purpose": "일시적 실패에 조건부로 재시도한다",
+      "criterion": "재시도 횟수와 간격에 상한을 둔다. 재시도 전에 상태를 확인한다.",
+      "cases": [
+        "CS03",
+        "CS04",
+        "CS05"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H048",
+      "section": "9.7",
+      "name": "Fallback",
+      "purpose": "실패하면 다른 모델, 도구, 전략으로 바꾼다",
+      "criterion": "대체 경로는 원래 권한 범위를 넘지 않는다. 권한이 넓어지면 승인을 받는다.",
+      "cases": [
+        "CS03",
+        "CS04",
+        "CS05"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H049",
+      "section": "9.7",
+      "name": "Recovery / Resume",
+      "purpose": "중단된 작업을 체크포인트에서 다시 실행한다",
+      "criterion": "재개는 Task Ledger와 Session Volume의 기록에서 출발한다. 기록과 실제 상태가 다르면 먼저 대조한다('결과 검증과 실패 복구' 절).",
+      "cases": [
+        "CS03",
+        "CS04",
+        "CS05"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H050",
+      "section": "9.8",
+      "name": "Policy Engine",
+      "purpose": "행동을 허용, 제한, 차단으로 판정한다",
+      "criterion": "같은 입력과 같은 규칙은 같은 판정을 낸다(D1).",
+      "cases": [
+        "CS02",
+        "CS07",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H051",
+      "section": "9.8",
+      "name": "Input Guardrail",
+      "purpose": "들어오는 사용자 입력이 정책상 허용되는지 검사한다",
+      "criterion": "모든 입력을 검사한다(규칙 1).",
+      "cases": [
+        "CS02",
+        "CS07",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H052",
+      "section": "9.8",
+      "name": "Instruction / Prompt Guardrail",
+      "purpose": "prompt injection 같은 지시 체계 훼손을 막는다",
+      "criterion": "데이터 안의 명령형 문장을 지시로 취급하지 않는다. 출처 태그로 데이터와 지시를 구분한다.",
+      "cases": [
+        "CS02",
+        "CS07",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H053",
+      "section": "9.8",
+      "name": "Tool / Action Guardrail",
+      "purpose": "외부 행동이 허용 범위인지 확인한다",
+      "criterion": "도구 호출 전에 Action Policy 판정을 거친다. 판정 기록을 Action Trail에 남긴다.",
+      "cases": [
+        "CS02",
+        "CS07",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H054",
+      "section": "9.8",
+      "name": "Data Guardrail",
+      "purpose": "민감정보와 보호 데이터의 노출과 이동을 제한한다",
+      "criterion": "비밀값은 Agent의 Context에 넣지 않는다(Credential Broker).",
+      "cases": [
+        "CS02",
+        "CS07",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H055",
+      "section": "9.8",
+      "name": "Output Guardrail",
+      "purpose": "사용자에게 전달될 출력이 정책을 충족하는지 검사한다",
+      "criterion": "전달 직전에 검사한다. 검사 뒤에 내용을 바꾸면 다시 검사한다.",
+      "cases": [
+        "CS02",
+        "CS07",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H056",
+      "section": "9.9",
+      "name": "Schema Validator",
+      "purpose": "결과가 요구된 구조와 형식을 따르는지 확인한다",
+      "criterion": "형식 검사는 내용 검사의 전제다. 형식이 맞아도 내용이 맞다는 보장은 없다.",
+      "cases": [
+        "CS01",
+        "CS06",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H057",
+      "section": "9.9",
+      "name": "Constraint / Invariant Check",
+      "purpose": "반드시 지켜야 하는 조건을 검사한다",
+      "criterion": "불변 조건을 명시적으로 나열한다. 암묵적 조건은 검사하지 않는다.",
+      "cases": [
+        "CS01",
+        "CS06",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H058",
+      "section": "9.9",
+      "name": "Tool Result Validator",
+      "purpose": "도구의 반환값이 정상인지 확인한다",
+      "criterion": "성공을 반환해도 값이 비정상일 가능성이 있다. 값의 범위와 형식을 검사한다.",
+      "cases": [
+        "CS01",
+        "CS06",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H059",
+      "section": "9.9",
+      "name": "Grounding Check",
+      "purpose": "주장이 제공된 근거로 뒷받침되는지 검사한다",
+      "criterion": "근거가 없는 주장은 환각일 가능성이 높다. 주장마다 근거 위치를 연결한다.",
+      "cases": [
+        "CS01",
+        "CS06",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H060",
+      "section": "9.9",
+      "name": "Citation Check",
+      "purpose": "인용과 출처가 주장과 맞는지 확인한다",
+      "criterion": "원문과 대조해야 인용의 정확성을 확인한다.",
+      "cases": [
+        "CS01",
+        "CS06",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H061",
+      "section": "9.9",
+      "name": "Output Verifier",
+      "purpose": "최종 결과가 사용자 요청을 충족하는지 검증한다",
+      "criterion": "요청 조건을 체크리스트로 나눈다. 전체 인상으로 판단하지 않는다.",
+      "cases": [
+        "CS01",
+        "CS06",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H062",
+      "section": "9.9",
+      "name": "Consistency Check",
+      "purpose": "답변 내부와 단계 사이의 모순을 찾는다",
+      "criterion": "부분 결과를 통합할 때 특히 중요하다('결과 검증과 실패 복구' 절).",
+      "cases": [
+        "CS01",
+        "CS06",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H063",
+      "section": "9.9",
+      "name": "Evaluator / Critic",
+      "purpose": "품질을 평가하고 수정이나 재실행을 요구한다",
+      "criterion": "평가자는 생성자와 다른 기준을 쓴다. 같은 기준으로 자기 결과를 평가하면 검증이 되지 않는다.",
+      "cases": [
+        "CS01",
+        "CS06",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H064",
+      "section": "9.10",
+      "name": "Authentication",
+      "purpose": "요청 주체가 누구인지 확인한다",
+      "criterion": "확인되지 않은 주체는 거부한다(D2).",
+      "cases": [
+        "CS01",
+        "CS02",
+        "CS07"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H065",
+      "section": "9.10",
+      "name": "Authorization",
+      "purpose": "확인된 주체가 자원이나 행동을 쓸 권한이 있는지 판단한다",
+      "criterion": "누구인지 아는 것과 할 수 있는지 아는 것은 다르다.",
+      "cases": [
+        "CS01",
+        "CS02",
+        "CS07"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H066",
+      "section": "9.10",
+      "name": "Permission Scoping",
+      "purpose": "도구와 데이터 접근 권한을 최소 범위로 제한한다",
+      "criterion": "필요 이상의 권한은 사고 범위를 넓힌다. 위임 계약의 허용 범위가 이 원칙을 구체화한다.",
+      "cases": [
+        "CS01",
+        "CS02",
+        "CS07"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H067",
+      "section": "9.10",
+      "name": "Credential / Secret Management",
+      "purpose": "API key, token, secret을 안전하게 관리한다",
+      "criterion": "비밀값을 로그와 Context에 남기지 않는다. 회전 절차를 미리 정한다.",
+      "cases": [
+        "CS01",
+        "CS02",
+        "CS07"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H068",
+      "section": "9.10",
+      "name": "Tenant / Data Isolation",
+      "purpose": "사용자나 조직 간 데이터를 격리한다",
+      "criterion": "공유 캐시와 공유 메모리가 격리를 깨는 경로가 되기 쉽다. Domain 경계를 모든 저장소에 적용한다.",
+      "cases": [
+        "CS01",
+        "CS02",
+        "CS07"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H069",
+      "section": "9.10",
+      "name": "Delegation / Approval",
+      "purpose": "위임 범위와 추가 승인 필요 여부를 관리한다",
+      "criterion": "위임은 원래 권한을 넘지 않는다. 범위가 넓어지면 승인을 받는다.",
+      "cases": [
+        "CS01",
+        "CS02",
+        "CS07"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H070",
+      "section": "9.11",
+      "name": "Token Budget",
+      "purpose": "작업이 쓸 입력과 출력 토큰의 양을 제한한다",
+      "criterion": "예산을 넘으면 다음 turn을 시작하지 않는다.",
+      "cases": [
+        "CS03",
+        "CS04"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H071",
+      "section": "9.11",
+      "name": "Cost Budget",
+      "purpose": "모델과 외부 서비스 비용의 상한을 관리한다",
+      "criterion": "단가표 버전을 기록해서 비용을 재현한다. Budget Guard가 이 항목을 집행한다.",
+      "cases": [
+        "CS03",
+        "CS04"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H072",
+      "section": "9.11",
+      "name": "Timeout / Deadline",
+      "purpose": "호출과 작업의 최대 실행 시간을 제한한다",
+      "criterion": "시간 초과는 실패로 처리한다. 상한 뒤의 결과는 자동으로 통합하지 않는다('작업 위임과 실행 관리' 절).",
+      "cases": [
+        "CS03",
+        "CS04"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H073",
+      "section": "9.11",
+      "name": "Rate Limit",
+      "purpose": "일정 시간 동안의 호출 횟수를 제한한다",
+      "criterion": "외부 서비스의 제한을 지킨다. 제한에 걸리면 간격을 두고 기다린다.",
+      "cases": [
+        "CS03",
+        "CS04"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H074",
+      "section": "9.11",
+      "name": "Concurrency Limit",
+      "purpose": "동시에 실행할 작업 수를 조절한다",
+      "criterion": "Agent Scaler의 목표 수 계산이 이 값을 따른다. 세션 중에는 축소만 허용한다(P3).",
+      "cases": [
+        "CS03",
+        "CS04"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H075",
+      "section": "9.11",
+      "name": "Quota",
+      "purpose": "사용자나 조직별 총 사용량 한도를 관리한다",
+      "criterion": "한도가 언제 바닥나는지 미리 파악해서 계획을 조정한다.",
+      "cases": [
+        "CS03",
+        "CS04"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H076",
+      "section": "9.11",
+      "name": "Backpressure / Load Control",
+      "purpose": "부하가 높을 때 요청량과 실행 속도를 조절한다",
+      "criterion": "밀린 요청을 무한히 쌓지 않는다. 대기열 상한을 둔다.",
+      "cases": [
+        "CS03",
+        "CS04"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H077",
+      "section": "9.12",
+      "name": "Logging",
+      "purpose": "주요 이벤트와 오류를 사람이 읽게 기록한다",
+      "criterion": "로그에 민감정보를 남기지 않는다.",
+      "cases": [
+        "CS03",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H078",
+      "section": "9.12",
+      "name": "Tracing",
+      "purpose": "한 요청이 모델, 도구, 검색을 거친 경로를 추적한다",
+      "criterion": "여러 Agent를 거치는 요청은 추적 식별자로 묶는다.",
+      "cases": [
+        "CS03",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H079",
+      "section": "9.12",
+      "name": "Metrics",
+      "purpose": "latency, token, 성공률, 비용을 집계한다",
+      "criterion": "지표 이름과 단위를 버전에 고정한다. 바뀌면 시계열 비교가 깨진다.",
+      "cases": [
+        "CS03",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H080",
+      "section": "9.12",
+      "name": "Audit Log",
+      "purpose": "누가 언제 어떤 중요한 행동을 했는지 기록한다",
+      "criterion": "해시 체인으로 변조를 감지한다(Action Trail). 추가만 허용한다(D6).",
+      "cases": [
+        "CS03",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H081",
+      "section": "9.12",
+      "name": "Error Reporting",
+      "purpose": "실패와 예외를 모아 원인 분석 정보를 제공한다",
+      "criterion": "오류 보고에 재현 입력과 버전을 함께 담는다.",
+      "cases": [
+        "CS03",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H082",
+      "section": "9.12",
+      "name": "Replay / Debugging",
+      "purpose": "과거 실행을 재구성해 문제를 재현한다",
+      "criterion": "재생에는 입력, 설정 스냅샷, 변경 버전이 모두 필요하다. Run Fingerprint가 이 재현성의 기초다.",
+      "cases": [
+        "CS03",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H083",
+      "section": "9.13",
+      "name": "Input Adapter",
+      "purpose": "chat, API, voice 입력을 내부 표현으로 바꾼다",
+      "criterion": "변환 뒤에도 원래 채널 정보를 남긴다.",
+      "cases": [
+        "CS02",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H084",
+      "section": "9.13",
+      "name": "Input Normalization",
+      "purpose": "인코딩, 첨부 파일, 메타데이터를 정규화한다",
+      "criterion": "정규화 전후를 구분해서 기록한다.",
+      "cases": [
+        "CS02",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H085",
+      "section": "9.13",
+      "name": "Session / Channel Adapter",
+      "purpose": "채널별 세션과 대화 상태를 하네스에 연결한다",
+      "criterion": "세션 식별자가 섞이면 다른 사용자의 대화가 합쳐진다. Domain과 세션 ID로 격리한다.",
+      "cases": [
+        "CS02",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H086",
+      "section": "9.13",
+      "name": "Output Formatter",
+      "purpose": "결과를 자연어, JSON, Markdown 등 요구된 형태로 바꾼다",
+      "criterion": "형식을 바꾸면서 내용을 바꾸지 않는다. 변환 전후를 같은 Validation으로 검사한다.",
+      "cases": [
+        "CS02",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H087",
+      "section": "9.13",
+      "name": "Artifact Renderer",
+      "purpose": "파일, 표, 차트, UI를 사용자용 형태로 렌더링한다",
+      "criterion": "렌더링 결과가 원본 데이터와 같은지 확인한다. 출처를 함께 표시한다.",
+      "cases": [
+        "CS02",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H088",
+      "section": "9.13",
+      "name": "Output Streaming",
+      "purpose": "결과가 완성되기 전에 점진적으로 전달한다",
+      "criterion": "중간 출력은 아직 검증되지 않았다. 최종 Output Guardrail 전까지 확정 결과로 표시하지 않는다.",
+      "cases": [
+        "CS02",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H089",
+      "section": "9.13",
+      "name": "Response Delivery",
+      "purpose": "최종 결과를 올바른 사용자, 채널, API 응답으로 보낸다",
+      "criterion": "전달 전에 Agent Handle과 Domain을 대조한다. 전달 전에 Output Shield 검사를 필수로 수행한다.",
+      "cases": [
+        "CS02",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H090",
+      "section": "9.14",
+      "name": "Runtime Configuration",
+      "purpose": "환경별 모델, 한도, 기능 같은 실행 설정을 관리한다",
+      "criterion": "같은 코드도 설정이 다르면 결과가 다르다. 설정 병합 순서를 고정한다(D8).",
+      "cases": [
+        "CS03",
+        "CS07",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H091",
+      "section": "9.14",
+      "name": "Feature Flags",
+      "purpose": "특정 기능을 선택적으로 켜거나 끈다",
+      "criterion": "플래그로 보안 경계를 완화하지 않는다. 완화는 다음 세션부터 적용한다('실행 중 구성 변경 모델' 절).",
+      "cases": [
+        "CS03",
+        "CS07",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H092",
+      "section": "9.14",
+      "name": "Component Configuration",
+      "purpose": "구성 요소의 세부 설정을 관리한다",
+      "criterion": "설정은 Blueprint에 정의한다. Live Config에서는 허용 범위만 바꾼다.",
+      "cases": [
+        "CS03",
+        "CS07",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H093",
+      "section": "9.14",
+      "name": "Versioning",
+      "purpose": "prompt, policy, workflow, config의 버전을 추적한다",
+      "criterion": "버전을 Run Fingerprint에 기록해 실행과 연결한다.",
+      "cases": [
+        "CS03",
+        "CS07",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H094",
+      "section": "9.14",
+      "name": "Experiment / A-B Assignment",
+      "purpose": "서로 다른 구성을 통제된 방식으로 비교한다",
+      "criterion": "실험 기록을 남긴다. 실험 구성은 보안 경계를 낮추지 않는다.",
+      "cases": [
+        "CS03",
+        "CS07",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    },
+    {
+      "id": "H095",
+      "section": "9.14",
+      "name": "Rollout / Rollback",
+      "purpose": "새 구성의 배포와 되돌리기를 관리한다",
+      "criterion": "되돌릴 수 있는 단위로 배포한다. 되돌린 뒤에도 이전 실행의 기록을 보존한다.",
+      "cases": [
+        "CS03",
+        "CS07",
+        "CS08"
+      ],
+      "status": "BLOCKED_MANAGED_ADMISSION"
+    }
+  ],
+  "case_ids": [
+    "CS01",
+    "CS02",
+    "CS03",
+    "CS04",
+    "CS05",
+    "CS06",
+    "CS07",
+    "CS08"
+  ],
+  "coverage_kind": "design mapping, not executed acceptance",
+  "managed_blocker": "codex_native_loaded_inventory_protocol_unavailable"
+}

@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""VT-TRC-03: fail-closed consolidation of the twenty Annex F release gates.
+A pass is a source-bound attestation from a named verifier, with immutable input
+hashes. This aggregator does not turn partial evidence into a gate pass.
+"""
+import argparse,hashlib,json,re,sys
+from datetime import datetime,timezone
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+def evaluate(document,root=ROOT,now=None):
+ now=now or datetime.now(timezone.utc)
+ if document.get("schema")!="plugness.release-gate/1":raise ValueError("invalid schema")
+ rows=document.get("gates",[]);ids=[r.get("id") for r in rows]
+ if len(set(ids))!=len(ids) or set(ids)!={f"RG-{n:02}" for n in range(1,21)}:raise ValueError("exactly RG-01..RG-20 required")
+ output=[]
+ for row in sorted(rows,key=lambda r:r["id"]):
+  state=row.get("state","missing");reason=row.get("reason","");evidence=row.get("evidence",[])
+  if state not in ("green","red","missing"):raise ValueError("invalid gate state")
+  if state=="green" and (not evidence or not row.get("verifier") or row.get("complete_scope") is not True):state="missing";reason="complete verifier evidence required"
+  for item in evidence:
+   path=(root/item["path"]).resolve()
+   if not path.is_relative_to(root.resolve()):raise ValueError("evidence escapes implementation root")
+   if not path.is_file():
+    if state!="red":state="missing";reason="evidence file missing: "+item["path"]
+   elif digest(path)!=item["sha256"]:state="red";reason="evidence hash changed: "+item["path"]
+  if state=="green":
+   stamp=row.get("source_inventory")
+   if not stamp:state="missing";reason="source inventory binding required"
+   else:
+    path=(root/stamp["path"]).resolve()
+    if not path.is_relative_to(root.resolve()):raise ValueError("source inventory escapes root")
+    if not path.is_file() or digest(path)!=stamp["sha256"]:state="red";reason="source inventory binding differs"
+    else:
+     try:inventory=json.loads(path.read_text(encoding="utf-8"))["files"]
+     except (ValueError,KeyError,TypeError):inventory=[]
+     if not inventory:state="missing";reason="empty source inventory"
+     for source in inventory:
+      actual=(root/source["path"]).resolve()
+      if not actual.is_relative_to(root.resolve()):raise ValueError("inventory path escapes root")
+      if not actual.is_file() or digest(actual)!=source["sha256"]:state="red";reason="source changed: "+source["path"];break
+   if row["id"] in ("RG-07","RG-08"):
+    try:age=(now-datetime.fromisoformat(row["observed_at"].replace("Z","+00:00"))).total_seconds()
+    except (KeyError,ValueError,TypeError):age=-1
+    if not 0<=age<=7*86400 and state!="red":state="missing";reason="fresh dated nightly evidence required"
+  output.append({**row,"state":state,"reason":reason})
+ return {"schema":"plugness.release-verdict/1","releasable":all(r["state"]=="green" for r in output),"gates":output}
+def main():
+ p=argparse.ArgumentParser();p.add_argument("report",nargs="?",default=str(ROOT/"tracking/M7-release-gates.json"));p.add_argument("--output");a=p.parse_args()
+ result=evaluate(json.loads(Path(a.report).read_text(encoding="utf-8")))
+ for row in result["gates"]:print(row["id"],row["state"],row.get("reason",""))
+ if a.output:Path(a.output).write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
+ return 0 if result["releasable"] else 1
+if __name__=="__main__":sys.exit(main())

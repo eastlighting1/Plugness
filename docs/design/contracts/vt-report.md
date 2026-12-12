@@ -1,0 +1,13 @@
+# vt-report/1 observed log collector
+
+`python tools/spec/vt-report.py LOG --platform windows-x64 --exit-code OBSERVED_CODE --output REPORT` consumes a completed Cargo/libtest log. Linux uses `linux-x64`. The wrapper's actual exit code is required for a complete collection. Omission yields incomplete even if every visible test passed. A log changing during collection is rejected. Failed runs remain failed; later scoped reruns are separate reports.
+
+The JSON Schema is `spec/reports/vt-report.schema.json`; the collector also performs count, requirement-ID and duration checks. Per-test names are exactly those observed from libtest, scoped by the Cargo suite header. No catalogue TC IDs are synthesized. Explicit `verifies:` tags and legacy requirement-named test functions are resolved from an unambiguous current source function. The source hash is a **mapping observation**, not proof that this source built the logged binary; run-source binding requires the milestone source inventory.
+
+`duration_ms` is null with `duration_status: unavailable: ...` unless libtest actually prints that test's elapsed time. Stable text libtest normally prints only a suite duration. That value is recorded in `suite_summaries`, never divided or copied into each test. Host, frontend and mode default to `unknown`; callers may supply them only for a run genuinely having that homogeneous scope. Unit/integration/doc level comes from the Cargo suite header. Ignored tests remain ignored, with their observed reason.
+
+`collection_state: complete` means the log accounting is internally complete and the supplied wrapper succeeded. It does not mean all release cases or requirements passed. Missing per-test timing, metadata and requirement mappings remain explicit VT-STR-10 conformance limitations. Collection of a failed run is useful and exits1 after writing its report.
+
+`test-vt-report.py` exercises exact observations, ignored results, truncation, wrapper errors, mismatched counts, duplicate observations, reported timing, should-panic names and ambiguous source resolution. The schema accepts null/unavailable fields to preserve the evidence honestly rather than fabricating durations or identities.
+
+`python tools/spec/vt-report.py merge REPORT1 REPORT2 ... --output AGGREGATE` produces `vt-aggregate/1`: latest exact named test outcomes by platform and Cargo suite. Only the Cargo executable hash suffix is normalized; earlier failures and every supersession are retained. Different binary/source configurations are explicitly disclosed, so this is not a claim of a single-build full-suite pass. Incomplete or internally inconsistent collections cannot be merged. Aggregate reports do not replace the individual vt-report records.

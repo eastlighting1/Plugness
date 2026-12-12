@@ -1,0 +1,28 @@
+{
+  "id": "SC-pack-use-and-lock--readonly",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Policy",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "RBL"
+  ],
+  "verifies": [
+    "FR-YML-09",
+    "FR-YML-10",
+    "FR-ONT-12",
+    "VT-PAR-10"
+  ],
+  "milestone": "M3",
+  "compareLocation": false,
+  "pack": "readonly",
+  "variants": [],
+  "parentScenario": "SC-pack-use-and-lock"
+}

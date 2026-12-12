@@ -1,0 +1,32 @@
+{
+  "id": "SC-minimal-project",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "BPT",
+    "CLS",
+    "DOM",
+    "YML"
+  ],
+  "verifies": [
+    "DR-BPT-06",
+    "DR-DOM-01",
+    "FR-IR-01",
+    "FR-IR-03",
+    "FR-YML-09",
+    "FR-YML-15",
+    "IR-27"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": [],
+  "coreDiagnostics": []
+}

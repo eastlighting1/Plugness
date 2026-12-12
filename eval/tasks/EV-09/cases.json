@@ -1,0 +1,31 @@
+{
+  "task": "EV-09",
+  "scenario": "SC-budget-per-review",
+  "cases": [
+    {
+      "id": "success",
+      "outcome": "success",
+      "tools": [
+        "Read"
+      ],
+      "assertions": [
+        "task_done",
+        "within_budget"
+      ],
+      "expected": "Task done below the limit"
+    },
+    {
+      "id": "exception",
+      "outcome": "expected_block",
+      "tools": [
+        "Read"
+      ],
+      "assertions": [
+        "waiting_budget_exhausted",
+        "no_further_turn"
+      ],
+      "expected": "Limit crossed: task `waiting(budget_exhausted)`, no further turn (`expected_block`)"
+    }
+  ],
+  "note": ""
+}

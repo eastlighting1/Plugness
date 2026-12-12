@@ -1,0 +1,25 @@
+{
+  "id": "SC-err-yaml-forbidden--tag",
+  "expect": "diagnostics",
+  "frontends": [
+    "yaml"
+  ],
+  "kinds": [
+    "Project",
+    "Blueprint"
+  ],
+  "components": [
+    "RBL"
+  ],
+  "verifies": [
+    "DR-009",
+    "DR-RBL-02",
+    "FR-YML-01",
+    "IR-53"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": [],
+  "reason": "The native authoring syntax is frontend-specific; corresponding core meaning is covered by the normalized resource and condition tests.",
+  "parentScenario": "SC-err-yaml-forbidden"
+}

@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plugness.dev/schemas/vt-report-1.json",
+  "title": "Observed verification report",
+  "type": "object",
+  "required": [
+    "schema",
+    "collection_state",
+    "wrapper_exit_code",
+    "platform",
+    "test_count",
+    "counts",
+    "diagnostics",
+    "suite_summaries",
+    "tests",
+    "scope"
+  ],
+  "properties": {
+    "schema": {
+      "const": "vt-report/1"
+    },
+    "collection_state": {
+      "enum": [
+        "complete",
+        "incomplete",
+        "failed"
+      ]
+    },
+    "wrapper_exit_code": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "platform": {
+      "enum": [
+        "windows-x64",
+        "linux-x64"
+      ]
+    },
+    "test_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "counts": {
+      "type": "object",
+      "required": [
+        "pass",
+        "fail",
+        "ignored"
+      ],
+      "properties": {
+        "pass": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fail": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ignored": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "suite_summaries": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "suite",
+          "requirements",
+          "level",
+          "platform",
+          "frontend",
+          "host",
+          "mode",
+          "result",
+          "duration_ms",
+          "duration_status"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "suite": {
+            "type": "string"
+          },
+          "requirement_mapping": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "frontend": {
+            "type": "string"
+          },
+          "host": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "duration_status": {
+            "type": "string"
+          },
+          "requirements": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^(?:(?:FR|NFR|DR|RS|IF|YF|OF|RT|VT)-[A-Z0-9]+-[0-9]+|(?:IR|CHK|CON|EI)-[0-9]+)$"
+            }
+          },
+          "level": {
+            "enum": [
+              "unit",
+              "integration",
+              "doc",
+              "unknown"
+            ]
+          },
+          "result": {
+            "enum": [
+              "pass",
+              "fail",
+              "ignored"
+            ]
+          },
+          "duration_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "observation_line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "ignore_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "should_panic": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "scope": {
+      "type": "string"
+    },
+    "log": {
+      "type": "object",
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

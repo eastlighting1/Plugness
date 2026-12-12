@@ -1,0 +1,37 @@
+{
+  "id": "SC-limits-violation",
+  "expect": "ir+diagnostics",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Budget",
+    "Egress",
+    "Project"
+  ],
+  "components": [
+    "BUD",
+    "CLS",
+    "EGR",
+    "PLG",
+    "RBL"
+  ],
+  "verifies": [
+    "DR-RBL-06",
+    "FR-IR-04",
+    "IR-42",
+    "IR-47"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": [],
+  "coreDiagnostics": [
+    "PLG-5101",
+    "PLG-5101",
+    "PLG-5101",
+    "PLG-5102"
+  ],
+  "coreOutcome": "rejected"
+}

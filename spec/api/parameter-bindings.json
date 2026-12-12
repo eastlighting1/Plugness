@@ -1,0 +1,663 @@
+{
+  "formatVersion": 1,
+  "note": "Generated constants only; consumer integration and requirement conformance require separate verification.",
+  "boundRows": 82,
+  "parameters": [
+    {
+      "id": "RS-PARAM-01",
+      "constants": [
+        "API_VERSION"
+      ]
+    },
+    {
+      "id": "RS-PARAM-02",
+      "constants": [
+        "IR_VERSION"
+      ]
+    },
+    {
+      "id": "RS-PARAM-03",
+      "constants": [
+        "FRONTEND_PROTOCOL"
+      ]
+    },
+    {
+      "id": "RS-PARAM-04",
+      "constants": [
+        "EXTENSION_PROTOCOL"
+      ]
+    },
+    {
+      "id": "RS-PARAM-05",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-06",
+      "constants": [
+        "NAME_MAX_CHARS"
+      ]
+    },
+    {
+      "id": "RS-PARAM-07",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-08",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-09",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-10",
+      "constants": [
+        "HASH_PREFIX",
+        "HASH_HEX_CHARS"
+      ]
+    },
+    {
+      "id": "RS-PARAM-100",
+      "constants": [
+        "EXTENSION_MODE"
+      ]
+    },
+    {
+      "id": "RS-PARAM-101",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-102",
+      "constants": [
+        "EXTENSION_STARTUP_TIMEOUT"
+      ]
+    },
+    {
+      "id": "RS-PARAM-103",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-104",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-105",
+      "constants": [
+        "INSTRUCTION_MAX_LINES",
+        "INSTRUCTION_MAX_KIB",
+        "INSTRUCTION_WARNING_PERCENT",
+        "CODEX_DOCUMENTED_INSTRUCTION_KIB"
+      ]
+    },
+    {
+      "id": "RS-PARAM-106",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-107",
+      "constants": [
+        "IR_MAX_BYTES",
+        "IR_MAX_RESOURCES",
+        "IR_MAX_DEPTH",
+        "IR_MAX_INPUTS"
+      ]
+    },
+    {
+      "id": "RS-PARAM-108",
+      "constants": [
+        "PROJECT_PATH_MAX_CHARS"
+      ]
+    },
+    {
+      "id": "RS-PARAM-109",
+      "constants": [
+        "SECRET_ENTROPY_MIN_CHARS",
+        "SECRET_ENTROPY_MAX_CHARS",
+        "SECRET_ENTROPY_MILLIBITS"
+      ]
+    },
+    {
+      "id": "RS-PARAM-11",
+      "constants": [
+        "HOOK_TIMEOUT"
+      ]
+    },
+    {
+      "id": "RS-PARAM-110",
+      "constants": [
+        "READ_MAX_RETRIES",
+        "READ_RETRY_WINDOW_MS"
+      ]
+    },
+    {
+      "id": "RS-PARAM-111",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-112",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-113",
+      "constants": [
+        "WINDOWS_RESERVED_NAMES"
+      ]
+    },
+    {
+      "id": "RS-PARAM-114",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-116",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-117",
+      "constants": [
+        "HOST_IDENTIFIERS"
+      ]
+    },
+    {
+      "id": "RS-PARAM-118",
+      "constants": [
+        "LIVE_MERGE_VALUES"
+      ]
+    },
+    {
+      "id": "RS-PARAM-12",
+      "constants": [
+        "HOOK_OBSERVE_FAIL_OPEN"
+      ]
+    },
+    {
+      "id": "RS-PARAM-13",
+      "constants": [
+        "APPROVAL_TIMEOUT"
+      ]
+    },
+    {
+      "id": "RS-PARAM-14",
+      "constants": [
+        "APPROVAL_NOTIFY"
+      ]
+    },
+    {
+      "id": "RS-PARAM-15",
+      "constants": [
+        "RETENTION_TRAIL"
+      ]
+    },
+    {
+      "id": "RS-PARAM-16",
+      "constants": [
+        "RETENTION_LEDGER"
+      ]
+    },
+    {
+      "id": "RS-PARAM-17",
+      "constants": [
+        "RETENTION_SESSIONS"
+      ]
+    },
+    {
+      "id": "RS-PARAM-18",
+      "constants": [
+        "RETENTION_PAYLOAD"
+      ]
+    },
+    {
+      "id": "RS-PARAM-19",
+      "constants": [
+        "WORKCELL_ROOT"
+      ]
+    },
+    {
+      "id": "RS-PARAM-20",
+      "constants": [
+        "WORKCELL_MODE"
+      ]
+    },
+    {
+      "id": "RS-PARAM-21",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-22",
+      "constants": [
+        "PROJECT_EGRESS_LEVEL"
+      ]
+    },
+    {
+      "id": "RS-PARAM-23",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-24",
+      "constants": [
+        "CONTROL_ALLOW"
+      ]
+    },
+    {
+      "id": "RS-PARAM-25",
+      "constants": [
+        "CONTROL_DEFAULT_ISSUER"
+      ]
+    },
+    {
+      "id": "RS-PARAM-26",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-27",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-28",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-29",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-30",
+      "constants": [
+        "BLUEPRINT_CLASS"
+      ]
+    },
+    {
+      "id": "RS-PARAM-31",
+      "constants": [
+        "BLUEPRINT_FENCE_FS",
+        "BLUEPRINT_FENCE_NET",
+        "BLUEPRINT_FENCE_SHELL"
+      ]
+    },
+    {
+      "id": "RS-PARAM-32",
+      "constants": [
+        "BLUEPRINT_SHIELDS"
+      ]
+    },
+    {
+      "id": "RS-PARAM-33",
+      "constants": [
+        "BLUEPRINT_WEB"
+      ]
+    },
+    {
+      "id": "RS-PARAM-34",
+      "constants": [
+        "BLUEPRINT_LINK_DEPTH"
+      ]
+    },
+    {
+      "id": "RS-PARAM-35",
+      "constants": [
+        "BLUEPRINT_ON_UNAVAILABLE"
+      ]
+    },
+    {
+      "id": "RS-PARAM-36",
+      "constants": [
+        "SHELL_TOOLS"
+      ]
+    },
+    {
+      "id": "RS-PARAM-37",
+      "constants": [
+        "WRITE_TOOLS"
+      ]
+    },
+    {
+      "id": "RS-PARAM-38",
+      "constants": [
+        "CHECK_SAME_CALL"
+      ]
+    },
+    {
+      "id": "RS-PARAM-39",
+      "constants": [
+        "CHECK_IDLE_TURNS"
+      ]
+    },
+    {
+      "id": "RS-PARAM-40",
+      "constants": [
+        "CHECK_RETRIES"
+      ]
+    },
+    {
+      "id": "RS-PARAM-41",
+      "constants": [
+        "CHECK_COMMAND_TIMEOUT"
+      ]
+    },
+    {
+      "id": "RS-PARAM-42",
+      "constants": [
+        "CHECK_OK_EXIT"
+      ]
+    },
+    {
+      "id": "RS-PARAM-43",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-44",
+      "constants": [
+        "BRIEF_REQUIRED"
+      ]
+    },
+    {
+      "id": "RS-PARAM-45",
+      "constants": [
+        "BRIEF_TEMPLATE_MAX_BYTES"
+      ]
+    },
+    {
+      "id": "RS-PARAM-46",
+      "constants": [
+        "BLUEPRINT_INSTRUCTIONS_MAX_BYTES"
+      ]
+    },
+    {
+      "id": "RS-PARAM-47",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-48",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-49",
+      "constants": [
+        "CONDITION_MAX_DEPTH",
+        "CONDITION_MAX_NODES",
+        "ARGV_MAX_TOKENS",
+        "POLICY_MAX_RULES"
+      ]
+    },
+    {
+      "id": "RS-PARAM-50",
+      "constants": [
+        "REGEX_MAX_CHARS",
+        "REGEX_MAX_REPETITION"
+      ]
+    },
+    {
+      "id": "RS-PARAM-51",
+      "constants": [
+        "SHIELD_ON_FLAG"
+      ]
+    },
+    {
+      "id": "RS-PARAM-52",
+      "constants": [
+        "SHIELD_INPUT_MAX_BYTES"
+      ]
+    },
+    {
+      "id": "RS-PARAM-53",
+      "constants": [
+        "SHIELD_INPUT_ALLOWED_MIME"
+      ]
+    },
+    {
+      "id": "RS-PARAM-54",
+      "constants": [
+        "SHIELD_OUTPUT_ALLOWED_PATHS"
+      ]
+    },
+    {
+      "id": "RS-PARAM-55",
+      "constants": [
+        "PERMILLE_MAX"
+      ]
+    },
+    {
+      "id": "RS-PARAM-56",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-57",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-58",
+      "constants": [
+        "CONNECTOR_TIMEOUT"
+      ]
+    },
+    {
+      "id": "RS-PARAM-59",
+      "constants": [
+        "CONNECTOR_MAX_BYTES"
+      ]
+    },
+    {
+      "id": "RS-PARAM-60",
+      "constants": [
+        "CONNECTOR_MAX_ROWS"
+      ]
+    },
+    {
+      "id": "RS-PARAM-61",
+      "constants": [
+        "CONNECTOR_TYPES"
+      ]
+    },
+    {
+      "id": "RS-PARAM-62",
+      "constants": [
+        "CONNECTOR_MAX_TOOLS"
+      ]
+    },
+    {
+      "id": "RS-PARAM-63",
+      "constants": [
+        "EGRESS_PORTS"
+      ]
+    },
+    {
+      "id": "RS-PARAM-64",
+      "constants": [
+        "EGRESS_MAX_RESPONSE_BYTES"
+      ]
+    },
+    {
+      "id": "RS-PARAM-65",
+      "constants": [
+        "EGRESS_MAX_REQUEST_BYTES"
+      ]
+    },
+    {
+      "id": "RS-PARAM-66",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-67",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-68",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-69",
+      "constants": [
+        "HUB_QUEUE_LIMIT"
+      ]
+    },
+    {
+      "id": "RS-PARAM-70",
+      "constants": [
+        "HUB_MAX_PAYLOAD_BYTES"
+      ]
+    },
+    {
+      "id": "RS-PARAM-71",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-72",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-73",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-74",
+      "constants": [
+        "ROUTES_ON_NO_MATCH"
+      ]
+    },
+    {
+      "id": "RS-PARAM-75",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-76",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-77",
+      "constants": [
+        "BUDGET_ON_EXHAUSTED",
+        "BUDGET_EXHAUSTED_REASON"
+      ]
+    },
+    {
+      "id": "RS-PARAM-78",
+      "constants": [
+        "BUDGET_WAITING_TIMEOUT"
+      ]
+    },
+    {
+      "id": "RS-PARAM-79",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-80",
+      "constants": [
+        "DISPATCH_MAX_CONCURRENT"
+      ]
+    },
+    {
+      "id": "RS-PARAM-81",
+      "constants": [
+        "DISPATCH_LEASE"
+      ]
+    },
+    {
+      "id": "RS-PARAM-82",
+      "constants": [
+        "DISPATCH_HEARTBEAT"
+      ]
+    },
+    {
+      "id": "RS-PARAM-83",
+      "constants": [
+        "SCALE_MAX"
+      ]
+    },
+    {
+      "id": "RS-PARAM-84",
+      "constants": [
+        "SCALE_K"
+      ]
+    },
+    {
+      "id": "RS-PARAM-85",
+      "constants": [
+        "SCALE_INTERVAL"
+      ]
+    },
+    {
+      "id": "RS-PARAM-86",
+      "constants": [
+        "SCALE_IDLE_TIMEOUT"
+      ]
+    },
+    {
+      "id": "RS-PARAM-87",
+      "constants": [
+        "SCALE_RETRIES_MAX"
+      ]
+    },
+    {
+      "id": "RS-PARAM-88",
+      "constants": [
+        "SCALE_BACKOFF_BASE",
+        "SCALE_BACKOFF_CAP"
+      ]
+    },
+    {
+      "id": "RS-PARAM-89",
+      "constants": [
+        "SCALE_JITTER_PERMILLE"
+      ]
+    },
+    {
+      "id": "RS-PARAM-90",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-91",
+      "constants": [
+        "KNOWLEDGE_CHUNK_STRATEGY",
+        "KNOWLEDGE_MAX_LINES",
+        "KNOWLEDGE_OVERLAP_LINES"
+      ]
+    },
+    {
+      "id": "RS-PARAM-92",
+      "constants": [
+        "KNOWLEDGE_SEARCH_MODE",
+        "KNOWLEDGE_TOP_K",
+        "KNOWLEDGE_MIN_SCORE",
+        "KNOWLEDGE_SNIPPET_MAX_CHARS"
+      ]
+    },
+    {
+      "id": "RS-PARAM-93",
+      "constants": [
+        "KNOWLEDGE_MAX_FILE_BYTES"
+      ]
+    },
+    {
+      "id": "RS-PARAM-94",
+      "constants": [
+        "CACHE_TTL"
+      ]
+    },
+    {
+      "id": "RS-PARAM-95",
+      "constants": [
+        "CACHE_MAX_ENTRIES"
+      ]
+    },
+    {
+      "id": "RS-PARAM-96",
+      "constants": []
+    },
+    {
+      "id": "RS-PARAM-97",
+      "constants": [
+        "WATCH_OTLP_ENABLED"
+      ]
+    },
+    {
+      "id": "RS-PARAM-98",
+      "constants": [
+        "WATCH_INTERVAL",
+        "WATCH_WINDOW"
+      ]
+    },
+    {
+      "id": "RS-PARAM-99",
+      "constants": []
+    }
+  ]
+}

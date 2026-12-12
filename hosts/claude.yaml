@@ -1,0 +1,32 @@
+# Declaration-only adapter, pinned to audited --help/--version evidence.
+# Hooks, settings schema and model inventory are intentionally unresolved.
+formatVersion: 1
+profile:
+  host: claude
+  manifest_version: claude-2.1.186-declared-v1
+  version_range: {min: 2.1.186, max: 2.1.186}
+  achievable: {EGR: L1, FNC: L1, POL: L1}
+  mechanisms: {EGR: [hook], FNC: [hook], POL: [hook]}
+  hook_timeout: none
+  # Normative authoring vocabulary, not a loaded-tool observation (D2 4.3.4).
+  tools: [Bash, Read, Write, Edit, MultiEdit, NotebookEdit, Grep, Glob, WebFetch]
+  instruction_limit: 4096
+input_extractors: []
+payload_fields: {}
+controlled_options: [--setting-sources, --settings, --mcp-config, --strict-mcp-config, --tools, --allowedTools, --disallowedTools, --permission-mode, --effort, --model, --agents, --bare, --safe-mode]
+argument_options:
+  --setting-sources: value
+  --settings: value
+  --mcp-config: value
+  --strict-mcp-config: flag
+  --tools: value
+  --allowedTools: value
+  --disallowedTools: value
+  --permission-mode: value
+  --effort: value
+  --model: value
+  --agents: value
+  --bare: flag
+  --safe-mode: flag
+  --help: flag
+  --version: flag

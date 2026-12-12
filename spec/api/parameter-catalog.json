@@ -1,0 +1,947 @@
+{
+  "formatVersion": 1,
+  "source": "docs/design/SRS-Annexes/B-ir-and-resource-specification.md#8",
+  "ownershipRequirement": {
+    "id": "RS-PARAM-115",
+    "requirement": "A default or limit of this catalog shall be defined once, in the core, and shall not be duplicated in a frontend. A frontend may carry pack values; it shall not carry a default for a field that the core fills (RS-ENV-12).",
+    "source": "S-06 (safe defaults live in the core)"
+  },
+  "parameters": [
+    {
+      "id": "RS-PARAM-01",
+      "name": "Resource `apiVersion`",
+      "value": "`plugness/v1alpha1`",
+      "configuredAt": "envelope",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-02",
+      "name": "`irVersion`",
+      "value": "`plugness.dev/ir/v1alpha1`",
+      "configuredAt": "IR",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-03",
+      "name": "Frontend protocol version",
+      "value": "integer `1`",
+      "configuredAt": "frontend handshake",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-04",
+      "name": "Extension protocol version",
+      "value": "integer `1`",
+      "configuredAt": "`Extension.spec.protocol`",
+      "source": "Baseline",
+      "status": "Sourced (example)"
+    },
+    {
+      "id": "RS-PARAM-05",
+      "name": "Resource kinds",
+      "value": "14 kinds + `Extension`",
+      "configuredAt": "envelope",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-06",
+      "name": "Resource name",
+      "value": "`^[a-z0-9-]{1,64}$`, no leading hyphen",
+      "configuredAt": "envelope",
+      "source": "Baseline; leading rule",
+      "status": "Sourced; PROPOSED rule"
+    },
+    {
+      "id": "RS-PARAM-07",
+      "name": "Handle pattern",
+      "value": "`^[a-z0-9][a-z0-9-]{0,63}@[a-z0-9][a-z0-9-]{0,63}$`",
+      "configuredAt": "`Blueprint.spec.handle`",
+      "source": "AC-HDL-1",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "RS-PARAM-08",
+      "name": "Hash algorithm",
+      "value": "SHA-256",
+      "configuredAt": "all hashes",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-09",
+      "name": "Canonical JSON",
+      "value": "RFC 8785",
+      "configuredAt": "all hash inputs",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-10",
+      "name": "Hash string form",
+      "value": "`sha256:` + 64 lowercase hex; file names use the hex only",
+      "configuredAt": "IDs",
+      "source": "Baseline; file form PROPOSED",
+      "status": "Sourced; PROPOSED file form"
+    },
+    {
+      "id": "RS-PARAM-100",
+      "name": "Extension `mode`",
+      "value": "`command` (also `resident`)",
+      "configuredAt": "`Extension.spec`",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-101",
+      "name": "Extension `timeout` in the example",
+      "value": "`500ms`",
+      "configuredAt": "`Extension.spec`",
+      "source": "Baseline",
+      "status": "Sourced (example); required field, no default"
+    },
+    {
+      "id": "RS-PARAM-102",
+      "name": "Extension `startup_timeout`",
+      "value": "`5s`",
+      "configuredAt": "`Extension.spec`",
+      "source": "Baseline",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "RS-PARAM-103",
+      "name": "Backend interfaces",
+      "value": "`LedgerStore`, `QueueStore`, `TrailStore`, `ArtifactStore`, `CacheStore`, `SecretStore`, `IndexStore`, `MetricsSink`, `Notifier`, `Scanner`, `Classifier`, `LiveStore`",
+      "configuredAt": "`Project.spec.backends`",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-104",
+      "name": "Default backends",
+      "value": "SQLite (ledger, queue, trail, cache), local directory (artifact), environment variables and files (secret), SQLite FTS5 (index), memory + OTLP (metrics), stdout/file/webhook (notifier), built-in scanners, no classifier, files (live)",
+      "configuredAt": "`Project.spec.backends`",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-105",
+      "name": "Instruction block size",
+      "value": "at most 40 lines and 4 KiB; warning above 75 % of the combined limit; documented Codex limit 32 KiB",
+      "configuredAt": "generated block",
+      "source": "Baseline",
+      "status": "Sourced [UNVERIFIED:G0-06]"
+    },
+    {
+      "id": "RS-PARAM-106",
+      "name": "Performance targets",
+      "value": "in-process decision 1 ms p95; daemon decision 10 ms p95; one-shot hook 50 ms p95; `validate` of 100 files 500 ms; repeated Reader query 5 ms p95",
+      "configuredAt": "measurement",
+      "source": "Baseline",
+      "status": "Sourced (targets, not measured)"
+    },
+    {
+      "id": "RS-PARAM-107",
+      "name": "IR size limits",
+      "value": "8388608 bytes; 2048 resources; depth 32; 4096 inputs",
+      "configuredAt": "IR",
+      "source": "IR-12",
+      "status": "PD-B1"
+    },
+    {
+      "id": "RS-PARAM-108",
+      "name": "`ProjectPath` length",
+      "value": "240 characters",
+      "configuredAt": "`ProjectPath`",
+      "source": "AC-WCL-6",
+      "status": "PD-B2"
+    },
+    {
+      "id": "RS-PARAM-109",
+      "name": "Secret entropy test",
+      "value": "20 to 256 characters; 4000 millibits per character",
+      "configuredAt": "CHK-6005",
+      "source": "Baseline",
+      "status": "PD-B13"
+    },
+    {
+      "id": "RS-PARAM-11",
+      "name": "`hooks.timeout`",
+      "value": "`2s`",
+      "configuredAt": "`Project.spec.hooks.timeout`",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-110",
+      "name": "Bounded retries for Live and Reader reads",
+      "value": "3 retries within 20 ms",
+      "configuredAt": "`live`, `reader`",
+      "source": "FR-RDR-10",
+      "status": "PD-B14"
+    },
+    {
+      "id": "RS-PARAM-111",
+      "name": "State paths",
+      "value": "`.plugness/state/plugness.db`, `.plugness/state/snapshots/<hex>.json`, `.plugness/state/snapshots/<hex>.origin.json`, `.plugness/state/applied.json`, `.plugness/state/backups/`, `.plugness/golden/<id>.json`, `.plugness/live/`, `.plugness/packs.lock` (refreshed only by the core operation `plugness pack lock`, ADR-040), `frontends.lock`, `.plugness/schema/`",
+      "configuredAt": "fixed",
+      "source": "FR-GLD-01",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-112",
+      "name": "Managed block markers",
+      "value": "`<!-- plugness:begin -->` and `<!-- plugness:end -->`",
+      "configuredAt": "generated files",
+      "source": "Baseline; ADR-038",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-113",
+      "name": "Windows reserved names",
+      "value": "`CON`, `PRN`, `AUX`, `NUL`, `COM1`-`COM9`, `LPT1`-`LPT9`",
+      "configuredAt": "`ProjectPath`",
+      "source": "AC-WCL-6 (names `CON` and similar)",
+      "status": "Sourced (example); list PROPOSED"
+    },
+    {
+      "id": "RS-PARAM-114",
+      "name": "Trail event types",
+      "value": "`session_start`, `session_end`, `decision`, `shield`, `check_result`, `state_transition`, `config_change`, `config_applied`, `approval_request`, `approval_decision`, `control`, `delegation`, `message`, `acceptance`, `write_intent`, `write_result`, `host_event`, `redaction`, `egress` (plus `cache_hit`)",
+      "configuredAt": "fixed",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-116",
+      "name": "Fingerprint item `brief_hash`",
+      "value": "`\"sha256:\" + hex(SHA-256(JCS({\"template_hash\": T, \"values\": V})))`, computed at start step 4 (IR-56)",
+      "configuredAt": "Run Fingerprint",
+      "source": "ADR-035",
+      "status": "Sourced (ADR-035)"
+    },
+    {
+      "id": "RS-PARAM-117",
+      "name": "Host identifiers",
+      "value": "`claude`, `codex` (in commands, files, and `Project.spec.requires.hosts`)",
+      "configuredAt": "CLI, generated files, `requires.hosts`",
+      "source": "ADR-038",
+      "status": "Sourced (ADR-038)"
+    },
+    {
+      "id": "RS-PARAM-118",
+      "name": "`x-plugness-merge` values",
+      "value": "`intersect`, `min`, `max`, `stricter`, `union`",
+      "configuredAt": "schema annotation",
+      "source": "ADR-034",
+      "status": "Sourced (ADR-034)"
+    },
+    {
+      "id": "RS-PARAM-12",
+      "name": "`hooks.observe_fail_open`",
+      "value": "`false`",
+      "configuredAt": "`Project.spec.hooks`",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-13",
+      "name": "`approvals.timeout`",
+      "value": "`15m`",
+      "configuredAt": "`Project.spec.approvals`",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-14",
+      "name": "`approvals.notify`",
+      "value": "`stdout`",
+      "configuredAt": "`Project.spec.approvals`",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-15",
+      "name": "`retention.trail`",
+      "value": "`365d`",
+      "configuredAt": "`Project.spec.retention`",
+      "source": "NFR-DATA-04",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-16",
+      "name": "`retention.ledger`",
+      "value": "`365d`",
+      "configuredAt": "`Project.spec.retention`",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-17",
+      "name": "`retention.sessions`",
+      "value": "`30d`",
+      "configuredAt": "`Project.spec.retention`",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-18",
+      "name": "`retention.payload`",
+      "value": "`redacted` (also `full`, `hash_only`)",
+      "configuredAt": "`Project.spec.retention`",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-19",
+      "name": "`workcell.root`",
+      "value": "`.plugness/state/workcells`",
+      "configuredAt": "`Project.spec.workcell`",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-20",
+      "name": "`workcell.mode`",
+      "value": "`auto` (`worktree`, `copy`)",
+      "configuredAt": "`Project.spec.workcell`",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-21",
+      "name": "Workcell path",
+      "value": "`{workcell_root}/{domain}/{task_id}`",
+      "configuredAt": "fixed",
+      "source": "AC-WCL-1",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-22",
+      "name": "`requires.egress` (Project)",
+      "value": "`L1`",
+      "configuredAt": "`Project.spec.requires`",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-23",
+      "name": "Enforcement levels",
+      "value": "L0 none, L1 hook URL check, L2 proxy environment variable, L3 network enforcement",
+      "configuredAt": "fixed",
+      "source": "AC-EGR-2",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-24",
+      "name": "`control.allow`",
+      "value": "`stop`, `pause`, `resume`, `steer`, `change-class`",
+      "configuredAt": "`Project.spec.control`",
+      "source": "AC-CTL-1",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-25",
+      "name": "`control.issuers`",
+      "value": "`[operator]`",
+      "configuredAt": "`Project.spec.control`",
+      "source": "AC-CTL-7",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "RS-PARAM-26",
+      "name": "Class presets of pack `starter@1`",
+      "value": "`fast`, `standard`, `deep` (values not given)",
+      "configuredAt": "`Project.spec.classes`",
+      "source": "Baseline",
+      "status": "Sourced (names only)"
+    },
+    {
+      "id": "RS-PARAM-27",
+      "name": "Required level of pack `starter@1`",
+      "value": "`L1`",
+      "configuredAt": "pack",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-28",
+      "name": "Bundled packs",
+      "value": "`starter@1`, `readonly@1`, `code-worker@1`, `reviewer@1`, `net-closed@1`, `shield-basic@1`; contents in Section 3.16 (RS-PACK-01 to RS-PACK-06)",
+      "configuredAt": "frontend",
+      "source": "FR-YML-10; ADR-041",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-29",
+      "name": "Operator sub-commands denied by `starter@1`",
+      "value": "`approve`, `deny`, `live`, `control`, `apply`, `serve`, `task accept`",
+      "configuredAt": "pack, `Project.spec.limits.deny_rules`",
+      "source": "FR-YML-11",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-30",
+      "name": "`Blueprint.class`",
+      "value": "`standard`",
+      "configuredAt": "`Blueprint.spec`",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-31",
+      "name": "`Blueprint.fence`",
+      "value": "`{fs: workcell, net: off}`, plus `shell: off`",
+      "configuredAt": "`Blueprint.spec.fence`",
+      "source": "Baseline; `shell` PROPOSED",
+      "status": "Sourced; PROPOSED `shell`"
+    },
+    {
+      "id": "RS-PARAM-32",
+      "name": "`Blueprint.shield`",
+      "value": "`[\"shield-basic\"]`",
+      "configuredAt": "`Blueprint.spec`",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-33",
+      "name": "`Blueprint.web`",
+      "value": "`off`",
+      "configuredAt": "`Blueprint.spec`",
+      "source": "AC-WEB-1",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-34",
+      "name": "`Blueprint.links.max_depth`",
+      "value": "`2`",
+      "configuredAt": "`Blueprint.spec.links`",
+      "source": "Baseline",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "RS-PARAM-35",
+      "name": "`Blueprint.on_unavailable`",
+      "value": "`reject_assignment` (also `warn`)",
+      "configuredAt": "`Blueprint.spec`",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-36",
+      "name": "Shell tools set `SHELL_TOOLS`",
+      "value": "`Bash`, `PowerShell`, `cmd` (a host manifest may extend it)",
+      "configuredAt": "fixed, manifest",
+      "source": "Baseline; tool names",
+      "status": "PROPOSED [UNVERIFIED:G0-01]"
+    },
+    {
+      "id": "RS-PARAM-37",
+      "name": "Write-class tools set `WRITE_TOOLS`",
+      "value": "`Write`, `Edit`, `MultiEdit`, `NotebookEdit`, `apply_patch` (a host manifest may extend it)",
+      "configuredAt": "fixed, manifest",
+      "source": "AC-POL-6; other names",
+      "status": "PROPOSED [UNVERIFIED:G0-01, G0-05]"
+    },
+    {
+      "id": "RS-PARAM-38",
+      "name": "`Check.no_progress.same_call`",
+      "value": "`3`",
+      "configuredAt": "`Check.spec.no_progress`",
+      "source": "Baseline",
+      "status": "Sourced (example); PROPOSED default"
+    },
+    {
+      "id": "RS-PARAM-39",
+      "name": "`Check.no_progress.idle_turns`",
+      "value": "`4`",
+      "configuredAt": "`Check.spec.no_progress`",
+      "source": "Baseline",
+      "status": "Sourced (example); PROPOSED default"
+    },
+    {
+      "id": "RS-PARAM-40",
+      "name": "`Check.retries`",
+      "value": "`2`",
+      "configuredAt": "`Check.spec`",
+      "source": "Baseline",
+      "status": "Sourced (example); PROPOSED default"
+    },
+    {
+      "id": "RS-PARAM-41",
+      "name": "`Check.commands[].timeout`",
+      "value": "`5m`",
+      "configuredAt": "`Check.spec.commands`",
+      "source": "AC-OCK-2",
+      "status": "PD-B5"
+    },
+    {
+      "id": "RS-PARAM-42",
+      "name": "`Check.commands[].ok_exit`",
+      "value": "`[0]`",
+      "configuredAt": "`Check.spec.commands`",
+      "source": "AC-OCK-2",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "RS-PARAM-43",
+      "name": "Check result values",
+      "value": "`pass`, `fail`, `error`",
+      "configuredAt": "fixed",
+      "source": "AC-OCK-6",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-44",
+      "name": "Brief required variables",
+      "value": "`task_id`, `goal`, `done_criteria`, `base_commit`",
+      "configuredAt": "`Brief.spec.required`",
+      "source": "AC-BRF-2",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-45",
+      "name": "Brief template size",
+      "value": "65536 bytes",
+      "configuredAt": "`Brief.spec.template`",
+      "source": "-",
+      "status": "PD-B3"
+    },
+    {
+      "id": "RS-PARAM-46",
+      "name": "`Blueprint.instructions` size",
+      "value": "65536 bytes",
+      "configuredAt": "`Blueprint.spec`",
+      "source": "-",
+      "status": "PD-B3"
+    },
+    {
+      "id": "RS-PARAM-47",
+      "name": "Policy default decision",
+      "value": "`deny`; no field",
+      "configuredAt": "fixed",
+      "source": "AC-POL-2, D2",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-48",
+      "name": "Decision strictness",
+      "value": "`deny` > `ask` > `allow`",
+      "configuredAt": "fixed",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-49",
+      "name": "Condition limits",
+      "value": "depth 8; 256 nodes per rule; 64 tokens per `argv`; 1024 rules per Policy",
+      "configuredAt": "`Policy.spec`",
+      "source": "FR-FEP-07",
+      "status": "PD-B4"
+    },
+    {
+      "id": "RS-PARAM-50",
+      "name": "Regular expression",
+      "value": "linear time; no back-references; no look-around; no inline flags; at most 1024 characters; repetition bound 1000",
+      "configuredAt": "`Regex` fields",
+      "source": "Baseline; ADR-042 (b)",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "RS-PARAM-51",
+      "name": "`Shield.on_flag`",
+      "value": "`mark`",
+      "configuredAt": "`Shield.spec`",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-52",
+      "name": "`Shield.input.max_bytes`",
+      "value": "`1048576`",
+      "configuredAt": "`Shield.spec.input`",
+      "source": "Baseline",
+      "status": "PD-B3"
+    },
+    {
+      "id": "RS-PARAM-53",
+      "name": "`Shield.input.allowed_mime`",
+      "value": "`text/plain`, `text/markdown`, `application/json`",
+      "configuredAt": "`Shield.spec.input`",
+      "source": "AC-ISH-2",
+      "status": "PD-B3"
+    },
+    {
+      "id": "RS-PARAM-54",
+      "name": "`Shield.output.allowed_paths`",
+      "value": "`[\"**\"]`",
+      "configuredAt": "`Shield.spec.output`",
+      "source": "AC-OSH-3",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "RS-PARAM-55",
+      "name": "Classifier score unit",
+      "value": "integer thousandths (0 to 1000)",
+      "configuredAt": "thresholds",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-56",
+      "name": "Input wrapping",
+      "value": "`<plugness-data source=... ref=... trust=... shield=... sha256=...>`; `<plugness-` in a body is escaped",
+      "configuredAt": "fixed",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-57",
+      "name": "Directive block",
+      "value": "`<plugness-directive rev=\"r\" id=... source=...>`",
+      "configuredAt": "fixed",
+      "source": "AC-WKC-3",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-58",
+      "name": "`Connector.spec.timeout`",
+      "value": "`30s`",
+      "configuredAt": "`Connector.spec`",
+      "source": "AC-PCN-1",
+      "status": "PD-B5"
+    },
+    {
+      "id": "RS-PARAM-59",
+      "name": "`Connector.tools[].max_bytes`",
+      "value": "`1048576`",
+      "configuredAt": "`Connector.spec.tools`",
+      "source": "AC-PCN-3",
+      "status": "PD-B3"
+    },
+    {
+      "id": "RS-PARAM-60",
+      "name": "`Connector.tools[].max_rows`",
+      "value": "`100`",
+      "configuredAt": "`Connector.spec.tools`",
+      "source": "Baseline",
+      "status": "PD-B5"
+    },
+    {
+      "id": "RS-PARAM-61",
+      "name": "Connector types",
+      "value": "`sql`, `http`, `command`, `file`, `mcp`",
+      "configuredAt": "`Connector.spec.type`",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-62",
+      "name": "Tools per connector",
+      "value": "at most 64",
+      "configuredAt": "`Connector.spec.tools`",
+      "source": "-",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "RS-PARAM-63",
+      "name": "`Egress.ports`",
+      "value": "`[80, 443]`",
+      "configuredAt": "`Egress.spec`",
+      "source": "AC-EGR-7",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "RS-PARAM-64",
+      "name": "`Egress.max_response_bytes`",
+      "value": "`10485760`",
+      "configuredAt": "`Egress.spec`",
+      "source": "10.1.7 (size limit exists)",
+      "status": "PD-B6"
+    },
+    {
+      "id": "RS-PARAM-65",
+      "name": "`Egress.max_request_bytes`",
+      "value": "`1048576`",
+      "configuredAt": "`Egress.spec`",
+      "source": "10.1.7",
+      "status": "PD-B6"
+    },
+    {
+      "id": "RS-PARAM-66",
+      "name": "Blocked address classes",
+      "value": "private, loopback, link-local; re-check after DNS resolution",
+      "configuredAt": "fixed, `allow_ip`",
+      "source": "AC-EGR-6",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-67",
+      "name": "Egress block response",
+      "value": "HTTP 403",
+      "configuredAt": "fixed",
+      "source": "AC-EGR-4",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-68",
+      "name": "TLS interception",
+      "value": "none",
+      "configuredAt": "fixed",
+      "source": "AC-EGR-7",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-69",
+      "name": "`Routes.hub.queue_limit`",
+      "value": "`1000`",
+      "configuredAt": "`Routes.spec.hub`",
+      "source": "AC-HUB-6",
+      "status": "PD-B7"
+    },
+    {
+      "id": "RS-PARAM-70",
+      "name": "`Routes.hub.max_payload_bytes`",
+      "value": "`65536`",
+      "configuredAt": "`Routes.spec.hub`",
+      "source": "AC-HUB-2",
+      "status": "PD-B7"
+    },
+    {
+      "id": "RS-PARAM-71",
+      "name": "Hub message members",
+      "value": "`from`, `to`, `task_id`, `type`, `payload`, `chain` (+ `message_id`)",
+      "configuredAt": "fixed",
+      "source": "AC-HUB-2, AC-HUB-6",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-72",
+      "name": "Hub message types",
+      "value": "`assign`, `amend`, `question`, `progress`, `submit`, `cancel`",
+      "configuredAt": "fixed",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-73",
+      "name": "Router priority",
+      "value": "`task_type`, keyword table, model classification",
+      "configuredAt": "fixed",
+      "source": "AC-RTR-1..3",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-74",
+      "name": "`Routes.intent.on_no_match`",
+      "value": "`human_review`",
+      "configuredAt": "`Routes.spec.intent`",
+      "source": "AC-RTR-3",
+      "status": "PROPOSED"
+    },
+    {
+      "id": "RS-PARAM-75",
+      "name": "Budget units",
+      "value": "session, task, Domain, day",
+      "configuredAt": "`Budget.spec.limits`",
+      "source": "AC-BUD-5",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-76",
+      "name": "Money arithmetic",
+      "value": "integer micro-USD; ceil rounding",
+      "configuredAt": "`Budget`",
+      "source": "Baseline; rounding PROPOSED",
+      "status": "Sourced; PROPOSED rounding"
+    },
+    {
+      "id": "RS-PARAM-77",
+      "name": "`Budget.on_exhausted`",
+      "value": "`waiting`; reason `budget_exhausted`",
+      "configuredAt": "`Budget.spec`",
+      "source": "AC-BUD-6",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-78",
+      "name": "`Budget.waiting_timeout`",
+      "value": "`1h`",
+      "configuredAt": "`Budget.spec`",
+      "source": "Baseline",
+      "status": "PD-B8"
+    },
+    {
+      "id": "RS-PARAM-79",
+      "name": "Budget limits in the example",
+      "value": "session 2.00, task 4.00, day 50.00 (USD)",
+      "configuredAt": "example only",
+      "source": "Baseline",
+      "status": "Sourced (example); no default"
+    },
+    {
+      "id": "RS-PARAM-80",
+      "name": "`dispatch.max_concurrent`",
+      "value": "`4`",
+      "configuredAt": "`Operations.spec.dispatch`",
+      "source": "Baseline",
+      "status": "PD-B9"
+    },
+    {
+      "id": "RS-PARAM-81",
+      "name": "`dispatch.lease`",
+      "value": "`10m`",
+      "configuredAt": "`Operations.spec.dispatch`",
+      "source": "Baseline",
+      "status": "PD-B9"
+    },
+    {
+      "id": "RS-PARAM-82",
+      "name": "`dispatch.heartbeat`",
+      "value": "`1m`; lease at least 3 x heartbeat",
+      "configuredAt": "`Operations.spec.dispatch`",
+      "source": "Baseline",
+      "status": "PD-B9; PROPOSED ratio"
+    },
+    {
+      "id": "RS-PARAM-83",
+      "name": "`scale.max`",
+      "value": "`4`",
+      "configuredAt": "`Operations.spec.scale`",
+      "source": "AC-SCL-1",
+      "status": "PD-B9"
+    },
+    {
+      "id": "RS-PARAM-84",
+      "name": "`scale.k`",
+      "value": "`1`",
+      "configuredAt": "`Operations.spec.scale`",
+      "source": "AC-SCL-1",
+      "status": "PD-B9"
+    },
+    {
+      "id": "RS-PARAM-85",
+      "name": "`scale.interval`",
+      "value": "`30s`",
+      "configuredAt": "`Operations.spec.scale`",
+      "source": "Baseline",
+      "status": "PD-B9"
+    },
+    {
+      "id": "RS-PARAM-86",
+      "name": "`scale.idle_timeout`",
+      "value": "`10m`",
+      "configuredAt": "`Operations.spec.scale`",
+      "source": "AC-SCL-2",
+      "status": "PD-B9"
+    },
+    {
+      "id": "RS-PARAM-87",
+      "name": "`scale.retries.max`",
+      "value": "`3`",
+      "configuredAt": "`Operations.spec.scale`",
+      "source": "AC-SCL-3",
+      "status": "PD-B9"
+    },
+    {
+      "id": "RS-PARAM-88",
+      "name": "`scale.retries.backoff_base` / `backoff_cap`",
+      "value": "`5s` / `5m`; interval `base x 2^n` capped",
+      "configuredAt": "`Operations.spec.scale`",
+      "source": "Baseline",
+      "status": "PD-B9"
+    },
+    {
+      "id": "RS-PARAM-89",
+      "name": "`scale.retries.jitter_permille`",
+      "value": "`100`",
+      "configuredAt": "`Operations.spec.scale`",
+      "source": "Baseline",
+      "status": "PD-B9"
+    },
+    {
+      "id": "RS-PARAM-90",
+      "name": "Ledger states",
+      "value": "`queued`, `claimed`, `running`, `waiting`, `checking`, `reconcile`, `cancelling`, `done`, `failed`, `cancelled`",
+      "configuredAt": "fixed",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-91",
+      "name": "`Knowledge.chunking`",
+      "value": "strategy `lines`, `max_lines` 40, `overlap_lines` 5",
+      "configuredAt": "`Knowledge.spec.chunking`",
+      "source": "AC-KIX-6, AC-KIX-7",
+      "status": "PD-B10"
+    },
+    {
+      "id": "RS-PARAM-92",
+      "name": "`Knowledge.search`",
+      "value": "mode `keyword`, `top_k` 5, `min_score` 0, `snippet_max_chars` 800",
+      "configuredAt": "`Knowledge.spec.search`",
+      "source": "AC-KIX-2, AC-KIX-5",
+      "status": "PD-B10"
+    },
+    {
+      "id": "RS-PARAM-93",
+      "name": "`Knowledge.max_file_bytes`",
+      "value": "`1048576`",
+      "configuredAt": "`Knowledge.spec`",
+      "source": "-",
+      "status": "PD-B10"
+    },
+    {
+      "id": "RS-PARAM-94",
+      "name": "`Cache.ttl`",
+      "value": "`1h`",
+      "configuredAt": "`Cache.spec`",
+      "source": "AC-RCH-4",
+      "status": "PD-B11"
+    },
+    {
+      "id": "RS-PARAM-95",
+      "name": "`Cache.max_entries`",
+      "value": "`10000`",
+      "configuredAt": "`Cache.spec`",
+      "source": "-",
+      "status": "PD-B11"
+    },
+    {
+      "id": "RS-PARAM-96",
+      "name": "Cache key",
+      "value": "SHA-256 of Blueprint hash, normalized input (NFC, LF line ends, outer white space removed, inner white space kept, keys sorted), data version, Plugness version",
+      "configuredAt": "fixed",
+      "source": "Baseline",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-97",
+      "name": "`Watch.export.otlp.enabled`",
+      "value": "`false`",
+      "configuredAt": "`Watch.spec`",
+      "source": "AC-WCH-3",
+      "status": "Sourced"
+    },
+    {
+      "id": "RS-PARAM-98",
+      "name": "`Watch.export.otlp.interval`; alarm `window`",
+      "value": "`1m`; `5m`",
+      "configuredAt": "`Watch.spec`",
+      "source": "AC-WCH-3",
+      "status": "PD-B12"
+    },
+    {
+      "id": "RS-PARAM-99",
+      "name": "Metric groups",
+      "value": "latency, tokens, cost, success rate, decision distribution (allow, deny, ask)",
+      "configuredAt": "fixed",
+      "source": "AC-WCH-4",
+      "status": "Sourced"
+    }
+  ]
+}

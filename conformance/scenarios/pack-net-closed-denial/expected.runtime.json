@@ -1,0 +1,32 @@
+[
+  {
+    "id": "net-web",
+    "op": "decide",
+    "input": {
+      "tool": "WebFetch",
+      "tool_input": {
+        "url": "https://example.com"
+      },
+      "network": "proxy_allowed"
+    },
+    "expect": {
+      "decision": "deny",
+      "reason": "fence"
+    }
+  },
+  {
+    "id": "net-curl",
+    "op": "decide",
+    "input": {
+      "tool": "Bash",
+      "tool_input": {
+        "command": "curl https://example.com"
+      },
+      "network": "proxy_denied"
+    },
+    "expect": {
+      "decision": "deny",
+      "reason": "fence"
+    }
+  }
+]

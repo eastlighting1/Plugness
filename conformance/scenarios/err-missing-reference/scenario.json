@@ -1,0 +1,24 @@
+{
+  "id": "SC-err-missing-reference",
+  "expect": "diagnostics",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Project",
+    "Blueprint"
+  ],
+  "components": [
+    "RBL"
+  ],
+  "verifies": [
+    "DR-CRB-03",
+    "FR-YML-17",
+    "RS-CONNECTOR-51",
+    "RS-ENV-08"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

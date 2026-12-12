@@ -1,0 +1,30 @@
+{
+  "id": "SC-plaintext-secret",
+  "expect": "diagnostics",
+  "phase": "core",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Project"
+  ],
+  "components": [
+    "CHK",
+    "CRB",
+    "NFR",
+    "PLG",
+    "SEC"
+  ],
+  "verifies": [
+    "FR-IR-08",
+    "FR-SEC-04",
+    "IR-50"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": [],
+  "sentinel": "sk-TESTSCENARIO000000000000",
+  "reason": "SecretRef scalar constraints reject a plaintext auth.secret before stage 6; a synthetic instruction sentinel independently reaches the stage-6 whole-configuration secret scanner."
+}

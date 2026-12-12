@@ -1,0 +1,275 @@
+[
+  {
+    "kind": "Blueprint",
+    "pointer": "/properties/delegate",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "intersect"
+  },
+  {
+    "kind": "Blueprint",
+    "pointer": "/properties/web",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "stricter"
+  },
+  {
+    "kind": "Egress",
+    "pointer": "/properties/allow",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "intersect"
+  },
+  {
+    "kind": "Egress",
+    "pointer": "/properties/max_response_bytes",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "min"
+  },
+  {
+    "kind": "Policy",
+    "pointer": "/properties/rules",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "stricter"
+  },
+  {
+    "kind": "Blueprint",
+    "pointer": "/properties/links/properties/allow",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "intersect"
+  },
+  {
+    "kind": "Blueprint",
+    "pointer": "/properties/links/properties/max_depth",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "min"
+  },
+  {
+    "kind": "Connector",
+    "pointer": "/oneOf/0/properties/tools/items/properties/returns",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "intersect"
+  },
+  {
+    "kind": "Connector",
+    "pointer": "/oneOf/0/properties/tools/items/properties/max_bytes",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "min"
+  },
+  {
+    "kind": "Connector",
+    "pointer": "/oneOf/1/properties/tools/items/properties/returns",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "intersect"
+  },
+  {
+    "kind": "Connector",
+    "pointer": "/oneOf/1/properties/tools/items/properties/max_bytes",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "min"
+  },
+  {
+    "kind": "Connector",
+    "pointer": "/oneOf/2/properties/tools/items/properties/returns",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "intersect"
+  },
+  {
+    "kind": "Connector",
+    "pointer": "/oneOf/2/properties/tools/items/properties/max_bytes",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "min"
+  },
+  {
+    "kind": "Connector",
+    "pointer": "/oneOf/3/properties/tools/items/properties/returns",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "intersect"
+  },
+  {
+    "kind": "Connector",
+    "pointer": "/oneOf/3/properties/tools/items/properties/max_bytes",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "min"
+  },
+  {
+    "kind": "Connector",
+    "pointer": "/oneOf/4/properties/tools/items/properties/returns",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "intersect"
+  },
+  {
+    "kind": "Connector",
+    "pointer": "/oneOf/4/properties/tools/items/properties/max_bytes",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "min"
+  },
+  {
+    "kind": "Shield",
+    "pointer": "/properties/input/properties/patterns",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "union"
+  },
+  {
+    "kind": "Shield",
+    "pointer": "/properties/input/properties/max_bytes",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "min"
+  },
+  {
+    "kind": "Shield",
+    "pointer": "/properties/input/properties/allowed_mime",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "intersect"
+  },
+  {
+    "kind": "Shield",
+    "pointer": "/properties/input/properties/classifier/properties/flag_threshold",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "min"
+  },
+  {
+    "kind": "Shield",
+    "pointer": "/properties/input/properties/classifier/properties/block_threshold",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "min"
+  },
+  {
+    "kind": "Shield",
+    "pointer": "/properties/output/properties/allowed_paths",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "intersect"
+  },
+  {
+    "kind": "Shield",
+    "pointer": "/properties/output/properties/pii/properties/patterns",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "union"
+  },
+  {
+    "kind": "Project",
+    "pointer": "/properties/classes/patternProperties/^[\\s\\S]*$/properties/model",
+    "grade": "approval",
+    "apply": "P2",
+    "merge": null
+  },
+  {
+    "kind": "Project",
+    "pointer": "/properties/classes/patternProperties/^[\\s\\S]*$/properties/effort",
+    "grade": "approval",
+    "apply": "P2",
+    "merge": null
+  },
+  {
+    "kind": "Project",
+    "pointer": "/properties/classes/patternProperties/^[\\s\\S]*$/properties/max_turns",
+    "grade": "tighten",
+    "apply": "P2",
+    "merge": "min"
+  },
+  {
+    "kind": "Routes",
+    "pointer": "/properties/hub",
+    "grade": "free",
+    "apply": "P3",
+    "merge": null
+  },
+  {
+    "kind": "Operations",
+    "pointer": "/properties/dispatch/properties/max_concurrent",
+    "grade": "free",
+    "apply": "P3",
+    "merge": null
+  },
+  {
+    "kind": "Cache",
+    "pointer": "/properties/ttl",
+    "grade": "free",
+    "apply": "P3",
+    "merge": null
+  },
+  {
+    "kind": "Operations",
+    "pointer": "/properties/scale/properties/max",
+    "grade": "free",
+    "apply": "P3",
+    "merge": null
+  },
+  {
+    "kind": "Operations",
+    "pointer": "/properties/scale/properties/k",
+    "grade": "free",
+    "apply": "P3",
+    "merge": null
+  },
+  {
+    "kind": "Operations",
+    "pointer": "/properties/scale/properties/retries/properties/max",
+    "grade": "free",
+    "apply": "P3",
+    "merge": null
+  },
+  {
+    "kind": "Watch",
+    "pointer": "/properties/alarms/items/properties/threshold",
+    "grade": "free",
+    "apply": "P3",
+    "merge": null
+  },
+  {
+    "kind": "Check",
+    "pointer": "/properties/retries",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "min"
+  },
+  {
+    "kind": "Check",
+    "pointer": "/properties/no_progress/properties/same_call",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "min"
+  },
+  {
+    "kind": "Check",
+    "pointer": "/properties/no_progress/properties/idle_turns",
+    "grade": "tighten",
+    "apply": "P1",
+    "merge": "min"
+  },
+  {
+    "kind": "Project",
+    "pointer": "/properties/approvals/properties/timeout",
+    "grade": "free",
+    "apply": "P1",
+    "merge": null
+  },
+  {
+    "kind": "Budget",
+    "pointer": "/properties/limits",
+    "grade": "approval",
+    "apply": "P2",
+    "merge": "min"
+  }
+]

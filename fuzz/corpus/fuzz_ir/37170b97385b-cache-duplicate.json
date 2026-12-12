@@ -1,0 +1,1 @@
+{"schema":1,"id":"m0-cache-duplicate-set","operation":"normalize_spec","requirements":["RS-CACHE-01","IR-27"],"kind":"Cache","name":"cache","project":{},"spec":{"task_types":["review","build","review"]},"expected":{"diagnostics":[{"code":"PLG-3110","key_path":"spec.task_types[review]"}]}}

@@ -1,0 +1,11 @@
+# Live scope document envelope
+
+Annex E4.8/13.3.1 and RS-LIVE-09. Document::parse receives an already decoded Value and an expected path-derived Scope. It requires the seven envelope members, the two scope members, format version1, positive safe-integer revision, safe-integer millisecond updated time, object values/approvals and a plain lowercase hexadecimal digest of canonical values. Scope mismatches fail. Scope session IDs follow the internal path-safe Name contract used by the core capture layer; domain uses DomainId. Scope::parse/validate/to_value and valid_key are shared with history validation.
+
+Live key syntax accepts exactly four reserved control keys or a known Kind/Name:spec-rooted key path parsed by the existing key-path parser. This is syntax validation only: a syntactically valid nonexistent, immutable or value-invalid field can still pass this envelope check. Every approval key must occur in values; its ID is nonempty control-free text. This does not prove that the field needs approval, the value exceeds its start value, or an approval record exists/is authorized.
+
+Canonical hashing reuses the integer-subset JCS helper. Duplicate map keys must already have been rejected during YAML/JSON parsing, because a Value cannot preserve them. Restricted YAML parsing, alias/tag/merge-key refusal, key ordering when serializing, actual Live Schema/mutability validation and approval authority are separate obligations. A caller must not label this object fully validated Live state based on envelope success alone.
+
+Revision0 is absence of changes, not a persisted changed-scope document. Revision ahead of history is intentionally not checked here: RT-REC-08 recovery must run before classifying an unrepaired ahead file as corrupt. Missing-file/history consistency likewise requires the store/history layer. The parser reads no filesystem, clock, history or randomness. Defensive bounds are100,000 JSON nodes, depth32 and8MiB of text/key material; these are implementation bounds, not specification defaults.
+
+Tests cover closed shape, format/type/range failures, session/path-derived scope mismatch, digest tampering, key syntax, orphan approvals and nonleaking static errors. Full Live Config validation and runtime adoption remain incomplete.

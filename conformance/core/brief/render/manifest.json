@@ -1,0 +1,348 @@
+{
+  "version": 1,
+  "vectors": [
+    {
+      "name": "01-text",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "02-string",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "03-integer",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "04-boolean",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "05-false",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "06-escape",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "07-value-no-rescan",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "08-if-true",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "08-if-false",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "08-if-zero",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "08-if-positive",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "08-if-negative",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "08-if-empty-string",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "08-if-string",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "08-if-empty-list",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "08-if-list",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "09-if-absent",
+      "required": [],
+      "optional": [
+        "n"
+      ]
+    },
+    {
+      "name": "10-each",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "11-each-absent",
+      "required": [],
+      "optional": [
+        "xs"
+      ]
+    },
+    {
+      "name": "12-each-empty",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "13-root-in-loop",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "14-nested-loop",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "15-this-if",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "16-standalone",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "17-standalone-false",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "18-inline-not-standalone",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "19-variable-line",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "20-crlf",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "21-cr-value",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "22-trailing-lf",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "23-depth-eight",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "24-name64",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "25-tab-ws",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "26-unicode",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "27-required-unused",
+      "required": [
+        "goal"
+      ],
+      "optional": []
+    },
+    {
+      "name": "28-optional-var-missing",
+      "required": [],
+      "optional": [
+        "x"
+      ]
+    },
+    {
+      "name": "29-list-as-var",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "30-string-as-each",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "31-non-string-list",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "32-float",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "33-null",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "34-syntax-triple",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "34-syntax-comment",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "34-syntax-partial",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "34-syntax-else",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "34-syntax-inverse",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "34-syntax-dot",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "34-syntax-function",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "34-syntax-filter",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "34-syntax-helper",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "34-syntax-unclosed",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "34-syntax-mismatch",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "34-syntax-close",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "34-syntax-this",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "34-syntax-depth9",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "34-syntax-name65",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "34-syntax-newline-tag",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "34-syntax-uppercase",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "35-spec-example",
+      "required": [
+        "base_commit",
+        "done_criteria",
+        "goal",
+        "task_id"
+      ],
+      "optional": []
+    },
+    {
+      "name": "36-max-output",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "37-output-overflow",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "38-multibyte-boundary",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "39-this-each-type",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "40-empty-output",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "41-eof-standalone",
+      "required": [],
+      "optional": []
+    },
+    {
+      "name": "42-unselected-missing",
+      "required": [],
+      "optional": []
+    }
+  ]
+}

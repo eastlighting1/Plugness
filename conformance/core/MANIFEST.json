@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "files": [
+    {
+      "path": "cjson/cjson-v1.json",
+      "sha256": "04c5a19c260240b0388336a3e48f4cd2b9b7f7438f0936867303f2888a9a53a2",
+      "count": 40
+    },
+    {
+      "path": "cmp/cmp-v1.json",
+      "sha256": "00da259f709c81e18434101a148d34fb03f3e594170002b9da5510eb89a5c2a6",
+      "count": 50
+    },
+    {
+      "path": "decision/combine-v1.json",
+      "sha256": "62b388f2029847154448042691f0eb663e019c98be7571f4c9c88070d2b60e98",
+      "count": 36
+    },
+    {
+      "path": "decision/pipeline-v1.json",
+      "sha256": "f3823f97997a99e1af5ed9502efebeaee5a8bc25e5409f9918b0e745207a4a7e",
+      "count": 190
+    },
+    {
+      "path": "diag/diag-v1.json",
+      "sha256": "5523ca55729e990c66c6a404a36754e17f055796b930dc57e8820b9d1a4d0aa5",
+      "count": 221
+    },
+    {
+      "path": "fingerprint/fingerprint-v1.json",
+      "sha256": "81bf47e7f2d2bfb00a13a68652847874d900362ea4130148245f0b723cdf8f5b",
+      "count": 34
+    },
+    {
+      "path": "hook/hook-v1.json",
+      "sha256": "76a1f0ed38f13cd9671871a11f2c70bef4d5831bb7a995de7161d365c614d1d1",
+      "count": 24
+    },
+    {
+      "path": "ir/snapshot-id/snapshot-id-v1.json",
+      "sha256": "c0d401e6a388c3a93846c00f777b7f2740bff76467ca115271c41d44e2ea6916",
+      "count": 60
+    },
+    {
+      "path": "ledger/ledger-v1.json",
+      "sha256": "c957e0106901bae02fe191841b2a24f385013b50f583557eea3b55287e37c60d",
+      "count": 106
+    },
+    {
+      "path": "live/live-v1.json",
+      "sha256": "40e94d9afc35df1eccfca23661d58c9c584ef1a5edbd194ec39a047bd2354ee3",
+      "count": 70
+    },
+    {
+      "path": "reader/reader-v1.json",
+      "sha256": "ecd93b28febf82d9e769aab803a9a12047053bb6fb3ccd0f106ad46026bc253b",
+      "count": 60
+    }
+  ],
+  "sets": {
+    "cjson": "1.0.0",
+    "cmp": "1.0.0",
+    "decision": "1.0.0",
+    "diag": "1.0.0",
+    "fingerprint": "1.0.0",
+    "hook": "1.0.0",
+    "snapshot-id": "1.0.0",
+    "ledger": "1.0.0",
+    "live": "1.0.0",
+    "reader": "1.0.0"
+  },
+  "platform_specific": 8
+}

@@ -1,0 +1,17 @@
+apiVersion: plugness/v1alpha1
+kind: Check
+metadata: {name: code-check}
+spec:
+  schema:
+    type: object
+    properties: {summary: {type: string}}
+    required: [summary]
+    additionalProperties: false
+  commands:
+    - id: regression
+      run: [python, -m, unittest, discover, -s, tests]
+      timeout: 30s
+      ok_exit: [0]
+  retries: 1
+  no_progress: {same_call: 3, idle_turns: 2}
+  auto_accept: true

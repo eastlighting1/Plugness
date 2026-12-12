@@ -1,0 +1,25 @@
+{
+  "id": "SC-cache-not-readonly",
+  "expect": "diagnostics",
+  "phase": "core",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Cache",
+    "Project"
+  ],
+  "components": [
+    "CHK",
+    "PLG",
+    "RCH"
+  ],
+  "verifies": [
+    "DR-RCH-02"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

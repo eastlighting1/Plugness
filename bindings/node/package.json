@@ -1,0 +1,30 @@
+{
+  "name": "plugness",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    "types": "./index.d.ts",
+    "import": "./index.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT OR Apache-2.0",
+  "description": "Plugness runtime and Node client for Windows x64",
+  "repository": "github:eastlighting1/plugness",
+  "bin": {
+    "plugness": "cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "index.mjs",
+    "index.d.ts",
+    "bin"
+  ],
+  "os": [
+    "win32"
+  ],
+  "cpu": [
+    "x64"
+  ]
+}

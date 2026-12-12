@@ -1,0 +1,34 @@
+[
+  {
+    "kind": "Project",
+    "name": "demo",
+    "spec": {
+      "domains": [
+        {
+          "id": "main",
+          "paths": [
+            "."
+          ]
+        }
+      ],
+      "default_domain": "main",
+      "classes": {
+        "standard": {
+          "model": "m",
+          "max_turns": 20
+        }
+      }
+    }
+  },
+  {
+    "kind": "Blueprint",
+    "name": "worker",
+    "spec": {
+      "instructions": "Synthetic fixture sentinel sk-TESTSCENARIO000000000000",
+      "tools": [
+        "Read"
+      ],
+      "shield": []
+    }
+  }
+]

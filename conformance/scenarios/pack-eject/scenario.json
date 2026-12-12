@@ -1,0 +1,29 @@
+{
+  "id": "SC-pack-eject",
+  "expect": "ir",
+  "frontends": [
+    "yaml"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Policy",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "RBL"
+  ],
+  "verifies": [
+    "FR-YML-10",
+    "VT-PAR-10"
+  ],
+  "milestone": "M3",
+  "compareLocation": false,
+  "pack": "code-worker",
+  "variants": [],
+  "workflow": "pack-eject",
+  "reason": "Annex F specifies the YAML pack ejection workflow; its resulting IR is also round-tripped through Ontology.",
+  "pendingRules": [
+    "CHK-6013"
+  ]
+}

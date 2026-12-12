@@ -1,0 +1,28 @@
+{
+  "id": "SC-connector-sql-readonly",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Connector",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "PCN",
+    "SQL"
+  ],
+  "verifies": [
+    "DR-PCN-01",
+    "DR-PCN-08",
+    "DR-PCN-11",
+    "FR-PCN-01",
+    "FR-PCN-02"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

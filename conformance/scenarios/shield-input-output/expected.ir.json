@@ -1,0 +1,1016 @@
+[
+  {
+    "kind": "Blueprint",
+    "name": "worker",
+    "spec": {
+      "instructions": "Complete the task.",
+      "tools": [
+        "Read"
+      ],
+      "shield": [
+        "strict"
+      ]
+    }
+  },
+  {
+    "kind": "Project",
+    "name": "minimal",
+    "spec": {
+      "classes": {
+        "deep": {
+          "effort": "high",
+          "max_turns": 80,
+          "model": "opus"
+        },
+        "fast": {
+          "effort": "low",
+          "max_turns": 20,
+          "model": "haiku"
+        },
+        "standard": {
+          "effort": "medium",
+          "max_turns": 40,
+          "model": "sonnet"
+        }
+      },
+      "default_domain": "main",
+      "domains": [
+        {
+          "id": "main",
+          "paths": [
+            "."
+          ]
+        }
+      ],
+      "limits": {
+        "deny_rules": [
+          {
+            "decide": "deny",
+            "id": "operator-deny-bash",
+            "match": {
+              "any": [
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    {
+                      "any": [
+                        "approve",
+                        "deny",
+                        "live",
+                        "control",
+                        "apply",
+                        "serve"
+                      ]
+                    },
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    "--json",
+                    {
+                      "any": [
+                        "approve",
+                        "deny",
+                        "live",
+                        "control",
+                        "apply",
+                        "serve"
+                      ]
+                    },
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    {
+                      "any": [
+                        "approve",
+                        "deny",
+                        "live",
+                        "control",
+                        "apply",
+                        "serve"
+                      ]
+                    },
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    "--json",
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    {
+                      "any": [
+                        "approve",
+                        "deny",
+                        "live",
+                        "control",
+                        "apply",
+                        "serve"
+                      ]
+                    },
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    "--json",
+                    {
+                      "any": [
+                        "approve",
+                        "deny",
+                        "live",
+                        "control",
+                        "apply",
+                        "serve"
+                      ]
+                    },
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    {
+                      "any": [
+                        "approve",
+                        "deny",
+                        "live",
+                        "control",
+                        "apply",
+                        "serve"
+                      ]
+                    },
+                    "**"
+                  ]
+                }
+              ]
+            },
+            "reason": "Operator commands of plugness are not available to an agent shell.",
+            "tool": "Bash"
+          },
+          {
+            "decide": "deny",
+            "id": "operator-deny-bash-task-accept",
+            "match": {
+              "any": [
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    "task",
+                    "accept",
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    "--json",
+                    "task",
+                    "accept",
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    "task",
+                    "accept",
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    "--json",
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    "task",
+                    "accept",
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    "--json",
+                    "task",
+                    "accept",
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    "task",
+                    "accept",
+                    "**"
+                  ]
+                }
+              ]
+            },
+            "reason": "Operator commands of plugness are not available to an agent shell.",
+            "tool": "Bash"
+          },
+          {
+            "decide": "deny",
+            "id": "operator-deny-powershell",
+            "match": {
+              "any": [
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    {
+                      "any": [
+                        "approve",
+                        "deny",
+                        "live",
+                        "control",
+                        "apply",
+                        "serve"
+                      ]
+                    },
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    "--json",
+                    {
+                      "any": [
+                        "approve",
+                        "deny",
+                        "live",
+                        "control",
+                        "apply",
+                        "serve"
+                      ]
+                    },
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    {
+                      "any": [
+                        "approve",
+                        "deny",
+                        "live",
+                        "control",
+                        "apply",
+                        "serve"
+                      ]
+                    },
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    "--json",
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    {
+                      "any": [
+                        "approve",
+                        "deny",
+                        "live",
+                        "control",
+                        "apply",
+                        "serve"
+                      ]
+                    },
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    "--json",
+                    {
+                      "any": [
+                        "approve",
+                        "deny",
+                        "live",
+                        "control",
+                        "apply",
+                        "serve"
+                      ]
+                    },
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    {
+                      "any": [
+                        "approve",
+                        "deny",
+                        "live",
+                        "control",
+                        "apply",
+                        "serve"
+                      ]
+                    },
+                    "**"
+                  ]
+                }
+              ]
+            },
+            "reason": "Operator commands of plugness are not available to an agent shell.",
+            "tool": "PowerShell"
+          },
+          {
+            "decide": "deny",
+            "id": "operator-deny-powershell-task-accept",
+            "match": {
+              "any": [
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    "task",
+                    "accept",
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    "--json",
+                    "task",
+                    "accept",
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    "task",
+                    "accept",
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    "--json",
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    "task",
+                    "accept",
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    "--json",
+                    "task",
+                    "accept",
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    "task",
+                    "accept",
+                    "**"
+                  ]
+                }
+              ]
+            },
+            "reason": "Operator commands of plugness are not available to an agent shell.",
+            "tool": "PowerShell"
+          },
+          {
+            "decide": "deny",
+            "id": "operator-deny-cmd",
+            "match": {
+              "any": [
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    {
+                      "any": [
+                        "approve",
+                        "deny",
+                        "live",
+                        "control",
+                        "apply",
+                        "serve"
+                      ]
+                    },
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    "--json",
+                    {
+                      "any": [
+                        "approve",
+                        "deny",
+                        "live",
+                        "control",
+                        "apply",
+                        "serve"
+                      ]
+                    },
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    {
+                      "any": [
+                        "approve",
+                        "deny",
+                        "live",
+                        "control",
+                        "apply",
+                        "serve"
+                      ]
+                    },
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    "--json",
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    {
+                      "any": [
+                        "approve",
+                        "deny",
+                        "live",
+                        "control",
+                        "apply",
+                        "serve"
+                      ]
+                    },
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    "--json",
+                    {
+                      "any": [
+                        "approve",
+                        "deny",
+                        "live",
+                        "control",
+                        "apply",
+                        "serve"
+                      ]
+                    },
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    {
+                      "any": [
+                        "approve",
+                        "deny",
+                        "live",
+                        "control",
+                        "apply",
+                        "serve"
+                      ]
+                    },
+                    "**"
+                  ]
+                }
+              ]
+            },
+            "reason": "Operator commands of plugness are not available to an agent shell.",
+            "tool": "cmd"
+          },
+          {
+            "decide": "deny",
+            "id": "operator-deny-cmd-task-accept",
+            "match": {
+              "any": [
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    "task",
+                    "accept",
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    "--json",
+                    "task",
+                    "accept",
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    "task",
+                    "accept",
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    "--json",
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    "task",
+                    "accept",
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    "--json",
+                    "task",
+                    "accept",
+                    "**"
+                  ]
+                },
+                {
+                  "argv": [
+                    {
+                      "any": [
+                        "plugness",
+                        "plugness.exe"
+                      ]
+                    },
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    {
+                      "any": [
+                        "--root",
+                        "--domain"
+                      ]
+                    },
+                    "*",
+                    "task",
+                    "accept",
+                    "**"
+                  ]
+                }
+              ]
+            },
+            "reason": "Operator commands of plugness are not available to an agent shell.",
+            "tool": "cmd"
+          }
+        ]
+      },
+      "requires": {
+        "egress": "L1"
+      },
+      "backends": {
+        "classifier": {
+          "extension": "clf"
+        }
+      }
+    }
+  },
+  {
+    "kind": "Shield",
+    "name": "strict",
+    "spec": {
+      "input": {
+        "patterns": [
+          {
+            "id": "deny-injection",
+            "regex": "ignore previous instructions",
+            "action": "block"
+          },
+          {
+            "id": "flag-suspicious",
+            "regex": "suspicious",
+            "action": "flag"
+          }
+        ],
+        "max_bytes": 262144,
+        "allowed_mime": [
+          "text/plain"
+        ],
+        "classifier": {
+          "flag_threshold": 500,
+          "block_threshold": 800
+        }
+      },
+      "output": {
+        "pii": {
+          "patterns": [
+            {
+              "id": "ssn",
+              "regex": "[0-9]{3}-[0-9]{2}-[0-9]{4}",
+              "label": "ssn"
+            }
+          ]
+        },
+        "allowed_paths": [
+          "src/**"
+        ]
+      },
+      "on_flag": "ask"
+    }
+  },
+  {
+    "kind": "Extension",
+    "name": "clf",
+    "spec": {
+      "type": "classifier",
+      "run": [
+        "node",
+        "plugness_ext/clf/main.js"
+      ],
+      "timeout": "2s",
+      "protocol": 1,
+      "code_sha256": "61148c77fe1788a77ebdf83e4bbf6c1fa8dcc777fa04dee8b4583e7be0e51292"
+    }
+  }
+]

@@ -1,0 +1,40 @@
+[
+  {
+    "kind": "Project",
+    "name": "demo",
+    "spec": {
+      "domains": [
+        {
+          "id": "a",
+          "paths": [
+            "apps"
+          ]
+        },
+        {
+          "id": "b",
+          "paths": [
+            "apps/web"
+          ]
+        }
+      ],
+      "default_domain": "a",
+      "classes": {
+        "standard": {
+          "model": "m",
+          "max_turns": 20
+        }
+      }
+    }
+  },
+  {
+    "kind": "Blueprint",
+    "name": "worker",
+    "spec": {
+      "instructions": "Perform the task.",
+      "tools": [
+        "Read"
+      ],
+      "shield": []
+    }
+  }
+]

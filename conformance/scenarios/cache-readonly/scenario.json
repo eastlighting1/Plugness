@@ -1,0 +1,26 @@
+{
+  "id": "SC-cache-readonly",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Cache",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "CHK",
+    "RCH"
+  ],
+  "verifies": [
+    "DR-RCH-02",
+    "DR-RCH-04",
+    "FR-RCH-01"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

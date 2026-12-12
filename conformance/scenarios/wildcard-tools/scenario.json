@@ -1,0 +1,31 @@
+{
+  "id": "SC-wildcard-tools",
+  "expect": "ir+diagnostics",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Policy",
+    "Project"
+  ],
+  "components": [
+    "CHK",
+    "PLG",
+    "TPT"
+  ],
+  "verifies": [
+    "DR-042",
+    "DR-TPT-01",
+    "FR-TPT-01"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": [],
+  "coreDiagnostics": [
+    "PLG-6002",
+    "PLG-6002"
+  ],
+  "coreOutcome": "rejected"
+}

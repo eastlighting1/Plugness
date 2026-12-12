@@ -1,0 +1,4 @@
+Task review-2026-10-04-01: Check whether the responsibilities in the environment definition contradict each other.
+Done criteria:
+- Report the location, the reason, the fix direction, and the unchecked range.
+- List every file that was read.

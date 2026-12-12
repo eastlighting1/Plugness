@@ -1,0 +1,11 @@
+# Frontend lock implementation format
+
+IF-FEP-06 requires name/version/platform/hash entries but does not prescribe serialization. This implementation uses a closed JSON envelope with `formatVersion: 1` and a `frontends` array. Each closed entry has `name`, `version`, `platform`, and `sha256` strings. The hash is 64 lowercase hexadecimal characters. Platforms are `windows-x64` and `linux-x64`. The exact name/version/platform tuple must be unique; no version fallback occurs.
+
+This is an implementation format decision, not an amendment to the normative SRS. `Lock::load` reads an explicit path, requires a regular file, and bounds reading to the parser's 8 MiB limit (including a growth check). Missing, malformed and oversized locks fail without fallback or mutation.
+
+Executable discovery takes an ordered list of absolute directories supplied by its caller. It checks only names locked for the requested platform, using `plugness-frontend-<name>.exe` on Windows and `plugness-frontend-<name>` on Linux, and keeps the first regular file for each identity. Missing names are omitted; other filesystem errors propagate. Shell command wrappers and PATHEXT expansion are not supported. The caller remains responsible for deriving the directory list from the installation layout and PATH; no implicit project-directory search is added. Multiple versions of one installed name remain ambiguous at selection time.
+
+Verification hashes raw executable bytes before launch in `Process::spawn`; it does not create or update the lock or establish protection against post-verification replacement. A first-path hash mismatch prevents execution rather than falling back to a later executable with matching bytes. Inventory discovery itself does not execute or verify binaries; explicit selection can skip unselected binaries before launch.
+
+Frontend subprocesses use the IF-FEP-03 environment exactly. Process containment does not add `PLUGNESS_PROCESS_GROUP_TOKEN` to that environment. The short-lived frontend remains owned by its live process-group/Job handle, including timeout, descendant cleanup and kill-on-close behavior. On Windows this uses an unnamed Job. Such an ephemeral process cannot produce a durable recovery identity; session hosts that require restart recovery retain the separate token-bound launch path.

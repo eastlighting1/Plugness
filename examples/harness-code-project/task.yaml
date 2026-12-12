@@ -1,0 +1,10 @@
+apiVersion: plugness/v1alpha1
+kind: Brief
+metadata: {name: task}
+spec:
+  from: code-task
+  values:
+    task_id: invoice-fix-1
+    goal: Fix the shipping fee so it is charged once per order.
+    done_criteria: [All regression tests pass, Only src files change]
+    base_commit: none

@@ -1,0 +1,27 @@
+{
+  "id": "SC-roundtrip-yaml-to-onto--pack-use-and-lock--net-closed",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Egress",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "RBL"
+  ],
+  "verifies": [
+    "FR-CNV-03"
+  ],
+  "milestone": "M3",
+  "compareLocation": false,
+  "pack": "net-closed",
+  "variants": [],
+  "parentScenario": "SC-roundtrip-yaml-to-onto",
+  "sourceScenario": "SC-pack-use-and-lock--net-closed",
+  "conversionFrom": "yaml"
+}

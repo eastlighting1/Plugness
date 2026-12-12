@@ -1,0 +1,30 @@
+{
+  "id": "SC-delegate-and-links",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Project"
+  ],
+  "components": [
+    "CHK",
+    "DSP",
+    "HDL",
+    "LNK"
+  ],
+  "verifies": [
+    "DR-DSP-02",
+    "DR-DSP-06",
+    "FR-DSP-01",
+    "FR-HDL-01",
+    "FR-LNK-01",
+    "FR-LNK-02"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": [],
+  "coreDiagnostics": []
+}

@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "operation": "decision_gates",
+  "requirements": [
+    "NFR-DC-03",
+    "CON-7",
+    "CON-8"
+  ],
+  "input": {
+    "phase": "pre_tool",
+    "clock": 1234,
+    "request_domain": "a",
+    "stop_flag": false,
+    "target_domain": "a",
+    "in_port": true,
+    "fence_allows": true,
+    "live_revision": 7
+  },
+  "id": "m0-decision-no-rule",
+  "expected": {
+    "rule_id": null,
+    "time": 1234,
+    "live_revision": 7,
+    "decision": "deny",
+    "reason": "no_rule",
+    "stages": [
+      {
+        "reason": null,
+        "result": "allow",
+        "stage": 0
+      },
+      {
+        "reason": null,
+        "result": "allow",
+        "stage": 1
+      },
+      {
+        "reason": null,
+        "result": "allow",
+        "stage": 2
+      },
+      {
+        "reason": "no_rule",
+        "result": "deny",
+        "stage": 5
+      }
+    ]
+  }
+}

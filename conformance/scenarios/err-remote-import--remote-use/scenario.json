@@ -1,0 +1,23 @@
+{
+  "id": "SC-err-remote-import--remote-use",
+  "expect": "diagnostics",
+  "frontends": [
+    "onto"
+  ],
+  "kinds": [
+    "Project",
+    "Blueprint"
+  ],
+  "components": [
+    "RBL"
+  ],
+  "verifies": [
+    "FR-ONT-02",
+    "FR-SEC-03"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": [],
+  "reason": "The native authoring syntax is frontend-specific; corresponding core meaning is covered by the normalized resource and condition tests.",
+  "parentScenario": "SC-err-remote-import"
+}

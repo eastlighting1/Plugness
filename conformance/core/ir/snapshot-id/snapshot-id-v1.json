@@ -1,0 +1,5738 @@
+{
+  "vectorFormat": 1,
+  "set": "snapshot-id",
+  "setVersion": "1.0.0",
+  "vectors": [
+    {
+      "id": "snapshot-id/key-order-root-01",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/key-order-root-02",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "resources": [
+            {
+              "spec": {
+                "hooks": {
+                  "observe_fail_open": false,
+                  "timeout": "2s"
+                },
+                "retention": {
+                  "payload": "redacted",
+                  "sessions": "30d",
+                  "ledger": "365d",
+                  "trail": "365d"
+                },
+                "control": {
+                  "stop_grace": "10s",
+                  "issuers": [
+                    "operator"
+                  ],
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ]
+                },
+                "approvals": {
+                  "notify": "stdout",
+                  "grant_ttl": "10m",
+                  "timeout": "15m"
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "requires": {
+                  "hosts": {},
+                  "egress": "L1"
+                },
+                "backends": {},
+                "workcell": {
+                  "mode": "auto",
+                  "root": ".plugness/state/workcells"
+                },
+                "classes": {
+                  "standard": {
+                    "max_turns": 20,
+                    "model": "m"
+                  }
+                },
+                "domains": [
+                  {
+                    "paths": [
+                      "."
+                    ],
+                    "id": "default"
+                  }
+                ]
+              },
+              "name": "demo",
+              "kind": "Project"
+            }
+          ],
+          "inputs": [],
+          "frontend": {
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "version": "0.1.0",
+            "name": "ir"
+          },
+          "irVersion": "plugness.dev/ir/v1alpha1"
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/key-order-resource-03",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/key-order-resource-04",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "resources": [
+            {
+              "spec": {
+                "hooks": {
+                  "observe_fail_open": false,
+                  "timeout": "2s"
+                },
+                "retention": {
+                  "payload": "redacted",
+                  "sessions": "30d",
+                  "ledger": "365d",
+                  "trail": "365d"
+                },
+                "control": {
+                  "stop_grace": "10s",
+                  "issuers": [
+                    "operator"
+                  ],
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ]
+                },
+                "approvals": {
+                  "notify": "stdout",
+                  "grant_ttl": "10m",
+                  "timeout": "15m"
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "requires": {
+                  "hosts": {},
+                  "egress": "L1"
+                },
+                "backends": {},
+                "workcell": {
+                  "mode": "auto",
+                  "root": ".plugness/state/workcells"
+                },
+                "classes": {
+                  "standard": {
+                    "max_turns": 20,
+                    "model": "m"
+                  }
+                },
+                "domains": [
+                  {
+                    "paths": [
+                      "."
+                    ],
+                    "id": "default"
+                  }
+                ]
+              },
+              "name": "demo",
+              "kind": "Project"
+            }
+          ],
+          "inputs": [],
+          "frontend": {
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "version": "0.1.0",
+            "name": "ir"
+          },
+          "irVersion": "plugness.dev/ir/v1alpha1"
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/key-order-project-05",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/key-order-project-06",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "resources": [
+            {
+              "spec": {
+                "hooks": {
+                  "observe_fail_open": false,
+                  "timeout": "2s"
+                },
+                "retention": {
+                  "payload": "redacted",
+                  "sessions": "30d",
+                  "ledger": "365d",
+                  "trail": "365d"
+                },
+                "control": {
+                  "stop_grace": "10s",
+                  "issuers": [
+                    "operator"
+                  ],
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ]
+                },
+                "approvals": {
+                  "notify": "stdout",
+                  "grant_ttl": "10m",
+                  "timeout": "15m"
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "requires": {
+                  "hosts": {},
+                  "egress": "L1"
+                },
+                "backends": {},
+                "workcell": {
+                  "mode": "auto",
+                  "root": ".plugness/state/workcells"
+                },
+                "classes": {
+                  "standard": {
+                    "max_turns": 20,
+                    "model": "m"
+                  }
+                },
+                "domains": [
+                  {
+                    "paths": [
+                      "."
+                    ],
+                    "id": "default"
+                  }
+                ]
+              },
+              "name": "demo",
+              "kind": "Project"
+            }
+          ],
+          "inputs": [],
+          "frontend": {
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "version": "0.1.0",
+            "name": "ir"
+          },
+          "irVersion": "plugness.dev/ir/v1alpha1"
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/set-order-paths-07",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "src",
+                      "tests"
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:f2447159b794dc8a0e4e19c620999274ae2a858e0b5c9b6dcdde5ab1b267b818"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/set-order-paths-08",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "tests",
+                      "src"
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:f2447159b794dc8a0e4e19c620999274ae2a858e0b5c9b6dcdde5ab1b267b818"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/set-order-control-09",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "pause",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:a347dbe30f3931ee08fd13b8243d558c9fc9c99186a3961dd925adfc239797f2"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/set-order-control-10",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "stop",
+                    "pause"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:a347dbe30f3931ee08fd13b8243d558c9fc9c99186a3961dd925adfc239797f2"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/set-order-issuers-11",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "library",
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:19945e64ad01935b50b95a8aa7004e16e4a7e8485120f06c1d1a778bc39b8dc2"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/set-order-issuers-12",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator",
+                    "library"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:19945e64ad01935b50b95a8aa7004e16e4a7e8485120f06c1d1a778bc39b8dc2"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/set-order-tools-13",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": [],
+                  "tools": [
+                    "Read",
+                    "Write"
+                  ]
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:574d53ebd6ebbc803adeaf9e9e2d5bf909e3ab3fdd5e8e1d9350ae5ca50dce11"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/set-order-tools-14",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": [],
+                  "tools": [
+                    "Write",
+                    "Read"
+                  ]
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:574d53ebd6ebbc803adeaf9e9e2d5bf909e3ab3fdd5e8e1d9350ae5ca50dce11"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/default-workcell-15",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/default-backends-16",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/default-requires-17",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/default-limits-18",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/default-approvals-19",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/default-control-20",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/default-retention-21",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/default-hooks-22",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/default-domain-paths-23",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default"
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/default-nested-defaults-24",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {},
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {},
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/origin-25",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              },
+              "origin": {
+                "spec": {
+                  "layer": "project",
+                  "source": "source-0.yaml",
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/origin-26",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              },
+              "origin": {
+                "spec": {
+                  "layer": "project",
+                  "source": "source-1.yaml",
+                  "line": 2,
+                  "column": 1
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/origin-27",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              },
+              "origin": {
+                "spec": {
+                  "layer": "project",
+                  "source": "source-2.yaml",
+                  "line": 3,
+                  "column": 1
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/origin-28",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              },
+              "origin": {
+                "spec": {
+                  "layer": "project",
+                  "source": "source-3.yaml",
+                  "line": 4,
+                  "column": 1
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/frontend-29",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "yaml",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [
+            {
+              "path": "config.yaml",
+              "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            }
+          ],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              },
+              "origin": {
+                "spec": {
+                  "layer": "project",
+                  "source": "config.yaml",
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/frontend-30",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "onto",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [
+            {
+              "path": "config.yaml",
+              "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            }
+          ],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              },
+              "origin": {
+                "spec": {
+                  "layer": "project",
+                  "source": "config.yaml",
+                  "subject": "urn:project:demo"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/frontend-31",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "yaml",
+            "version": "0.2.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [
+            {
+              "path": "config.yaml",
+              "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            }
+          ],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              },
+              "origin": {
+                "spec": {
+                  "layer": "project",
+                  "source": "config.yaml",
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/frontend-32",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "onto",
+            "version": "0.2.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [
+            {
+              "path": "config.yaml",
+              "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            }
+          ],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              },
+              "origin": {
+                "spec": {
+                  "layer": "project",
+                  "source": "config.yaml",
+                  "subject": "urn:project:demo"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/file-os-metadata-33",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "inputs": [
+            {
+              "path": "src/a.yaml",
+              "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            {
+              "path": "src/b.yaml",
+              "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            }
+          ],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            },
+            {
+              "kind": "Policy",
+              "name": "empty",
+              "spec": {
+                "rules": [],
+                "extensions": []
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:08dfaf08b0080e600c84a11439df7427a6c45388d85a27fb69aedcac2f191362"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/file-os-metadata-34",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "inputs": [
+            {
+              "path": "src/a.yaml",
+              "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            {
+              "path": "src/b.yaml",
+              "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            }
+          ],
+          "resources": [
+            {
+              "kind": "Policy",
+              "name": "empty",
+              "spec": {
+                "rules": [],
+                "extensions": []
+              }
+            },
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:08dfaf08b0080e600c84a11439df7427a6c45388d85a27fb69aedcac2f191362"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/file-os-metadata-35",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          },
+          "inputs": [
+            {
+              "path": "src/a.yaml",
+              "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            {
+              "path": "src/b.yaml",
+              "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            }
+          ],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            },
+            {
+              "kind": "Policy",
+              "name": "empty",
+              "spec": {
+                "rules": [],
+                "extensions": []
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:08dfaf08b0080e600c84a11439df7427a6c45388d85a27fb69aedcac2f191362"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/file-os-metadata-36",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          },
+          "inputs": [
+            {
+              "path": "src/a.yaml",
+              "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            {
+              "path": "src/b.yaml",
+              "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            }
+          ],
+          "resources": [
+            {
+              "kind": "Policy",
+              "name": "empty",
+              "spec": {
+                "rules": [],
+                "extensions": []
+              }
+            },
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:08dfaf08b0080e600c84a11439df7427a6c45388d85a27fb69aedcac2f191362"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/duration-canonical-37",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "900s",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/duration-equivalent-38",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "900s",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/duration-canonical-39",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "600s",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/duration-equivalent-40",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "600s",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/duration-canonical-41",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2000ms",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/duration-equivalent-42",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2000ms",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:7a4d832d92675a6268c63f4b9ad3181adc412522fdc02de6696ffa3f25c64e79"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/money-canonical-43",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": [],
+                  "budget": {
+                    "task_usd": "1"
+                  }
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:2d4616ebd622af2aba1ccf59847dcd9bee324c212d94b9caf13bb49635ef5cd9"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/money-equivalent-44",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": [],
+                  "budget": {
+                    "task_usd": "1.00"
+                  }
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:2d4616ebd622af2aba1ccf59847dcd9bee324c212d94b9caf13bb49635ef5cd9"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/money-canonical-45",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": [],
+                  "budget": {
+                    "task_usd": "0.25"
+                  }
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:fcb251fd78600adb70636c689f5d6ae799165e1e9a93225dbb1c7063ad85c603"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/money-equivalent-46",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": [],
+                  "budget": {
+                    "task_usd": "0.250"
+                  }
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:fcb251fd78600adb70636c689f5d6ae799165e1e9a93225dbb1c7063ad85c603"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/path-canonical-47",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "src/work"
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:fef5a370ae0dde4480930bc4f1749d2e633717fa8ad9cf18330a3d9d5e735d3c"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/path-equivalent-48",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "src/work/"
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:fef5a370ae0dde4480930bc4f1749d2e633717fa8ad9cf18330a3d9d5e735d3c"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/unicode-sensitive-49",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "model-한글",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:340836cf9288cdaa8dc28d64d3839ce7109293840b8404cbcbaf885c7ee76f01"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/unicode-sensitive-50",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "model-é",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:1dae4660822eff8c9bbd220dc37a30e310cf9e8a83c625b5609d5acaa16c5784"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/unicode-sensitive-51",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "model-é",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:3e5382efa1c25c4027ee2abaac402e70ea6acd619b7f4fd8a7df6efec3f4efcf"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/unicode-sensitive-52",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "model-😀",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:b171491a85937369e578145ce75f4715d308f3adfd00a76d648ffa354feab912"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/unicode-sensitive-53",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "model-中文",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:baeb58afac05b77ef990b0c4f6ed1368e7c51ae860917710cb0addd31f2338bb"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/unicode-sensitive-54",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "model-𝄞",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "result": {
+          "snapshot_id": "sha256:38ca3bc4466ffa1ab8bb963a6791667dbb94fa68d96338f6fcd3307372016e64"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/non-integer-token-55",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "raw": "{\"irVersion\": \"plugness.dev/ir/v1alpha1\", \"frontend\": {\"name\": \"ir\", \"version\": \"0.1.0\", \"binarySha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"inputs\": [], \"resources\": [{\"kind\": \"Project\", \"name\": \"demo\", \"spec\": {\"domains\": [{\"id\": \"default\", \"paths\": [\".\"]}], \"classes\": {\"standard\": {\"model\": \"m\", \"max_turns\": 1.5}}, \"workcell\": {\"root\": \".plugness/state/workcells\", \"mode\": \"auto\"}, \"backends\": {}, \"requires\": {\"egress\": \"L1\", \"hosts\": {}}, \"limits\": {\"deny_rules\": []}, \"approvals\": {\"timeout\": \"15m\", \"grant_ttl\": \"10m\", \"notify\": \"stdout\"}, \"control\": {\"allow\": [\"change-class\", \"pause\", \"resume\", \"steer\", \"stop\"], \"issuers\": [\"operator\"], \"stop_grace\": \"10s\"}, \"retention\": {\"trail\": \"365d\", \"ledger\": \"365d\", \"sessions\": \"30d\", \"payload\": \"redacted\"}, \"hooks\": {\"timeout\": \"2s\", \"observe_fail_open\": false}}}]}"
+      },
+      "normalize": [],
+      "expect": {
+        "error": {
+          "code": "PLG-3004",
+          "reason": "PLG-3004"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/non-integer-token-56",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "raw": "{\"irVersion\": \"plugness.dev/ir/v1alpha1\", \"frontend\": {\"name\": \"ir\", \"version\": \"0.1.0\", \"binarySha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"inputs\": [], \"resources\": [{\"kind\": \"Project\", \"name\": \"demo\", \"spec\": {\"domains\": [{\"id\": \"default\", \"paths\": [\".\"]}], \"classes\": {\"standard\": {\"model\": \"m\", \"max_turns\": 1.0}}, \"workcell\": {\"root\": \".plugness/state/workcells\", \"mode\": \"auto\"}, \"backends\": {}, \"requires\": {\"egress\": \"L1\", \"hosts\": {}}, \"limits\": {\"deny_rules\": []}, \"approvals\": {\"timeout\": \"15m\", \"grant_ttl\": \"10m\", \"notify\": \"stdout\"}, \"control\": {\"allow\": [\"change-class\", \"pause\", \"resume\", \"steer\", \"stop\"], \"issuers\": [\"operator\"], \"stop_grace\": \"10s\"}, \"retention\": {\"trail\": \"365d\", \"ledger\": \"365d\", \"sessions\": \"30d\", \"payload\": \"redacted\"}, \"hooks\": {\"timeout\": \"2s\", \"observe_fail_open\": false}}}]}"
+      },
+      "normalize": [],
+      "expect": {
+        "error": {
+          "code": "PLG-3004",
+          "reason": "PLG-3004"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/null-57",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": null,
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "error": {
+          "code": "PLG-3005",
+          "reason": "PLG-3005"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/nul-58",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "x\u0000",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "change-class",
+                    "pause",
+                    "resume",
+                    "steer",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "error": {
+          "code": "PLG-8001",
+          "reason": "PLG-8001"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/surrogate-59",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "raw": "{\"irVersion\": \"plugness.dev/ir/v1alpha1\", \"frontend\": {\"name\": \"ir\", \"version\": \"0.1.0\", \"binarySha256\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}, \"inputs\": [], \"resources\": [{\"kind\": \"Project\", \"name\": \"demo\", \"spec\": {\"domains\": [{\"id\": \"default\", \"paths\": [\".\"]}], \"classes\": {\"standard\": {\"model\": \"\\ud800\", \"max_turns\": 20}}, \"workcell\": {\"root\": \".plugness/state/workcells\", \"mode\": \"auto\"}, \"backends\": {}, \"requires\": {\"egress\": \"L1\", \"hosts\": {}}, \"limits\": {\"deny_rules\": []}, \"approvals\": {\"timeout\": \"15m\", \"grant_ttl\": \"10m\", \"notify\": \"stdout\"}, \"control\": {\"allow\": [\"change-class\", \"pause\", \"resume\", \"steer\", \"stop\"], \"issuers\": [\"operator\"], \"stop_grace\": \"10s\"}, \"retention\": {\"trail\": \"365d\", \"ledger\": \"365d\", \"sessions\": \"30d\", \"payload\": \"redacted\"}, \"hooks\": {\"timeout\": \"2s\", \"observe_fail_open\": false}}}]}"
+      },
+      "normalize": [],
+      "expect": {
+        "error": {
+          "code": "PLG-8001",
+          "reason": "PLG-8001"
+        }
+      }
+    },
+    {
+      "id": "snapshot-id/duplicate-set-60",
+      "verifies": [
+        "VT-CNF-16",
+        "FR-IR-05"
+      ],
+      "op": "snapshot.id",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "frontend": {
+            "name": "ir",
+            "version": "0.1.0",
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "inputs": [],
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "demo",
+              "spec": {
+                "domains": [
+                  {
+                    "id": "default",
+                    "paths": [
+                      "."
+                    ]
+                  }
+                ],
+                "classes": {
+                  "standard": {
+                    "model": "m",
+                    "max_turns": 20
+                  }
+                },
+                "workcell": {
+                  "root": ".plugness/state/workcells",
+                  "mode": "auto"
+                },
+                "backends": {},
+                "requires": {
+                  "egress": "L1",
+                  "hosts": {}
+                },
+                "limits": {
+                  "deny_rules": []
+                },
+                "approvals": {
+                  "timeout": "15m",
+                  "grant_ttl": "10m",
+                  "notify": "stdout"
+                },
+                "control": {
+                  "allow": [
+                    "stop",
+                    "stop"
+                  ],
+                  "issuers": [
+                    "operator"
+                  ],
+                  "stop_grace": "10s"
+                },
+                "retention": {
+                  "trail": "365d",
+                  "ledger": "365d",
+                  "sessions": "30d",
+                  "payload": "redacted"
+                },
+                "hooks": {
+                  "timeout": "2s",
+                  "observe_fail_open": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "normalize": [],
+      "expect": {
+        "error": {
+          "code": "PLG-3110",
+          "reason": "PLG-3110"
+        }
+      }
+    }
+  ]
+}

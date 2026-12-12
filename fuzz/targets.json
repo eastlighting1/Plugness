@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "targets": [
+    "fuzz_yaml",
+    "fuzz_turtle",
+    "fuzz_ir",
+    "fuzz_sh_posix",
+    "fuzz_sh_ps",
+    "fuzz_sh_cmd",
+    "fuzz_rpc_frontend",
+    "fuzz_rpc_ipc",
+    "fuzz_rpc_codex",
+    "fuzz_rpc_ext",
+    "fuzz_hook_stdin",
+    "fuzz_glob",
+    "fuzz_regex",
+    "fuzz_path",
+    "fuzz_url",
+    "fuzz_brief",
+    "fuzz_live",
+    "fuzz_onto_catalog",
+    "fuzz_onto_sparql",
+    "fuzz_onto_set"
+  ],
+  "single_input_seconds": 10,
+  "linux_nightly_seconds_per_target": 600,
+  "windows_smoke_seconds_per_target": 120,
+  "minimum_seeds": {
+    "fuzz_yaml": 60,
+    "fuzz_turtle": 40,
+    "fuzz_sh_posix": 100,
+    "fuzz_sh_ps": 100,
+    "fuzz_sh_cmd": 100
+  },
+  "portable_regression_total_seconds": 30,
+  "annex_f_targets": 17,
+  "ontology_extra_targets": 3,
+  "jsonld": "No JSON-LD reader implemented: imports fail closed; optional fuzz target not fabricated"
+}

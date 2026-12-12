@@ -1,0 +1,71 @@
+# Install as .github/workflows/m6.yml when repository CI is enabled.
+# A template is not evidence of a hosted run or a pinned/latest release verdict.
+name: M6 ontology and fuzz
+on:
+  pull_request:
+  schedule:
+    - cron: '31 2 * * *'
+jobs:
+  regression:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      CARGO_INCREMENTAL: '0'
+      CARGO_BUILD_JOBS: '1'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_PROFILE_TEST_DEBUG: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: python Implement/fuzz/tools/check-corpus.py
+      - run: cargo build --locked --manifest-path Implement/fuzz/Cargo.toml
+      - if: runner.os == 'Linux'
+        run: python Implement/fuzz/tools/supervise.py Implement/fuzz/target/debug/plugness-fuzz-checks all --timeout 30
+      - if: runner.os == 'Windows'
+        run: python Implement/fuzz/tools/supervise.py Implement/fuzz/target/debug/plugness-fuzz-checks.exe all --timeout 30
+      - run: cargo test --locked --manifest-path Implement/Cargo.toml -p onto-graph -p onto-infer -p onto-project -p onto-shacl -p onto-ground -p onto-query -p plugness-frontend-onto
+      - run: cargo run --locked --manifest-path Implement/Cargo.toml -p plugness-frontend-onto --example m6_scaling
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m6-${{ matrix.os }}
+          path: Implement/tracking/M6-*.log
+  nightly-linux:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+      - run: cargo install cargo-fuzz --locked
+      - run: python3 Implement/fuzz/tools/check-corpus.py
+      - run: python3 Implement/fuzz/tools/probe-libfuzzer.py
+      - run: python3 Implement/fuzz/tools/run-libfuzzer.py --seconds 600
+      - run: python3 Implement/fuzz/tools/dictionary-comparison.py
+      - run: cargo build --locked --manifest-path Implement/fuzz/Cargo.toml
+      - run: python3 Implement/fuzz/tools/supervise.py Implement/fuzz/target/debug/plugness-fuzz-checks redos --timeout 120
+      - run: python3 Implement/fuzz/tools/shell-differential.py Implement/fuzz/target/debug/plugness-fuzz-checks --count 100000 --shell posix
+      - run: python3 Implement/fuzz/tools/shell-differential.py Implement/fuzz/target/debug/plugness-fuzz-checks --count 100000 --shell powershell
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m6-fuzz-artifacts
+          path: Implement/fuzz/artifacts/
+  nightly-windows:
+    if: github.event_name == 'schedule'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --locked --manifest-path Implement/fuzz/Cargo.toml
+      - run: python Implement/fuzz/tools/supervise.py Implement/fuzz/target/debug/plugness-fuzz-checks.exe all --timeout 30
+      - run: python Implement/fuzz/tools/supervise.py Implement/fuzz/target/debug/plugness-fuzz-checks.exe fuzz_yaml --seconds 120
+      - run: python Implement/fuzz/tools/supervise.py Implement/fuzz/target/debug/plugness-fuzz-checks.exe fuzz_path --seconds 120
+      - run: python Implement/fuzz/tools/supervise.py Implement/fuzz/target/debug/plugness-fuzz-checks.exe fuzz_sh_posix --seconds 120
+      - run: python Implement/fuzz/tools/supervise.py Implement/fuzz/target/debug/plugness-fuzz-checks.exe fuzz_sh_ps --seconds 120
+      - run: python Implement/fuzz/tools/supervise.py Implement/fuzz/target/debug/plugness-fuzz-checks.exe fuzz_sh_cmd --seconds 120

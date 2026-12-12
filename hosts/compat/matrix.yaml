@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "platforms": ["windows-x64", "linux-x64"],
+  "rows": [
+    {"id": "latest-main", "kind": "latest", "core": "main", "protocol": 1, "irVersion": "plugness.dev/ir/v1alpha1", "yaml": "main", "onto": "main", "conformance": 1},
+    {"id": "pinned-0.1", "kind": "pinned", "core": "0.1.x", "protocol": 1, "irVersion": "plugness.dev/ir/v1alpha1", "yaml": "0.1.x", "onto": "0.1.x", "conformance": 1}
+  ]
+}

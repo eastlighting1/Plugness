@@ -1,0 +1,63 @@
+{
+  "reader": [
+    {
+      "id": "reader-role",
+      "input": {
+        "operation": "role",
+        "role": "coder"
+      },
+      "expect": {
+        "/result/role": "coder",
+        "/result/configuration/instructions": "Edit code and run the tests.",
+        "/result/configuration/tools": [
+          "Bash",
+          "Edit",
+          "Read",
+          "Write"
+        ],
+        "/result/live_revision": 0
+      },
+      "ignore": [
+        "/frontend"
+      ]
+    },
+    {
+      "id": "reader-effective_config",
+      "input": {
+        "operation": "effective_config",
+        "role": "coder"
+      },
+      "expect": {
+        "/result/role": "coder",
+        "/result/configuration/instructions": "Edit code and run the tests.",
+        "/result/configuration/tools": [
+          "Bash",
+          "Edit",
+          "Read",
+          "Write"
+        ],
+        "/result/live_revision": 0
+      },
+      "ignore": [
+        "/frontend"
+      ]
+    },
+    {
+      "id": "reader-provenance",
+      "input": {
+        "operation": "provenance",
+        "key_path": "Blueprint/coder:spec.class"
+      },
+      "expect": {
+        "/result/entries/0/kind": "Blueprint",
+        "/result/entries/0/name": "coder",
+        "/result/entries/0/key_path": "spec.class"
+      },
+      "ignore": [
+        "/result/entries/0/origin",
+        "/frontend"
+      ]
+    }
+  ],
+  "provenanceIgnoreReason": "Source locations and frontend origin layers differ by authoring surface; resource identity and requested key path are asserted independently."
+}

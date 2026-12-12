@@ -1,0 +1,2834 @@
+{
+  "vectorFormat": 1,
+  "set": "fingerprint",
+  "setVersion": "1.0.0",
+  "vectors": [
+    {
+      "id": "fingerprint/baseline-01",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0",
+          "driver_version": "1.0.0",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "extension_code_hashes": {
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 0,
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "schema_version": "1",
+          "resolver_version": "1",
+          "price_table_version": "1",
+          "scanner_version": "1",
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "knowledge_index_version": 1,
+          "launched_by": "plugness",
+          "capability_manifest_version": "1",
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:0fba8772fd01f275dfb65f96dc094d54ac338e5190db054d1e258f5872d591b4"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/sensitivity-plugness-version-02",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0-changed",
+          "driver_version": "1.0.0",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "extension_code_hashes": {
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 0,
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "schema_version": "1",
+          "resolver_version": "1",
+          "price_table_version": "1",
+          "scanner_version": "1",
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "knowledge_index_version": 1,
+          "launched_by": "plugness",
+          "capability_manifest_version": "1",
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:9c6a47b06b1b91b7a6ef6751592418cd6dee3e5d41ae0006c73e765dbadc95d9"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/sensitivity-driver-version-03",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0",
+          "driver_version": "1.0.0-changed",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "extension_code_hashes": {
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 0,
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "schema_version": "1",
+          "resolver_version": "1",
+          "price_table_version": "1",
+          "scanner_version": "1",
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "knowledge_index_version": 1,
+          "launched_by": "plugness",
+          "capability_manifest_version": "1",
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:df873978deabeef2cf4aa26824bed3b10e5ac5155b6dcbcd58ae58f844117190"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/sensitivity-host-04",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0",
+          "driver_version": "1.0.0",
+          "host": {
+            "name": "codex-changed",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "extension_code_hashes": {
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 0,
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "schema_version": "1",
+          "resolver_version": "1",
+          "price_table_version": "1",
+          "scanner_version": "1",
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "knowledge_index_version": 1,
+          "launched_by": "plugness",
+          "capability_manifest_version": "1",
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:e5e65b777355aa2f244d747168173c743c67a79ef26ff935251b4f81abeeb17f"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/sensitivity-blueprint-hash-05",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0",
+          "driver_version": "1.0.0",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-changed",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "extension_code_hashes": {
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 0,
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "schema_version": "1",
+          "resolver_version": "1",
+          "price_table_version": "1",
+          "scanner_version": "1",
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "knowledge_index_version": 1,
+          "launched_by": "plugness",
+          "capability_manifest_version": "1",
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:d78944f922febc9016200d234c7a1769db18a0475e995729add883cb2e6ca4fd"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/sensitivity-snapshot-id-06",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0",
+          "driver_version": "1.0.0",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-changed",
+          "extension_code_hashes": {
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 0,
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "schema_version": "1",
+          "resolver_version": "1",
+          "price_table_version": "1",
+          "scanner_version": "1",
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "knowledge_index_version": 1,
+          "launched_by": "plugness",
+          "capability_manifest_version": "1",
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:e483ed3f2fb4f4721d4f9116371a448a879fa626ed0e491ee4f1602261f52907"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/sensitivity-extension-code-hashes-07",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0",
+          "driver_version": "1.0.0",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "extension_code_hashes": {
+            "a": "9999999999999999999999999999999999999999999999999999999999999999",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 0,
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "schema_version": "1",
+          "resolver_version": "1",
+          "price_table_version": "1",
+          "scanner_version": "1",
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "knowledge_index_version": 1,
+          "launched_by": "plugness",
+          "capability_manifest_version": "1",
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:d518cd6e331f3634a8f50a241faefc564eb37c88285e43355dca5e8ff0ef451c"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/sensitivity-connector-code-hashes-08",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0",
+          "driver_version": "1.0.0",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "extension_code_hashes": {
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "connector_code_hashes": {
+            "a": "9999999999999999999999999999999999999999999999999999999999999999",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 0,
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "schema_version": "1",
+          "resolver_version": "1",
+          "price_table_version": "1",
+          "scanner_version": "1",
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "knowledge_index_version": 1,
+          "launched_by": "plugness",
+          "capability_manifest_version": "1",
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:9494b870c11be3d03d587bd9ca24570f11acbed5bf541b0b5b7355ed53b1c61f"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/sensitivity-live-revision-at-start-09",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0",
+          "driver_version": "1.0.0",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "extension_code_hashes": {
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 1,
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "schema_version": "1",
+          "resolver_version": "1",
+          "price_table_version": "1",
+          "scanner_version": "1",
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "knowledge_index_version": 1,
+          "launched_by": "plugness",
+          "capability_manifest_version": "1",
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:c73d7173c14a423ab1035c944f2de8074f148365b7be6b555f96d7f9d9b8a3fc"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/sensitivity-os-10",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0",
+          "driver_version": "1.0.0",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "extension_code_hashes": {
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 0,
+          "os": {
+            "name": "windows-changed",
+            "arch": "x86_64"
+          },
+          "schema_version": "1",
+          "resolver_version": "1",
+          "price_table_version": "1",
+          "scanner_version": "1",
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "knowledge_index_version": 1,
+          "launched_by": "plugness",
+          "capability_manifest_version": "1",
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:5a8ca3d074d268b1282ca9a3509d462c21d6f455b07b13a0524bc1eadf3ef9dd"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/sensitivity-schema-version-11",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0",
+          "driver_version": "1.0.0",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "extension_code_hashes": {
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 0,
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "schema_version": "1-changed",
+          "resolver_version": "1",
+          "price_table_version": "1",
+          "scanner_version": "1",
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "knowledge_index_version": 1,
+          "launched_by": "plugness",
+          "capability_manifest_version": "1",
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:95a0f62b0f63d8c27ad6aa27d434065b55242cd0affdc4b8e95edfb01622dd01"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/sensitivity-resolver-version-12",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0",
+          "driver_version": "1.0.0",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "extension_code_hashes": {
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 0,
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "schema_version": "1",
+          "resolver_version": "1-changed",
+          "price_table_version": "1",
+          "scanner_version": "1",
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "knowledge_index_version": 1,
+          "launched_by": "plugness",
+          "capability_manifest_version": "1",
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:d9a92c465f8ae0515a5069bab77834f16cd0f90d35d97624e264a3f20de6fb6a"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/sensitivity-price-table-version-13",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0",
+          "driver_version": "1.0.0",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "extension_code_hashes": {
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 0,
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "schema_version": "1",
+          "resolver_version": "1",
+          "price_table_version": "1-changed",
+          "scanner_version": "1",
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "knowledge_index_version": 1,
+          "launched_by": "plugness",
+          "capability_manifest_version": "1",
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:7bfcbcfc076437e4d75f958a9842856a352df8edae6baed6409819e596b5ea52"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/sensitivity-scanner-version-14",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0",
+          "driver_version": "1.0.0",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "extension_code_hashes": {
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 0,
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "schema_version": "1",
+          "resolver_version": "1",
+          "price_table_version": "1",
+          "scanner_version": "1-changed",
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "knowledge_index_version": 1,
+          "launched_by": "plugness",
+          "capability_manifest_version": "1",
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:00d9f83e52b62b95540362fdc4bf8843c684606a867609dc93cd5dd004e15a19"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/sensitivity-workcell-15",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0",
+          "driver_version": "1.0.0",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "extension_code_hashes": {
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 0,
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "schema_version": "1",
+          "resolver_version": "1",
+          "price_table_version": "1",
+          "scanner_version": "1",
+          "workcell": {
+            "mode": "copy-changed",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "knowledge_index_version": 1,
+          "launched_by": "plugness",
+          "capability_manifest_version": "1",
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:cc5f7d44824caa73f584ebfc4e2e352e5601255b66278c33078fdd83a4b2a27f"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/sensitivity-brief-hash-16",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0",
+          "driver_version": "1.0.0",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "extension_code_hashes": {
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 0,
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "schema_version": "1",
+          "resolver_version": "1",
+          "price_table_version": "1",
+          "scanner_version": "1",
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-changed",
+          "knowledge_index_version": 1,
+          "launched_by": "plugness",
+          "capability_manifest_version": "1",
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:693ec83d5cba212822d447847a69b2dba78e6c8942bafd88a650af01a1531340"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/sensitivity-knowledge-index-version-17",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0",
+          "driver_version": "1.0.0",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "extension_code_hashes": {
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 0,
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "schema_version": "1",
+          "resolver_version": "1",
+          "price_table_version": "1",
+          "scanner_version": "1",
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "knowledge_index_version": 2,
+          "launched_by": "plugness",
+          "capability_manifest_version": "1",
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:a4d0caa99a3a29c8edf824180baa6a6064639a32383390850be5be1708713f9c"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/sensitivity-launched-by-18",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0",
+          "driver_version": "1.0.0",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "extension_code_hashes": {
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 0,
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "schema_version": "1",
+          "resolver_version": "1",
+          "price_table_version": "1",
+          "scanner_version": "1",
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "knowledge_index_version": 1,
+          "launched_by": "host",
+          "capability_manifest_version": "1",
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:99712eb3468ca3f3b176b3a95d636eebb024095390d59d179652d2332b770b82"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/sensitivity-capability-manifest-version-19",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0",
+          "driver_version": "1.0.0",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "extension_code_hashes": {
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 0,
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "schema_version": "1",
+          "resolver_version": "1",
+          "price_table_version": "1",
+          "scanner_version": "1",
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "knowledge_index_version": 1,
+          "launched_by": "plugness",
+          "capability_manifest_version": "1-changed",
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:80c5e12d82f71a95af5b1382706f89ad5ad62fd6a968231f225cefed61880b2c"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/sensitivity-measured-levels-20",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0",
+          "driver_version": "1.0.0",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "extension_code_hashes": {
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 0,
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "schema_version": "1",
+          "resolver_version": "1",
+          "price_table_version": "1",
+          "scanner_version": "1",
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "knowledge_index_version": 1,
+          "launched_by": "plugness",
+          "capability_manifest_version": "1",
+          "measured_levels": {
+            "EGR": "L2",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:1247df788fd8356442261d333b8311c7871af722e23c1aa7428c4da6e808cb61"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/sensitivity-frontend-21",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0",
+          "driver_version": "1.0.0",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "extension_code_hashes": {
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 0,
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "schema_version": "1",
+          "resolver_version": "1",
+          "price_table_version": "1",
+          "scanner_version": "1",
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "knowledge_index_version": 1,
+          "launched_by": "plugness",
+          "capability_manifest_version": "1",
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir-changed",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:f61bedd1226e012efe630250e001328a4b62f8d95bbbf71d5f493edac0868378"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/sensitivity-golden-id-22",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0",
+          "driver_version": "1.0.0",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "extension_code_hashes": {
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 0,
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "schema_version": "1",
+          "resolver_version": "1",
+          "price_table_version": "1",
+          "scanner_version": "1",
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "knowledge_index_version": 1,
+          "launched_by": "plugness",
+          "capability_manifest_version": "1",
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff-changed"
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:c16f3d8168656ff505a9a1bc3801627d7eab3f138d5ec327e333960610795143"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/key-order-23",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "capability_manifest_version": "1",
+          "launched_by": "plugness",
+          "knowledge_index_version": 1,
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "scanner_version": "1",
+          "price_table_version": "1",
+          "resolver_version": "1",
+          "schema_version": "1",
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "live_revision_at_start": 0,
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "extension_code_hashes": {
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "driver_version": "1.0.0",
+          "plugness_version": "0.1.0"
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:0fba8772fd01f275dfb65f96dc094d54ac338e5190db054d1e258f5872d591b4"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/map-order-24",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0",
+          "driver_version": "1.0.0",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "extension_code_hashes": {
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 0,
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "schema_version": "1",
+          "resolver_version": "1",
+          "price_table_version": "1",
+          "scanner_version": "1",
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "knowledge_index_version": 1,
+          "launched_by": "plugness",
+          "capability_manifest_version": "1",
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:0fba8772fd01f275dfb65f96dc094d54ac338e5190db054d1e258f5872d591b4"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/not-applicable-golden-id-25",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0",
+          "driver_version": "1.0.0",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "extension_code_hashes": {
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 0,
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "schema_version": "1",
+          "resolver_version": "1",
+          "price_table_version": "1",
+          "scanner_version": "1",
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "knowledge_index_version": 1,
+          "launched_by": "plugness",
+          "capability_manifest_version": "1",
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": null
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:a4d73b05e591d0611865b2110f4d0c28664e07a70e10d6a33eebfa5880c57c81"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/not-applicable-scanner-version-26",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0",
+          "driver_version": "1.0.0",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "extension_code_hashes": {
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 0,
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "schema_version": "1",
+          "resolver_version": "1",
+          "price_table_version": "1",
+          "scanner_version": null,
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "knowledge_index_version": 1,
+          "launched_by": "plugness",
+          "capability_manifest_version": "1",
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:ca5dd0b7101c0f9276408d8bd0dead5544b3bdf38f77807f5b97497a92c274da"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/excluded-observations-27",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0",
+          "driver_version": "1.0.0",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "extension_code_hashes": {
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 0,
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "schema_version": "1",
+          "resolver_version": "1",
+          "price_table_version": "1",
+          "scanner_version": "1",
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "knowledge_index_version": 1,
+          "launched_by": "plugness",
+          "capability_manifest_version": "1",
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "time": 123,
+          "pid": 42
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:0fba8772fd01f275dfb65f96dc094d54ac338e5190db054d1e258f5872d591b4"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/excluded-observations-28",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "fingerprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "input": {
+          "plugness_version": "0.1.0",
+          "driver_version": "1.0.0",
+          "host": {
+            "name": "codex",
+            "binary_version": "1"
+          },
+          "blueprint_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "snapshot_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "extension_code_hashes": {
+            "a": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "b": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "connector_code_hashes": {
+            "a": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "b": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          },
+          "live_revision_at_start": 0,
+          "os": {
+            "name": "windows",
+            "arch": "x86_64"
+          },
+          "schema_version": "1",
+          "resolver_version": "1",
+          "price_table_version": "1",
+          "scanner_version": "1",
+          "workcell": {
+            "mode": "copy",
+            "base_commit": "base"
+          },
+          "brief_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "knowledge_index_version": 1,
+          "launched_by": "plugness",
+          "capability_manifest_version": "1",
+          "measured_levels": {
+            "EGR": "L1",
+            "FNC": "L1",
+            "POL": "L1"
+          },
+          "frontend": {
+            "name": "ir",
+            "version": "1",
+            "binary_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "golden_id": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "session_id": "s-0123456789ab-12345678"
+        }
+      },
+      "expect": {
+        "result": {
+          "fingerprint_hash": "sha256:0fba8772fd01f275dfb65f96dc094d54ac338e5190db054d1e258f5872d591b4"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/blueprint-change-29",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "blueprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "frontend": {
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "ir",
+            "version": "0.1.0"
+          },
+          "inputs": [],
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "p",
+              "origin": {
+                "spec": {
+                  "keyPath": "spec",
+                  "layer": "project",
+                  "source": "project.yaml"
+                }
+              },
+              "spec": {
+                "classes": {
+                  "standard": {
+                    "max_turns": 4,
+                    "model": "m"
+                  }
+                },
+                "domains": [
+                  {
+                    "id": "default"
+                  }
+                ],
+                "limits": {
+                  "deny_rules": [
+                    {
+                      "decide": "deny",
+                      "id": "protected",
+                      "match": {
+                        "arg": {
+                          "equals": true,
+                          "pointer": "/blocked"
+                        }
+                      },
+                      "tool": "Read"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "kind": "Blueprint",
+              "name": "worker",
+              "origin": {
+                "spec": {
+                  "keyPath": "spec",
+                  "layer": "project",
+                  "source": "worker.yaml"
+                }
+              },
+              "spec": {
+                "domains": [
+                  "default"
+                ],
+                "instructions": "Changed",
+                "policy": [
+                  "p"
+                ],
+                "shield": [],
+                "tools": [
+                  "Read"
+                ]
+              }
+            },
+            {
+              "kind": "Policy",
+              "name": "p",
+              "origin": {
+                "spec": {
+                  "keyPath": "spec",
+                  "layer": "project",
+                  "source": "policy.yaml"
+                },
+                "spec.rules[0]": {
+                  "keyPath": "rules[0]",
+                  "layer": "project",
+                  "source": "specific.yaml"
+                }
+              },
+              "spec": {
+                "rules": [
+                  {
+                    "decide": "allow",
+                    "id": "read",
+                    "match": {
+                      "arg": {
+                        "equals": "ok",
+                        "pointer": "/path"
+                      }
+                    },
+                    "tool": "Read"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "blueprint": "worker"
+      },
+      "expect": {
+        "result": {
+          "blueprint_hash": "sha256:f42cd9d57c2f8562e0e869ea246b2646979eb6e03a12f7aef225d2376f377629"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/policy-change-30",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "blueprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "frontend": {
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "ir",
+            "version": "0.1.0"
+          },
+          "inputs": [],
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "p",
+              "origin": {
+                "spec": {
+                  "keyPath": "spec",
+                  "layer": "project",
+                  "source": "project.yaml"
+                }
+              },
+              "spec": {
+                "classes": {
+                  "standard": {
+                    "max_turns": 4,
+                    "model": "m"
+                  }
+                },
+                "domains": [
+                  {
+                    "id": "default"
+                  }
+                ],
+                "limits": {
+                  "deny_rules": [
+                    {
+                      "decide": "deny",
+                      "id": "protected",
+                      "match": {
+                        "arg": {
+                          "equals": true,
+                          "pointer": "/blocked"
+                        }
+                      },
+                      "tool": "Read"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "kind": "Blueprint",
+              "name": "worker",
+              "origin": {
+                "spec": {
+                  "keyPath": "spec",
+                  "layer": "project",
+                  "source": "worker.yaml"
+                }
+              },
+              "spec": {
+                "domains": [
+                  "default"
+                ],
+                "instructions": "Work secret://fixture",
+                "policy": [
+                  "p"
+                ],
+                "shield": [],
+                "tools": [
+                  "Read"
+                ]
+              }
+            },
+            {
+              "kind": "Policy",
+              "name": "p",
+              "origin": {
+                "spec": {
+                  "keyPath": "spec",
+                  "layer": "project",
+                  "source": "policy.yaml"
+                },
+                "spec.rules[0]": {
+                  "keyPath": "rules[0]",
+                  "layer": "project",
+                  "source": "specific.yaml"
+                }
+              },
+              "spec": {
+                "rules": [
+                  {
+                    "decide": "deny",
+                    "id": "read",
+                    "match": {
+                      "arg": {
+                        "equals": "ok",
+                        "pointer": "/path"
+                      }
+                    },
+                    "tool": "Read"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "blueprint": "worker"
+      },
+      "expect": {
+        "result": {
+          "blueprint_hash": "sha256:c1cfe9f109f490e5ceead09375b6cbb2b66ff1e9368f8fbb779649bf63c0ed94"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/class-change-31",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "blueprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "frontend": {
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "ir",
+            "version": "0.1.0"
+          },
+          "inputs": [],
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "p",
+              "origin": {
+                "spec": {
+                  "keyPath": "spec",
+                  "layer": "project",
+                  "source": "project.yaml"
+                }
+              },
+              "spec": {
+                "classes": {
+                  "standard": {
+                    "max_turns": 4,
+                    "model": "changed"
+                  }
+                },
+                "domains": [
+                  {
+                    "id": "default"
+                  }
+                ],
+                "limits": {
+                  "deny_rules": [
+                    {
+                      "decide": "deny",
+                      "id": "protected",
+                      "match": {
+                        "arg": {
+                          "equals": true,
+                          "pointer": "/blocked"
+                        }
+                      },
+                      "tool": "Read"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "kind": "Blueprint",
+              "name": "worker",
+              "origin": {
+                "spec": {
+                  "keyPath": "spec",
+                  "layer": "project",
+                  "source": "worker.yaml"
+                }
+              },
+              "spec": {
+                "domains": [
+                  "default"
+                ],
+                "instructions": "Work secret://fixture",
+                "policy": [
+                  "p"
+                ],
+                "shield": [],
+                "tools": [
+                  "Read"
+                ]
+              }
+            },
+            {
+              "kind": "Policy",
+              "name": "p",
+              "origin": {
+                "spec": {
+                  "keyPath": "spec",
+                  "layer": "project",
+                  "source": "policy.yaml"
+                },
+                "spec.rules[0]": {
+                  "keyPath": "rules[0]",
+                  "layer": "project",
+                  "source": "specific.yaml"
+                }
+              },
+              "spec": {
+                "rules": [
+                  {
+                    "decide": "allow",
+                    "id": "read",
+                    "match": {
+                      "arg": {
+                        "equals": "ok",
+                        "pointer": "/path"
+                      }
+                    },
+                    "tool": "Read"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "blueprint": "worker"
+      },
+      "expect": {
+        "result": {
+          "blueprint_hash": "sha256:0491a1cb0a1165d2a5d1040b0bc3cbb7f780e6a741bf902e40e53208facc0791"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/unreferenced-resource-32",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "blueprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "frontend": {
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "ir",
+            "version": "0.1.0"
+          },
+          "inputs": [],
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "p",
+              "origin": {
+                "spec": {
+                  "keyPath": "spec",
+                  "layer": "project",
+                  "source": "project.yaml"
+                }
+              },
+              "spec": {
+                "classes": {
+                  "standard": {
+                    "max_turns": 4,
+                    "model": "m"
+                  }
+                },
+                "domains": [
+                  {
+                    "id": "default"
+                  }
+                ],
+                "limits": {
+                  "deny_rules": [
+                    {
+                      "decide": "deny",
+                      "id": "protected",
+                      "match": {
+                        "arg": {
+                          "equals": true,
+                          "pointer": "/blocked"
+                        }
+                      },
+                      "tool": "Read"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "kind": "Blueprint",
+              "name": "worker",
+              "origin": {
+                "spec": {
+                  "keyPath": "spec",
+                  "layer": "project",
+                  "source": "worker.yaml"
+                }
+              },
+              "spec": {
+                "domains": [
+                  "default"
+                ],
+                "instructions": "Work secret://fixture",
+                "policy": [
+                  "p"
+                ],
+                "shield": [],
+                "tools": [
+                  "Read"
+                ]
+              }
+            },
+            {
+              "kind": "Policy",
+              "name": "p",
+              "origin": {
+                "spec": {
+                  "keyPath": "spec",
+                  "layer": "project",
+                  "source": "policy.yaml"
+                },
+                "spec.rules[0]": {
+                  "keyPath": "rules[0]",
+                  "layer": "project",
+                  "source": "specific.yaml"
+                }
+              },
+              "spec": {
+                "rules": [
+                  {
+                    "decide": "allow",
+                    "id": "read",
+                    "match": {
+                      "arg": {
+                        "equals": "ok",
+                        "pointer": "/path"
+                      }
+                    },
+                    "tool": "Read"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "Cache",
+              "name": "unused",
+              "spec": {
+                "task_types": [
+                  "review"
+                ],
+                "ttl": "60s"
+              },
+              "origin": {
+                "spec": {
+                  "source": "unused.yaml",
+                  "layer": "project"
+                }
+              }
+            }
+          ]
+        },
+        "blueprint": "worker"
+      },
+      "expect": {
+        "result": {
+          "blueprint_hash": "sha256:d3ae22250c5d6e49574a0f1f058499926ccc2dd48737579835cdbcb7aa9fcb03"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/origin-independent-33",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "blueprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "frontend": {
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "ir",
+            "version": "0.1.0"
+          },
+          "inputs": [],
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "resources": [
+            {
+              "kind": "Project",
+              "name": "p",
+              "origin": {
+                "spec": {
+                  "keyPath": "spec",
+                  "layer": "project",
+                  "source": "other.yaml"
+                }
+              },
+              "spec": {
+                "classes": {
+                  "standard": {
+                    "max_turns": 4,
+                    "model": "m"
+                  }
+                },
+                "domains": [
+                  {
+                    "id": "default"
+                  }
+                ],
+                "limits": {
+                  "deny_rules": [
+                    {
+                      "decide": "deny",
+                      "id": "protected",
+                      "match": {
+                        "arg": {
+                          "equals": true,
+                          "pointer": "/blocked"
+                        }
+                      },
+                      "tool": "Read"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "kind": "Blueprint",
+              "name": "worker",
+              "origin": {
+                "spec": {
+                  "keyPath": "spec",
+                  "layer": "project",
+                  "source": "other.yaml"
+                }
+              },
+              "spec": {
+                "domains": [
+                  "default"
+                ],
+                "instructions": "Work secret://fixture",
+                "policy": [
+                  "p"
+                ],
+                "shield": [],
+                "tools": [
+                  "Read"
+                ]
+              }
+            },
+            {
+              "kind": "Policy",
+              "name": "p",
+              "origin": {
+                "spec": {
+                  "keyPath": "spec",
+                  "layer": "project",
+                  "source": "other.yaml"
+                },
+                "spec.rules[0]": {
+                  "keyPath": "rules[0]",
+                  "layer": "project",
+                  "source": "other.yaml"
+                }
+              },
+              "spec": {
+                "rules": [
+                  {
+                    "decide": "allow",
+                    "id": "read",
+                    "match": {
+                      "arg": {
+                        "equals": "ok",
+                        "pointer": "/path"
+                      }
+                    },
+                    "tool": "Read"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "blueprint": "worker"
+      },
+      "expect": {
+        "result": {
+          "blueprint_hash": "sha256:d3ae22250c5d6e49574a0f1f058499926ccc2dd48737579835cdbcb7aa9fcb03"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "fingerprint/key-order-independent-34",
+      "verifies": [
+        "VT-CNF-19",
+        "RT-FPR-03"
+      ],
+      "op": "blueprint.hash",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "ir": {
+          "resources": [
+            {
+              "kind": "Policy",
+              "name": "p",
+              "origin": {
+                "spec": {
+                  "keyPath": "spec",
+                  "layer": "project",
+                  "source": "policy.yaml"
+                },
+                "spec.rules[0]": {
+                  "keyPath": "rules[0]",
+                  "layer": "project",
+                  "source": "specific.yaml"
+                }
+              },
+              "spec": {
+                "rules": [
+                  {
+                    "decide": "allow",
+                    "id": "read",
+                    "match": {
+                      "arg": {
+                        "equals": "ok",
+                        "pointer": "/path"
+                      }
+                    },
+                    "tool": "Read"
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "Blueprint",
+              "name": "worker",
+              "origin": {
+                "spec": {
+                  "keyPath": "spec",
+                  "layer": "project",
+                  "source": "worker.yaml"
+                }
+              },
+              "spec": {
+                "domains": [
+                  "default"
+                ],
+                "instructions": "Work secret://fixture",
+                "policy": [
+                  "p"
+                ],
+                "shield": [],
+                "tools": [
+                  "Read"
+                ]
+              }
+            },
+            {
+              "kind": "Project",
+              "name": "p",
+              "origin": {
+                "spec": {
+                  "keyPath": "spec",
+                  "layer": "project",
+                  "source": "project.yaml"
+                }
+              },
+              "spec": {
+                "classes": {
+                  "standard": {
+                    "max_turns": 4,
+                    "model": "m"
+                  }
+                },
+                "domains": [
+                  {
+                    "id": "default"
+                  }
+                ],
+                "limits": {
+                  "deny_rules": [
+                    {
+                      "decide": "deny",
+                      "id": "protected",
+                      "match": {
+                        "arg": {
+                          "equals": true,
+                          "pointer": "/blocked"
+                        }
+                      },
+                      "tool": "Read"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "irVersion": "plugness.dev/ir/v1alpha1",
+          "inputs": [],
+          "frontend": {
+            "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "name": "ir",
+            "version": "0.1.0"
+          }
+        },
+        "blueprint": "worker"
+      },
+      "expect": {
+        "result": {
+          "blueprint_hash": "sha256:d3ae22250c5d6e49574a0f1f058499926ccc2dd48737579835cdbcb7aa9fcb03"
+        }
+      },
+      "normalize": []
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "SC-policy-default-deny",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Policy",
+    "Project"
+  ],
+  "components": [
+    "POL"
+  ],
+  "verifies": [
+    "DR-POL-02",
+    "FR-POL-01",
+    "RS-PARAM-47"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": [],
+  "coreDiagnostics": []
+}

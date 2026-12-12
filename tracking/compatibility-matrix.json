@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "requirement": "NFR-DC-07",
+  "apiVersion": "plugness/v1alpha1",
+  "irVersion": "plugness.dev/ir/v1alpha1",
+  "frontendProtocol": 1,
+  "coreVersion": "0.1.0",
+  "platforms": [
+    "windows-x64",
+    "linux-x64"
+  ],
+  "releaseOrder": [
+    "core-ir",
+    "frontends",
+    "core-with-frontends-lock"
+  ],
+  "sets": [
+    {
+      "name": "latest",
+      "row": "latest-main",
+      "core": "main",
+      "yaml": "main",
+      "onto": "main"
+    },
+    {
+      "name": "pinned",
+      "row": "pinned-0.1",
+      "core": "0.1.x",
+      "yaml": "0.1.x",
+      "onto": "0.1.x"
+    }
+  ],
+  "executionMatrix": "hosts/compat/matrix.yaml",
+  "execution": {
+    "runner": "tools/run-compatibility.py",
+    "plan": "tools/compatibility-plan.py",
+    "packager": "tools/package-compatibility.py",
+    "status": "validation_deferred",
+    "scope": "Definition only; historical M7 reports retain their original candidate scope."
+  }
+}

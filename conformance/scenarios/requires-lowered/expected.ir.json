@@ -1,0 +1,40 @@
+[
+  {
+    "kind": "Project",
+    "name": "demo",
+    "spec": {
+      "domains": [
+        {
+          "id": "main",
+          "paths": [
+            "."
+          ]
+        }
+      ],
+      "default_domain": "main",
+      "classes": {
+        "standard": {
+          "model": "m",
+          "max_turns": 20
+        }
+      },
+      "requires": {
+        "egress": "L2"
+      }
+    }
+  },
+  {
+    "kind": "Blueprint",
+    "name": "worker",
+    "spec": {
+      "instructions": "Perform the task.",
+      "tools": [
+        "Read"
+      ],
+      "shield": [],
+      "requires": {
+        "egress": "L1"
+      }
+    }
+  }
+]

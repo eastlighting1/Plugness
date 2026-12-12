@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "corpus": "m0",
+  "version": "1.0.0",
+  "files": [
+    {
+      "path": "cache-diagnostics.json",
+      "id": "m0-cache-independent-field-errors",
+      "operation": "normalize_spec",
+      "requirements": [
+        "RS-CACHE-04",
+        "RS-ENV-15"
+      ],
+      "sha256": "029be7ef4b8ad304e7c082cec25a2139c57a8d73b1d06426e3ea403762d0246d"
+    },
+    {
+      "path": "cache-duplicate.json",
+      "id": "m0-cache-duplicate-set",
+      "operation": "normalize_spec",
+      "requirements": [
+        "RS-CACHE-01",
+        "IR-27"
+      ],
+      "sha256": "cafe5b18c5485866fb4c2d263f4e9256aefda7bada108cc8c04d9e32cd94043c"
+    },
+    {
+      "path": "cache-normalize.json",
+      "id": "m0-cache-duration-defaults",
+      "operation": "normalize_spec",
+      "requirements": [
+        "RS-CACHE-01",
+        "RS-CACHE-02",
+        "RS-CACHE-03",
+        "RS-CACHE-04",
+        "IR-27",
+        "IR-28"
+      ],
+      "sha256": "b1c55f970ce3749d628bd52c64fcaab1a59876f2c3ba0274fd4a119c033e16f2"
+    },
+    {
+      "path": "canonical-nested.json",
+      "id": "m0-ir23-nested-utf16",
+      "operation": "canonical",
+      "requirements": [
+        "IR-23",
+        "IR-25",
+        "IR-26"
+      ],
+      "sha256": "adc55a8a465a3aeacd25fee8398f380181ed299d616da5bffc824edf0f2af302"
+    },
+    {
+      "path": "decision-domain.json",
+      "id": "m0-decision-domain",
+      "operation": "decision_gates",
+      "requirements": [
+        "NFR-DC-03",
+        "CON-7",
+        "CON-8"
+      ],
+      "sha256": "a25b299958cf2f821fd6a53bd88c48b46c043d6ad19542b5c78c5a9c55e5ad63"
+    },
+    {
+      "path": "decision-no-rule.json",
+      "id": "m0-decision-no-rule",
+      "operation": "decision_gates",
+      "requirements": [
+        "NFR-DC-03",
+        "CON-7",
+        "CON-8"
+      ],
+      "sha256": "2dc6c7d1bfe22454648999fc09887c25d1687617c51e2a2928a3932cb21facc7"
+    },
+    {
+      "path": "decision-stopped.json",
+      "id": "m0-decision-stopped",
+      "operation": "decision_gates",
+      "requirements": [
+        "NFR-DC-03",
+        "CON-7",
+        "CON-8"
+      ],
+      "sha256": "d6a792a498994917f326d06a433bccb469eebd1cf96ce86c0f3c3acd70fa294a"
+    },
+    {
+      "path": "egress-normalize.json",
+      "id": "m0-egress-set-defaults",
+      "operation": "normalize_spec",
+      "requirements": [
+        "RS-ENV-12",
+        "RS-EGRESS-01",
+        "RS-EGRESS-02",
+        "RS-EGRESS-03",
+        "RS-EGRESS-04",
+        "RS-EGRESS-05",
+        "RS-EGRESS-06",
+        "IR-27",
+        "IR-28"
+      ],
+      "sha256": "e6b6303ed2614f01ff830ca3b37d627760827b8a8d3cee32c515ff67cc2c079e"
+    }
+  ]
+}

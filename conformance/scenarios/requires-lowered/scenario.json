@@ -1,0 +1,28 @@
+{
+  "id": "SC-requires-lowered",
+  "expect": "diagnostics",
+  "phase": "core",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Project"
+  ],
+  "components": [
+    "BPT",
+    "CHK",
+    "EGR",
+    "FNC",
+    "PLG",
+    "POL"
+  ],
+  "verifies": [
+    "DR-BPT-09",
+    "FR-IR-08"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

@@ -1,0 +1,78 @@
+[
+  {
+    "id": "immutable-1",
+    "op": "live.set",
+    "input": {
+      "scope": "domain",
+      "key_path": "Blueprint/coder:spec.tools",
+      "value": [
+        "Read"
+      ]
+    },
+    "expect": {
+      "status": "error",
+      "reason": "immutable_field"
+    }
+  },
+  {
+    "id": "immutable-2",
+    "op": "live.set",
+    "input": {
+      "scope": "domain",
+      "key_path": "Blueprint/coder:spec.check",
+      "value": "tests-pass"
+    },
+    "expect": {
+      "status": "error",
+      "reason": "immutable_field"
+    }
+  },
+  {
+    "id": "immutable-3",
+    "op": "live.set",
+    "input": {
+      "scope": "domain",
+      "key_path": "Blueprint/coder:spec.domains",
+      "value": [
+        "main"
+      ]
+    },
+    "expect": {
+      "status": "error",
+      "reason": "immutable_field"
+    }
+  },
+  {
+    "id": "immutable-4",
+    "op": "live.set",
+    "input": {
+      "scope": "domain",
+      "key_path": "Project/code-project:spec.domains",
+      "value": [
+        {
+          "id": "main",
+          "paths": [
+            "."
+          ]
+        }
+      ]
+    },
+    "expect": {
+      "status": "error",
+      "reason": "immutable_field"
+    }
+  },
+  {
+    "id": "immutable-5",
+    "op": "live.set",
+    "input": {
+      "scope": "domain",
+      "key_path": "Check/tests-pass:spec.commands",
+      "value": []
+    },
+    "expect": {
+      "status": "error",
+      "reason": "immutable_field"
+    }
+  }
+]

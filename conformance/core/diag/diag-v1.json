@@ -1,0 +1,6195 @@
+{
+  "vectorFormat": 1,
+  "set": "diag",
+  "setVersion": "1.0.0",
+  "vectors": [
+    {
+      "id": "diag/plg-1001-001",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-1001"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-1001"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-1002-002",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-1002"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-1002"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-1003-003",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-1003"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-1003"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-1004-004",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-1004"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-1004"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-1005-005",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-1005"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-1005"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-1006-006",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-1006"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-1006"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-1007-007",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-1007"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-1007"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-1101-008",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-1101"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-1101"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-1102-009",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-1102"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-1102"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-1103-010",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-1103"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-1103"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-1201-011",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-1201"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-1201"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-1301-012",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-1301"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-1301"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-1401-013",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-1401"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-1401"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-1402-014",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-1402"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-1402"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-2001-015",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-2001"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-2001"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-2002-016",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-2002"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-2002"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-2003-017",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-2003"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-2003"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-2004-018",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-2004"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-2004"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-2005-019",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-2005"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-2005"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-2006-020",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-2006"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-2006"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-2007-021",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-2007"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-2007"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-2008-022",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-2008"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-2008"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-2101-023",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-2101"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-2101"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-2102-024",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-2102"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-2102"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-2103-025",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-2103"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-2103"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-2104-026",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-2104"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-2104"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3001-027",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3001"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3001"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3002-028",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3002"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3002"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3003-029",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3003"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3003"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3004-030",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3004"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3004"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3005-031",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3005"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3005"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3101-032",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3101"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3101"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3102-033",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3102"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3102"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3103-034",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3103"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3103"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3104-035",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3104"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3104"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3105-036",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3105"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3105"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3106-037",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3106"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3106"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3107-038",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3107"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3107"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3108-039",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3108"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3108"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3109-040",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3109"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3109"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3110-041",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3110"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3110"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3111-042",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3111"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3111"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3112-043",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3112"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3112"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3113-044",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3113"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3113"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3114-045",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3114"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3114"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3115-046",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3115"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3115"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3201-047",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3201"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3201"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3202-048",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3202"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3202"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3203-049",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3203"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3203"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3204-050",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3204"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3204"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3205-051",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3205"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3205"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3206-052",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3206"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3206"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3207-053",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3207"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3207"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3208-054",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3208"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3208"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3209-055",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3209"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3209"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3210-056",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3210"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3210"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3211-057",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3211"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3211"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3212-058",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3212"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3212"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3213-059",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3213"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3213"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-3214-060",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-3214"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-3214"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-4001-061",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-4001"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-4001"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-4002-062",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-4002"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-4002"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-4003-063",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-4003"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-4003"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-4004-064",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-4004"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-4004"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-4005-065",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-4005"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-4005"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-4006-066",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-4006"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-4006"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-4007-067",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-4007"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-4007"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-5001-068",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-5001"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-5001"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-5002-069",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-5002"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-5002"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-5003-070",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-5003"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-5003"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-5004-071",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-5004"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-5004"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-5101-072",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-5101"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-5101"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-5102-073",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-5102"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-5102"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-5201-074",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-5201"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-5201"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-5202-075",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-5202"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-5202"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-5203-076",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-5203"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-5203"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-5204-077",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-5204"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-5204"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-5205-078",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-5205"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-5205"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-5206-079",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-5206"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-5206"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-5207-080",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-5207"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-5207"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-5301-081",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-5301"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-5301"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-5302-082",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-5302"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-5302"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-5303-083",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-5303"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-5303"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6001-084",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6001"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6001"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6002-085",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6002"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6002"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6003-086",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6003"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6003"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6004-087",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6004"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6004"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6005-088",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6005"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6005"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6006-089",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6006"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6006"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6007-090",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6007"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6007"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6008-091",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6008"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6008"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6009-092",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6009"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6009"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6010-093",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6010"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6010"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6011-094",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6011"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6011"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6012-095",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6012"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6012"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6013-096",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6013"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6013"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6014-097",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6014"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6014"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6015-098",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6015"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6015"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6016-099",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6016"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6016"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6017-100",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6017"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6017"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6018-101",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6018"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6018"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6019-102",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6019"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6019"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6020-103",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6020"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6020"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6021-104",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6021"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6021"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6022-105",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6022"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6022"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6023-106",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6023"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6023"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6024-107",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6024"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6024"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6025-108",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6025"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6025"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6026-109",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6026"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6026"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6027-110",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6027"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6027"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6028-111",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6028"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6028"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6029-112",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6029"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6029"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-6030-113",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-6030"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-6030"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-7001-114",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-7001"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-7001"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-7002-115",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-7002"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-7002"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-7003-116",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-7003"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-7003"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-7004-117",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-7004"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-7004"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-7005-118",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-7005"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-7005"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-7006-119",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-7006"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-7006"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-7007-120",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-7007"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-7007"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-7008-121",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-7008"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-7008"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-7009-122",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-7009"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-7009"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-7010-123",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-7010"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-7010"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-7011-124",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-7011"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-7011"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-7012-125",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-7012"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-7012"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-8001-126",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-8001"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-8001"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-8002-127",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-8002"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-8002"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-8003-128",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-8003"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-8003"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-8004-129",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-8004"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-8004"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-8005-130",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-8005"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-8005"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-8101-131",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-8101"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-8101"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-8102-132",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-8102"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-8102"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-8103-133",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-8103"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-8103"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-8104-134",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-8104"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-8104"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-8201-135",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-8201"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-8201"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-8202-136",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-8202"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-8202"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-8301-137",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-8301"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-8301"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-8302-138",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-8302"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-8302"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-8401-139",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-8401"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-8401"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-8402-140",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-8402"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-8402"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-8403-141",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-8403"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-8403"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-8404-142",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-8404"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-8404"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-8405-143",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-8405"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-8405"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-8406-144",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-8406"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-8406"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-8407-145",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-8407"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-8407"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-8408-146",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-8408"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-8408"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9001-147",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9001"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9001"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9002-148",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9002"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9002"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9003-149",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9003"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9003"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9004-150",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9004"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9004"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9005-151",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9005"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9005"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9006-152",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9006"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9006"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9007-153",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9007"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9007"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9008-154",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9008"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9008"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9009-155",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9009"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9009"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9010-156",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9010"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9010"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9011-157",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9011"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9011"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9012-158",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9012"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9012"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9013-159",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9013"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9013"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9014-160",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9014"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9014"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9015-161",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9015"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9015"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9016-162",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9016"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9016"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9017-163",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9017"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9017"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9018-164",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9018"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9018"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9019-165",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9019"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9019"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9020-166",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9020"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9020"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9021-167",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9021"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9021"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9022-168",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9022"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9022"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9023-169",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9023"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9023"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9024-170",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9024"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9024"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9025-171",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9025"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9025"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9026-172",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9026"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9026"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9027-173",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9027"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9027"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9028-174",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9028"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9028"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9029-175",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9029"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9029"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9030-176",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9030"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9030"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9031-177",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9031"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9031"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9032-178",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9032"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9032"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9033-179",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9033"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9033"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9034-180",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9034"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9034"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9035-181",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9035"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9035"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9036-182",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9036"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9036"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9037-183",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9037"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9037"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9038-184",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9038"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9038"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9039-185",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9039"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9039"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9040-186",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9040"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9040"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9041-187",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9041"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9041"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9042-188",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9042"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9042"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9043-189",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9043"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9043"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9044-190",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9044"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9044"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9045-191",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9045"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9045"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9046-192",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9046"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9046"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9047-193",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9047"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9047"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9048-194",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9048"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9048"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9049-195",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9049"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9049"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9050-196",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9050"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9050"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9051-197",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9051"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9051"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9052-198",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9052"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9052"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9053-199",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9053"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9053"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9054-200",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9054"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9054"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9055-201",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9055"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9055"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9056-202",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9056"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9056"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9057-203",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9057"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9057"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9058-204",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9058"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9058"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9059-205",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9059"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9059"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9060-206",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9060"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9060"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9061-207",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9061"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9061"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9062-208",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9062"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9062"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9063-209",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9063"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9063"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9064-210",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9064"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9064"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9065-211",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9065"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9065"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9066-212",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9066"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9066"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9067-213",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9067"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9067"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9068-214",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9068"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9068"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9069-215",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9069"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9069"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9070-216",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9070"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9070"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9071-217",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9071"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9071"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9072-218",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9072"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9072"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9073-219",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9073"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9073"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9074-220",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9074"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9074"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    },
+    {
+      "id": "diag/plg-9075-221",
+      "verifies": [
+        "IR-52",
+        "NFR-DC-05"
+      ],
+      "op": "config.explain",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "node",
+        "python",
+        "cli",
+        "daemon"
+      ],
+      "input": {
+        "code": "PLG-9075"
+      },
+      "expect": {
+        "result": {
+          "code": "PLG-9075"
+        }
+      },
+      "match": "subset",
+      "normalize": []
+    }
+  ]
+}

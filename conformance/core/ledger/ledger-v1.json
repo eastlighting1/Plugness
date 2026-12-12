@@ -1,0 +1,3193 @@
+{
+  "vectorFormat": 1,
+  "set": "ledger",
+  "setVersion": "1.0.0",
+  "vectors": [
+    {
+      "id": "ledger/queued-to-queued-001",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "queued",
+        "to": "queued"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "queued",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/queued-to-claimed-002",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "queued",
+        "to": "claimed"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "claimed",
+          "transition_id": "T01",
+          "row_unchanged": false,
+          "trail_events": 1,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/queued-to-running-003",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "queued",
+        "to": "running"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "queued",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/queued-to-waiting-004",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "queued",
+        "to": "waiting"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "queued",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/queued-to-checking-005",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "queued",
+        "to": "checking"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "queued",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/queued-to-reconcile-006",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "queued",
+        "to": "reconcile"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "queued",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/queued-to-cancelling-007",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "queued",
+        "to": "cancelling"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "cancelling",
+          "transition_id": "T14",
+          "row_unchanged": false,
+          "trail_events": 1,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/queued-to-done-008",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "queued",
+        "to": "done"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "queued",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/queued-to-failed-009",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "queued",
+        "to": "failed"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "queued",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/queued-to-cancelled-010",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "queued",
+        "to": "cancelled"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "queued",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/claimed-to-queued-011",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "claimed",
+        "to": "queued"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "queued",
+          "transition_id": "T03",
+          "row_unchanged": false,
+          "trail_events": 1,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/claimed-to-claimed-012",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "claimed",
+        "to": "claimed"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "claimed",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/claimed-to-running-013",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "claimed",
+        "to": "running"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "running",
+          "transition_id": "T02",
+          "row_unchanged": false,
+          "trail_events": 1,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/claimed-to-waiting-014",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "claimed",
+        "to": "waiting"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "claimed",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/claimed-to-checking-015",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "claimed",
+        "to": "checking"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "claimed",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/claimed-to-reconcile-016",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "claimed",
+        "to": "reconcile"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "claimed",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/claimed-to-cancelling-017",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "claimed",
+        "to": "cancelling"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "cancelling",
+          "transition_id": "T15",
+          "row_unchanged": false,
+          "trail_events": 1,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/claimed-to-done-018",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "claimed",
+        "to": "done"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "claimed",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/claimed-to-failed-019",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "claimed",
+        "to": "failed"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "failed",
+          "transition_id": "T19",
+          "row_unchanged": false,
+          "trail_events": 1,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/claimed-to-cancelled-020",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "claimed",
+        "to": "cancelled"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "claimed",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/running-to-queued-021",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "running",
+        "to": "queued"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "queued",
+          "transition_id": "T21",
+          "row_unchanged": false,
+          "trail_events": 1,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/running-to-claimed-022",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "running",
+        "to": "claimed"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "running",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/running-to-running-023",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "running",
+        "to": "running"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "running",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/running-to-waiting-024",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "running",
+        "to": "waiting"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "waiting",
+          "transition_id": "T04",
+          "row_unchanged": false,
+          "trail_events": 1,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/running-to-checking-025",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "running",
+        "to": "checking"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "checking",
+          "transition_id": "T06",
+          "row_unchanged": false,
+          "trail_events": 1,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/running-to-reconcile-026",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "running",
+        "to": "reconcile"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "reconcile",
+          "transition_id": "T10",
+          "row_unchanged": false,
+          "trail_events": 1,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/running-to-cancelling-027",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "running",
+        "to": "cancelling"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "cancelling",
+          "transition_id": "T16",
+          "row_unchanged": false,
+          "trail_events": 1,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/running-to-done-028",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "running",
+        "to": "done"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "running",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/running-to-failed-029",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "running",
+        "to": "failed"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "failed",
+          "transition_id": "T13",
+          "row_unchanged": false,
+          "trail_events": 1,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/running-to-cancelled-030",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "running",
+        "to": "cancelled"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "running",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/waiting-to-queued-031",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "waiting",
+        "to": "queued"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "waiting",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/waiting-to-claimed-032",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "waiting",
+        "to": "claimed"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "waiting",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/waiting-to-running-033",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "waiting",
+        "to": "running"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "running",
+          "transition_id": "T05",
+          "row_unchanged": false,
+          "trail_events": 1,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/waiting-to-waiting-034",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "waiting",
+        "to": "waiting"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "waiting",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/waiting-to-checking-035",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "waiting",
+        "to": "checking"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "waiting",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/waiting-to-reconcile-036",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "waiting",
+        "to": "reconcile"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "waiting",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/waiting-to-cancelling-037",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "waiting",
+        "to": "cancelling"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "cancelling",
+          "transition_id": "T17",
+          "row_unchanged": false,
+          "trail_events": 1,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/waiting-to-done-038",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "waiting",
+        "to": "done"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "waiting",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/waiting-to-failed-039",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "waiting",
+        "to": "failed"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "failed",
+          "transition_id": "T20",
+          "row_unchanged": false,
+          "trail_events": 1,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/waiting-to-cancelled-040",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "waiting",
+        "to": "cancelled"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "waiting",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/checking-to-queued-041",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "checking",
+        "to": "queued"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "checking",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/checking-to-claimed-042",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "checking",
+        "to": "claimed"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "checking",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/checking-to-running-043",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "checking",
+        "to": "running"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "running",
+          "transition_id": "T07",
+          "row_unchanged": false,
+          "trail_events": 1,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/checking-to-waiting-044",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "checking",
+        "to": "waiting"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "checking",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/checking-to-checking-045",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "checking",
+        "to": "checking"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "checking",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/checking-to-reconcile-046",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "checking",
+        "to": "reconcile"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "checking",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/checking-to-cancelling-047",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "checking",
+        "to": "cancelling"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "checking",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/checking-to-done-048",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "checking",
+        "to": "done"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "done",
+          "transition_id": "T08",
+          "row_unchanged": false,
+          "trail_events": 1,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/checking-to-failed-049",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "checking",
+        "to": "failed"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "failed",
+          "transition_id": "T09",
+          "row_unchanged": false,
+          "trail_events": 1,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/checking-to-cancelled-050",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "checking",
+        "to": "cancelled"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "checking",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/reconcile-to-queued-051",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "reconcile",
+        "to": "queued"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "reconcile",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/reconcile-to-claimed-052",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "reconcile",
+        "to": "claimed"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "reconcile",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/reconcile-to-running-053",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "reconcile",
+        "to": "running"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "running",
+          "transition_id": "T11",
+          "row_unchanged": false,
+          "trail_events": 1,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/reconcile-to-waiting-054",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "reconcile",
+        "to": "waiting"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "reconcile",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/reconcile-to-checking-055",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "reconcile",
+        "to": "checking"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "reconcile",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/reconcile-to-reconcile-056",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "reconcile",
+        "to": "reconcile"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "reconcile",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/reconcile-to-cancelling-057",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "reconcile",
+        "to": "cancelling"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "reconcile",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/reconcile-to-done-058",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "reconcile",
+        "to": "done"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "reconcile",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/reconcile-to-failed-059",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "reconcile",
+        "to": "failed"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "failed",
+          "transition_id": "T12",
+          "row_unchanged": false,
+          "trail_events": 1,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/reconcile-to-cancelled-060",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "reconcile",
+        "to": "cancelled"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "cancelled",
+          "transition_id": "T24",
+          "row_unchanged": false,
+          "trail_events": 1,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/cancelling-to-queued-061",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "cancelling",
+        "to": "queued"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "queued",
+          "transition_id": "T22",
+          "row_unchanged": false,
+          "trail_events": 1,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/cancelling-to-claimed-062",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "cancelling",
+        "to": "claimed"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "cancelling",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/cancelling-to-running-063",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "cancelling",
+        "to": "running"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "cancelling",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/cancelling-to-waiting-064",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "cancelling",
+        "to": "waiting"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "cancelling",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/cancelling-to-checking-065",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "cancelling",
+        "to": "checking"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "cancelling",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/cancelling-to-reconcile-066",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "cancelling",
+        "to": "reconcile"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "reconcile",
+          "transition_id": "T23",
+          "row_unchanged": false,
+          "trail_events": 1,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/cancelling-to-cancelling-067",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "cancelling",
+        "to": "cancelling"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "cancelling",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/cancelling-to-done-068",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "cancelling",
+        "to": "done"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "cancelling",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/cancelling-to-failed-069",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "cancelling",
+        "to": "failed"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "failed",
+          "transition_id": "T25",
+          "row_unchanged": false,
+          "trail_events": 1,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/cancelling-to-cancelled-070",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "cancelling",
+        "to": "cancelled"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "cancelled",
+          "transition_id": "T18",
+          "row_unchanged": false,
+          "trail_events": 1,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/done-to-queued-071",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "done",
+        "to": "queued"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "done",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/done-to-claimed-072",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "done",
+        "to": "claimed"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "done",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/done-to-running-073",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "done",
+        "to": "running"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "done",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/done-to-waiting-074",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "done",
+        "to": "waiting"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "done",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/done-to-checking-075",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "done",
+        "to": "checking"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "done",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/done-to-reconcile-076",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "done",
+        "to": "reconcile"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "done",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/done-to-cancelling-077",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "done",
+        "to": "cancelling"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "done",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/done-to-done-078",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "done",
+        "to": "done"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "done",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/done-to-failed-079",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "done",
+        "to": "failed"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "done",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/done-to-cancelled-080",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "done",
+        "to": "cancelled"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "done",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/failed-to-queued-081",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "failed",
+        "to": "queued"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "failed",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/failed-to-claimed-082",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "failed",
+        "to": "claimed"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "failed",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/failed-to-running-083",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "failed",
+        "to": "running"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "failed",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/failed-to-waiting-084",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "failed",
+        "to": "waiting"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "failed",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/failed-to-checking-085",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "failed",
+        "to": "checking"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "failed",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/failed-to-reconcile-086",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "failed",
+        "to": "reconcile"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "failed",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/failed-to-cancelling-087",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "failed",
+        "to": "cancelling"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "failed",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/failed-to-done-088",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "failed",
+        "to": "done"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "failed",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/failed-to-failed-089",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "failed",
+        "to": "failed"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "failed",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/failed-to-cancelled-090",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "failed",
+        "to": "cancelled"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "failed",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/cancelled-to-queued-091",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "cancelled",
+        "to": "queued"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "cancelled",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/cancelled-to-claimed-092",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "cancelled",
+        "to": "claimed"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "cancelled",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/cancelled-to-running-093",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "cancelled",
+        "to": "running"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "cancelled",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/cancelled-to-waiting-094",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "cancelled",
+        "to": "waiting"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "cancelled",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/cancelled-to-checking-095",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "cancelled",
+        "to": "checking"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "cancelled",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/cancelled-to-reconcile-096",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "cancelled",
+        "to": "reconcile"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "cancelled",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/cancelled-to-cancelling-097",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "cancelled",
+        "to": "cancelling"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "cancelled",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/cancelled-to-done-098",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "cancelled",
+        "to": "done"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "cancelled",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/cancelled-to-failed-099",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "cancelled",
+        "to": "failed"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "cancelled",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/cancelled-to-cancelled-100",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "cancelled",
+        "to": "cancelled"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "cancelled",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_events": 0,
+          "reason": "invalid_transition"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/lease-valid-101",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "claimed",
+        "to": "running",
+        "guard": "lease-valid"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "running",
+          "transition_id": "T02",
+          "row_unchanged": false,
+          "trail_unchanged": false,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/lease-expired-102",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "claimed",
+        "to": "running",
+        "guard": "lease-expired"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "claimed",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_unchanged": true,
+          "reason": "lease_lost"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/check-pass-accept-103",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "checking",
+        "to": "done",
+        "guard": "check-pass-accept"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "done",
+          "transition_id": "T08",
+          "row_unchanged": false,
+          "trail_unchanged": false,
+          "reason": null
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/check-pass-no-accept-104",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "checking",
+        "to": "done",
+        "guard": "check-pass-no-accept"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "checking",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_unchanged": true,
+          "reason": "acceptance_invalid"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/check-fail-retries-105",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "checking",
+        "to": "failed",
+        "guard": "check-fail-retries"
+      },
+      "expect": {
+        "result": {
+          "accepted": false,
+          "state": "checking",
+          "transition_id": null,
+          "row_unchanged": true,
+          "trail_unchanged": true,
+          "reason": "retries_remaining"
+        }
+      },
+      "normalize": []
+    },
+    {
+      "id": "ledger/check-fail-exhausted-106",
+      "verifies": [
+        "VT-CNF-23",
+        "DR-LDG-09"
+      ],
+      "op": "task.transition",
+      "platforms": [
+        "any"
+      ],
+      "surfaces": [
+        "rust",
+        "daemon"
+      ],
+      "input": {
+        "from": "checking",
+        "to": "failed",
+        "guard": "check-fail-exhausted"
+      },
+      "expect": {
+        "result": {
+          "accepted": true,
+          "state": "failed",
+          "transition_id": "T09",
+          "row_unchanged": false,
+          "trail_unchanged": false,
+          "reason": null
+        }
+      },
+      "normalize": []
+    }
+  ]
+}

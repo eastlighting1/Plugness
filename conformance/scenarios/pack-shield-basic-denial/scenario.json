@@ -1,0 +1,27 @@
+{
+  "id": "SC-pack-shield-basic-denial",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "RBL"
+  ],
+  "verifies": [
+    "FR-YML-19",
+    "FR-YML-10"
+  ],
+  "milestone": "M3",
+  "compareLocation": false,
+  "pack": "shield-basic",
+  "variants": [],
+  "runtime": true,
+  "blueprint": "worker",
+  "reconciliation": "ISS-F-19"
+}

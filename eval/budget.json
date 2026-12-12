@@ -1,0 +1,22 @@
+{
+  "apiVersion": "plugness/v1alpha1",
+  "kind": "Budget",
+  "metadata": {
+    "name": "evaluation"
+  },
+  "spec": {
+    "limits": {
+      "domain_usd": "0"
+    },
+    "on_exhausted": "waiting",
+    "pricing": {
+      "version": "unconfigured",
+      "models": {
+        "unconfigured": {
+          "input_per_mtok": "0",
+          "output_per_mtok": "0"
+        }
+      }
+    }
+  }
+}

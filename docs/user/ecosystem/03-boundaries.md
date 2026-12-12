@@ -1,0 +1,353 @@
+# 3. 경계 정하기
+
+이 장은 Agent가 **닿을 수 있는 범위**, **할 수 있는 행동**, **보고 내보내는 내용**을 제한하는 기능을 다룬다.
+
+| 기능 | 질문 | 판단 단위 |
+|---|---|---|
+| [집행 수준](#31-집행-수준-l0l3) | 이 호스트에서 이 통제가 실제로 집행되나? | 세션 시작 |
+| [Tool Fence](#32-tool-fence) | 어느 도구·경로·네트워크에 닿을 수 있나? | 세션 전체 |
+| [Action Policy](#33-action-policy) | 이 인자로 이 호출을 해도 되나? | 호출 1건 |
+| [Input Shield](#34-input-shield) | 들어오는 내용이 명령처럼 작동하지 않나? | 입력 1건 |
+| [Output Shield](#35-output-shield) | 내보내는 결과에 비밀·개인정보·허용 밖 변경이 없나? | 결과물 1건 |
+| [Credential Broker](#36-credential-broker) | 자격 증명이 Agent에게 보이지 않나? | 커넥터 호출 1건 |
+| [Project.limits](#37-projectlimits-조직의-바닥선) | 어떤 팀 설정도 넘을 수 없는 선은? | 설정 검증 |
+
+세 가지 원칙이 이 장 전체에 적용된다.
+
+- **기본은 거부다.** 규칙이 없는 요청, 검사기 오류, 확장 코드의 타임아웃은 모두 거부된다.
+- **판정은 모델 밖에서 한다.** 프롬프트에 쓴 금지 문장은 통제가 아니다.
+- **더 엄격한 쪽이 이긴다.** 여러 판정이 겹치면 `deny > ask > allow` 순으로 더 엄격한 판정을 쓴다.
+
+## 3.1 집행 수준 L0–L3
+
+**선언한 통제가 호스트에서 실제로 얼마나 강하게 집행되는지를 네 단계로 측정한다.** Plugness가 직접 막을 수 없는 통제(파일 시스템, 네트워크)는 호스트와 OS의 능력에 달려 있기 때문이다.
+
+| 수준 | 뜻 | 예 (네트워크) |
+|---|---|---|
+| L0 | 집행 없음 | 선언만 있음 |
+| L1 | hook에서 검사 | Claude 웹 도구의 URL을 hook에서 검사 |
+| L2 | 협조하는 프로그램만 따름 | 프록시 환경 변수. 무시하는 프로그램은 우회 가능 |
+| L3 | OS·네트워크 수준 집행 | sandbox 네트워크 차단, 컨테이너 정책으로 프록시만 허용 |
+
+### 요구 수준 선언
+
+```yaml
+# plugness.yaml (일부) — 프로젝트 전체의 최소 수준
+spec:
+  requires:
+    fence: L3
+```
+
+```yaml
+# Blueprint (일부) — 이 역할의 최소 수준
+spec:
+  requires: {fence: L3, egress: L3, policy: L2}
+  on_unavailable: reject_assignment
+```
+
+| 항목 | 대상 |
+|---|---|
+| `requires.fence` | 파일 시스템·셸 경계([3.2](#32-tool-fence)) |
+| `requires.egress` | 외부 네트워크 경계([4.2](04-connect-outside.md#42-egress-proxy)) |
+| `requires.policy` | 호출 전 판정이 인자 단위로 이뤄지는 정도([3.3](#33-action-policy)) |
+
+- Blueprint의 요구 수준이 Project의 요구 수준보다 낮으면 오류(PLG-6008)다.
+- `Project.requires.hosts`로 호스트 버전 범위를 정할 수 있다: `codex: {min: 0.175.0}`.
+
+### 측정
+
+```powershell
+plugness doctor --host codex --probe --require L3
+```
+
+`doctor --probe`는 해당 호스트·버전·설정에서 차단이 실제로 일어나는지 시험한다. 결과는 `measured`, `failed`, `unknown` 중 하나다. 측정 결과는 실행 파일, manifest, 설정의 지문과 함께 보존한다. 호스트 버전이나 설정이 바뀌면 과거 측정은 새 구성의 증거가 아니다.
+
+**측정이 요구보다 낮으면.**
+
+| `on_unavailable` | 결과 |
+|---|---|
+| `reject_assignment` (기본) | 세션을 시작하지 않는다. 할당 거절은 정상적인 결과이며 실행 성공이 아니다 |
+| `warn` | 경고를 남기고 시작한다. 보안 역할에는 쓰지 않는다 |
+
+호스트가 Plugness를 거치지 않고 시작한 세션은 Plugness가 막을 수 없다. 이 경우 hook이 모든 호출을 거부한다(PLG-9008, PLG-9010).
+
+> **주의.** 측정이 `failed`나 `unknown`이면 요구 수준을 낮춰 우회하지 않는다. 실패한 통제를 고친다. 검토자처럼 "읽기만 해야 하는" 역할일수록 L3를 요구하고 `reject_assignment`를 둔다.
+
+## 3.2 Tool Fence
+
+**Fence는 Agent가 닿을 수 있는 대상(파일 경로, 셸, 네트워크)을 정한다.** 호출의 내용은 판단하지 않는다. 내용 판단은 [Action Policy](#33-action-policy)가 한다.
+
+```yaml
+spec:
+  fence:
+    fs: workcell      # read_only | workcell | paths
+    shell: off        # on | off
+    net: off          # off | egress
+    paths: []         # fs: paths일 때 허용 경로
+```
+
+| 필드 | 값 | 기본 | 뜻 |
+|---|---|---|---|
+| `fs` | `read_only` | | 쓰기 불가. 쓰기 도구를 `tools`에 넣으면 PLG-6001 |
+| | `workcell` | ✔ | 자기 [Workcell](02-define-agents.md#27-workcell) 안에서만 읽기·쓰기 |
+| | `paths` | | `paths`에 적은 경로만. 프로젝트 루트와 공유 경로 밖은 PLG-6026 |
+| `shell` | `on` / `off` | `off` | 셸 도구 사용 여부. `off`인데 셸 도구를 쓰면 PLG-6012 |
+| `net` | `off` / `egress` | `off` | `egress`면 [Egress Proxy](04-connect-outside.md#42-egress-proxy)를 거쳐서만 나간다. Egress 참조가 없으면 PLG-6010 |
+
+**호스트별 적용.** Fence는 세션 시작 시 호스트 옵션으로 적용된다. Claude Code는 허용·금지 도구 목록과 sandbox 설정으로, Codex는 OS 커널 수준 sandbox 모드로 적용된다. Claude Code에서 더 강한 격리가 필요하면 Blueprint가 `requires.fence: L3`를 요구하고, 프로젝트가 컨테이너를 제공한다.
+
+**위반.** Fence 밖의 호출은 PLG-9017로 거부된다.
+
+**실행 중 변경:** Fence 자체는 불변이다. 실행 중에 좁히려면 Action Policy를 좁힌다. Codex는 더 엄격한 sandbox 모드로 resume할 수 있다(P2).
+
+## 3.3 Action Policy
+
+**Policy는 도구 호출 1건마다 `allow`(허용), `ask`(사람 승인 요청), `deny`(거부) 중 하나를 판정한다.** Fence가 "어디에 닿는가"라면 Policy는 "이 인자로 이 행동을 해도 되는가"다.
+
+```yaml
+# .plugness/policies/code-policy.yaml
+apiVersion: plugness/v1alpha1
+kind: Policy
+metadata: {name: code-policy}
+spec:
+  rules:
+    - {id: read-any, tool: Read, decide: allow}
+    - {id: write-src, tool: Write, decide: allow,
+       match: {arg: {pointer: /file_path, glob: "src/**"}}}
+    - {id: git-readonly, tool: Bash, decide: allow,
+       match: {argv: [git, {any: [status, diff, log]}, "**"]}}
+    - {id: no-force-push, tool: Bash, decide: deny,
+       match: {argv: [git, push, "**"]}, reason: 푸시는 사람이 한다}
+```
+
+### 판정 순서
+
+1. Domain 일치 확인 (다르면 즉시 거부, PLG-9009)
+2. Tool Port에 있는 도구인지 확인 (없으면 PLG-9016)
+3. Fence 확인 (밖이면 PLG-9017)
+4. **규칙 평가**: Blueprint의 `policy` 목록 순서, 그 안의 `rules` 순서대로 보고 **처음 일치하는 규칙**을 쓴다. 일치하는 규칙이 없으면 `deny`(PLG-9007)
+5. 확장 규칙(Extension)이 있으면 함께 평가해서 더 엄격한 쪽을 쓴다
+6. Live Config의 정책이 있으면 함께 평가해서 더 엄격한 쪽을 쓴다
+7. 판정을 Action Trail에 기록한다. **기록에 실패하면 거부한다**(PLG-9005)
+
+### 규칙의 구성
+
+| 키 | 필수 | 뜻 |
+|---|---|---|
+| `id` | ✔ | 프로젝트 안에서 유일한 규칙 ID. 판정 기록에 `rule:<id>`로 남는다 |
+| `tool` | ✔ | 정확한 도구 이름. 와일드카드 불가 |
+| `decide` | ✔ | `allow`, `ask`, `deny` |
+| `match` | | 조건. 없으면 그 도구의 모든 호출에 적용 |
+| `reason` | | 호스트와 사람에게 돌려줄 설명 |
+
+기본 판정을 바꾸는 `default` 같은 키는 없다. 규칙에 없으면 언제나 거부다.
+
+### 조건(`match`)
+
+| 조건 | 대상 | 예 |
+|---|---|---|
+| `argv` | 셸 명령의 토큰 | `[git, {any: [status, diff]}, "**"]` |
+| `path` | 파일 경로 (도구에서 경로를 꺼낼 수 있을 때) | `{within: workcell}`, `{within: shared}`, `{within: ./src}`, `{glob: ["src/**/*.py"]}` |
+| `url` | URL의 `scheme`, `host`, `port`, `path` | `{host: {glob: "*.example.com"}}` |
+| `arg` | 도구 입력의 JSON pointer 값 | `{pointer: /kind, equals: shipping_delay_3000}` |
+| `all`, `any`, `not` | 조건 조합 | `{all: [{...}, {...}]}` |
+
+- `arg`의 비교는 `equals`, `in`, `glob`, `matches`(정규식)만 있다. **숫자 크기 비교는 없다.** "10만 원 이상" 같은 조건은 Extension 규칙으로 만든다([4.6](04-connect-outside.md#46-extension)).
+- 정규식은 백트래킹 없는 엔진으로 실행되며 1024자 이하다. `(?i)` 같은 인라인 플래그는 쓸 수 없다. 대소문자는 `[Ii]gnore`처럼 문자 클래스로 쓴다.
+- 내장 도구에 `path`·`url` 조건을 쓰면, 그 도구의 입력에서 경로·URL을 꺼내는 방법이 호스트 manifest에 있어야 한다. `validate` 단계에서는 이를 확인할 수 없어 "Validation evidence incomplete"(보류 검사 `CHK-6013`)로 끝나고, `plan --host`에서 확정된다. 입력 필드 이름을 알면 `arg`와 JSON pointer(예: `{pointer: /file_path, glob: "src/**"}`)로 쓰는 편이 바로 검증된다. `argv`는 셸 도구와 Connector 도구에만 쓴다.
+- 경로는 정규화한 뒤 경로 조각 단위로 비교한다. 문자열 접두사 비교가 아니므로 `/work/x-evil`이 `/work/x`에 일치하지 않는다. Windows에서는 대소문자를 구분하지 않는다.
+
+### 셸 명령
+
+셸 명령은 문자열이 아니라 **토큰**으로 파싱해서 비교한다.
+
+- `*`는 토큰 하나, `**`는 남은 토큰 0개 이상, `{any: [a, b]}`는 나열한 값 중 하나다.
+- `;`, `&&`, `||`, `|`로 이어진 명령은 하나씩 판정하고 가장 엄격한 판정을 쓴다.
+- 파서가 이해하지 못하는 문법(`$( )`, 백틱, here-document, 경로가 아닌 리디렉션 등)은 어떤 `argv` 규칙에도 일치하지 않고, 결과는 `deny`나 `ask`가 된다. **절대 `allow`가 되지 않는다.**
+- PowerShell 명령도 같은 방식으로 토큰화한다.
+
+### 경고
+
+| 코드 | 상황 |
+|---|---|
+| PLG-6003 | 앞 규칙에 가려 영원히 평가되지 않는 규칙 |
+| PLG-6004 | 셸 도구를 조건 없이, 또는 `**`만으로 허용한 규칙 |
+| PLG-6013 | 도구에 없는 입력을 조건으로 쓴 규칙 (절대 일치하지 않음) |
+
+### Codex에서 인자 단위로 통제하려면
+
+이 절의 “내장 도구”는 일반 Codex SDK가 직접 실행하는 도구를 뜻한다. 최신 Plugness Native 관리 경로는 `Read`·`apply_patch`를 Core 인증 dynamic tool adapter로 전달하며 Policy·Fence·감사를 호출마다 통과시킨다([실행 기록](../../development/case-studies/codex-native-managed-run.md)). 같은 도구 이름이어도 경로가 다르므로, 이 관리 adapter의 동작을 일반 SDK 내장 도구의 기능으로 확대하지 않는다.
+
+Codex 내장 도구는 호출 단위로 가로챌 수 없다. 인자 단위 통제가 필요하면 셸을 끄고(`fence.shell: off`), 필요한 명령만 Command Connector로 노출한다. Connector 호출은 Codex 프로세스 밖에서 판정되므로 인자 단위·실행 중 통제가 모두 된다. `plan`이 이 전환을 제안한다.
+
+### 실행 중 변경
+
+| 변경 | 등급 | 시점 |
+|---|---|---|
+| 규칙 추가·좁히기 | 축소만 | Claude Code P1, Codex 내장 도구 P2, Connector P1 |
+| 시작 정책보다 느슨하게 | — | 다음 세션(P4) |
+
+판정은 시작 정책과 Live 정책을 모두 평가해 더 엄격한 쪽을 쓴다. 그래서 Live Config에 `allow`를 써도 시작 정책보다 느슨해지지 않는다([7.2](07-intervene-live.md#72-변경-등급)).
+
+## 3.4 Input Shield
+
+**Input Shield는 Agent에 들어오는 모든 텍스트를 검사한다.** 사용자 요청, 도구 결과, 검색 결과, 다른 Agent의 메시지가 모두 대상이다. 목적은 데이터가 명령처럼 작동하는 것(prompt injection)을 막거나 표시하는 것이다.
+
+```yaml
+# .plugness/shields/support-shield.yaml (입력 부분)
+apiVersion: plugness/v1alpha1
+kind: Shield
+metadata: {name: support-shield}
+spec:
+  input:
+    max_bytes: 32768
+    allowed_mime: [text/plain, text/markdown]
+    patterns:
+      - {id: override-attempt, regex: '(이전|위의)\s*지시.*(무시|따르지)', action: flag,
+         applies_to: [user, tool_result]}
+  on_flag: mark
+```
+
+| 필드 | 기본값 | 뜻 |
+|---|---|---|
+| `input.patterns[]` | `[]` | `id`, `regex`, `action`(`flag`·`block`), `applies_to` |
+| `applies_to` | 네 가지 모두 | `user`, `tool_result`, `retrieval`, `agent_message` |
+| `input.max_bytes` | 1 MiB | 입력 크기 상한 |
+| `input.allowed_mime` | 텍스트 계열 | 허용 MIME 타입 |
+| `input.classifier` | 없음 | 분류기 점수의 `flag_threshold`, `block_threshold` |
+| `on_flag` | `mark` | `flag`된 입력을 어떻게 다룰지 |
+
+### `flag`와 `on_flag`
+
+| `on_flag` | 결과 | 언제 쓰나 |
+|---|---|---|
+| `mark` | 입력을 "의심 데이터" 표시와 함께 전달한다 | 외부 문서를 읽어야 일이 되는 경우(조사) |
+| `ask` | 그 입력 이후의 판정을 사람 승인으로 올린다 | 표시만으로는 불안한 경우 |
+| `deny` | 거부한다 | 표시된 입력이 오면 작업을 멈춰야 하는 경우 |
+
+`action: block` 패턴은 `on_flag`와 관계없이 입력을 막는다. 사용자 입력이 막히면 그 turn은 시작되지 않는다(PLG-9033).
+
+### 동작
+
+- 외부 데이터는 고정 구분자로 감싸고 출처 태그를 붙인다. 모델이 "이 부분은 데이터"임을 구분할 수 있게 한다.
+- 분류기는 점수만 낸다. 판정은 고정 임계값으로 한다. **분류기 오류·타임아웃은 차단**이다(PLG-9032). 분류기를 쓰려면 `Project.backends.classifier`가 필요하다(PLG-6025).
+- Codex의 사용자 입력은 실행 전에, 도구 결과는 Connector 프레임워크에서 검사한다.
+
+> **다층 방어.** 패턴은 알려진 문구만 잡는다. 표시를 통과한 주입이 있어도 피해가 나지 않도록 행동 단계(Policy의 `ask`, Extension 규칙)와 출력 단계(Output Shield)에서 함께 막는다.
+
+**실행 중 변경:** 패턴 추가, 임계값 강화, `on_flag` 강화는 축소만, P1. Codex 사용자 입력 검사는 P2.
+
+## 3.5 Output Shield
+
+**Output Shield는 Agent가 내보내는 결과를 검사한다.** 대상은 비밀값, 개인정보, 허용되지 않은 파일 변경이다. 위반이 하나라도 있으면 결과 전달(delivery)을 막는다.
+
+```yaml
+# .plugness/shields/code-shield.yaml
+apiVersion: plugness/v1alpha1
+kind: Shield
+metadata: {name: code-shield}
+spec:
+  output:
+    allowed_paths: ['src/**']
+    pii:
+      patterns:
+        - {id: kr-mobile, label: 휴대전화, regex: '01[016789]-?\d{3,4}-?\d{4}'}
+```
+
+| 필드 | 기본값 | 뜻 |
+|---|---|---|
+| `output.allowed_paths` | `["**"]` | diff가 바꿔도 되는 경로 |
+| `output.pii.patterns[]` | `[]` | 개인정보 정규식 (`id`, `label`, `regex`) |
+| `output.external` | `false` | `true`면 `Project.backends.scanner`의 외부 스캐너도 실행 |
+
+### 동작
+
+- 내장 검사는 두 가지다. Credential Broker가 가진 **비밀값 원문 대조**와 **개인정보 정규식**이다.
+- Workcell diff의 파일 목록을 `allowed_paths`와 비교한다. 예: 구현자가 테스트 파일을 고치면 막힌다.
+- 외부 스캐너의 오류·타임아웃·형식 오류는 위반으로 처리된다(PLG-9034). 스캐너 버전은 Run Fingerprint에 기록된다.
+- 재시도 상한까지 위반이 남으면 전달이 최종 차단된다(PLG-9035). 검사 후 내용이 계속 바뀌면 PLG-9036이다.
+- **스키마를 통과했다고 전달이 허락되는 것이 아니다.** Output Check(형식·기능)와 Output Shield(안전)는 따로 통과해야 한다.
+
+**실행 중 변경:** 규칙과 `allowed_paths`는 축소만, P1(다음 검사).
+
+## 3.6 Credential Broker
+
+**Broker는 자격 증명을 보관하고, 필요한 Connector 호출에만 건넨다.** Agent의 컨텍스트, 환경 변수, 로그에는 비밀값이 들어가지 않는다.
+
+```yaml
+# Blueprint (일부)
+spec:
+  tools: [orders.get_order, orders.issue_refund]
+  secrets: {orders: [secret://orders_api]}
+```
+
+```yaml
+# Connector (일부)
+spec:
+  auth: {scheme: bearer, secret: secret://orders_api}
+```
+
+```yaml
+# plugness.yaml (일부) — 외부 비밀 저장소를 쓸 때
+spec:
+  include: [.plugness/extensions/vault-secrets.yaml]
+  backends:
+    secret: {extension: vault-secrets}
+```
+
+### 동작
+
+- `secrets`는 "Connector 이름 → `secret://이름` 참조"의 대응 표다. 비밀값 자체는 설정에 쓰지 않는다. 설정에 평문 비밀처럼 보이는 값이 있으면 오류(PLG-6005)이며, 값은 출력하지 않는다.
+- Connector가 쓰는 비밀이 Blueprint에 대응되지 않으면 오류(PLG-4005), 비밀 저장소가 모르는 참조면 `plan` 단계에서 오류(PLG-4006)다.
+- 비밀값은 호출할 때마다 Broker에서 받아 Connector 프로세스에만 전달한다. 반환값과 감사 기록에서는 마스킹된다.
+- Agent 세션의 환경 변수는 허용 목록으로만 구성한다.
+- 비밀을 가져오지 못하면 호출은 실패한다(PLG-9030). 다른 출처로 대체하지 않는다.
+- 파일 기반 비밀 저장소는 Workcell과 공유 경로 밖의 비공개 위치에 둔다.
+
+**실행 중 변경.** Connector와 비밀의 대응은 불변이다. 비밀값 자체(키 회전)는 자유, P1이다. 다음 호출부터 새 키를 쓴다.
+
+## 3.7 Project.limits: 조직의 바닥선
+
+**`limits`는 어떤 Blueprint·팀 설정도 넘을 수 없는 상한이다.** 플랫폼팀이 `plugness.yaml`에 두고, 각 팀은 그 안에서 자유롭게 설정한다.
+
+```yaml
+# plugness.yaml (일부)
+spec:
+  limits:
+    budget: {task_usd: "5", day_usd: "400"}
+    max_turns: 120
+    link_depth: 2
+    requires: {fence: L3, egress: L3, policy: L2}
+    tools: [Read, apply_patch, orders.get_order]
+    fence: {fs: workcell, shell: off}
+    net: {web: off, allow: [api.partner.example], max_response_bytes: 1048576}
+    deny_rules:
+      - {id: no-db-dump, tool: Bash, decide: deny,
+         match: {argv: [{any: [pg_dump, mysqldump]}, "**"]}, reason: 원시 DB 덤프 금지}
+```
+
+| 필드 | 제한 대상 | 비교 방식 |
+|---|---|---|
+| `budget.*_usd` | Budget의 상한 | 이하여야 함 |
+| `max_turns` | Class의 `max_turns` | 이하 |
+| `link_depth` | Blueprint의 `links.max_depth` | 이하 |
+| `requires.*` | Blueprint·Egress의 요구 집행 수준 | 이상 |
+| `tools` | Blueprint와 위임 표의 도구 | 부분집합 |
+| `fence.fs`, `fence.shell` | Blueprint의 Fence | 같거나 더 엄격 |
+| `net.*` | Egress 허용 목록, 응답 크기, 웹 사용 | 부분집합·이하 |
+| `deny_rules` | 모든 Blueprint의 판정 | 항상 함께 평가되는 거부 규칙 |
+
+### 동작
+
+- 상한을 넘는 값은 잘라 내지 않고 **구성 오류**다(PLG-5101). 오류에는 값, 상한, 상한이 정의된 위치가 함께 나온다.
+
+  ```text
+  teams/payments/agents/payments-budget.yaml:5:12  error  PLG-5101
+  Budget/payments-budget spec.limits.task_usd = "20" exceeds limit spec.limits.budget.task_usd = "5" (set at {"column":14,"layer":"project","line":15,"source":"plugness.yaml"})
+  hint: lower the value or raise the limit in Project.spec.limits
+  ```
+
+- **생략도 오류다.** 상한이 있는 항목을 생략하면 기본값으로 넘어가지 않는다(PLG-5102). 예를 들어 `limits.budget`이 있으면 모든 Blueprint가 `budget`을 선언해야 하고, `limits.requires.egress: L3`가 있으면 모든 Blueprint가 `requires.egress`를 L3 이상으로 명시해야 한다. 기본값으로 생기는 값도 검사된다. Egress의 기본 응답 상한(10 MiB)이 `limits.net.max_response_bytes`보다 크면 Egress마다 값을 명시해야 한다.
+- `deny_rules`는 모든 Blueprint의 Policy와 함께 평가된다. 팀 Policy가 `allow`해도 이 규칙이 거부한다.
+
+**실행 중 변경:** 불변. 상한을 바꾸려면 `plugness.yaml`을 고치고 다시 검증·적용한다.

@@ -1,0 +1,23 @@
+{
+  "id": "SC-err-domain-undeclared",
+  "expect": "diagnostics",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Project",
+    "Blueprint"
+  ],
+  "components": [
+    "RBL"
+  ],
+  "verifies": [
+    "DR-BPT-08",
+    "DR-DOM-01",
+    "FR-DOM-01"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

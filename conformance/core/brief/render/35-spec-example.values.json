@@ -1,0 +1,9 @@
+{
+  "task_id": "review-2026-10-04-01",
+  "goal": "Check whether the responsibilities in the environment definition contradict each other.",
+  "done_criteria": [
+    "Report the location, the reason, the fix direction, and the unchecked range.",
+    "List every file that was read."
+  ],
+  "base_commit": "HEAD"
+}

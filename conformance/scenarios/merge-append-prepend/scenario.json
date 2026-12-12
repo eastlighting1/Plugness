@@ -1,0 +1,27 @@
+{
+  "id": "SC-merge-append-prepend",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "authoringFrontends": [
+    "yaml"
+  ],
+  "reason": "YAML merge operators are authoring syntax; the ontology fixture states the independently expected resulting sets.",
+  "kinds": [
+    "Blueprint",
+    "Policy",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "RBL"
+  ],
+  "verifies": [
+    "FR-YML-08",
+    "DR-RBL-18"
+  ],
+  "milestone": "M3",
+  "variants": []
+}

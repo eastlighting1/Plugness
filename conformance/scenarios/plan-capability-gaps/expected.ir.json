@@ -1,0 +1,63 @@
+[
+  {
+    "kind": "Project",
+    "name": "demo",
+    "spec": {
+      "domains": [
+        {
+          "id": "main",
+          "paths": [
+            "."
+          ]
+        }
+      ],
+      "default_domain": "main",
+      "classes": {
+        "standard": {
+          "model": "m",
+          "max_turns": 20
+        }
+      }
+    }
+  },
+  {
+    "kind": "Blueprint",
+    "name": "worker",
+    "spec": {
+      "instructions": "Inspect capability gaps.",
+      "tools": [
+        "Bash",
+        "PowerShell"
+      ],
+      "shield": [],
+      "fence": {
+        "shell": "on"
+      },
+      "requires": {
+        "egress": "L3"
+      },
+      "policy": [
+        "shell"
+      ]
+    }
+  },
+  {
+    "kind": "Policy",
+    "name": "shell",
+    "spec": {
+      "rules": [
+        {
+          "id": "git",
+          "tool": "Bash",
+          "match": {
+            "argv": [
+              "git",
+              "status"
+            ]
+          },
+          "decide": "allow"
+        }
+      ]
+    }
+  }
+]

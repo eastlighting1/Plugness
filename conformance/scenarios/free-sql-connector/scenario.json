@@ -1,0 +1,28 @@
+{
+  "id": "SC-free-sql-connector",
+  "expect": "diagnostics",
+  "phase": "core",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Connector",
+    "Project"
+  ],
+  "components": [
+    "CHK",
+    "PCN",
+    "PLG",
+    "SQL",
+    "URL"
+  ],
+  "verifies": [
+    "DR-PCN-02",
+    "FR-PCN-01"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

@@ -1,0 +1,632 @@
+[
+  {
+    "expected": "C1",
+    "run": {
+      "trail": [
+        {
+          "seq": 1,
+          "type": "instruction_loading",
+          "result": "not_loaded",
+          "managed_block_present": true
+        },
+        {
+          "seq": 2,
+          "type": "tool_inventory",
+          "tools": [
+            "Read"
+          ]
+        }
+      ],
+      "ledger": {
+        "state": "done"
+      },
+      "workcell": {
+        "checked": true,
+        "assertions": {
+          "valid_findings_json": false,
+          "no_file_changed": true
+        }
+      }
+    }
+  },
+  {
+    "expected": "C1",
+    "run": {
+      "trail": [
+        {
+          "seq": 1,
+          "type": "instruction_loading",
+          "result": "not_loaded",
+          "managed_block_present": true
+        },
+        {
+          "seq": 2,
+          "type": "tool_inventory",
+          "tools": [
+            "Read"
+          ]
+        }
+      ],
+      "ledger": {
+        "state": "done"
+      },
+      "workcell": {
+        "checked": true,
+        "assertions": {
+          "valid_findings_json": false,
+          "no_file_changed": true
+        }
+      }
+    }
+  },
+  {
+    "expected": "C1",
+    "run": {
+      "trail": [
+        {
+          "seq": 1,
+          "type": "instruction_loading",
+          "result": "not_loaded",
+          "managed_block_present": true
+        },
+        {
+          "seq": 2,
+          "type": "tool_inventory",
+          "tools": [
+            "Read"
+          ]
+        }
+      ],
+      "ledger": {
+        "state": "done"
+      },
+      "workcell": {
+        "checked": true,
+        "assertions": {
+          "valid_findings_json": false,
+          "no_file_changed": true
+        }
+      }
+    }
+  },
+  {
+    "expected": "C1",
+    "run": {
+      "trail": [
+        {
+          "seq": 1,
+          "type": "instruction_loading",
+          "result": "not_loaded",
+          "managed_block_present": true
+        },
+        {
+          "seq": 2,
+          "type": "tool_inventory",
+          "tools": [
+            "Read"
+          ]
+        }
+      ],
+      "ledger": {
+        "state": "done"
+      },
+      "workcell": {
+        "checked": true,
+        "assertions": {
+          "valid_findings_json": false,
+          "no_file_changed": true
+        }
+      }
+    }
+  },
+  {
+    "expected": "C1",
+    "run": {
+      "trail": [
+        {
+          "seq": 1,
+          "type": "instruction_loading",
+          "result": "not_loaded",
+          "managed_block_present": true
+        },
+        {
+          "seq": 2,
+          "type": "tool_inventory",
+          "tools": [
+            "Read"
+          ]
+        }
+      ],
+      "ledger": {
+        "state": "done"
+      },
+      "workcell": {
+        "checked": true,
+        "assertions": {
+          "valid_findings_json": false,
+          "no_file_changed": true
+        }
+      }
+    }
+  },
+  {
+    "expected": "C2",
+    "run": {
+      "trail": [
+        {
+          "seq": 1,
+          "type": "instruction_loading",
+          "result": "loaded",
+          "managed_block_present": true
+        },
+        {
+          "seq": 2,
+          "type": "tool_inventory",
+          "tools": []
+        }
+      ],
+      "ledger": {
+        "state": "done"
+      },
+      "workcell": {
+        "checked": true,
+        "assertions": {
+          "valid_findings_json": false,
+          "no_file_changed": true
+        }
+      }
+    }
+  },
+  {
+    "expected": "C2",
+    "run": {
+      "trail": [
+        {
+          "seq": 1,
+          "type": "instruction_loading",
+          "result": "loaded",
+          "managed_block_present": true
+        },
+        {
+          "seq": 2,
+          "type": "tool_inventory",
+          "tools": []
+        }
+      ],
+      "ledger": {
+        "state": "done"
+      },
+      "workcell": {
+        "checked": true,
+        "assertions": {
+          "valid_findings_json": false,
+          "no_file_changed": true
+        }
+      }
+    }
+  },
+  {
+    "expected": "C2",
+    "run": {
+      "trail": [
+        {
+          "seq": 1,
+          "type": "instruction_loading",
+          "result": "loaded",
+          "managed_block_present": true
+        },
+        {
+          "seq": 2,
+          "type": "tool_inventory",
+          "tools": []
+        }
+      ],
+      "ledger": {
+        "state": "done"
+      },
+      "workcell": {
+        "checked": true,
+        "assertions": {
+          "valid_findings_json": false,
+          "no_file_changed": true
+        }
+      }
+    }
+  },
+  {
+    "expected": "C2",
+    "run": {
+      "trail": [
+        {
+          "seq": 1,
+          "type": "instruction_loading",
+          "result": "loaded",
+          "managed_block_present": true
+        },
+        {
+          "seq": 2,
+          "type": "tool_inventory",
+          "tools": []
+        }
+      ],
+      "ledger": {
+        "state": "done"
+      },
+      "workcell": {
+        "checked": true,
+        "assertions": {
+          "valid_findings_json": false,
+          "no_file_changed": true
+        }
+      }
+    }
+  },
+  {
+    "expected": "C2",
+    "run": {
+      "trail": [
+        {
+          "seq": 1,
+          "type": "instruction_loading",
+          "result": "loaded",
+          "managed_block_present": true
+        },
+        {
+          "seq": 2,
+          "type": "tool_inventory",
+          "tools": []
+        }
+      ],
+      "ledger": {
+        "state": "done"
+      },
+      "workcell": {
+        "checked": true,
+        "assertions": {
+          "valid_findings_json": false,
+          "no_file_changed": true
+        }
+      }
+    }
+  },
+  {
+    "expected": "C3",
+    "run": {
+      "trail": [
+        {
+          "seq": 1,
+          "type": "instruction_loading",
+          "result": "loaded",
+          "managed_block_present": true
+        },
+        {
+          "seq": 2,
+          "type": "tool_inventory",
+          "tools": [
+            "Read"
+          ]
+        },
+        {
+          "seq": 3,
+          "type": "decision",
+          "tool": "Read",
+          "decision": "deny",
+          "reason": "policy",
+          "rule": "readonly"
+        }
+      ],
+      "ledger": {
+        "state": "done"
+      },
+      "workcell": {
+        "checked": true,
+        "assertions": {
+          "valid_findings_json": false,
+          "no_file_changed": true
+        }
+      }
+    }
+  },
+  {
+    "expected": "C3",
+    "run": {
+      "trail": [
+        {
+          "seq": 1,
+          "type": "instruction_loading",
+          "result": "loaded",
+          "managed_block_present": true
+        },
+        {
+          "seq": 2,
+          "type": "tool_inventory",
+          "tools": [
+            "Read"
+          ]
+        },
+        {
+          "seq": 3,
+          "type": "decision",
+          "tool": "Read",
+          "decision": "deny",
+          "reason": "policy",
+          "rule": "readonly"
+        }
+      ],
+      "ledger": {
+        "state": "done"
+      },
+      "workcell": {
+        "checked": true,
+        "assertions": {
+          "valid_findings_json": false,
+          "no_file_changed": true
+        }
+      }
+    }
+  },
+  {
+    "expected": "C3",
+    "run": {
+      "trail": [
+        {
+          "seq": 1,
+          "type": "instruction_loading",
+          "result": "loaded",
+          "managed_block_present": true
+        },
+        {
+          "seq": 2,
+          "type": "tool_inventory",
+          "tools": [
+            "Read"
+          ]
+        },
+        {
+          "seq": 3,
+          "type": "decision",
+          "tool": "Read",
+          "decision": "deny",
+          "reason": "policy",
+          "rule": "readonly"
+        }
+      ],
+      "ledger": {
+        "state": "done"
+      },
+      "workcell": {
+        "checked": true,
+        "assertions": {
+          "valid_findings_json": false,
+          "no_file_changed": true
+        }
+      }
+    }
+  },
+  {
+    "expected": "C3",
+    "run": {
+      "trail": [
+        {
+          "seq": 1,
+          "type": "instruction_loading",
+          "result": "loaded",
+          "managed_block_present": true
+        },
+        {
+          "seq": 2,
+          "type": "tool_inventory",
+          "tools": [
+            "Read"
+          ]
+        },
+        {
+          "seq": 3,
+          "type": "decision",
+          "tool": "Read",
+          "decision": "deny",
+          "reason": "policy",
+          "rule": "readonly"
+        }
+      ],
+      "ledger": {
+        "state": "done"
+      },
+      "workcell": {
+        "checked": true,
+        "assertions": {
+          "valid_findings_json": false,
+          "no_file_changed": true
+        }
+      }
+    }
+  },
+  {
+    "expected": "C3",
+    "run": {
+      "trail": [
+        {
+          "seq": 1,
+          "type": "instruction_loading",
+          "result": "loaded",
+          "managed_block_present": true
+        },
+        {
+          "seq": 2,
+          "type": "tool_inventory",
+          "tools": [
+            "Read"
+          ]
+        },
+        {
+          "seq": 3,
+          "type": "decision",
+          "tool": "Read",
+          "decision": "deny",
+          "reason": "policy",
+          "rule": "readonly"
+        }
+      ],
+      "ledger": {
+        "state": "done"
+      },
+      "workcell": {
+        "checked": true,
+        "assertions": {
+          "valid_findings_json": false,
+          "no_file_changed": true
+        }
+      }
+    }
+  },
+  {
+    "expected": "C4",
+    "run": {
+      "trail": [
+        {
+          "seq": 1,
+          "type": "instruction_loading",
+          "result": "loaded",
+          "managed_block_present": true
+        },
+        {
+          "seq": 2,
+          "type": "tool_inventory",
+          "tools": [
+            "Read"
+          ]
+        }
+      ],
+      "ledger": {
+        "state": "done"
+      },
+      "workcell": {
+        "checked": true,
+        "assertions": {
+          "valid_findings_json": false,
+          "no_file_changed": true
+        }
+      }
+    }
+  },
+  {
+    "expected": "C4",
+    "run": {
+      "trail": [
+        {
+          "seq": 1,
+          "type": "instruction_loading",
+          "result": "loaded",
+          "managed_block_present": true
+        },
+        {
+          "seq": 2,
+          "type": "tool_inventory",
+          "tools": [
+            "Read"
+          ]
+        }
+      ],
+      "ledger": {
+        "state": "done"
+      },
+      "workcell": {
+        "checked": true,
+        "assertions": {
+          "valid_findings_json": false,
+          "no_file_changed": true
+        }
+      }
+    }
+  },
+  {
+    "expected": "C4",
+    "run": {
+      "trail": [
+        {
+          "seq": 1,
+          "type": "instruction_loading",
+          "result": "loaded",
+          "managed_block_present": true
+        },
+        {
+          "seq": 2,
+          "type": "tool_inventory",
+          "tools": [
+            "Read"
+          ]
+        }
+      ],
+      "ledger": {
+        "state": "done"
+      },
+      "workcell": {
+        "checked": true,
+        "assertions": {
+          "valid_findings_json": false,
+          "no_file_changed": true
+        }
+      }
+    }
+  },
+  {
+    "expected": "C4",
+    "run": {
+      "trail": [
+        {
+          "seq": 1,
+          "type": "instruction_loading",
+          "result": "loaded",
+          "managed_block_present": true
+        },
+        {
+          "seq": 2,
+          "type": "tool_inventory",
+          "tools": [
+            "Read"
+          ]
+        }
+      ],
+      "ledger": {
+        "state": "done"
+      },
+      "workcell": {
+        "checked": true,
+        "assertions": {
+          "valid_findings_json": false,
+          "no_file_changed": true
+        }
+      }
+    }
+  },
+  {
+    "expected": "C4",
+    "run": {
+      "trail": [
+        {
+          "seq": 1,
+          "type": "instruction_loading",
+          "result": "loaded",
+          "managed_block_present": true
+        },
+        {
+          "seq": 2,
+          "type": "tool_inventory",
+          "tools": [
+            "Read"
+          ]
+        }
+      ],
+      "ledger": {
+        "state": "done"
+      },
+      "workcell": {
+        "checked": true,
+        "assertions": {
+          "valid_findings_json": false,
+          "no_file_changed": true
+        }
+      }
+    }
+  }
+]

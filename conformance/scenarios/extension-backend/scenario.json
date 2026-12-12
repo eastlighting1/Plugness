@@ -1,0 +1,26 @@
+{
+  "id": "SC-extension-backend",
+  "expect": "ir+diagnostics",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Extension",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "CHK",
+    "EXT",
+    "OPS",
+    "RBL"
+  ],
+  "verifies": [
+    "FR-OPS-06"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": []
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "code": "PLG-6009",
+    "severity": "warning",
+    "resource": {
+      "kind": "Extension",
+      "name": "ext-check"
+    }
+  },
+  {
+    "code": "PLG-6009",
+    "severity": "warning",
+    "resource": {
+      "kind": "Extension",
+      "name": "ext-classifier"
+    }
+  },
+  {
+    "code": "PLG-6009",
+    "severity": "warning",
+    "resource": {
+      "kind": "Extension",
+      "name": "ext-connector"
+    }
+  },
+  {
+    "code": "PLG-6009",
+    "severity": "warning",
+    "resource": {
+      "kind": "Extension",
+      "name": "ext-rule"
+    }
+  },
+  {
+    "code": "PLG-6009",
+    "severity": "warning",
+    "resource": {
+      "kind": "Extension",
+      "name": "ext-scanner"
+    }
+  }
+]

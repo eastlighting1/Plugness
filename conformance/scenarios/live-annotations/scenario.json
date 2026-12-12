@@ -1,0 +1,45 @@
+{
+  "id": "SC-live-annotations",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Brief",
+    "Check",
+    "Policy",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "BPT",
+    "BRF",
+    "CLS",
+    "FNC",
+    "OCK",
+    "POL",
+    "SRS",
+    "TPT"
+  ],
+  "verifies": [
+    "FR-IR-07",
+    "FR-IR-12",
+    "DR-LIV-03",
+    "DR-LIV-22"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": [],
+  "coreDiagnostics": [],
+  "runtime": true,
+  "blueprint": "coder",
+  "workflow": "live-annotations",
+  "runtimeControlCatalog": {
+    "credential_rotation": "Credential Broker operation; not a resource spec field",
+    "steering": "reserved control.steer; separate CTL runtime tests",
+    "stop_pause": "reserved control.stop/control.pause; separate CTL runtime tests",
+    "codex_sandbox_mode": "host runtime P2 applied plan; separate FNC/Codex runtime tests"
+  }
+}

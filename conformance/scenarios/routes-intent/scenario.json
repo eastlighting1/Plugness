@@ -1,0 +1,26 @@
+{
+  "id": "SC-routes-intent",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Project",
+    "Routes"
+  ],
+  "components": [
+    "RTR"
+  ],
+  "verifies": [
+    "DR-RTR-01",
+    "DR-RTR-07",
+    "FR-RTR-01",
+    "RS-ROUTES"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": [],
+  "coreDiagnostics": []
+}

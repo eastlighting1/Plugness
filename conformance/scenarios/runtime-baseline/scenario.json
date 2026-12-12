@@ -1,0 +1,38 @@
+{
+  "id": "SC-runtime-baseline",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Brief",
+    "Check",
+    "Policy",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "BPT",
+    "BRF",
+    "CLS",
+    "FNC",
+    "OCK",
+    "POL",
+    "SRS",
+    "TPT"
+  ],
+  "verifies": [
+    "FR-INS-01",
+    "FR-WKC-01",
+    "FR-TRL-01",
+    "FR-RDR-01",
+    "FR-FPR-01"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": [],
+  "coreDiagnostics": [],
+  "workflow": "runtime-baseline"
+}

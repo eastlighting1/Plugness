@@ -1,0 +1,1 @@
+Freeze and verify both independently authored pack-backed projects, detect source drift, reject removed pack content, and execute each exact image through the native fake host with source snapshots absent. Runtime Brief input is supplied separately, not an authoring resource.

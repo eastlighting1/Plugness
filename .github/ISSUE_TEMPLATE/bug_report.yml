@@ -1,0 +1,50 @@
+name: 버그 신고
+description: 기대와 다르게 동작하는 것을 알려 주세요. 보안 취약점은 여기가 아니라 SECURITY.md의 비공개 신고로 보내 주세요.
+labels: [bug, triage]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 무슨 일이 있었나요?
+      description: 기대한 동작과 실제 동작을 적어 주세요. 관련 PLG 코드가 있으면 함께 적어 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 재현 방법
+      description: 최소 설정(plugness.yaml, Blueprint, Policy)과 실행한 명령. 비밀값과 실제 데이터는 지워 주세요.
+      render: yaml
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: 출력
+      description: 오류 메시지, `plugness explain PLG-nnnn` 결과 등
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Plugness 버전
+      description: "`plugness --version`"
+    validations:
+      required: true
+  - type: dropdown
+    id: host
+    attributes:
+      label: 호스트
+      options: [Claude Code, Codex, 호스트 없음 (validate·plan만), 기타]
+    validations:
+      required: true
+  - type: input
+    id: host-version
+    attributes:
+      label: 호스트 버전과 OS
+      placeholder: "codex 0.175.2, Windows 11"
+  - type: textarea
+    id: doctor
+    attributes:
+      label: plugness doctor --json
+      description: 호스트 측정 수준이 원인을 가리는 경우가 많습니다.
+      render: json

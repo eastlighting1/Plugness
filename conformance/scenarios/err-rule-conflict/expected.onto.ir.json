@@ -1,0 +1,70 @@
+[
+  {
+    "kind": "Project",
+    "name": "demo",
+    "spec": {
+      "domains": [
+        {
+          "id": "main",
+          "paths": [
+            "."
+          ]
+        }
+      ],
+      "default_domain": "main",
+      "classes": {
+        "standard": {
+          "model": "m",
+          "max_turns": 20
+        }
+      }
+    }
+  },
+  {
+    "kind": "Blueprint",
+    "name": "coder",
+    "spec": {
+      "instructions": "Check conflicting rules.",
+      "tools": [
+        "Bash"
+      ],
+      "shield": [],
+      "fence": {
+        "shell": "on"
+      },
+      "policy": [
+        "coder-policy"
+      ]
+    }
+  },
+  {
+    "kind": "Policy",
+    "name": "coder-policy",
+    "spec": {
+      "rules": [
+        {
+          "id": "deny-shell",
+          "tool": "Bash",
+          "decide": "deny",
+          "match": {
+            "argv": [
+              "git",
+              "status"
+            ]
+          }
+        },
+        {
+          "id": "allow-shell",
+          "tool": "Bash",
+          "decide": "allow",
+          "match": {
+            "argv": [
+              "git",
+              "status"
+            ]
+          }
+        }
+      ]
+    }
+  }
+]

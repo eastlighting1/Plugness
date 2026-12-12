@@ -1,0 +1,126 @@
+[
+  {
+    "kind": "Project",
+    "name": "demo",
+    "spec": {
+      "domains": [
+        {
+          "id": "main",
+          "paths": [
+            "."
+          ]
+        }
+      ],
+      "default_domain": "main",
+      "classes": {
+        "standard": {
+          "model": "m",
+          "max_turns": 20
+        }
+      }
+    }
+  },
+  {
+    "kind": "Blueprint",
+    "name": "worker",
+    "spec": {
+      "instructions": "Perform the task.",
+      "tools": [
+        "Read"
+      ],
+      "shield": [
+        "worker-rules"
+      ],
+      "budget": "small",
+      "policy": [
+        "worker-rules-allow"
+      ],
+      "check": "worker-output"
+    }
+  },
+  {
+    "kind": "Budget",
+    "name": "small",
+    "spec": {
+      "limits": {
+        "task_usd": "10"
+      },
+      "pricing": {
+        "version": "fixture-v1",
+        "models": {
+          "m": {
+            "input_per_mtok": "1",
+            "output_per_mtok": "2"
+          }
+        }
+      }
+    }
+  },
+  {
+    "kind": "Watch",
+    "name": "watch",
+    "spec": {
+      "alarms": [
+        {
+          "id": "slow",
+          "metric": "decision_latency_ms",
+          "op": "gt",
+          "threshold": 100,
+          "window": "1m",
+          "blueprint": "worker"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "Shield",
+    "name": "worker-rules",
+    "spec": {
+      "input": {
+        "patterns": [
+          {
+            "id": "secret",
+            "regex": "fixture-secret",
+            "action": "block"
+          }
+        ]
+      },
+      "output": {
+        "pii": {
+          "patterns": [
+            {
+              "id": "key",
+              "regex": "fixture-key",
+              "label": "key"
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    "kind": "Policy",
+    "name": "worker-rules-allow",
+    "spec": {
+      "rules": [
+        {
+          "id": "read",
+          "tool": "Read",
+          "decide": "allow"
+        }
+      ]
+    }
+  },
+  {
+    "kind": "Check",
+    "name": "worker-output",
+    "spec": {
+      "schema": {
+        "type": "object",
+        "required": [
+          "ok"
+        ]
+      }
+    }
+  }
+]

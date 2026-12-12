@@ -1,0 +1,281 @@
+# Install below .github/workflows after the three repositories and artifact URLs are configured.
+# Stored below Implement to honor this workspace's implementation boundary.
+name: M7 coverage and distribution
+on:
+  workflow_dispatch:
+  pull_request:
+  schedule:
+    - cron: '17 3 * * *'
+permissions:
+  contents: read
+jobs:
+  source-build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      CARGO_INCREMENTAL: '0'
+      CARGO_BUILD_JOBS: '1'
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_PROFILE_TEST_DEBUG: '0'
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.85.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Build from deterministic source archive in fresh directory
+        id: build
+        run: |
+          python Implement/tools/release/source-distribution.py --out Implement/dist/source.tar
+          python Implement/tools/release/check-source-assets.py Implement/dist/source.tar
+          if ($LASTEXITCODE -ne 0) { throw 'Source assets missing' }
+          New-Item -ItemType Directory -Path Implement/dist/clean | Out-Null
+          python -c 'import tarfile; tarfile.open("Implement/dist/source.tar").extractall("Implement/dist/clean",filter="data")'
+          Push-Location Implement/dist/clean
+          ./Implement/tools/release/build-m3-bundle.ps1 -Release -Online -Out (Join-Path $pwd 'Implement/dist/cli')
+          Pop-Location
+      - name: Actual product parity and bidirectional round trips
+        id: parity
+        run: |
+          $bundle = Join-Path $pwd 'Implement/dist/clean/Implement/dist/cli'
+          $suffix = if ($IsWindows) { '.exe' } else { '' }
+          ./Implement/tools/product-tests/m3-product-parity.ps1 -Core "$bundle/plugness$suffix" -Yaml "$bundle/plugness-frontend-yaml$suffix" -Ontology "$bundle/plugness-frontend-onto$suffix"
+          if (-not $?) { throw 'Product parity failed' }
+          node Implement/tools/product-tests/test-m7-examples.mjs $bundle
+          if ($LASTEXITCODE -ne 0) { throw 'Independent preset contract failed' }
+      - name: Produce source-bound compatibility package
+        id: compatibility_package
+        run: >-
+          python Implement/tools/compat/build-compatibility-package.py
+          --source-archive Implement/dist/source.tar
+          --bundle Implement/dist/clean/Implement/dist/cli
+          --build-root Implement/dist/producer-harness
+          --out Implement/dist/compatibility-package --online
+          --provenance "github:${{ github.repository }}@${{ github.sha }}:run=${{ github.run_id }}:os=${{ matrix.os }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compatibility-package-${{ matrix.os }}
+          path: Implement/dist/compatibility-package/
+          if-no-files-found: error
+      - name: Install pinned audit tools
+        run: |
+          rustup toolchain install stable --profile minimal
+          cargo +stable install cargo-audit --version 0.23.0 --locked
+          cargo +stable install cargo-deny --version 0.22.2 --locked
+      - name: Audit all lockfiles and verified source patches
+        id: audit
+        run: |
+          foreach ($workspace in @('.','fuzz','fuzz/libfuzzer')) {
+            cargo fetch --locked --manifest-path "Implement/$workspace/Cargo.toml"
+            if ($LASTEXITCODE -ne 0) { throw 'Fetch failed' }
+          }
+          node Implement/tools/audit/dependency-audit.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency audit failed' }
+          node Implement/tools/audit/license-notices.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'License notice audit failed' }
+      - name: Bind uploaded outputs to this candidate
+        if: always()
+        run: >-
+          python Implement/tools/release/ci-candidate.py --kind source-${{ matrix.os }}
+          --check build=${{ steps.build.outcome }} --check parity=${{ steps.parity.outcome }} --check audit=${{ steps.audit.outcome }} --check compatibility-package=${{ steps.compatibility_package.outcome }}
+          --source-archive dist/source.tar --file dist/source.tar
+          --file tracking/M7-dependency-audit.json --file tracking/M7-security-patches.json --file tracking/M7-license-notices.json
+          --directory dist/clean/Implement/dist/cli
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m7-source-cli-${{ matrix.os }}
+          path: |
+            Implement/dist/source.tar
+            Implement/dist/clean/Implement/dist/cli
+            Implement/tracking/M7-dependency-audit.json
+            Implement/tracking/M7-security-patches.json
+            Implement/tracking/M7-license-notices.json
+            Implement/tracking/CI-candidate.json
+            Implement/tracking/CI-source-inventory.json
+  released-compatibility:
+    if: github.event_name != 'pull_request'
+    permissions:
+      contents: read
+      issues: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: WINDOWS
+          - os: ubuntu-latest
+            platform: LINUX
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Fetch independently published artifact sets
+        env:
+          LATEST_URL: ${{ vars[format('LATEST_BUNDLE_URL_{0}', matrix.platform)] }}
+          PINNED_URL: ${{ vars[format('PINNED_BUNDLE_URL_{0}', matrix.platform)] }}
+          LATEST_SHA256: ${{ vars[format('LATEST_BUNDLE_SHA256_{0}', matrix.platform)] }}
+          PINNED_SHA256: ${{ vars[format('PINNED_BUNDLE_SHA256_{0}', matrix.platform)] }}
+        run: |
+          ./Implement/tools/compat/fetch-compatibility.ps1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: dtolnay/rust-toolchain@1.85.0
+      - name: Build current parity matrix runner
+        run: cargo build --locked --manifest-path Implement/Cargo.toml -p plugness-frontend-onto --example parity-matrix
+      - name: Resolve every versioned matrix row and its source-bound harness
+        run: >-
+          python Implement/tools/compat/compatibility-plan.py --matrix Implement/hosts/compat/matrix.yaml
+          --row latest-main=Implement/dist/latest --row pinned-0.1=Implement/dist/pinned
+          --build-root Implement/dist/compatibility-source-harnesses --online
+          --out Implement/tracking/CI-compatibility-plan.json
+      - name: Per-row core parity, complete conformance and ET-BPT/POL/TRL smoke
+        id: compatibility
+        run: |
+          $suffix=if($IsWindows){'.exe'}else{''}
+          python Implement/tools/compat/run-compatibility.py --artifacts Implement/tracking/CI-compatibility-plan.json --parity "Implement/target/debug/examples/parity-matrix$suffix" --out Implement/tracking/CI-compatibility
+          $compatibilityExit=$LASTEXITCODE
+          if(Test-Path -LiteralPath Implement/tracking/CI-compatibility/result.json){Copy-Item -LiteralPath Implement/tracking/CI-compatibility/result.json -Destination Implement/tracking/M7-compatibility-results.json}
+          if($compatibilityExit -ne 0){exit $compatibilityExit}
+      - name: Report latest-row failure without changing pinned release verdict
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const file = 'Implement/tracking/CI-compatibility/result.json';
+            if (!fs.existsSync(file)) {
+              core.warning('Compatibility producer did not emit a row report; see failed preparation step.');
+              return;
+            }
+            const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+            if (!report.latest_failure_report_required) return;
+            const title = `Compatibility latest row: ${report.platform}`;
+            const rows = report.rows.filter(row => row.kind === 'latest' && row.status !== 'passed');
+            const body = `Automated compatibility result for ${context.sha}.\n\n` +
+              `Run: ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}\n\n` +
+              '```json\n' + JSON.stringify(rows, null, 2).slice(0, 40000) + '\n```\n\n' +
+              'Pinned-row failures remain release-blocking; this issue does not waive any gate.';
+            const issues = await github.paginate(github.rest.issues.listForRepo,
+              {...context.repo, state: 'open', creator: 'github-actions[bot]', per_page: 100});
+            const existing = issues.find(issue => issue.title === title && !issue.pull_request);
+            if (existing) await github.rest.issues.update({...context.repo, issue_number: existing.number, body});
+            else await github.rest.issues.create({...context.repo, title, body});
+      - name: Bind compatibility report to this candidate
+        if: always()
+        run: >-
+          python Implement/tools/release/ci-candidate.py --kind compatibility-${{ matrix.os }}
+          --check compatibility=${{ steps.compatibility.outcome }} --file tracking/M7-compatibility-results.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m7-compatibility-${{ matrix.os }}
+          path: |
+            Implement/LICENSE-MIT
+            Implement/tracking/M7-compatibility-results.json
+            Implement/tracking/CI-compatibility/
+            Implement/tracking/CI-compatibility-plan.json
+            Implement/tracking/m3-product-*/result.json
+            Implement/tracking/CI-candidate.json
+
+  trace-and-tool-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.85.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Test report checkers and source archive safety regressions
+        id: tools
+        run: |
+          python Implement/tools/release/test-m7-release-gate.py
+          python Implement/tools/spec/test-trace-check.py
+          python Implement/tools/bench/test-m7-performance.py
+          python Implement/tools/release/test-source-distribution.py
+          python Implement/tools/release/test-evidence-bundle.py
+          python Implement/tools/release/test-ci-candidate.py
+          python -m unittest discover -s Implement/eval -p 'test_*.py'
+      - name: Check generated schema and contract structure
+        id: schema
+        run: |
+          cargo run --locked --manifest-path Implement/Cargo.toml -p plugness-ir --example export-schema -- --check
+          node Implement/tools/spec/contracts.mjs --check
+          node Implement/tools/spec/operation-contract.mjs --check
+          node --test Implement/tools/product-tests/test-m7-node-open.mjs
+      - name: Generate and check complete trace inventory (not composite-case acceptance)
+        id: trace
+        run: |
+          python Implement/tools/spec/trace-check
+          python Implement/tools/spec/trace-check --check
+      - name: Bind trace and checker outputs to this candidate
+        if: always()
+        run: >-
+          python Implement/tools/release/ci-candidate.py --kind trace
+          --check tools=${{ steps.tools.outcome }} --check schema=${{ steps.schema.outcome }} --check trace=${{ steps.trace.outcome }}
+          --file tracking/M7-COVERAGE.json --file docs/development/traceability.md --file docs/development/test-gaps.md --file docs/development/inspections.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m7-trace
+          path: |
+            Implement/tracking/CI-candidate.json
+            Implement/tracking/M7-COVERAGE.json
+            Implement/docs/development/traceability.md
+            Implement/docs/development/test-gaps.md
+            Implement/docs/development/inspections.md
+  strict-release-gate:
+    if: always() && github.event_name != 'pull_request'
+    needs: [source-build, released-compatibility, trace-and-tool-checks]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require successful current producer jobs
+        env:
+          SOURCE_RESULT: ${{ needs['source-build'].result }}
+          COMPATIBILITY_RESULT: ${{ needs['released-compatibility'].result }}
+          TRACE_RESULT: ${{ needs['trace-and-tool-checks'].result }}
+        run: |
+          test "$SOURCE_RESULT" = success
+          test "$COMPATIBILITY_RESULT" = success
+          test "$TRACE_RESULT" = success
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: m7-*
+          path: Implement/tracking/ci-artifacts
+          merge-multiple: false
+      # Full-scope verifier jobs must upload m7-release-attestations in THIS run,
+      # with CI-candidate.json(kind=release-attestations), report and referenced
+      # evidence. No report is fabricated from the static local acceptance ledger.
+      - name: Require complete same-candidate release evidence
+        run: >-
+          python Implement/tools/release/verify-ci-release.py --artifacts Implement/tracking/ci-artifacts
+          --output Implement/tracking/CI-release-verdict.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m7-release-verdict
+          path: Implement/tracking/CI-release-verdict.json
+          if-no-files-found: warn

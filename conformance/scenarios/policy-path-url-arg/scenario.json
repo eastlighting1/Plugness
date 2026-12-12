@@ -1,0 +1,32 @@
+{
+  "id": "SC-policy-path-url-arg",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "kinds": [
+    "Blueprint",
+    "Policy",
+    "Project",
+    "Shield"
+  ],
+  "components": [
+    "POL",
+    "YML"
+  ],
+  "verifies": [
+    "DR-POL-12",
+    "DR-POL-13",
+    "FR-POL-02",
+    "FR-YML-13",
+    "RS-POLICY-08",
+    "RS-POLICY-13"
+  ],
+  "milestone": "M7",
+  "compareLocation": false,
+  "variants": [],
+  "pendingRules": [
+    "CHK-6013"
+  ]
+}

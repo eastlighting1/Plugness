@@ -1,0 +1,29 @@
+{
+  "id": "SC-plan-capability-gaps",
+  "expect": "ir",
+  "frontends": [
+    "yaml",
+    "onto"
+  ],
+  "workflow": "plan-capability-gaps",
+  "kinds": [
+    "Project",
+    "Blueprint",
+    "Policy"
+  ],
+  "components": [
+    "HST",
+    "FNC",
+    "EGR",
+    "TPT",
+    "POL"
+  ],
+  "verifies": [
+    "FR-HST-01",
+    "CHK-7001",
+    "CHK-7007",
+    "CHK-7008"
+  ],
+  "milestone": "M3",
+  "variants": []
+}
