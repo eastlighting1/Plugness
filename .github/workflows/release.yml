@@ -1,0 +1,139 @@
+name: Release
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag in all three repositories
+        required: true
+        default: v0.1.0
+      publish:
+        description: Publish verified packages to GitHub, PyPI and npm
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+jobs:
+  build:
+    if: github.repository == 'eastlighting1/plugness' && (github.event_name == 'push' || github.ref == 'refs/heads/main')
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check stable version
+        run: |
+          if ($env:TAG -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') { throw 'Expected vX.Y.Z' }
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Assemble matching frontend tags and check package versions
+        run: |
+          @'
+          import json, os, tomllib, re
+          from pathlib import Path
+          tag = os.environ["TAG"]
+          version = tag[1:]
+          assert tomllib.loads(Path("Cargo.toml").read_text())["workspace"]["package"]["version"] == version
+          for pkg in (tomllib.loads(Path("bindings/python/pyproject.toml").read_text())["project"], json.loads(Path("bindings/node/package.json").read_text())):
+              assert (pkg["name"], pkg["version"]) == ("plugness", version)
+          # Support the initial release whose assembly script hard-coded v0.1.0.
+          source = Path("assemble.py").read_text()
+          source = re.sub(r"'--branch','v[0-9.]+',", "'--branch','"+tag+"',", source)
+          exec(compile(source, "assemble.py", "exec"), {"__file__": "assemble.py", "__name__": "__main__"})
+          '@ | python -
+      - name: Test IR and build production binaries
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          cargo test --locked -p plugness-ir --lib
+          cargo build --release --locked -p plugness-core -p iac-protocol -p plugness-frontend-onto --bin plugness --bin plugness-frontend-yaml --bin plugness-frontend-onto --bin plugness-onto
+          ./tools/release/build-m3-bundle.ps1 -Release -SkipBuild -Out ./dist/win-x64
+      - name: Package and validate both installations
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $v = $env:TAG.Substring(1)
+          New-Item -ItemType Directory out | Out-Null
+          Copy-Item dist/win-x64 bindings/python/plugness/bin -Recurse
+          Copy-Item dist/win-x64 bindings/node/bin -Recurse
+          python -m pip wheel --no-deps --wheel-dir out ./bindings/python
+          npm pack ./bindings/node --ignore-scripts --pack-destination out
+          python -m pip install --no-index "out/plugness-$v-py3-none-win_amd64.whl"
+          npm install --ignore-scripts --no-audit --no-fund --prefix smoke "./out/plugness-$v.tgz"
+          $a = plugness --root examples/harness-code-project --json validate | ConvertFrom-Json
+          $b = ./smoke/node_modules/.bin/plugness.cmd --root examples/harness-code-project --json validate | ConvertFrom-Json
+          if (!$a.data.snapshot_id -or $a.data.snapshot_id -ne $b.data.snapshot_id) { throw 'Invalid or inconsistent snapshot' }
+          Compress-Archive dist/win-x64/* "out/plugness-$v-windows-x64.zip"
+          Get-ChildItem out -File | Get-FileHash | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Set-Content out/SHA256SUMS.txt -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: out/
+          if-no-files-found: error
+
+  github:
+    needs: build
+    if: github.event_name == 'push' || inputs.publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          gh release create "$TAG" --verify-tag --title "Plugness $TAG" --notes "Windows x64 bundle, Python wheel and npm package." *.zip *.whl *.tgz SHA256SUMS.txt
+
+  pypi:
+    needs: github
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+      - run: |
+          sha256sum -c SHA256SUMS.txt
+          mkdir dist
+          mv *.whl dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  npm:
+    needs: github
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+      - run: |
+          sha256sum -c SHA256SUMS.txt
+          npm install -g npm@11 --ignore-scripts
+      - run: npm publish ./*.tgz --access public --ignore-scripts --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
