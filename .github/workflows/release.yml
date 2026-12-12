@@ -76,7 +76,7 @@ jobs:
           if (!$a.data.snapshot_id -or $a.data.snapshot_id -ne $b.data.snapshot_id) { throw 'Invalid or inconsistent snapshot' }
           Compress-Archive dist/win-x64/* "out/plugness-$v-windows-x64.zip"
           Get-ChildItem out -File | Get-FileHash | ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Set-Content out/SHA256SUMS.txt -Encoding ascii
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: packages
           path: out/
