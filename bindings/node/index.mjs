@@ -15,17 +15,36 @@ export class Plugness {
   if(!Number.isSafeInteger(timeoutMs)||timeoutMs<=0||timeoutMs>2147483647)throw new TypeError('timeoutMs must be a positive integer no greater than 2147483647');
   const pg=new Plugness();pg.root=await realpath(root);let endpoint=options.endpoint,tokenPath=options.tokenPath;
   try {
-   if(!endpoint){pg.directory=await mkdtemp(path.join(tmpdir(),'plugness-'));if(!options.executable)options={...options,executable:prepareRuntime(pg.directory)};if(process.platform!=='win32')await chmod(pg.directory,0o700);pg.home=path.join(pg.directory,'run');endpoint=process.platform==='win32'?'\\\\.\\pipe\\plugness-'+createHash('sha256').update(pg.home.toLowerCase()).digest('hex').slice(0,16):path.join(pg.home,'plugness.sock');tokenPath=path.join(pg.home,'operator.token');pg.child=spawn(options.executable,['--root',pg.root,'--domain',options.domain??'default','serve'],{env:{...process.env,PLUGNESS_HOME:pg.home},stdio:'ignore',windowsHide:true});pg.child.on('error',e=>pg.fail(e));}
+   if(!endpoint){pg.directory=await mkdtemp(path.join(tmpdir(),'plugness-'));if(!options.executable)options={...options,executable:prepareRuntime(pg.directory)};if(process.platform!=='win32')await chmod(pg.directory,0o700);pg.home=path.join(pg.directory,'run');tokenPath=path.join(pg.home,'operator.token');pg.child=spawn(options.executable,['--root',pg.root,'--domain',options.domain??'default','serve'],{env:{...process.env,PLUGNESS_HOME:pg.home},stdio:'ignore',windowsHide:true});pg.child.on('error',e=>pg.fail(e));}
    if(!tokenPath)throw new TypeError('tokenPath must be explicitly supplied for an existing endpoint');
    const deadline=Date.now()+timeoutMs;let token;
    while(true){try{token=(await readFile(tokenPath,'utf8')).trim();break;}catch(e){if(!pg.child||Date.now()>=deadline)throw e;await new Promise(r=>setTimeout(r,20));}}
    if(!/^[0-9a-f]{64}$/.test(token))throw new Error('invalid operator token file');
+   if(pg.child) endpoint=process.platform==='win32'?'\\\\.\\pipe\\plugness-'+createHash('sha256').update((await realpath(pg.home)).toLowerCase()).digest('hex').slice(0,16):path.join(pg.home,'plugness.sock');
    let timer;
    try {
     await Promise.race([
      new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('IPC connection handshake timed out')),Math.max(0,deadline-Date.now()));}),
      (async()=>{
-      pg.socket=net.createConnection(endpoint);await new Promise((resolve,reject)=>{pg.socket.once('connect',resolve);pg.socket.once('error',reject);pg.socket.once('close',()=>reject(new Error('IPC connection closed')));});
+      // A managed daemon may write its token before the pipe starts listening.
+      while (!pg.closed) {
+       const socket = net.createConnection(endpoint);
+       pg.socket = socket;
+       try {
+        await new Promise((resolve,reject)=>{
+         socket.once('connect',resolve);
+         socket.once('error',reject);
+         socket.once('close',()=>reject(new Error('IPC connection closed')));
+        });
+        break;
+       } catch (error) {
+        socket.destroy();
+        if (!pg.child || pg.child.exitCode !== null || Date.now() >= deadline ||
+            !['ENOENT','ECONNREFUSED'].includes(error.code)) throw error;
+        await new Promise(resolve=>setTimeout(resolve,25));
+       }
+      }
+      if (pg.closed) throw new Error('IPC connection closed');
       pg.socket.on('data',bytes=>pg.receive(bytes));pg.socket.on('error',e=>pg.fail(e));pg.socket.on('close',()=>pg.fail(new Error('IPC connection closed')));
       await pg.request('ipc.hello',{protocol:1,role:'operator',token,client:{name:'plugness-node',version:'0.1.5',language:'node'}});
      })()
