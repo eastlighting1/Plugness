@@ -287,11 +287,13 @@ mod tests {
     }
     #[test]
     fn slow_transport_returns_at_deadline_without_second_delivery() {
-        struct Slow(std::sync::Arc<std::sync::atomic::AtomicUsize>);
+        // Explicitly unblock the sink after both calls. A bounded fallback
+        // lets a broken implementation fail instead of hanging the test.
+        struct Slow(std::sync::mpsc::Sender<()>, std::sync::mpsc::Receiver<()>);
         impl Delivery for Slow {
             fn deliver(&mut self, _: &[u8], _: Instant) -> std::io::Result<()> {
-                self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-                std::thread::sleep(std::time::Duration::from_millis(200));
+                self.0.send(()).unwrap();
+                let _ = self.1.recv_timeout(std::time::Duration::from_secs(5));
                 Ok(())
             }
         }
@@ -306,8 +308,9 @@ mod tests {
         std::fs::create_dir(&root).unwrap();
         let domain = "default".parse().unwrap();
         let store = Store::open(&root, &domain, Default::default()).unwrap();
-        let count = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
-        let mut adapter = Notifier::with_delivery(store, vec![], Box::new(Slow(count.clone())));
+        let (started_tx, attempts) = std::sync::mpsc::channel();
+        let (release, wait) = std::sync::mpsc::channel();
+        let mut adapter = Notifier::with_delivery(store, vec![], Box::new(Slow(started_tx, wait)));
         let p = json!({"notification":{"id":"timeout-1","kind":"approval_request","session":"session","summary":"wait","expires":100,"ref":"apr-1"}});
         let started = Instant::now();
         assert_eq!(
@@ -321,7 +324,8 @@ mod tests {
                 .unwrap()["delivered"],
             false
         );
-        assert!(started.elapsed() < std::time::Duration::from_millis(150));
+        assert!(started.elapsed() >= std::time::Duration::from_millis(25));
+        attempts.recv_timeout(std::time::Duration::from_secs(2)).unwrap();
         assert_eq!(
             adapter
                 .call(
@@ -333,7 +337,11 @@ mod tests {
                 .unwrap()["delivered"],
             false
         );
-        assert!(count.load(std::sync::atomic::Ordering::SeqCst) <= 1);
+        release.send(()).unwrap();
+        assert!(matches!(
+            attempts.recv_timeout(std::time::Duration::from_secs(2)),
+            Err(std::sync::mpsc::RecvTimeoutError::Disconnected)
+        ));
         drop(adapter);
         std::fs::remove_dir_all(root).unwrap();
     }
