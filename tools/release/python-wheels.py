@@ -13,40 +13,22 @@ PYTHON = ROOT / "bindings/python"
 PROJECT = (PYTHON / "pyproject.toml").read_text("utf8")
 VERSION = tomllib.loads(PROJECT)["project"]["version"]
 COMPONENTS = {
-    "plugness-core": ["plugness.exe", "hosts", "frontends.lock"],
-    "plugness-iac": ["plugness-frontend-yaml.exe"],
-    "plugness-onto": ["plugness-frontend-onto.exe", "plugness-onto.exe"],
-    "plugness": ["plugness.exe", "hosts", "frontends.lock", "bundle.json",
-                 "plugness-frontend-yaml.exe", "plugness-frontend-onto.exe", "plugness-onto.exe"],
+    "plugness-core": ["plugness.exe", "hosts"],
+    "plugness": [],
 }
 
 
 def metadata(name):
     if name == "plugness":
-        return PROJECT
-    if name == "plugness-core":
-        core = PROJECT.replace('name = "plugness"', 'name = "plugness-core"')
-        return core + f"""
+        return PROJECT.split("[project.scripts]")[0].replace(
+            "[project.urls]", f'dependencies = ["plugness-core[all]=={VERSION}"]\n[project.urls]'
+        ) + "[tool.setuptools]\npackages = []\n"
+    core = PROJECT.replace('name = "plugness"', 'name = "plugness-core"')
+    return core + """
 [project.optional-dependencies]
-iac = ["plugness-iac=={VERSION}"]
-onto = ["plugness-onto=={VERSION}"]
-all = ["plugness-iac=={VERSION}", "plugness-onto=={VERSION}"]
-"""
-    return PROJECT.split("[project]")[0] + f"""[project]
-name = "{name}"
-version = "{VERSION}"
-requires-python = ">=3.11"
-description = "{name} frontend for Plugness on Windows x64"
-readme = "README.md"
-license = "MIT OR Apache-2.0"
-dependencies = ["plugness-core=={VERSION}"]
-[project.urls]
-Repository = "https://github.com/eastlighting1/Plugness"
-[tool.setuptools]
-packages = ["plugness"]
-include-package-data = false
-[tool.setuptools.package-data]
-plugness = ["bin/*"]
+iac = ["plugness-iac>=0.1.6,<0.2"]
+onto = ["plugness-onto>=0.1.6,<0.2"]
+all = ["plugness-iac>=0.1.6,<0.2", "plugness-onto>=0.1.6,<0.2"]
 """
 
 
@@ -67,7 +49,9 @@ def build(bundle, out):
             shutil.copy(PYTHON / "setup.py", stage)
             dest = stage / "plugness/bin"
             dest.mkdir(parents=True)
-            if name in ("plugness-core", "plugness"):
+            if name == "plugness-core":
+                (dest / "frontends.lock").write_bytes(
+                    b'{"formatVersion":1,"frontends":[],"perFrontendLocks":true}')
                 shutil.copy(PYTHON / "plugness/__init__.py", dest.parent)
             for item in files:
                 if (bundle / item).is_dir():

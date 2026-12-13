@@ -49,10 +49,48 @@ impl VerifiedExecutable {
     }
 }
 
+pub(crate) const SPLIT_LOCK: &[u8] =
+    br#"{"formatVersion":1,"frontends":[],"perFrontendLocks":true}"#;
+
+pub(crate) fn split_digest() -> String {
+    format!("{:x}", Hasher::digest(SPLIT_LOCK))
+}
+
 impl Lock {
     /// Read one explicit lock path without fallback or mutation. The lock uses
     /// the same bounded JSON envelope policy as the in-memory parser.
     pub fn load(path: &Path) -> Result<Self, Error> {
+        // Only the Python Core wheel opts into separate, installer-owned locks.
+        // Ordinary bundle and project locks remain closed to extra entries.
+        let bytes = Self::read(path)?;
+        if bytes != SPLIT_LOCK || path.file_name() != Some("frontends.lock".as_ref()) {
+            return Self::parse(&bytes);
+        }
+        let mut lock = Self {
+            entries: BTreeMap::new(),
+        };
+        for name in ["yaml", "onto"] {
+            let sidecar = path.with_file_name(format!("{name}.lock"));
+            match fs::symlink_metadata(&sidecar) {
+                Err(e) if e.kind() == io::ErrorKind::NotFound => continue,
+                Err(e) => return Err(Error::Io(e)),
+                Ok(m) if !m.is_file() => return Err(Error::Invalid("invalid frontend sidecar")),
+                Ok(_) => {}
+            }
+            let part = Self::parse(&Self::read(&sidecar)?)?;
+            if part.entries.len() != 1
+                || part
+                    .entries()
+                    .any(|e| e.name != name || e.platform != "windows-x64")
+            {
+                return Err(Error::Invalid("unexpected frontend sidecar identity"));
+            }
+            lock.entries.extend(part.entries);
+        }
+        Ok(lock)
+    }
+
+    fn read(path: &Path) -> Result<Vec<u8>, Error> {
         let file = fs::File::open(path).map_err(Error::Io)?;
         let metadata = file.metadata().map_err(Error::Io)?;
         if !metadata.is_file() {
@@ -69,7 +107,21 @@ impl Lock {
         if bytes.len() > max {
             return Err(Error::Invalid("lock exceeds byte limit"));
         }
-        Self::parse(&bytes)
+        Ok(bytes)
+    }
+
+    /// Export the effective lock without references to installer-owned files.
+    pub(crate) fn snapshot(&self) -> serde_json::Value {
+        let entries: Vec<_> = self
+            .entries()
+            .map(|e| {
+                serde_json::json!({
+                    "name": e.name, "version": e.version, "platform": e.platform,
+                    "sha256": e.hash.as_str()
+                })
+            })
+            .collect();
+        serde_json::json!({"formatVersion": 1, "frontends": entries})
     }
 
     pub fn entries(&self) -> impl Iterator<Item = &Entry> {
@@ -231,6 +283,29 @@ mod tests {
         duplicate["frontends"].as_array_mut().unwrap().push(item);
         assert!(Lock::parse(&serde_json::to_vec(&duplicate).unwrap()).is_err());
     }
+    #[test]
+    fn split_locks_require_opt_in_and_match_their_owner() {
+        let dir = std::env::temp_dir().join(format!("plugness-split-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let root = dir.join("frontends.lock");
+        let yaml = dir.join("yaml.lock");
+        fs::write(&root, SPLIT_LOCK).unwrap();
+        assert_eq!(Lock::load(&root).unwrap().entries().count(), 0);
+        fs::write(&yaml, value().to_string()).unwrap();
+        let lock = Lock::load(&root).unwrap();
+        assert_eq!(lock.snapshot(), value());
+        Lock::parse(lock.snapshot().to_string().as_bytes()).unwrap();
+        let mut bad = value();
+        bad["frontends"][0]["name"] = json!("onto");
+        fs::write(&yaml, bad.to_string()).unwrap();
+        assert!(Lock::load(&root).is_err());
+        fs::write(&root, value().to_string()).unwrap();
+        assert_eq!(Lock::load(&root).unwrap().snapshot(), value());
+        fs::remove_file(yaml).unwrap();
+        fs::remove_file(root).unwrap();
+        fs::remove_dir(dir).unwrap();
+    }
+
     #[test]
     fn hash_mismatch_never_produces_verified_executable() {
         let path =

@@ -192,6 +192,19 @@ pub fn prepare_measured(
         });
     }
     if let Some(lock_read) = lock_read {
+        if lock_read.sha256.as_str() == crate::frontend_lock::split_digest() {
+            if let Some(frontend) = &report.inspection.selected {
+                let path = format!("{}.lock", frontend.name).parse().map_err(|_| failure("frontend_lock_unavailable"))?;
+                let read = crate::source_reader::read_bytes(request.bundle_root, &path, SOURCE_MAX)
+                    .map_err(|_| failure("frontend_lock_unavailable"))?.0;
+                dependency_specs.push(crate::apply_dependencies::Spec {
+                    root: request.bundle_root.to_owned(),
+                    path,
+                    expected: read.sha256,
+                    max_bytes: SOURCE_MAX,
+                });
+            }
+        }
         dependency_specs.push(crate::apply_dependencies::Spec {
             root: request.bundle_root.to_owned(),
             path: lock_path,

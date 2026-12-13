@@ -48,7 +48,7 @@ or with `uv`:
 uv add plugness
 ```
 
-For Python 3.11+ on Windows x64, choose one installation per environment. The default `plugness` wheel includes both frontends. Use a fresh environment when switching between `plugness` and `plugness-core` because both provide the same Python module and CLI.
+On Windows x64 with Python 3.11+, `plugness` installs `plugness-core[all]`. Core owns the CLI and Python module. Each frontend owns its binary and lock. To migrate from the bundled 0.1.4 wheel, use a fresh environment or run `python -m pip uninstall plugness` before installing the new packages.
 
 | Installation | Input formats |
 | --- | --- |
@@ -269,7 +269,7 @@ test-hosts      (standalone test fixture binary)
 
 For Core alone, run `cargo build -p plugness-core --bin plugness` from this repository. Copy `hosts/claude.yaml` and `hosts/codex.yaml` to `target/debug/hosts/` for host-aware commands. Cargo may prune frontend dependencies from the shared lockfile. Use a separate fresh checkout for the full locked build below.
 
-For the full build, assemble both matching frontend repositories before invoking Cargo.
+For npm and ZIP snapshots, run `assemble.py` to fetch pinned frontend sources. Python frontends have independent builds and releases.
 
 **Prerequisites:** Python 3.11+, Rust 1.85+ (edition 2024), Git.
 

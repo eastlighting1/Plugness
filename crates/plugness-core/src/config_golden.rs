@@ -315,8 +315,14 @@ pub fn run(context: Context<'_>, operation: Operation) -> Result<Report, Failure
             )
             .map_err(|_| fail(3, "frontend_lock_unavailable"))?
             .ok_or_else(|| fail(3, "frontend_lock_unavailable"))?;
-            let frontends = plugness_ir::document::parse(&bytes)
-                .map_err(|_| fail(3, "frontend_lock_invalid"))?;
+            let frontends = if bytes.as_slice() == crate::frontend_lock::SPLIT_LOCK {
+                Lock::load(&context.bundle.join("frontends.lock"))
+                    .map_err(|_| fail(3, "frontend_lock_invalid"))?
+                    .snapshot()
+            } else {
+                plugness_ir::document::parse(&bytes)
+                    .map_err(|_| fail(3, "frontend_lock_invalid"))?
+            };
             let mut versions = Vec::new();
             for host in ["claude", "codex"] {
                 let loaded = crate::manifest_load::load(context.bundle, host)

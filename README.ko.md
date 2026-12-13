@@ -48,7 +48,7 @@ pip install plugness
 uv add plugness
 ```
 
-Windows x64와 Python 3.11 이상에서 아래 설치 방식 중 하나를 선택하세요. 기본 `plugness`에는 두 프런트엔드가 모두 포함됩니다. `plugness`와 `plugness-core`는 같은 모듈과 CLI를 제공하므로 전환할 때는 새 가상환경을 사용하세요.
+Windows x64와 Python 3.11 이상에서 `plugness`는 `plugness-core[all]`을 설치합니다. Core가 CLI와 Python 모듈을 제공하고 각 프런트엔드가 자체 바이너리와 해시 파일을 관리합니다. 기존 0.1.4 통합판 사용자는 새 환경을 사용하거나 `python -m pip uninstall plugness`를 먼저 실행하세요.
 
 | 설치 | 입력 형식 |
 | --- | --- |
@@ -203,7 +203,7 @@ plugness explain PLG-3104
 
 ## 아키텍처
 
-Plugness는 3개 저장소로 나뉜 Core만 빌드하려면 이 저장소에서 `cargo build -p plugness-core --bin plugness`를 실행하세요. 호스트 관련 명령에는 `hosts/claude.yaml`과 `hosts/codex.yaml`을 `target/debug/hosts/`에 복사하세요. Core만 빌드하면 Cargo가 공유 잠금 파일에서 프런트엔드 의존성을 제거할 수 있습니다.
+Core만 빌드하려면 이 저장소에서 `cargo build -p plugness-core --bin plugness`를 실행하세요. 호스트 관련 명령에는 `hosts/claude.yaml`과 `hosts/codex.yaml`을 `target/debug/hosts/`에 복사하세요. Core만 빌드하면 Cargo가 공유 잠금 파일에서 프런트엔드 의존성을 제거할 수 있습니다.
 
 전체 빌드는 별도의 새 체크아웃에서 먼저 `assemble.py`로 두 프런트엔드 저장소를 조립한 다음 진행하세요.
 
@@ -269,7 +269,7 @@ test-hosts      (독립 테스트 픽스처 바이너리)
 
 ## 소스에서 빌드
 
-22개 Rust crate가 하나의 루트 `Cargo.toml`과 `Cargo.lock`을 공유하므로, 빌드 전 **새 일회용 체크아웃**에서 `assemble.py`로 세 저장소를 조립합니다.
+각 저장소는 독립적으로 빌드하고 배포합니다. npm과 ZIP 통합 빌드는 새 체크아웃에서 `assemble.py`로 고정된 두 프런트엔드 소스를 가져옵니다.
 
 **사전 요구 사항:** Python 3.11+, Rust 1.85+ (edition 2024), Git.
 
