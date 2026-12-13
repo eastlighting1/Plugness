@@ -50,6 +50,15 @@ fn read(dir: &PrivateDirectory, name: &str, limit: usize) -> Result<Option<Vec<u
     }
     Ok(Some(out))
 }
+// Another writer may initialize the same directory before us. Reopen
+// through the private-directory checks, never trust an existing path.
+fn private_directory(path: &Path) -> std::io::Result<PrivateDirectory> {
+    match PrivateDirectory::create(path) {
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => PrivateDirectory::open(path),
+        result => result,
+    }
+}
+
 impl Files {
     /// Remove only regular temporary files in the three private Live folders,
     /// older than this exclusive lock acquisition. Never follows a link or
@@ -111,17 +120,10 @@ impl Files {
                 text.strip_prefix(&[92, 92, 63, 92]).unwrap_or(&text),
             ))
         };
-        if !path.exists() {
-            PrivateDirectory::create(&path).map_err(io)?;
-        }
-        let live = DirectoryBinding::open(&path).map_err(io)?;
+        let live = private_directory(&path).map_err(io)?;
         for child in ["domain", "session"] {
-            if !path.join(child).exists() {
-                PrivateDirectory::create(&path.join(child)).map_err(io)?;
-            }
+            private_directory(&path.join(child)).map_err(io)?;
         }
-        drop(live);
-        let live = PrivateDirectory::open(&path).map_err(io)?;
         Ok(Self { live })
     }
     fn scope(domain: &DomainId, p: &Value) -> Result<Scope, Error> {
@@ -528,6 +530,25 @@ mod tests {
             Self(root.canonicalize().unwrap())
         }
     }
+    #[test]
+    fn concurrent_initialization_reopens_only_private_directories() {
+        let fixture = Fixture::new();
+        fs::create_dir(fixture.0.join(".plugness")).unwrap();
+        let start = std::sync::Barrier::new(8);
+        std::thread::scope(|scope| {
+            for _ in 0..8 {
+                scope.spawn(|| {
+                    start.wait();
+                    Files::open(&fixture.0).unwrap();
+                });
+            }
+        });
+        let file = fixture.0.join("not-a-directory");
+        fs::write(&file, b"keep").unwrap();
+        assert!(private_directory(&file).is_err());
+        assert_eq!(fs::read(file).unwrap(), b"keep");
+    }
+
     impl Drop for Fixture {
         fn drop(&mut self) {
             let _ = fs::remove_dir_all(&self.0);

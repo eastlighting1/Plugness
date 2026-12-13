@@ -46,7 +46,7 @@ jobs:
         run: |
           suffix=""; [ "$RUNNER_OS" = "Windows" ] && suffix=".exe"
           export PLUGNESS_TEST_CODEX_EXE="$PWD/target/debug/plugness-test-codex$suffix"
-          cargo test --locked --workspace --features plugness-core/test-fixtures,plugness-platform/test-fixtures
+          cargo test --locked --workspace --no-fail-fast --features plugness-core/test-fixtures,plugness-platform/test-fixtures
 
   msrv:
     name: MSRV 1.85
