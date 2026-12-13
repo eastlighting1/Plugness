@@ -121,10 +121,14 @@ impl Files {
             ))
         };
         let live = private_directory(&path).map_err(io)?;
+        let files = Self { live };
+        // Child directory handles must not overlap another writer's atomic
+        // rename on Windows. Use the same lock as Live reads and commits.
+        let _lock = files.lock(Instant::now() + Duration::from_secs(2))?;
         for child in ["domain", "session"] {
             private_directory(&path.join(child)).map_err(io)?;
         }
-        Ok(Self { live })
+        Ok(files)
     }
     fn scope(domain: &DomainId, p: &Value) -> Result<Scope, Error> {
         let id = backend::string(p, "id")?;
