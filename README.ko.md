@@ -287,7 +287,7 @@ cargo build --release --locked \
   --bin plugness --bin plugness-frontend-yaml --bin plugness-frontend-onto --bin plugness-onto
 ```
 
-워크스페이스 테스트 실행 (`.github/workflows/ci.yml`과 동일):
+일반 코드 변경 시 CI는 Core와 공통 계약을 검사하고 Windows 단위 테스트와 통합 테스트를 병렬로 실행합니다. 패키징만 변경하면 설치를 검증하며, 문서만 변경하면 README 변환을 확인합니다. 전체 워크스페이스 검사는 매일, 수동 CI 실행 시, 새 릴리스 빌드 전에 실행합니다.
 
 ```bash
 cargo build --locked -p plugness-core --features test-fixtures --bin plugness-test-codex

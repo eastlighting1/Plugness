@@ -287,7 +287,7 @@ cargo build --release --locked \
   --bin plugness --bin plugness-frontend-yaml --bin plugness-frontend-onto --bin plugness-onto
 ```
 
-Run the workspace test suite (matching `.github/workflows/ci.yml`):
+For code changes, CI checks Core and shared contracts, splitting Windows unit and integration tests across runners. Packaging-only changes check installations. Documentation-only changes check README rendering. The following full workspace suite runs nightly, on manual CI dispatch and before new release builds.
 
 ```bash
 cargo build --locked -p plugness-core --features test-fixtures --bin plugness-test-codex
