@@ -14,7 +14,8 @@ def plan(files, full):
             continue
         if path.startswith(("bindings/python/", "bindings/node/")) or path in {
             "tools/release/python-wheels.py", "tools/release/test-python-wheels.py",
-            "tools/release/package-readme.py",
+            "tools/release/package-readme.py", "tools/release/node-packages.py",
+            "tools/release/test-node-packages.py", "tools/release/check-node.ps1",
         }:
             packages = True
         else:

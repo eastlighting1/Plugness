@@ -115,14 +115,8 @@ jobs:
           Push-Location examples/direct-ir
           plugness validate --ir config.json
           Pop-Location
-          Copy-Item dist/check bindings/node/bin -Recurse
-          npm pack ./bindings/node --ignore-scripts --pack-destination dist
-          npm install --ignore-scripts --no-audit --no-fund --prefix smoke (Get-Item dist/*.tgz).FullName
-          foreach ($name in 'yaml','onto') {
-            New-Item -ItemType Directory "smoke/$name" | Out-Null
-            ./smoke/node_modules/.bin/plugness.cmd --root "smoke/$name" init --frontend $name
-            ./smoke/node_modules/.bin/plugness.cmd --root "smoke/$name" validate --frontend $name
-          }
+          python tools/release/node-packages.py dist/check dist
+          ./tools/release/check-node.ps1 -Packages dist -Plugins check-plugins
 
   msrv:
     needs: scope

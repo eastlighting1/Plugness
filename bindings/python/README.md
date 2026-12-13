@@ -45,6 +45,15 @@ or via npm (Node.js 20+):
 npm install -g plugness
 ```
 
+Choose one local installation per project. Run the local CLI with `npx plugness`.
+
+```bash
+npm i plugness                         # JSON IR + YAML + Turtle
+npm i plugness-core                    # JSON IR
+npm i plugness-core plugness-iac       # JSON IR + YAML
+npm i plugness-core plugness-onto      # JSON IR + Turtle
+```
+
 Standalone Windows x64 archives (`plugness-<version>-windows-x64.zip` + `SHA256SUMS.txt`) are published on [GitHub Releases](https://github.com/eastlighting1/plugness/releases). For Linux and source builds from a repository checkout, see [Building from Source](https://github.com/eastlighting1/Plugness/blob/v0.1.5/README.md#building-from-source) and [BUILD-PACKAGES.md](https://github.com/eastlighting1/Plugness/blob/v0.1.5/BUILD-PACKAGES.md).
 
 ## 30-Second Quickstart
@@ -267,7 +276,7 @@ cargo build --release --locked \
   --bin plugness --bin plugness-frontend-yaml --bin plugness-frontend-onto --bin plugness-onto
 ```
 
-Run the workspace test suite (matching `.github/workflows/ci.yml`):
+For code changes, CI checks Core and shared contracts, splitting Windows unit and integration tests across runners. Packaging-only changes check installations. Documentation-only changes check README rendering. The following full workspace suite runs nightly, on manual CI dispatch and before new release builds.
 
 ```bash
 cargo build --locked -p plugness-core --features test-fixtures --bin plugness-test-codex

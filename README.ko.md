@@ -65,6 +65,15 @@ pip에서는 `uv add` 대신 `pip install`을 사용하세요. 검증, 계획 �
 npm install -g plugness
 ```
 
+프로젝트에 필요한 구성만 로컬로 설치하려면 아래 명령 중 하나를 선택하세요. 로컬 CLI는 `npx plugness`로 실행합니다.
+
+```bash
+npm i plugness                         # JSON IR + YAML + Turtle
+npm i plugness-core                    # JSON IR
+npm i plugness-core plugness-iac       # JSON IR + YAML
+npm i plugness-core plugness-onto      # JSON IR + Turtle
+```
+
 단독 Windows x64 압축 번들(`plugness-<version>-windows-x64.zip`, `SHA256SUMS.txt`)은 [GitHub Releases](https://github.com/eastlighting1/plugness/releases)에서 받을 수 있습니다. Linux 및 저장소 소스 빌드는 [소스에서 빌드](#소스에서-빌드)와 [BUILD-PACKAGES.md](BUILD-PACKAGES.md)를 참고하세요.
 
 ## 30초 퀵스타트

@@ -1,0 +1,46 @@
+{
+  "name": "plugness-core",
+  "version": "0.1.5",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs"
+    },
+    "./cli": "./cli.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT OR Apache-2.0",
+  "description": "Plugness runtime and Node client for Windows x64",
+  "repository": "github:eastlighting1/Plugness",
+  "bin": {
+    "plugness": "cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "index.mjs",
+    "index.d.ts",
+    "bin",
+    "runtime.mjs"
+  ],
+  "os": [
+    "win32"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "peerDependencies": {
+    "plugness-iac": "^0.1.6",
+    "plugness-onto": "^0.1.6"
+  },
+  "peerDependenciesMeta": {
+    "plugness-iac": {
+      "optional": true
+    },
+    "plugness-onto": {
+      "optional": true
+    }
+  }
+}

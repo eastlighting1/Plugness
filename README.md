@@ -65,6 +65,15 @@ or via npm (Node.js 20+):
 npm install -g plugness
 ```
 
+Choose one local installation per project. Run the local CLI with `npx plugness`.
+
+```bash
+npm i plugness                         # JSON IR + YAML + Turtle
+npm i plugness-core                    # JSON IR
+npm i plugness-core plugness-iac       # JSON IR + YAML
+npm i plugness-core plugness-onto      # JSON IR + Turtle
+```
+
 Standalone Windows x64 archives (`plugness-<version>-windows-x64.zip` + `SHA256SUMS.txt`) are published on [GitHub Releases](https://github.com/eastlighting1/plugness/releases). For Linux and source builds from a repository checkout, see [Building from Source](#building-from-source) and [BUILD-PACKAGES.md](BUILD-PACKAGES.md).
 
 ## 30-Second Quickstart

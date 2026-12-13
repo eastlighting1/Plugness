@@ -1,5 +1,4 @@
-import {fileURLToPath} from 'node:url';
-import {existsSync} from 'node:fs';
+import {prepareRuntime} from './runtime.mjs';
 import net from 'node:net';
 import {readFile,mkdtemp,chmod,rm,realpath} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -16,7 +15,7 @@ export class Plugness {
   if(!Number.isSafeInteger(timeoutMs)||timeoutMs<=0||timeoutMs>2147483647)throw new TypeError('timeoutMs must be a positive integer no greater than 2147483647');
   const pg=new Plugness();pg.root=await realpath(root);let endpoint=options.endpoint,tokenPath=options.tokenPath;
   try {
-   if(!endpoint){const bundled=fileURLToPath(new URL('./bin/plugness.exe',import.meta.url));if(!options.executable&&existsSync(bundled))options={...options,executable:bundled};if(!options.executable)throw new TypeError('executable or endpoint required');pg.directory=await mkdtemp(path.join(tmpdir(),'plugness-'));if(process.platform!=='win32')await chmod(pg.directory,0o700);pg.home=path.join(pg.directory,'run');endpoint=process.platform==='win32'?'\\\\.\\pipe\\plugness-'+createHash('sha256').update(pg.home.toLowerCase()).digest('hex').slice(0,16):path.join(pg.home,'plugness.sock');tokenPath=path.join(pg.home,'operator.token');pg.child=spawn(options.executable,['--root',pg.root,'--domain',options.domain??'default','serve'],{env:{...process.env,PLUGNESS_HOME:pg.home},stdio:'ignore',windowsHide:true});pg.child.on('error',e=>pg.fail(e));}
+   if(!endpoint){pg.directory=await mkdtemp(path.join(tmpdir(),'plugness-'));if(!options.executable)options={...options,executable:prepareRuntime(pg.directory)};if(process.platform!=='win32')await chmod(pg.directory,0o700);pg.home=path.join(pg.directory,'run');endpoint=process.platform==='win32'?'\\\\.\\pipe\\plugness-'+createHash('sha256').update(pg.home.toLowerCase()).digest('hex').slice(0,16):path.join(pg.home,'plugness.sock');tokenPath=path.join(pg.home,'operator.token');pg.child=spawn(options.executable,['--root',pg.root,'--domain',options.domain??'default','serve'],{env:{...process.env,PLUGNESS_HOME:pg.home},stdio:'ignore',windowsHide:true});pg.child.on('error',e=>pg.fail(e));}
    if(!tokenPath)throw new TypeError('tokenPath must be explicitly supplied for an existing endpoint');
    const deadline=Date.now()+timeoutMs;let token;
    while(true){try{token=(await readFile(tokenPath,'utf8')).trim();break;}catch(e){if(!pg.child||Date.now()>=deadline)throw e;await new Promise(r=>setTimeout(r,20));}}

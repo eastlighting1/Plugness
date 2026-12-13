@@ -10,13 +10,13 @@ Each repository owns its workspace, version and release tag. Use owner `eastligh
 
 Python metadata lives in `bindings/python/plugness/pyproject.toml` and `bindings/python/plugness-core/pyproject.toml` here, and in `bindings/python/pyproject.toml` in each frontend repository. When changing versions, update the corresponding manifests and the metapackage pin for a Core release. The packaging scripts stage each manifest unchanged with the README and binary assets.
 
-The npm publisher stays on Plugness with no environment. For the initial transition publish the frontend wheels (0.1.6) before Core (0.1.5). The Core workflow downloads compatible plugins for tests only. The plugins require Core to become installable.
+Each npm package uses its owning repository, release.yml and no environment. For new names use npm staged publishing to reserve the name, then configure GitHub trusted publishing with direct publish permission for release.yml. Do not promote the placeholder manually. Retry only failed npm jobs after linking the publishers. For the initial transition publish the frontend wheels (0.1.6) before Core (0.1.5). The Core workflow downloads compatible plugins for tests only. The plugins require Core to become installable.
 
 For an IaC patch, update just Plugness-IaC's workspace version and Cargo.lock. Run `python assemble.py`, test, push main, and tag the tested commit. Onto follows the same process. Its pinned IaC libraries are build dependencies and change only when deliberately refreshed. Maintain IR and FEP compatibility within the 0.1 line.
 
 Core owns the CLI and IPC module. The metapackage installs both plugins. Each plugin owns its hash file. The runtime detects executable changes relative to that file. Trust in the installed package itself comes from the installer. Update a locked project with `uv lock --upgrade-package plugness-iac` and `uv sync`. For bundled 0.1.4, uninstall the old distribution first or use a fresh environment to avoid overlapping CLI paths.
 
-The npm and ZIP distributions are snapshots built from pinned frontend sources. They stay unchanged when a Python plugin ships.
+The ZIP is a snapshot built from pinned frontend sources. On npm the plugness metapackage requires both plugins, and plugness-core accepts optional peers. Update the npm versions in bindings/node/package.json and, for Core, bindings/node/core.json. A locked application can update just one plugin with `npm update plugness-iac`.
 
 ### First release and verification
 
@@ -38,9 +38,9 @@ Build with PowerShell 7 on Windows x64 after assembling the workspace. Use a fre
 ~~~powershell
 ./tools/release/build-m3-bundle.ps1 -Release -Online -Out ./dist/win-x64
 python tools/release/package-readme.py
-Copy-Item dist/win-x64 bindings/node/bin -Recurse
+python tools/release/node-packages.py dist/win-x64 dist
 python tools/release/python-wheels.py dist/win-x64 dist
 python -m pip download --only-binary=:all: --no-deps -d dist "plugness-iac>=0.1.6,<0.2" "plugness-onto>=0.1.6,<0.2"
 python tools/release/test-python-wheels.py dist
-npm pack ./bindings/node --pack-destination dist
+./tools/release/check-node.ps1 -Packages dist -Plugins check-plugins
 ~~~

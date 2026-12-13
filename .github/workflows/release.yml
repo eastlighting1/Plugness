@@ -87,15 +87,15 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           $v = $env:TAG.Substring(1)
           New-Item -ItemType Directory out | Out-Null
-          Copy-Item dist/win-x64 bindings/node/bin -Recurse
+          python tools/release/node-packages.py dist/win-x64 out
           python tools/release/python-wheels.py dist/win-x64 out
           New-Item -ItemType Directory check-wheels | Out-Null
           Copy-Item out/*.whl check-wheels/
           python -m pip download --only-binary=:all: --no-deps -d check-wheels "plugness-iac>=0.1.6,<0.2" "plugness-onto>=0.1.6,<0.2"
           python tools/release/test-python-wheels.py check-wheels
-          npm pack ./bindings/node --ignore-scripts --pack-destination out
+          ./tools/release/check-node.ps1 -Packages out -Plugins check-plugins
           python -m pip install --no-index --find-links check-wheels "out/plugness-$v-py3-none-win_amd64.whl"
-          npm install --ignore-scripts --no-audit --no-fund --prefix smoke "./out/plugness-$v.tgz"
+          npm install --offline --ignore-scripts --no-audit --no-fund --prefix smoke (Get-ChildItem out/*.tgz,check-plugins/*.tgz).FullName
           $a = plugness --root examples/harness-code-project --json validate | ConvertFrom-Json
           $b = ./smoke/node_modules/.bin/plugness.cmd --root examples/harness-code-project --json validate | ConvertFrom-Json
           if (!$a.data.snapshot_id -or $a.data.snapshot_id -ne $b.data.snapshot_id) { throw 'Invalid or inconsistent snapshot' }
@@ -186,4 +186,19 @@ jobs:
       - run: |
           sha256sum -c SHA256SUMS.txt
           npm install -g npm@11 --ignore-scripts
-      - run: npm publish ./*.tgz --access public --ignore-scripts --provenance
+      - name: Publish Core and the complete installation
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          npm view 'plugness-iac@^0.1.6' version
+          npm view 'plugness-onto@^0.1.6' version
+          for pkg in plugness-core plugness; do
+            file="$pkg-${TAG#v}.tgz"
+            integrity=$(npm view "$pkg@${TAG#v}" dist.integrity 2>/dev/null || true)
+            if [ -n "$integrity" ]; then
+              test "$integrity" = "sha512-$(openssl dgst -sha512 -binary "$file" | openssl base64 -A)"
+            else
+              npm publish "./$file" --access public --ignore-scripts --provenance
+            fi
+          done

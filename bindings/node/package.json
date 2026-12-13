@@ -18,13 +18,17 @@
   "files": [
     "cli.mjs",
     "index.mjs",
-    "index.d.ts",
-    "bin"
+    "index.d.ts"
   ],
   "os": [
     "win32"
   ],
   "cpu": [
     "x64"
-  ]
+  ],
+  "dependencies": {
+    "plugness-core": "0.1.5",
+    "plugness-iac": "^0.1.6",
+    "plugness-onto": "^0.1.6"
+  }
 }
