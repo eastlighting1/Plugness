@@ -26,7 +26,13 @@ concurrency:
 env:
   TAG: ${{ inputs.tag || github.ref_name }}
 jobs:
+  regression:
+    if: github.repository == 'eastlighting1/Plugness' && (github.event_name == 'push' || (github.ref == 'refs/heads/main' && !inputs.pypi_retry_sha256))
+    uses: ./.github/workflows/ci.yml
+    with:
+      release_tag: ${{ inputs.tag || github.ref_name }}
   build:
+    needs: regression
     if: github.repository == 'eastlighting1/Plugness' && (github.event_name == 'push' || (github.ref == 'refs/heads/main' && !inputs.pypi_retry_sha256))
     runs-on: windows-2022
     timeout-minutes: 60

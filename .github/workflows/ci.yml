@@ -1,19 +1,24 @@
-# Basic CI for every push and pull request: test the Rust workspace on Windows and Linux,
-# and check that it still builds with the minimum supported Rust version.
-# Release, compatibility and evidence pipelines stay in ci/*.template.
 name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: '23 17 * * *'
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      release_tag:
+        type: string
+        required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: checks-${{ github.event_name }}-${{ inputs.release_tag || github.ref }}
+  cancel-in-progress: ${{ !inputs.release_tag }}
 
 env:
   CARGO_INCREMENTAL: '0'
@@ -22,12 +27,32 @@ env:
   CARGO_PROFILE_TEST_DEBUG: '0'
 
 jobs:
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      rust: ${{ steps.plan.outputs.rust }}
+      packages: ${{ steps.plan.outputs.packages }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.sha }}
+      - id: plan
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          FULL: ${{ inputs.release_tag != '' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+        run: python ci/check_scope.py
+      - run: python tools/release/package-readme.py
+
   test:
-    name: test (${{ matrix.os }})
+    needs: scope
+    if: needs.scope.outputs.rust == 'true'
+    name: test (${{ matrix.os }}, ${{ matrix.suite }})
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        include: ${{ fromJSON(needs.scope.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     defaults:
@@ -35,41 +60,95 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.sha }}
       - run: python assemble.py
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - name: Build the test Codex fixture and host simulators
+        with:
+          key: ${{ matrix.suite }}
+      - name: Build test hosts and run selected suites
         run: |
           cargo build --locked -p plugness-core --features test-fixtures --bin plugness-test-codex
           cargo build --locked -p plugness-test-hosts --bins
-      - name: Check Windows process, approval and path behavior
-        if: runner.os == 'Windows'
-        run: |
-          export PLUGNESS_TEST_CODEX_EXE="$PWD/target/debug/plugness-test-codex.exe"
-          cargo test --locked --no-fail-fast -p plugness-core --features plugness-core/test-fixtures,plugness-platform/test-fixtures --lib --test approval_timeout --test pinned_decision --test doctor_probe_native --test workcell_git --test ecosystem_integrations -- actual_curl_http unavailable_pinned_root approval_owner_commits zero_model_doctor native_cli_doctor unsupported_long_git eco047_actual
-      - name: Test
-        run: |
           suffix=""; [ "$RUNNER_OS" = "Windows" ] && suffix=".exe"
           export PLUGNESS_TEST_CODEX_EXE="$PWD/target/debug/plugness-test-codex$suffix"
-          cargo test --locked --workspace --no-fail-fast --features plugness-core/test-fixtures,plugness-platform/test-fixtures
+          args=(--locked --no-fail-fast --features plugness-core/test-fixtures,plugness-platform/test-fixtures)
+          if [[ "${{ matrix.suite }}" == full ]]; then
+            cargo test "${args[@]}" --workspace
+          else
+            args+=(--workspace --exclude 'iac-*' --exclude 'onto-*' --exclude plugness-frontend-onto)
+            case "${{ matrix.suite }}" in
+              core)
+                cargo test "${args[@]}"
+                cargo test --locked -p iac-protocol --test core_client
+                cargo test --locked -p plugness-frontend-onto --test dual_frontend
+                ;;
+              unit) cargo test "${args[@]}" --lib --bins
+                    cargo test "${args[@]}" --doc ;;
+              integration) cargo test "${args[@]}" --test '*' ;;
+            esac
+          fi
+
+  packages:
+    needs: scope
+    if: needs.scope.outputs.packages == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python assemble.py
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Check Python and npm installations and both frontend handshakes
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          cargo build --locked -p plugness-core -p iac-protocol -p plugness-frontend-onto --bin plugness --bin plugness-frontend-yaml --bin plugness-frontend-onto --bin plugness-onto
+          ./tools/release/build-m3-bundle.ps1 -SkipBuild -Out "$pwd/dist/check"
+          python tools/release/package-readme.py
+          python tools/release/python-wheels.py dist/check wheels
+          python -m pip install --no-index --find-links wheels plugness-core
+          Push-Location examples/direct-ir
+          plugness validate --ir config.json
+          Pop-Location
+          Copy-Item dist/check bindings/node/bin -Recurse
+          npm pack ./bindings/node --ignore-scripts --pack-destination dist
+          npm install --ignore-scripts --no-audit --no-fund --prefix smoke (Get-Item dist/*.tgz).FullName
+          foreach ($name in 'yaml','onto') {
+            New-Item -ItemType Directory "smoke/$name" | Out-Null
+            ./smoke/node_modules/.bin/plugness.cmd --root "smoke/$name" init --frontend $name
+            ./smoke/node_modules/.bin/plugness.cmd --root "smoke/$name" validate --frontend $name
+          }
 
   msrv:
+    needs: scope
+    if: needs.scope.outputs.rust == 'true'
     name: MSRV 1.85
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.sha }}
       - run: python assemble.py
       - uses: dtolnay/rust-toolchain@1.85.0
       - uses: Swatinem/rust-cache@v2
       - run: cargo check --locked --workspace --all-targets
 
   deny:
+    needs: scope
+    if: needs.scope.outputs.rust == 'true'
     name: licenses and advisories
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.sha }}
       - run: python assemble.py
       - name: Install repository policy at cargo-deny's default path
         run: cp ci/deny.toml deny.toml
