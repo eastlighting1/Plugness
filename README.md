@@ -287,7 +287,7 @@ For Windows x64 bundle creation, Python wheel, and npm packaging, see [`BUILD-PA
 
 ## Project Status
 
-Plugness is at `0.1.3` (early alpha; breaking changes may occur in `0.x` releases and are tracked in [`CHANGELOG.md`](CHANGELOG.md)). Configuration compilation across both frontends, canonical IR validation, policy evaluation, hash-chained Action Trail, Task Ledger, and Python/Node IPC clients are implemented and tested locally. Real host managed execution has been verified through the single-implementer Codex flow; public `serve` auto-worker scheduling, Router submission API, and public session resume remain under active integration.
+Plugness is at `0.1.4` (early alpha; breaking changes may occur in `0.x` releases and are tracked in [`CHANGELOG.md`](CHANGELOG.md)). Configuration compilation across both frontends, canonical IR validation, policy evaluation, hash-chained Action Trail, Task Ledger, and Python/Node IPC clients are implemented and tested locally. Real host managed execution has been verified through the single-implementer Codex flow; public `serve` auto-worker scheduling, Router submission API, and public session resume remain under active integration.
 
 ## Non-goals
 

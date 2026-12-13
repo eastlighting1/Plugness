@@ -168,7 +168,7 @@ impl Fixture {
             .nth(2)
             .unwrap()
             .to_owned();
-        assert_eq!(base.file_name().unwrap(), "Implement");
+        assert!(base.join("crates/plugness-core/Cargo.toml").is_file());
         let path = base.join(format!(
             ".wg-{:x}-{}",
             std::time::SystemTime::now()

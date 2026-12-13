@@ -94,7 +94,7 @@ class Plugness:
                     reader, writer = await asyncio.open_unix_connection(endpoint, limit=MAX_LINE)
                 pg.writer = writer
                 pg.reader_task = asyncio.create_task(pg._read(reader))
-                await pg.request('ipc.hello', {'protocol':1, 'role':'operator', 'token':token, 'client':{'name':'plugness-python', 'version':'0.1.3', 'language':'python'}})
+                await pg.request('ipc.hello', {'protocol':1, 'role':'operator', 'token':token, 'client':{'name':'plugness-python', 'version':'0.1.4', 'language':'python'}})
                 token = None
             pg.root, pg.callback_options = root, dict(endpoint=endpoint, token_path=token_path, domain=domain)
             return pg

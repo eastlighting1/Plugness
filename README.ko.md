@@ -287,7 +287,7 @@ Windows x64 번들 생성과 PyPI/npm 패키징 절차는 [`BUILD-PACKAGES.md`](
 
 ## 프로젝트 현황
 
-현재 `0.1.3`(초기 알파) 단계이며 `0.x` 버전에서는 호환되지 않는 변경이 발생할 수 있습니다([`CHANGELOG.md`](CHANGELOG.md) 참고). 양쪽 frontend 컴파일, 정규 IR 검증, 정책 판정, 해시 체인 Action Trail, Task Ledger, Python/Node IPC 클라이언트는 로컬에서 구현·검증되었습니다. 실제 호스트 관리 실행은 단일 구현자 Codex 흐름까지 확인되었으며, 공개 `serve` 자동 worker 배정, Router 제출 API, 중단된 세션의 공개 resume은 후속 통합 범위입니다.
+현재 `0.1.4`(초기 알파) 단계이며 `0.x` 버전에서는 호환되지 않는 변경이 발생할 수 있습니다([`CHANGELOG.md`](CHANGELOG.md) 참고). 양쪽 frontend 컴파일, 정규 IR 검증, 정책 판정, 해시 체인 Action Trail, Task Ledger, Python/Node IPC 클라이언트는 로컬에서 구현·검증되었습니다. 실제 호스트 관리 실행은 단일 구현자 Codex 흐름까지 확인되었으며, 공개 `serve` 자동 worker 배정, Router 제출 API, 중단된 세션의 공개 resume은 후속 통합 범위입니다.
 
 ## 비목표 (Non-goals)
 

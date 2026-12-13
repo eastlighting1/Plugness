@@ -2,13 +2,13 @@
 
 **A Declarative Execution Harness, Policy Runtime, and Hash-Chained Audit Trail for AI Coding Agents.**
 
-[![PyPI version](https://img.shields.io/pypi/v/plugness)](https://pypi.org/project/plugness/) [![npm version](https://img.shields.io/npm/v/plugness)](https://www.npmjs.com/package/plugness) ![alpha](https://img.shields.io/badge/status-alpha-D97706) ![rust-engine](https://img.shields.io/badge/engine-Rust-CE412B) ![local-first](https://img.shields.io/badge/focus-local--first-0F766E) [![MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT_OR_Apache--2.0-4B5563)](https://github.com/eastlighting1/Plugness/blob/v0.1.3/LICENSE.md)
+[![PyPI version](https://img.shields.io/pypi/v/plugness)](https://pypi.org/project/plugness/) [![npm version](https://img.shields.io/npm/v/plugness)](https://www.npmjs.com/package/plugness) ![alpha](https://img.shields.io/badge/status-alpha-D97706) ![rust-engine](https://img.shields.io/badge/engine-Rust-CE412B) ![local-first](https://img.shields.io/badge/focus-local--first-0F766E) [![MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT_OR_Apache--2.0-4B5563)](https://github.com/eastlighting1/Plugness/blob/v0.1.4/LICENSE.md)
 
 [![CI](https://github.com/eastlighting1/plugness/actions/workflows/ci.yml/badge.svg)](https://github.com/eastlighting1/plugness/actions/workflows/ci.yml) [![Release](https://github.com/eastlighting1/plugness/actions/workflows/release.yml/badge.svg)](https://github.com/eastlighting1/plugness/actions/workflows/release.yml)
 
-[Why Plugness](https://github.com/eastlighting1/Plugness/blob/v0.1.3/README.md#why-plugness) | [Quickstart](https://github.com/eastlighting1/Plugness/blob/v0.1.3/README.md#quickstart) | [API Overview](https://github.com/eastlighting1/Plugness/blob/v0.1.3/README.md#api-overview) | [Architecture](https://github.com/eastlighting1/Plugness/blob/v0.1.3/README.md#architecture) | [Docs Map](https://github.com/eastlighting1/Plugness/blob/v0.1.3/README.md#documentation-map)
+[Why Plugness](https://github.com/eastlighting1/Plugness/blob/v0.1.4/README.md#why-plugness) | [Quickstart](https://github.com/eastlighting1/Plugness/blob/v0.1.4/README.md#quickstart) | [API Overview](https://github.com/eastlighting1/Plugness/blob/v0.1.4/README.md#api-overview) | [Architecture](https://github.com/eastlighting1/Plugness/blob/v0.1.4/README.md#architecture) | [Docs Map](https://github.com/eastlighting1/Plugness/blob/v0.1.4/README.md#documentation-map)
 
-**English** | [한국어](https://github.com/eastlighting1/Plugness/blob/v0.1.3/README.ko.md)
+**English** | [한국어](https://github.com/eastlighting1/Plugness/blob/v0.1.4/README.ko.md)
 
 `Plugness` is a local-first execution harness and policy runtime for AI coding agents (Claude Code, Codex). Unlike prompt-based guardrails that ask models to behave politely, **Plugness compiles declarative YAML or RDF/Turtle configurations into a canonical IR, evaluates every tool call through a Rust policy core, default-denies unknown actions, and records every decision to a hash-chained audit trail before execution**.
 
@@ -34,7 +34,7 @@ or via npm (Node.js 20+):
 npm install -g plugness
 ```
 
-Standalone Windows x64 archives (`plugness-<version>-windows-x64.zip` + `SHA256SUMS.txt`) are published on [GitHub Releases](https://github.com/eastlighting1/plugness/releases). For Linux and source builds from a repository checkout, see [Building from Source](https://github.com/eastlighting1/Plugness/blob/v0.1.3/README.md#building-from-source) and [BUILD-PACKAGES.md](https://github.com/eastlighting1/Plugness/blob/v0.1.3/BUILD-PACKAGES.md).
+Standalone Windows x64 archives (`plugness-<version>-windows-x64.zip` + `SHA256SUMS.txt`) are published on [GitHub Releases](https://github.com/eastlighting1/plugness/releases). For Linux and source builds from a repository checkout, see [Building from Source](https://github.com/eastlighting1/Plugness/blob/v0.1.4/README.md#building-from-source) and [BUILD-PACKAGES.md](https://github.com/eastlighting1/Plugness/blob/v0.1.4/BUILD-PACKAGES.md).
 
 ## 30-Second Quickstart
 
@@ -93,13 +93,13 @@ Async usage (`async with await plugness.open(root) as pg:`) and a matching Node.
 
 ## Start Here
 
-- Documentation index (Korean): [`docs/README.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/docs/README.md)
-- Agent Ecosystem user guide: [`docs/user/ecosystem/README.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/docs/user/ecosystem/README.md)
-- Case studies (6 scenarios): [`docs/user/case-studies/README.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/docs/user/case-studies/README.md)
-- Authoring guides: [`docs/user/yaml.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/docs/user/yaml.md) · [`docs/user/ontology.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/docs/user/ontology.md) · [`docs/user/presets.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/docs/user/presets.md)
-- CLI & schema reference: [`docs/reference/cli-and-schema.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/docs/reference/cli-and-schema.md)
-- Runnable sample project: [`examples/harness-code-project/README.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/examples/harness-code-project/README.md)
-- Release & packaging guide: [`BUILD-PACKAGES.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/BUILD-PACKAGES.md)
+- Documentation index (Korean): [`docs/README.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/docs/README.md)
+- Agent Ecosystem user guide: [`docs/user/ecosystem/README.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/docs/user/ecosystem/README.md)
+- Case studies (6 scenarios): [`docs/user/case-studies/README.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/docs/user/case-studies/README.md)
+- Authoring guides: [`docs/user/yaml.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/docs/user/yaml.md) · [`docs/user/ontology.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/docs/user/ontology.md) · [`docs/user/presets.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/docs/user/presets.md)
+- CLI & schema reference: [`docs/reference/cli-and-schema.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/docs/reference/cli-and-schema.md)
+- Runnable sample project: [`examples/harness-code-project/README.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/examples/harness-code-project/README.md)
+- Release & packaging guide: [`BUILD-PACKAGES.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/BUILD-PACKAGES.md)
 
 ## Why Plugness
 
@@ -263,11 +263,11 @@ PLUGNESS_TEST_CODEX_EXE="$PWD/target/debug/plugness-test-codex" \
   cargo test --locked --workspace --features plugness-core/test-fixtures,plugness-platform/test-fixtures
 ```
 
-For Windows x64 bundle creation, Python wheel, and npm packaging, see [`BUILD-PACKAGES.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/BUILD-PACKAGES.md).
+For Windows x64 bundle creation, Python wheel, and npm packaging, see [`BUILD-PACKAGES.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/BUILD-PACKAGES.md).
 
 ## Project Status
 
-Plugness is at `0.1.3` (early alpha; breaking changes may occur in `0.x` releases and are tracked in [`CHANGELOG.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/CHANGELOG.md)). Configuration compilation across both frontends, canonical IR validation, policy evaluation, hash-chained Action Trail, Task Ledger, and Python/Node IPC clients are implemented and tested locally. Real host managed execution has been verified through the single-implementer Codex flow; public `serve` auto-worker scheduling, Router submission API, and public session resume remain under active integration.
+Plugness is at `0.1.4` (early alpha; breaking changes may occur in `0.x` releases and are tracked in [`CHANGELOG.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/CHANGELOG.md)). Configuration compilation across both frontends, canonical IR validation, policy evaluation, hash-chained Action Trail, Task Ledger, and Python/Node IPC clients are implemented and tested locally. Real host managed execution has been verified through the single-implementer Codex flow; public `serve` auto-worker scheduling, Router submission API, and public session resume remain under active integration.
 
 ## Non-goals
 
@@ -281,20 +281,20 @@ Plugness is deliberately scoped against patterns that weaken deterministic contr
 
 ## Documentation Map
 
-Detailed documentation lives under [`docs/`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/docs/README.md) *(currently written in Korean)*:
+Detailed documentation lives under [`docs/`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/docs/README.md) *(currently written in Korean)*:
 
-- [`docs/README.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/docs/README.md) — full documentation index by reader role
-- [`docs/user/ecosystem/README.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/docs/user/ecosystem/README.md) — 8-chapter Agent Ecosystem guide
-- [`docs/user/case-studies/README.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/docs/user/case-studies/README.md) — 6 end-to-end operational case studies
-- [`docs/user/yaml.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/docs/user/yaml.md), [`docs/user/ontology.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/docs/user/ontology.md), [`docs/user/ontology-advanced.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/docs/user/ontology-advanced.md), [`docs/user/presets.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/docs/user/presets.md) — authoring guides
-- [`docs/reference/cli-and-schema.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/docs/reference/cli-and-schema.md) — generated CLI & IR schema reference
-- [`docs/operations/runtime-operations.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/docs/operations/runtime-operations.md) — runtime operations, secrets, and recovery
-- [`docs/design/SRS.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/docs/design/SRS.md), [`docs/design/Philosophy.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/docs/design/Philosophy.md), [`docs/design/Glossary.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/docs/design/Glossary.md) — specifications and design principles
-- [`CONTRIBUTING.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/CONTRIBUTING.md), [`SECURITY.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/SECURITY.md), [`CODE_OF_CONDUCT.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/CODE_OF_CONDUCT.md), [`CHANGELOG.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/CHANGELOG.md)
+- [`docs/README.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/docs/README.md) — full documentation index by reader role
+- [`docs/user/ecosystem/README.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/docs/user/ecosystem/README.md) — 8-chapter Agent Ecosystem guide
+- [`docs/user/case-studies/README.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/docs/user/case-studies/README.md) — 6 end-to-end operational case studies
+- [`docs/user/yaml.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/docs/user/yaml.md), [`docs/user/ontology.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/docs/user/ontology.md), [`docs/user/ontology-advanced.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/docs/user/ontology-advanced.md), [`docs/user/presets.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/docs/user/presets.md) — authoring guides
+- [`docs/reference/cli-and-schema.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/docs/reference/cli-and-schema.md) — generated CLI & IR schema reference
+- [`docs/operations/runtime-operations.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/docs/operations/runtime-operations.md) — runtime operations, secrets, and recovery
+- [`docs/design/SRS.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/docs/design/SRS.md), [`docs/design/Philosophy.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/docs/design/Philosophy.md), [`docs/design/Glossary.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/docs/design/Glossary.md) — specifications and design principles
+- [`CONTRIBUTING.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/CONTRIBUTING.md), [`SECURITY.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/SECURITY.md), [`CODE_OF_CONDUCT.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/CODE_OF_CONDUCT.md), [`CHANGELOG.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/CHANGELOG.md)
 
 ## Contributing
 
-Read [`CONTRIBUTING.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/CONTRIBUTING.md) and [`docs/design/Philosophy.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/docs/design/Philosophy.md) before opening a PR (Conventional Commits + DCO sign-off). Core constraints that are non-negotiable:
+Read [`CONTRIBUTING.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/CONTRIBUTING.md) and [`docs/design/Philosophy.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/docs/design/Philosophy.md) before opening a PR (Conventional Commits + DCO sign-off). Core constraints that are non-negotiable:
 
 1. **Pure IR stays pure** — `plugness-ir` and `plugness-types` perform zero filesystem, clock, or network I/O.
 2. **Default deny everywhere** — Unhandled branches, check failures, and timeouts fail closed.
@@ -302,8 +302,8 @@ Read [`CONTRIBUTING.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/C
 4. **No fake host evidence** — Synthetic `test-hosts` fixtures never count as real Claude Code / Codex enforcement proof.
 5. **Spec before wire changes** — IR and protocol changes go through RFCs before implementation.
 
-Security vulnerabilities must be reported privately via GitHub Security Advisories — see [`SECURITY.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.3/SECURITY.md).
+Security vulnerabilities must be reported privately via GitHub Security Advisories — see [`SECURITY.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.4/SECURITY.md).
 
 ## License
 
-Dual-licensed under either the [MIT License](https://github.com/eastlighting1/Plugness/blob/v0.1.3/LICENSE-MIT) or the [Apache License, Version 2.0](https://github.com/eastlighting1/Plugness/blob/v0.1.3/LICENSE-APACHE), at your option. See [LICENSE.md](https://github.com/eastlighting1/Plugness/blob/v0.1.3/LICENSE.md).
+Dual-licensed under either the [MIT License](https://github.com/eastlighting1/Plugness/blob/v0.1.4/LICENSE-MIT) or the [Apache License, Version 2.0](https://github.com/eastlighting1/Plugness/blob/v0.1.4/LICENSE-APACHE), at your option. See [LICENSE.md](https://github.com/eastlighting1/Plugness/blob/v0.1.4/LICENSE.md).

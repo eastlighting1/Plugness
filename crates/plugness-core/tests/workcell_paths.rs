@@ -19,7 +19,7 @@ impl Fixture {
             .nth(2)
             .unwrap()
             .to_owned();
-        assert_eq!(implement.file_name().unwrap(), "Implement");
+        assert!(implement.join("crates/plugness-core/Cargo.toml").is_file());
         let root = implement.join(format!(
             ".wcl-test-{}-{}",
             std::process::id(),
