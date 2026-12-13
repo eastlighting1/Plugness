@@ -10,6 +10,7 @@ use std::{
 #[derive(Clone, Copy)]
 pub struct Request<'a> {
     pub project_root: &'a Path,
+    pub direct_ir: Option<&'a plugness_types::ProjectPath>,
     pub bundle_root: &'a Path,
     pub search_directories: &'a [PathBuf],
     pub host: &'a str,
@@ -34,6 +35,9 @@ fn classify(_: &str, b: &[u8]) -> bool {
     std::str::from_utf8(b).is_ok() && !b.contains(&0)
 }
 pub fn inspect(request: Request<'_>) -> Output {
+    if request.direct_ir.is_some() && (!request.set.is_empty() || request.golden.is_some()) {
+        return failure(2, "direct_ir_conflict");
+    }
     if request.timeout.is_zero()
         || request.timeout > Duration::from_secs(86400)
         || !matches!(request.host, "claude" | "codex")
@@ -88,7 +92,7 @@ pub fn inspect(request: Request<'_>) -> Output {
                 compile_options: json!({"selector":{"domain":request.domain,"blueprint":request.blueprint},"args":{"set":request.set}}),
                 limits: Default::default(),
                 max_source_bytes: plugness_ir::document::MAX_IR_BYTES as u64,
-            },
+            }.with_ir(request.direct_ir),
             &manifest.manifest.profile.tools,
             &Default::default(),
             Some(&manifest.manifest.extractors),

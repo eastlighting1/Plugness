@@ -9,10 +9,11 @@ struct Fixture {
     root: PathBuf,
     bundle: PathBuf,
     core: PathBuf,
+    ir: Option<plugness_types::ProjectPath>,
 }
 impl Fixture {
     fn new() -> Self {
-        let root = std::env::temp_dir().join(format!("plugness-ready-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("plugness-ready-{}-{:?}", std::process::id(), std::thread::current().id()));
         fs::create_dir(&root).unwrap();
         let bundle = root.join("bundle");
         fs::create_dir(&bundle).unwrap();
@@ -28,10 +29,11 @@ impl Fixture {
         fs::write(bundle.join("frontends.lock"),serde_json::to_vec(&json!({"formatVersion":1,"frontends":[{"name":"fake","version":"0.1.0","platform":plugness_core::frontend_launch::platform().unwrap(),"sha256":hash}]})).unwrap()).unwrap();
         fs::write(root.join("fake-mode.txt"), "plan-ir").unwrap();
         fs::write(bundle.join("hosts/claude.yaml"),"formatVersion: 1\nprofile:\n  host: claude\n  manifest_version: synthetic-v1\n  version_range: {min: null, max: null}\n  achievable: {EGR: L1, FNC: L1, POL: L1}\n  mechanisms: {EGR: [fixture], FNC: [fixture], POL: [fixture]}\n  hook_timeout: 5s\n  tools: []\n  instruction_limit: 8192\n  class_support: {models: [m], efforts: [high]}\n  hook_bindings: [{event: PreToolUse, matcher: '*', timeout_seconds: 2}]\n  permission_bindings: [{category: deny, rule: Bash(rm *)}]\ninput_extractors: []\npayload_fields: {}\ncontrolled_options: []\n").unwrap();
-        Self { root, bundle, core }
+        Self { root, bundle, core, ir: None }
     }
     fn request(&self) -> config_plan::Request<'_> {
         config_plan::Request {
+            direct_ir: self.ir.as_ref(),
             project_root: &self.root,
             bundle_root: &self.bundle,
             search_directories: std::slice::from_ref(&self.bundle),
@@ -249,4 +251,23 @@ fn sealed_plan_confirmation_apply_repeat_and_stale_manifest() {
         fs::read(fixture.root.join(".plugness/state/applied.json")).unwrap(),
         record
     );
+}
+
+#[test]
+fn direct_ir_measured_apply_without_a_frontend_lock() {
+    let mut fixture = Fixture::new();
+    fixture.ir = Some("config.json".parse().unwrap());
+    fs::remove_file(fixture.bundle.join("frontends.lock")).unwrap();
+    let path = fixture.root.join("config.json");
+    let doc = include_bytes!("../../../examples/direct-ir/config.json");
+    fs::write(&path, doc).unwrap();
+    let ready = fixture.ready();
+    let options = || config_apply::Options { confirmed: true, dry_run: false };
+    fs::write(&path, b"{}").unwrap();
+    let stale = config_apply::execute_ready(ready, options(), "20261202T010203Z", 100);
+    assert_ne!(stale.exit_code, 0);
+    fs::write(&path, doc).unwrap();
+    let result = config_apply::execute_ready(fixture.ready(), options(), "20261202T010203Z", 100);
+    assert_eq!(result.exit_code, 0, "{}", result.data);
+    assert!(fixture.root.join(".plugness/state/applied.json").is_file());
 }

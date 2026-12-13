@@ -7,9 +7,9 @@ on:
       tag:
         description: Existing release tag in all three repositories
         required: true
-        default: v0.1.4
+        default: v0.1.5
       pypi_retry_sha256:
-        description: With Publish checked, retry only PyPI using the existing release wheel and its SHA256
+        description: With Publish checked, retry only PyPI using the SHA256 of the release SHA256SUMS.txt
         type: string
         required: false
       publish:
@@ -81,9 +81,9 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true
           $v = $env:TAG.Substring(1)
           New-Item -ItemType Directory out | Out-Null
-          Copy-Item dist/win-x64 bindings/python/plugness/bin -Recurse
           Copy-Item dist/win-x64 bindings/node/bin -Recurse
-          python -m pip wheel --no-deps --wheel-dir out ./bindings/python
+          python tools/release/python-wheels.py dist/win-x64 out
+          python tools/release/test-python-wheels.py out
           npm pack ./bindings/node --ignore-scripts --pack-destination out
           python -m pip install --no-index "out/plugness-$v-py3-none-win_amd64.whl"
           npm install --ignore-scripts --no-audit --no-fund --prefix smoke "./out/plugness-$v.tgz"
@@ -113,7 +113,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           sha256sum -c SHA256SUMS.txt
-          gh release create "$TAG" --verify-tag --title "Plugness $TAG" --notes "Windows x64 bundle, Python wheel and npm package." *.zip *.whl *.tgz SHA256SUMS.txt
+          gh release create "$TAG" --verify-tag --title "Plugness $TAG" --notes "Windows x64 bundle, Python wheels and npm package." *.zip *.whl *.tgz SHA256SUMS.txt
 
   pypi:
     needs: github
@@ -132,13 +132,13 @@ jobs:
         if: needs.github.result == 'success'
         with:
           name: packages
-      - name: Verify the built wheel
+      - name: Verify the built wheels
         if: needs.github.result == 'success'
         run: |
           sha256sum -c SHA256SUMS.txt
           mkdir dist
           mv *.whl dist/
-      - name: Verify the original release wheel
+      - name: Verify the original release wheels
         if: needs.github.result == 'skipped'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -148,11 +148,17 @@ jobs:
           set -euo pipefail
           [[ "$TAG" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]
           [[ "$EXPECTED" =~ ^[a-fA-F0-9]{64}$ ]]
-          wheel="plugness-${TAG#v}-py3-none-win_amd64.whl"
+          gh release download "$TAG" --pattern SHA256SUMS.txt
+          echo "$EXPECTED  SHA256SUMS.txt" | sha256sum --check --strict
           mkdir dist
-          gh release download "$TAG" --pattern "$wheel" --dir dist
-          echo "$EXPECTED  dist/$wheel" | sha256sum --check --strict
+          for package in plugness plugness_core plugness_iac plugness_onto; do
+            wheel="$package-${TAG#v}-py3-none-win_amd64.whl"
+            gh release download "$TAG" --pattern "$wheel" --dir dist
+            awk -v file="$wheel" '$2 == file {print $1 "  dist/" file}' SHA256SUMS.txt | sha256sum --check --strict
+          done
       - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
 
   npm:
     needs: github

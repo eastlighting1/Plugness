@@ -1,5 +1,5 @@
 from setuptools import setup
-from wheel.bdist_wheel import bdist_wheel
+from setuptools.command.bdist_wheel import bdist_wheel
 class WindowsWheel(bdist_wheel):
     def finalize_options(self):
         super().finalize_options()

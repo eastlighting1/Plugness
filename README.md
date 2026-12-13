@@ -48,6 +48,17 @@ or with `uv`:
 uv add plugness
 ```
 
+For Python 3.11+ on Windows x64, choose one installation per environment. The default `plugness` wheel includes both frontends. Use a fresh environment when switching between `plugness` and `plugness-core` because both provide the same Python module and CLI.
+
+| Installation | Input formats |
+| --- | --- |
+| `uv add plugness-core` | JSON IR |
+| `uv add "plugness-core[iac]"` | JSON IR and YAML |
+| `uv add "plugness-core[onto]"` | JSON IR and Turtle |
+| `uv add "plugness-core[all]"` | All three |
+
+Replace `uv add` with `pip install` for pip. See the [direct IR example](examples/direct-ir/README.md) for validation, plan inspection, apply and run requirements.
+
 or via npm (Node.js 20+):
 
 ```bash
@@ -256,7 +267,9 @@ test-hosts      (standalone test fixture binary)
 
 ## Building from Source
 
-Because all 22 Rust crates share one root `Cargo.toml` and `Cargo.lock`, assemble the matching frontend repositories in a **fresh disposable checkout** before building.
+For Core alone, run `cargo build -p plugness-core --bin plugness` from this repository. Copy `hosts/claude.yaml` and `hosts/codex.yaml` to `target/debug/hosts/` for host-aware commands. Cargo may prune frontend dependencies from the shared lockfile. Use a separate fresh checkout for the full locked build below.
+
+For the full build, assemble both matching frontend repositories before invoking Cargo.
 
 **Prerequisites:** Python 3.11+, Rust 1.85+ (edition 2024), Git.
 
@@ -287,7 +300,7 @@ For Windows x64 bundle creation, Python wheel, and npm packaging, see [`BUILD-PA
 
 ## Project Status
 
-Plugness is at `0.1.4` (early alpha; breaking changes may occur in `0.x` releases and are tracked in [`CHANGELOG.md`](CHANGELOG.md)). Configuration compilation across both frontends, canonical IR validation, policy evaluation, hash-chained Action Trail, Task Ledger, and Python/Node IPC clients are implemented and tested locally. Real host managed execution has been verified through the single-implementer Codex flow; public `serve` auto-worker scheduling, Router submission API, and public session resume remain under active integration.
+Plugness is at `0.1.5` (early alpha; breaking changes may occur in `0.x` releases and are tracked in [`CHANGELOG.md`](CHANGELOG.md)). Configuration compilation across both frontends, canonical IR validation, policy evaluation, hash-chained Action Trail, Task Ledger, and Python/Node IPC clients are implemented and tested locally. Real host managed execution has been verified through the single-implementer Codex flow; public `serve` auto-worker scheduling, Router submission API, and public session resume remain under active integration.
 
 ## Non-goals
 

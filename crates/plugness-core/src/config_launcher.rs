@@ -93,6 +93,9 @@ impl crate::session_delivery::OutputShield for Shield<'_> {
     }
 }
 pub fn run(request: Request<'_>, adapter: &mut dyn TrustedLauncher) -> Output {
+    if request.direct_ir.is_some() && (request.golden.is_some() || !request.set.is_empty()) {
+        return failure("direct_ir_conflict");
+    }
     let mut called = false;
     let result = adapter.with_admission(request, &mut |admitted| {
         if called {

@@ -28,7 +28,7 @@ export class Plugness {
      (async()=>{
       pg.socket=net.createConnection(endpoint);await new Promise((resolve,reject)=>{pg.socket.once('connect',resolve);pg.socket.once('error',reject);pg.socket.once('close',()=>reject(new Error('IPC connection closed')));});
       pg.socket.on('data',bytes=>pg.receive(bytes));pg.socket.on('error',e=>pg.fail(e));pg.socket.on('close',()=>pg.fail(new Error('IPC connection closed')));
-      await pg.request('ipc.hello',{protocol:1,role:'operator',token,client:{name:'plugness-node',version:'0.1.4',language:'node'}});
+      await pg.request('ipc.hello',{protocol:1,role:'operator',token,client:{name:'plugness-node',version:'0.1.5',language:'node'}});
      })()
     ]);
    }finally{clearTimeout(timer);token='';}

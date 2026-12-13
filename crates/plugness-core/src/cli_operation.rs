@@ -14,8 +14,8 @@ use std::{
 pub const SYNOPSIS: &str = r#"Usage: plugness [--root DIR] [--json] [--domain ID] COMMAND
   init [--frontend NAME] [--preset NAME] [--force]
   validate [--frontend NAME] [--ir FILE] [--reproduce] [--set KEY=VALUE]... [--blueprint NAME]
-  plan --host claude|codex [--blueprint NAME] [--set KEY=VALUE]...
-  apply --host claude|codex [--blueprint NAME] [--yes] [--dry-run]
+  plan --host claude|codex [--ir FILE] [--blueprint NAME] [--set KEY=VALUE]...
+  apply --host claude|codex [--ir FILE] [--blueprint NAME] [--yes] [--dry-run]
   drift [--host claude|codex]
   fmt [FILE...] [--check] [--yes]
   migrate [FILE...] [--to VERSION] [--write] [--yes]
@@ -25,7 +25,7 @@ pub const SYNOPSIS: &str = r#"Usage: plugness [--root DIR] [--json] [--domain ID
   diff A B
   convert --to FRONTEND --out DIR
   doctor [--host claude|codex] [--probe] [--require L1|L2|L3]
-  run BLUEPRINT --brief FILE [--host claude|codex] [--golden ID] [--set KEY=VALUE]... [--timeout DURATION]
+  run BLUEPRINT --brief FILE [--host claude|codex] [--golden ID | --ir FILE] [--set KEY=VALUE]... [--timeout DURATION]
   shell-env claude|codex [--shell sh|powershell|cmd]
   trail verify [--domain ID] [--head sha256:HASH]
   trail query --domain ID [--type TYPE] [--session ID] [--task ID] [--from-seq N] [--limit N]
@@ -62,6 +62,34 @@ fn output(json_mode: bool, exit: u8, data: Value, diagnostics: Vec<Value>, text:
 fn failure(json_mode: bool, exit: u8, reason: &str) -> Output {
     output(json_mode, exit, json!({"reason":reason}), vec![], reason)
 }
+fn ir_source(root: &std::path::Path, ir: Option<PathBuf>) -> Result<Option<plugness_types::ProjectPath>, u8> {
+    match ir {
+        Some(path) => {
+            let path = if path.is_absolute() {
+                let canonical = match path.canonicalize() {
+                    Ok(path) => path,
+                    Err(_) => return Err(3),
+                };
+                match canonical.strip_prefix(&root) {
+                    Ok(path) => path.to_owned(),
+                    Err(_) => return Err(2),
+                }
+            } else {
+                path
+            };
+            match path
+                .to_str()
+                .map(|text| text.replace('\\', "/"))
+                .and_then(|text| text.parse::<plugness_types::ProjectPath>().ok())
+            {
+                Some(path) => Ok(Some(path)),
+                None => return Err(2),
+            }
+        }
+        None => Ok(None),
+    }
+}
+
 /// Explicit roots override environment, then nearest entry-file directory wins.
 pub fn project_root(
     cwd: &Path,
@@ -154,10 +182,16 @@ pub fn run_with_launcher(
             }
         };
     }
-    let args = match cli_arguments::parse(arguments) {
+    let mut args = match cli_arguments::parse(arguments) {
         Ok(args) => args,
         Err(_) => return cli_output::usage(json_mode, SYNOPSIS),
     };
+    // A direct IR project need not have a YAML or Turtle root marker.
+    if args.root.is_none() && std::env::var_os("PLUGNESS_ROOT").is_none()
+        && (args.direct_ir.is_some() || matches!(args.command, Command::Validate { ir: Some(_), .. }))
+    {
+        args.root = Some(PathBuf::from("."));
+    }
     let (command, apply) = match args.command {
         Command::Apply {
             host,
@@ -211,6 +245,11 @@ pub fn run_with_launcher(
                 Ok(v) => v,
                 Err(_) => return cli_output::usage(args.json, SYNOPSIS),
             };
+            let ir_path = match ir_source(&root, args.direct_ir) {
+                Ok(path) => path,
+                Err(3) => return failure(args.json, 3, "IR file unavailable"),
+                Err(_) => return cli_output::usage(args.json, SYNOPSIS),
+            };
             let executable = match std::env::current_exe() {
                 Ok(v) => v,
                 Err(_) => return failure(args.json, 1, "installation directory unavailable"),
@@ -229,6 +268,7 @@ pub fn run_with_launcher(
             };
             let report = crate::config_launcher::run(
                 crate::config_run::Request {
+                    direct_ir: ir_path.as_ref(),
                     project_root: &root,
                     bundle_root: bundle,
                     search_directories: &directories,
@@ -782,6 +822,11 @@ pub fn run_with_launcher(
             {
                 return cli_output::usage(args.json, SYNOPSIS);
             }
+            let ir_path = match ir_source(&root, args.direct_ir) {
+                Ok(path) => path,
+                Err(3) => return failure(args.json, 3, "IR file unavailable"),
+                Err(_) => return cli_output::usage(args.json, SYNOPSIS),
+            };
             let executable = match std::env::current_exe() {
                 Ok(path) => path,
                 Err(_) => return failure(args.json, 1, "installation directory unavailable"),
@@ -799,6 +844,7 @@ pub fn run_with_launcher(
                 Err(_) => return failure(args.json, 1, "frontend search path invalid"),
             };
             let request = crate::config_plan::Request {
+                direct_ir: ir_path.as_ref(),
                 project_root: &root,
                 bundle_root: bundle,
                 search_directories: &directories,
@@ -880,30 +926,10 @@ pub fn run_with_launcher(
                     known_tools = true;
                 }
             }
-            let ir_path = match ir {
-                Some(path) => {
-                    let path = if path.is_absolute() {
-                        let canonical = match path.canonicalize() {
-                            Ok(path) => path,
-                            Err(_) => return failure(args.json, 3, "IR file unavailable"),
-                        };
-                        match canonical.strip_prefix(&root) {
-                            Ok(path) => path.to_owned(),
-                            Err(_) => return cli_output::usage(args.json, SYNOPSIS),
-                        }
-                    } else {
-                        path
-                    };
-                    match path
-                        .to_str()
-                        .map(|text| text.replace('\\', "/"))
-                        .and_then(|text| text.parse::<plugness_types::ProjectPath>().ok())
-                    {
-                        Some(path) => Some(path),
-                        None => return cli_output::usage(args.json, SYNOPSIS),
-                    }
-                }
-                None => None,
+            let ir_path = match ir_source(&root, ir) {
+                Ok(path) => path,
+                Err(3) => return failure(args.json, 3, "IR file unavailable"),
+                Err(_) => return cli_output::usage(args.json, SYNOPSIS),
             };
             let path = std::env::var_os("PATH");
             let directories = match crate::frontend_paths::directories(

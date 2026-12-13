@@ -72,7 +72,7 @@ pub fn with_admission(request:Request<'_>,launch:&mut dyn FnMut(crate::config_la
                 compile_options: json!({"selector":{"domain":request.domain,"blueprint":request.blueprint},"args":{"set":request.set}}),
                 limits: Default::default(),
                 max_source_bytes: plugness_ir::document::MAX_IR_BYTES as u64,
-            },
+            }.with_ir(request.direct_ir),
             &manifest.manifest.profile.tools,
             &Default::default(),
             Some(&manifest.manifest.extractors),

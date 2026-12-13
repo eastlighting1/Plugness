@@ -15,7 +15,7 @@ pub fn admit(candidate:&Candidate<'_>)->Result<HostAdmission,Output>{
     // L0 requires no positive claim. Positive levels above require fresh
     // component probes; capture_required refuses them rather than assuming hooks.
     let core=candidate.request.bundle_root.join(if cfg!(windows){"plugness.exe"}else{"plugness"});
-    let request=crate::config_plan::Request{project_root:candidate.request.project_root,bundle_root:candidate.request.bundle_root,search_directories:candidate.request.search_directories,host:candidate.request.host,blueprint:Some(candidate.blueprint.as_str()),domain:Some(candidate.request.domain),set:candidate.request.set,core_version:candidate.request.core_version};
+    let request=crate::config_plan::Request{direct_ir:candidate.request.direct_ir,project_root:candidate.request.project_root,bundle_root:candidate.request.bundle_root,search_directories:candidate.request.search_directories,host:candidate.request.host,blueprint:Some(candidate.blueprint.as_str()),domain:Some(candidate.request.domain),set:candidate.request.set,core_version:candidate.request.core_version};
     let ready=if let Some(id)=candidate.request.golden{
         let image=crate::config_golden::image(&crate::config_golden::Context{root:candidate.request.project_root,bundle:candidate.request.bundle_root,directories:candidate.request.search_directories},id).map_err(|e|Output{exit_code:e.exit_code,data:json!({"reason":e.reason,"details":e.details}),diagnostics:e.diagnostics,text:e.reason.into()})?;
         crate::config_ready::prepare_golden_measured(request,&image,&evidence,&core,now as u64)?

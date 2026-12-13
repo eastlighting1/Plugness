@@ -1,0 +1,45 @@
+{
+  "irVersion": "plugness.dev/ir/v1alpha1",
+  "frontend": {
+    "name": "ir",
+    "version": "0.1.5",
+    "binarySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "inputs": [],
+  "resources": [
+    {
+      "kind": "Project",
+      "name": "demo",
+      "spec": {
+        "domains": [
+          {
+            "id": "default"
+          }
+        ],
+        "classes": {
+          "standard": {
+            "model": "m",
+            "max_turns": 20
+          }
+        }
+      }
+    },
+    {
+      "kind": "Blueprint",
+      "name": "worker",
+      "spec": {
+        "instructions": "Work",
+        "tools": [],
+        "shield": [],
+        "policy": []
+      }
+    },
+    {
+      "kind": "Brief",
+      "name": "template",
+      "spec": {
+        "template": "Goal: {{goal}}\n{{#each done_criteria}}- {{this}}\n{{/each}}"
+      }
+    }
+  ]
+}

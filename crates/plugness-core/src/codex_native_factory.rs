@@ -67,7 +67,7 @@ pub fn admit(candidate:&Candidate<'_>)->Result<HostAdmission,Output>{
     let now=crate::clock::SystemClock.now_ms().map_err(failure)?;
     let evidence=crate::host_probe::HostEvidence::capture_codex_runtime(&candidate.host,&candidate.manifest,&candidate.snapshot,&observed,&required,now as u64).map_err(failure)?;
     let core=candidate.request.bundle_root.join(if cfg!(windows){"plugness.exe"}else{"plugness"});
-    let request=crate::config_plan::Request{project_root:candidate.request.project_root,bundle_root:candidate.request.bundle_root,search_directories:candidate.request.search_directories,host:"codex",blueprint:Some(candidate.blueprint.as_str()),domain:Some(candidate.request.domain),set:candidate.request.set,core_version:candidate.request.core_version};
+    let request=crate::config_plan::Request{direct_ir:candidate.request.direct_ir,project_root:candidate.request.project_root,bundle_root:candidate.request.bundle_root,search_directories:candidate.request.search_directories,host:"codex",blueprint:Some(candidate.blueprint.as_str()),domain:Some(candidate.request.domain),set:candidate.request.set,core_version:candidate.request.core_version};
     let ready=if let Some(id)=candidate.request.golden{
         let image=crate::config_golden::image(&crate::config_golden::Context{root:candidate.request.project_root,bundle:candidate.request.bundle_root,directories:candidate.request.search_directories},id).map_err(|_|failure("codex_golden_unavailable"))?;
         crate::config_ready::prepare_golden_measured(request,&image,&evidence,&core,now as u64)?

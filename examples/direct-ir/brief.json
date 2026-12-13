@@ -1,0 +1,18 @@
+{
+  "apiVersion": "plugness/v1alpha1",
+  "kind": "Brief",
+  "metadata": {
+    "name": "runtime"
+  },
+  "spec": {
+    "from": "template",
+    "values": {
+      "task_id": "task-1",
+      "goal": "Read the project description",
+      "done_criteria": [
+        "Summarize its purpose"
+      ],
+      "base_commit": "none"
+    }
+  }
+}

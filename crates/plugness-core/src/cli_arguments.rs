@@ -8,6 +8,7 @@ pub struct Args {
     pub domain: Option<String>,
     pub json: bool,
     pub command: Command,
+    pub direct_ir: Option<PathBuf>,
 }
 #[derive(Debug, PartialEq, Eq)]
 pub enum Command {
@@ -335,6 +336,9 @@ pub fn parse<S: Into<OsString>>(arguments: impl IntoIterator<Item = S>) -> Resul
                     switch(&mut yes, inline)?
                 }
                 "--dry-run" if command == Some("apply") => switch(&mut dry_run, inline)?,
+                "--ir" if matches!(command, Some("plan" | "apply" | "run")) => {
+                    once(&mut ir, PathBuf::from(value(&args, &mut index, inline)?))?;
+                }
                 "--frontend" | "--ir" | "--reproduce" if command == Some("validate") => {
                     match flag {
                         "--frontend" => {
@@ -419,6 +423,17 @@ pub fn parse<S: Into<OsString>>(arguments: impl IntoIterator<Item = S>) -> Resul
     if help && version {
         return Err(usage("help and version are mutually exclusive"));
     }
+    if command != Some("validate") && ir.is_some() && (!overrides.is_empty() || golden.is_some()) {
+        return Err(usage("direct IR cannot use overrides, golden images or reproduction"));
+    }
+    let direct_ir = if command == Some("validate") {
+        if ir.is_some() && frontend.is_none() {
+            frontend = Some("ir".into());
+        }
+        None
+    } else {
+        ir.take()
+    };
     let command = if help || args.is_empty() {
         Command::Help
     } else if version {
@@ -531,6 +546,7 @@ pub fn parse<S: Into<OsString>>(arguments: impl IntoIterator<Item = S>) -> Resul
         }
     };
     Ok(Args {
+        direct_ir,
         root,
         domain,
         json,
@@ -843,7 +859,7 @@ mod tests {
             vec!["apply", "--host=claude", "--dry-run=false"],
             vec!["apply", "--host=claude", "--set=spec.instructions=work"],
             vec!["apply", "--host=claude", "--frontend=yaml"],
-            vec!["apply", "--host=claude", "--ir=config.json"],
+            vec!["apply", "--host=claude", "--ir=config.json", "--ir=x"],
             vec!["apply", "--host=claude", "--reproduce"],
             vec!["apply", "--host=claude", "worker"],
             vec!["--yes", "apply", "--host=claude"],
@@ -955,7 +971,7 @@ mod tests {
             vec!["plan", "--host=claude", "--host=codex"],
             vec!["plan", "--host=claude", "--blueprint=a", "--blueprint=b"],
             vec!["plan", "--host=claude", "--frontend=yaml"],
-            vec!["plan", "--host=claude", "--ir=config.json"],
+            vec!["plan", "--host=claude", "--ir=config.json", "--ir=x"],
             vec!["plan", "--host=claude", "--reproduce"],
             vec!["plan", "--host=claude", "--set=invalid"],
             vec!["validate", "--host=claude"],
@@ -976,8 +992,7 @@ mod tests {
             "project with spaces",
             "--json",
             "validate",
-            "--frontend=ir",
-            "--ir=config.json",
+            "--frontend=yaml",
             "--domain",
             "default",
             "--set",
@@ -1000,8 +1015,8 @@ mod tests {
         else {
             panic!("validate expected");
         };
-        assert_eq!(frontend.as_deref(), Some("ir"));
-        assert_eq!(ir, Some(PathBuf::from("config.json")));
+        assert_eq!(frontend.as_deref(), Some("yaml"));
+        assert_eq!(ir, None);
         assert!(reproduce);
         assert_eq!(blueprint.as_deref(), Some("worker"));
         assert_eq!(
@@ -1013,9 +1028,22 @@ mod tests {
         );
     }
     #[test]
+    fn direct_ir_routes_and_conflicts() {
+        for args in [
+            vec!["plan", "--host=codex", "--ir=config.json"],
+            vec!["apply", "--host=codex", "--ir", "config.json"],
+            vec!["run", "worker", "--brief=b.json", "--ir=config.json"],
+        ] {
+            assert_eq!(parse(args).unwrap().direct_ir, Some(PathBuf::from("config.json")));
+        }
+        assert!(parse(["validate", "--ir=config.json"]).is_ok());
+        assert!(parse(["plan", "--host=codex", "--ir=x", "--set=a=b"]).is_err());
+        assert!(parse(["run", "--host=codex", "--ir=x", "--golden=y"]).is_err());
+    }
+    #[test]
     fn usage_failures_are_explicit_and_never_echo_values() {
         for args in [
-            vec!["validate", "--ir=x"],
+            vec!["validate", "--ir=x", "--ir=y"],
             vec!["validate", "--frontend=ir"],
             vec!["validate", "--frontend=yaml", "--ir=x"],
             vec!["validate", "--json", "--json"],

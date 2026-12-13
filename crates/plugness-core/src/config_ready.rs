@@ -66,6 +66,9 @@ pub fn prepare_measured(
     core_executable: &Path,
     now_ms: u64,
 ) -> Result<Ready, Output> {
+    if request.direct_ir.is_some() && !request.set.is_empty() {
+        return Err(failure("direct_ir_conflict"));
+    }
     evidence.recheck(now_ms).map_err(failure)?;
     let root = request
         .project_root
@@ -74,9 +77,12 @@ pub fn prepare_measured(
     let loaded = crate::manifest_load::load(request.bundle_root, request.host)
         .map_err(|_| failure("host_manifest_unavailable"))?;
     let lock_path: plugness_types::ProjectPath = "frontends.lock".parse().expect("fixed path");
-    let (lock_read, _) =
-        crate::source_reader::read_bytes(request.bundle_root, &lock_path, SOURCE_MAX)
-            .map_err(|_| failure("frontend_lock_unavailable"))?;
+    let lock_read = if request.direct_ir.is_none() {
+        Some(crate::source_reader::read_bytes(request.bundle_root, &lock_path, SOURCE_MAX)
+            .map_err(|_| failure("frontend_lock_unavailable"))?.0)
+    } else {
+        None
+    };
     if evidence.host != request.host || evidence.manifest_sha256 != loaded.sha256.as_str() {
         return Err(failure("host_evidence_identity_mismatch"));
     }
@@ -84,7 +90,7 @@ pub fn prepare_measured(
         project_root:&root,source:config_load::Source::Frontend{explicit:None,lock_path:&request.bundle_root.join("frontends.lock"),search_directories:request.search_directories,reproduce:false},
         core_version:request.core_version,compile_options:json!({"selector":{"domain":request.domain,"blueprint":request.blueprint},"args":{"set":request.set}}),
         limits:crate::frontend_process::Limits::default(),max_source_bytes:SOURCE_MAX,
-    },crate::manifest_plan::GeneratedRequest{selection:request.blueprint,measured_version:Some(&evidence.version),measured_levels:&evidence.levels,mechanisms:Some(&evidence.mechanisms),extension_limits:limits()},classify).map_err(|_|failure("measured_plan_inspection_failed"))?;
+    }.with_ir(request.direct_ir),crate::manifest_plan::GeneratedRequest{selection:request.blueprint,measured_version:Some(&evidence.version),measured_levels:&evidence.levels,mechanisms:Some(&evidence.mechanisms),extension_limits:limits()},classify).map_err(|_|failure("measured_plan_inspection_failed"))?;
     if let Some(classes)=evidence.codex_broker_classes.as_ref(){
         let document=&report.preparation.prepared.as_ref().ok_or_else(||failure("prepared_candidate_missing"))?.candidate.normalized.value;
         let assessed=plugness_ir::class_support::assess(document,Some(classes),request.blueprint).map_err(failure)?;
@@ -172,13 +178,27 @@ pub fn prepare_measured(
                 .map_err(|_| failure("core_digest_invalid"))?,
             max_bytes: MAX,
         },
-        crate::apply_dependencies::Spec {
+    ];
+    // Direct JSON is not one of its own declared inputs. Pin the file
+    // observed during validation as a dependency of this sealed plan.
+    if let Some(path) = request.direct_ir {
+        let read = sources.observations.get(path.as_str())
+            .ok_or_else(|| failure("direct_ir_observation_missing"))?;
+        dependency_specs.push(crate::apply_dependencies::Spec {
+            root: root.clone(),
+            path: path.clone(),
+            expected: read.sha256.clone(),
+            max_bytes: SOURCE_MAX,
+        });
+    }
+    if let Some(lock_read) = lock_read {
+        dependency_specs.push(crate::apply_dependencies::Spec {
             root: request.bundle_root.to_owned(),
             path: lock_path,
             expected: lock_read.sha256,
             max_bytes: SOURCE_MAX,
-        },
-    ];
+        });
+    }
     if let Some(frontend) = &report.inspection.selected {
         let executable = frontend
             .executable
@@ -529,6 +549,7 @@ fn prepare_targets(request:&Request<'_>,root:&Path,loaded:&crate::manifest_load:
 /// input reads, or frontend-lock dependencies. Runtime extension pins and the
 /// installed host/core identities are still checked before transaction writes.
 pub fn prepare_golden_measured(request:Request<'_>,image:&crate::golden_image::Image,evidence:&HostEvidence,core_executable:&Path,now_ms:u64)->Result<Ready,Output>{
+    if request.direct_ir.is_some() { return Err(failure("direct_ir_conflict")); }
     if !request.set.is_empty(){return Err(failure("golden_set_overrides_not_supported"))}
     evidence.recheck(now_ms).map_err(failure)?;
     let image=crate::golden_image::read(&image.bytes).map_err(|_|failure("golden_integrity_failed"))?;

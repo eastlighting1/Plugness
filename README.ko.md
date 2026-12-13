@@ -48,6 +48,17 @@ pip install plugness
 uv add plugness
 ```
 
+Windows x64와 Python 3.11 이상에서 아래 설치 방식 중 하나를 선택하세요. 기본 `plugness`에는 두 프런트엔드가 모두 포함됩니다. `plugness`와 `plugness-core`는 같은 모듈과 CLI를 제공하므로 전환할 때는 새 가상환경을 사용하세요.
+
+| 설치 | 입력 형식 |
+| --- | --- |
+| `uv add plugness-core` | JSON IR |
+| `uv add "plugness-core[iac]"` | JSON IR, YAML |
+| `uv add "plugness-core[onto]"` | JSON IR, Turtle |
+| `uv add "plugness-core[all]"` | 세 가지 모두 |
+
+pip에서는 `uv add` 대신 `pip install`을 사용하세요. 검증, 계획 확인, 적용 및 실행 조건은 [직접 IR 입력 예제](examples/direct-ir/README.md)를 참고하세요.
+
 또는 npm (Node.js 20+):
 
 ```bash
@@ -192,7 +203,9 @@ plugness explain PLG-3104
 
 ## 아키텍처
 
-Plugness는 3개 저장소로 나뉜 22개 Rust crate 워크스페이스 위에 얇은 Python·Node.js IPC 바인딩을 얹은 구조입니다.
+Plugness는 3개 저장소로 나뉜 Core만 빌드하려면 이 저장소에서 `cargo build -p plugness-core --bin plugness`를 실행하세요. 호스트 관련 명령에는 `hosts/claude.yaml`과 `hosts/codex.yaml`을 `target/debug/hosts/`에 복사하세요. Core만 빌드하면 Cargo가 공유 잠금 파일에서 프런트엔드 의존성을 제거할 수 있습니다.
+
+전체 빌드는 별도의 새 체크아웃에서 먼저 `assemble.py`로 두 프런트엔드 저장소를 조립한 다음 진행하세요.
 
 ```text
 bindings/
@@ -287,7 +300,7 @@ Windows x64 번들 생성과 PyPI/npm 패키징 절차는 [`BUILD-PACKAGES.md`](
 
 ## 프로젝트 현황
 
-현재 `0.1.4`(초기 알파) 단계이며 `0.x` 버전에서는 호환되지 않는 변경이 발생할 수 있습니다([`CHANGELOG.md`](CHANGELOG.md) 참고). 양쪽 frontend 컴파일, 정규 IR 검증, 정책 판정, 해시 체인 Action Trail, Task Ledger, Python/Node IPC 클라이언트는 로컬에서 구현·검증되었습니다. 실제 호스트 관리 실행은 단일 구현자 Codex 흐름까지 확인되었으며, 공개 `serve` 자동 worker 배정, Router 제출 API, 중단된 세션의 공개 resume은 후속 통합 범위입니다.
+현재 `0.1.5`(초기 알파) 단계이며 `0.x` 버전에서는 호환되지 않는 변경이 발생할 수 있습니다([`CHANGELOG.md`](CHANGELOG.md) 참고). 양쪽 frontend 컴파일, 정규 IR 검증, 정책 판정, 해시 체인 Action Trail, Task Ledger, Python/Node IPC 클라이언트는 로컬에서 구현·검증되었습니다. 실제 호스트 관리 실행은 단일 구현자 Codex 흐름까지 확인되었으며, 공개 `serve` 자동 worker 배정, Router 제출 API, 중단된 세션의 공개 resume은 후속 통합 범위입니다.
 
 ## 비목표 (Non-goals)
 

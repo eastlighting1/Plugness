@@ -29,6 +29,16 @@ pub struct Request<'a> {
     pub limits: Limits,
     pub max_source_bytes: u64,
 }
+impl<'a> Request<'a> {
+    /// Direct IR has already been compiled. Selection is handled downstream.
+    pub(crate) fn with_ir(mut self, path: Option<&'a ProjectPath>) -> Self {
+        if let Some(path) = path {
+            self.source = Source::DirectIr(path);
+            self.compile_options = serde_json::json!({});
+        }
+        self
+    }
+}
 #[derive(Debug)]
 pub struct Inspection {
     pub selected: Option<Detection>,
