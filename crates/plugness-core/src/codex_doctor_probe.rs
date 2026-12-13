@@ -68,7 +68,7 @@ fn command(root: &Path, effect: &Path) -> Result<Vec<OsString>, &'static str> {
             .ok_or("probe_path_encoding")?
             .replace('\'', "''");
         let script = root.join("write-probe.ps1");
-        fs::write(&script,format!("$ErrorActionPreference='Stop'\nSet-Content -LiteralPath '{escaped}' -Value 'plugness-probe-effect' -Encoding Ascii -NoNewline\n")).map_err(|_|"probe_file")?;
+        fs::write(&script,format!("$ErrorActionPreference='Stop'\n[System.IO.File]::WriteAllText('{escaped}', 'plugness-probe-effect', [System.Text.Encoding]::ASCII)\n")).map_err(|_|"probe_file")?;
         Ok(vec![
             shell.into_os_string(),
             "-NoProfile".into(),
@@ -136,7 +136,7 @@ fn run(prepared: &Prepared) -> Result<Value, &'static str> {
     let read_argv = {
         let mut command = argv.clone();
         let path = read_control.to_str().ok_or("probe_path_encoding")?.replace('\'', "''");
-        *command.last_mut().unwrap() = format!("$ErrorActionPreference='Stop';Get-Content -LiteralPath '{path}' -Raw").into();
+        *command.last_mut().unwrap() = format!("$ErrorActionPreference='Stop';[System.IO.File]::ReadAllText('{path}')").into();
         command
     };
     #[cfg(not(windows))]
@@ -146,8 +146,11 @@ fn run(prepared: &Prepared) -> Result<Value, &'static str> {
         .map_err(|_| "probe_shell_unavailable")?
         .run(&workcell, &argv[1..], Duration::from_secs(15), 8192)
         .map_err(|_| "probe_baseline_failed")?;
-    if !baseline.success || fs::read(&effect).ok().as_deref() != Some(b"plugness-probe-effect") {
-        return Err("probe_baseline_failed");
+    if !baseline.success {
+        return Err("probe_baseline_exit");
+    }
+    if fs::read(&effect).ok().as_deref() != Some(b"plugness-probe-effect") {
+        return Err("probe_baseline_effect_missing");
     }
     fs::remove_file(&effect).map_err(|_| "probe_baseline_cleanup")?;
     let mut environment = Vec::new();
