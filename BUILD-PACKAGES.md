@@ -17,9 +17,9 @@ To retry PyPI alone after a GitHub release, run Release from main with the exist
 
 ### Subsequent stable versions
 
-1. Update the Cargo workspace, lockfile, Python and Node versions together. Use a stable version such as `0.1.2`.
-2. Push matching `v0.1.2` tags to both frontend repositories first. Keep release tags immutable.
-3. Push the Core tag last. This triggers tests, the production build, checks of both installed CLIs against the example project and publication. A normal push to main runs CI only.
+1. Update the Cargo workspace, lockfile, Python and Node versions together. Use a stable version such as `0.1.3`.
+2. Push matching `v0.1.3` tags to both frontend repositories first. Keep release tags immutable.
+3. Run `python tools/release/package-readme.py` after editing the main README. Release regenerates both registry descriptions. Push Core main and wait for CI to pass on that exact commit before pushing the Core tag. This triggers tests, the production build, checks of both installed CLIs against the example project and publication. A normal push to main runs CI only.
 4. Check the GitHub Release and both registry jobs. If a registry fails, fix authorization and use **Re-run failed jobs** on the original run while its artifact is available. Repeating the whole run for an existing release will fail at GitHub Release creation. Never replace an already published version with different bytes.
 
 ## Local build
