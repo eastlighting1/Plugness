@@ -15,27 +15,33 @@ pub fn conformance(root: &Path) -> Vec<Value> {
                 .is_ok_and(|v| v["revision"] == 1 && v["values"]["control.pause"] == true);
         let stale = call(a.as_mut(), "write", write(2, 0)).is_err_and(|e| e.reason == "conflict");
         drop(a);
-        let done = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
-        let signal = done.clone();
+        // Rendezvous before each write so a fast writer cannot finish the
+        // entire run before the reader starts, or monopolize the file lock.
+        let mut a = factory(root, "LiveStore").map_err(str::to_string)?;
+        let (start, next) = std::sync::mpsc::sync_channel::<()>(0);
         let path = root.to_path_buf();
         let writer = std::thread::spawn(move || -> Result<(), String> {
             let mut a = factory(&path, "LiveStore").map_err(str::to_string)?;
             for revision in 2..=20 {
+                next.recv().map_err(|_| "reader stopped".to_string())?;
                 call(a.as_mut(), "write", write(revision, revision - 1))
                     .map_err(|e| e.reason.to_string())?;
             }
-            signal.store(true, std::sync::atomic::Ordering::Release);
             Ok(())
         });
-        let mut a = factory(root, "LiveStore").map_err(str::to_string)?;
         let mut monotone = 0;
         let mut complete = true;
-        for _ in 0..1000 {
+        for index in 0..1000 {
+            // Launch revisions 2 through 20 at reads 0, 50, ..., 900.
+            if index % 50 == 0 && index < 950 && start.send(()).is_err() {
+                complete = false;
+                break;
+            }
             match call(a.as_mut(), "read", target.clone()) {
                 Ok(v) => {
                     let rev = v["revision"].as_u64().unwrap_or(0);
                     complete &=
-                        rev >= monotone && v["values"]["control.pause"] == json!(rev % 2 == 1);
+                        rev > 0 && rev >= monotone && v["values"]["control.pause"] == json!(rev % 2 == 1);
                     monotone = rev;
                 }
                 Err(_) => complete = false,
