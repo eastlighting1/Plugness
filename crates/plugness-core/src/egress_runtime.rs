@@ -317,7 +317,11 @@ fn response(stream: &mut TcpStream, status: u16, reason: &str) {
 fn header(stream: &mut TcpStream) -> Result<Vec<u8>, &'static str> {
     let mut out = Vec::new();
     let mut b = [0];
+    let deadline = Instant::now() + Duration::from_secs(2);
     while out.len() < 32768 {
+        if Instant::now() >= deadline {
+            return Err("bad_target");
+        }
         stream.read_exact(&mut b).map_err(|_| "bad_target")?;
         out.push(b[0]);
         if out.ends_with(b"\r\n\r\n") {
@@ -334,6 +338,9 @@ fn serve(
     stop: &AtomicBool,
 ) -> Result<(), &'static str> {
     let began = Instant::now();
+    // Windows can inherit nonblocking mode from the listening socket.
+    // Accepted streams need timed blocking reads for fragmented headers.
+    client.set_nonblocking(false).map_err(|_| "bad_target")?;
     client
         .set_read_timeout(Some(Duration::from_secs(2)))
         .map_err(|_| "bad_target")?;
@@ -703,7 +710,10 @@ mod tests {
         } else {
             String::new()
         };
-        write!(s, "GET {target} HTTP/1.1\r\n{auth}\r\n").unwrap();
+        // Split the header across reads to exercise a delayed TCP segment.
+        s.write_all(b"GET ").unwrap();
+        thread::sleep(Duration::from_millis(100));
+        write!(s, "{target} HTTP/1.1\r\n{auth}\r\n").unwrap();
         let mut out = String::new();
         s.read_to_string(&mut out).unwrap();
         out
