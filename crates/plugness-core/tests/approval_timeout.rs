@@ -189,9 +189,22 @@ fn unavailable_pinned_root_does_not_use_start_timeout() {
     let fixture = Fixture::new();
     let admitted = fixture.admit(None);
     let moved = fixture.root.with_extension("temporarily-unavailable");
-    fs::rename(&fixture.root, &moved).unwrap();
+    // A scanner can briefly hold a newly created database open on Windows.
+    let rename = |from: &PathBuf, to: &PathBuf| {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(3);
+        loop {
+            match fs::rename(from, to) {
+                Ok(()) => break,
+                Err(e) if cfg!(windows) && e.raw_os_error() == Some(32)
+                    && std::time::Instant::now() < deadline =>
+                    std::thread::sleep(std::time::Duration::from_millis(20)),
+                Err(e) => panic!("rename fixture: {e}"),
+            }
+        }
+    };
+    rename(&fixture.root, &moved);
     let result = admitted.approval_timeout_ms();
-    fs::rename(&moved, &fixture.root).unwrap();
+    rename(&moved, &fixture.root);
     assert_eq!(result, Err("live_read_failed"));
 }
 

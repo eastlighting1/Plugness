@@ -847,6 +847,8 @@ fn run_inner(
             return if status.code().is_some_and(|code| ok_exit.contains(&code)) {
                 Ok(result)
             } else {
+                #[cfg(test)]
+                eprintln!("connector exited with {status}");
                 Err("connector_exit")
             };
         }

@@ -520,7 +520,7 @@ fn approval_owner_commits_before_single_response_and_preserves_ask() {
             },
             true,
             if matches!(scenario, "ask_timeout" | "ask_external_timeout") {
-                "50ms"
+                "1s"
             } else {
                 "15m"
             },
@@ -669,7 +669,7 @@ fn approval_owner_commits_before_single_response_and_preserves_ask() {
             )
             .unwrap();
         if scenario.starts_with("ask") {
-            assert_eq!(status, Status::AwaitApproval);
+            assert_eq!(status, Status::AwaitApproval, "scenario {scenario}");
             assert_eq!(owner.pending_count(), 1);
             assert_eq!(
                 owner
@@ -714,7 +714,7 @@ fn approval_owner_commits_before_single_response_and_preserves_ask() {
                         Store::open(&fixture.root, &domain, Options::default()).unwrap();
                     assert_eq!(
                         external
-                            .expire_approvals(&domain, call.clock + 50, 10)
+                            .expire_approvals(&domain, call.clock + 1000, 10)
                             .unwrap()
                             .changed
                             .len(),

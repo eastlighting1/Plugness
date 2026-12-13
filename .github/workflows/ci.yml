@@ -42,6 +42,11 @@ jobs:
         run: |
           cargo build --locked -p plugness-core --features test-fixtures --bin plugness-test-codex
           cargo build --locked -p plugness-test-hosts --bins
+      - name: Check Windows process, approval and path behavior
+        if: runner.os == 'Windows'
+        run: |
+          export PLUGNESS_TEST_CODEX_EXE="$PWD/target/debug/plugness-test-codex.exe"
+          cargo test --locked --no-fail-fast -p plugness-core --features plugness-core/test-fixtures,plugness-platform/test-fixtures --lib --test approval_timeout --test pinned_decision --test doctor_probe_native --test workcell_git --test ecosystem_integrations -- actual_curl_http unavailable_pinned_root approval_owner_commits zero_model_doctor native_cli_doctor unsupported_long_git eco047_actual
       - name: Test
         run: |
           suffix=""; [ "$RUNNER_OS" = "Windows" ] && suffix=".exe"

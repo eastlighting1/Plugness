@@ -421,7 +421,10 @@ fn symlink_and_gitlink_tree_entries_are_refused_before_target_mutation() {
 #[test]
 fn unsupported_long_git_destination_is_preserved_without_mutation() {
     let fixture = Fixture::new();
-    let root = fixture.root();
+    let base_len = fixture.path.as_os_str().to_string_lossy().encode_utf16().count();
+    let cells = "c".repeat(80usize.saturating_sub(base_len).max(5));
+    fs::create_dir(fixture.path.join(&cells)).unwrap();
+    let root = WorkcellRoot::open(&fixture.path, &cells.parse().unwrap()).unwrap();
     let domain = "d".repeat(64).parse().unwrap();
     let task = "t".repeat(128);
     let empty = root.create_empty(&domain, &task).unwrap();

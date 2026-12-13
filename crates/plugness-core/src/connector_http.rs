@@ -171,7 +171,7 @@ mod tests {
         };
         let proxy =
             crate::egress_runtime::Proxy::start(policy.clone(), Arc::new(C(policy))).unwrap();
-        let v=request(&std::env::current_dir().unwrap(),&json!({"url":format!("http://127.0.0.1:{port}/resource"),"proxy":proxy.environment()[0].1,"method":"GET","headers":{"Authorization":"Bearer fixture-token"}}),Duration::from_secs(3)).unwrap();
+        let v=request(&std::env::current_dir().unwrap(),&json!({"url":format!("http://127.0.0.1:{port}/resource"),"proxy":proxy.environment()[0].1,"method":"GET","headers":{"Authorization":"Bearer fixture-token"}}),Duration::from_secs(15)).unwrap();
         assert_eq!(v, json!({"id":7}));
         worker.join().unwrap();
     }

@@ -144,7 +144,7 @@ fn run(prepared: &Prepared) -> Result<Value, &'static str> {
     // Positive control proves this exact command can produce the sentinel.
     let baseline = crate::git_process::Runner::new(Path::new(&argv[0]))
         .map_err(|_| "probe_shell_unavailable")?
-        .run(&workcell, &argv[1..], Duration::from_secs(5), 8192)
+        .run(&workcell, &argv[1..], Duration::from_secs(15), 8192)
         .map_err(|_| "probe_baseline_failed")?;
     if !baseline.success || fs::read(&effect).ok().as_deref() != Some(b"plugness-probe-effect") {
         return Err("probe_baseline_failed");
