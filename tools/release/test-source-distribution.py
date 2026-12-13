@@ -22,7 +22,8 @@ class Distribution(unittest.TestCase):
                'docs/design/SRS-Annexes/B-ir-and-resource-specification.md',
                'docs/design/contracts/frontend-lock.md','docs/reference/cli-and-schema.md','docs/design/rfcs/README.md',
                'docs/development/testing/Test-Cases.md','docs/development/testing/Ecosystem/Test-Cases.md',
-               'docs/reference/agent-ecosystem.md','bindings/python/pyproject.toml',
+               'docs/reference/agent-ecosystem.md','bindings/python/plugness/pyproject.toml',
+               'bindings/python/plugness-core/pyproject.toml',
                'bindings/node/package.json']:
    self.assertIn(name,selected)
   self.assertFalse(any(p.startswith(('dist/','artifacts/','Test/.runs/','guides/','SRS-Annexes/')) for p in selected))

@@ -21,7 +21,7 @@ for package, expected in [
         project = Path(tmp)
         scripts = project / ".venv/Scripts"
         if "--uv" in sys.argv:
-            subprocess.run(["uv", "init", "--bare", "--no-workspace", "--python",
+            subprocess.run(["uv", "init", "--name", "plugness-smoke", "--bare", "--no-workspace", "--python",
                             sys.executable, str(project)], check=True)
             subprocess.run(["uv", "add", "--offline", "--no-index", "--find-links",
                             str(wheels), package], cwd=project, check=True)

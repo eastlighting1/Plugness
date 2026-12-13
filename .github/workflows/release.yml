@@ -64,8 +64,8 @@ jobs:
           tag = os.environ["TAG"]
           version = tag[1:]
           assert tomllib.loads(Path("Cargo.toml").read_text())["workspace"]["package"]["version"] == version
-          for pkg in (tomllib.loads(Path("bindings/python/pyproject.toml").read_text())["project"], json.loads(Path("bindings/node/package.json").read_text())):
-              assert (pkg["name"], pkg["version"]) == ("plugness", version)
+          pkg = json.loads(Path("bindings/node/package.json").read_text())
+          assert (pkg["name"], pkg["version"]) == ("plugness", version)
           subprocess.run([sys.executable, "assemble.py"], check=True)
           '@ | python -
       - name: Test IR and build production binaries

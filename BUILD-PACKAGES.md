@@ -8,6 +8,8 @@ Each repository owns its workspace, version and release tag. Use owner `eastligh
 | Plugness-IaC | plugness-iac |
 | Plugness-Onto | plugness-onto |
 
+Python metadata lives in `bindings/python/plugness/pyproject.toml` and `bindings/python/plugness-core/pyproject.toml` here, and in `bindings/python/pyproject.toml` in each frontend repository. When changing versions, update the corresponding manifests and the metapackage pin for a Core release. The packaging scripts stage each manifest unchanged with the README and binary assets.
+
 The npm publisher stays on Plugness with no environment. For the initial transition publish the frontend wheels (0.1.6) before Core (0.1.5). The Core workflow downloads compatible plugins for tests only. The plugins require Core to become installable.
 
 For an IaC patch, update just Plugness-IaC's workspace version and Cargo.lock. Run `python assemble.py`, test, push main, and tag the tested commit. Onto follows the same process. Its pinned IaC libraries are build dependencies and change only when deliberately refreshed. Maintain IR and FEP compatibility within the 0.1 line.

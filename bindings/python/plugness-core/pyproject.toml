@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "plugness-core"
+version = "0.1.5"
+requires-python = ">=3.11"
+
+description = "Plugness runtime and async client for Windows x64"
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+[project.urls]
+Repository = "https://github.com/eastlighting1/Plugness"
+[project.scripts]
+plugness = "plugness:cli"
+[tool.setuptools]
+packages = ["plugness"]
+include-package-data = false
+[tool.setuptools.package-data]
+plugness = ["bin/*", "bin/plugness-core/*", "bin/hosts/*"]
+
+[project.optional-dependencies]
+iac = ["plugness-iac>=0.1.6,<0.2"]
+onto = ["plugness-onto>=0.1.6,<0.2"]
+all = ["plugness-iac>=0.1.6,<0.2", "plugness-onto>=0.1.6,<0.2"]
