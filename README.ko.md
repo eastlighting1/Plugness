@@ -65,12 +65,15 @@ plugness --root my-project init --frontend yaml --preset readonly
 plugness --root my-project pack lock
 plugness --root my-project validate
 
+```
+
+`plugness-core` 0.1.5의 `readonly` 프리셋에서는 `validate`가 성공해도 `plan`이 `PLG-6013`을 보고할 수 있습니다. `limits/operator-deny-bash` 규칙은 Bash가 제공하지 않는 `argv`를 검사하므로 이 규칙으로 Bash 실행을 차단할 수 없습니다.
+
+```powershell
 # 3. 호스트 요구 사항 확인 및 실측 집행 수준 점검
 plugness --root my-project plan --host codex
 plugness --root my-project doctor --probe --host codex
 ```
-
-Codex가 설정되지 않았거나 필요한 기능을 제공하지 않으면 호스트 검사에서 오류를 보고할 수 있습니다.
 
 소스에서 빌드·테스트(Rust 1.85+ / edition 2024):
 

@@ -14,13 +14,14 @@ async def main():
     client = await plugness.open("./my-project", domain="default")
     try:
         validation = await client.validate()
-        plan = await client.plan({"host": "codex"})
-        print(validation, plan)
+        print(validation)
     finally:
         await client.close()
 
 asyncio.run(main())
 ```
+
+使用 `plugness-core` 0.1.5 的 `readonly` 预设时，即使 `validate` 成功，`plan` 仍可能报告 `PLG-6013`。`limits/operator-deny-bash` 规则检查 Bash 未提供的 `argv`，因此无法通过该规则阻止 Bash 执行。
 
 同步入口可通过 `plugness.open_sync(root, ...)` 调用。
 

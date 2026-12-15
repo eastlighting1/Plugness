@@ -15,12 +15,13 @@ const client = await Plugness.open('./my-project', {
 
 try {
   const validation = await client.validate();
-  const plan = await client.plan({ host: 'codex' });
-  console.log({ validation, plan });
+  console.log({ validation });
 } finally {
   await client.close();
 }
 ```
+
+With `plugness-core` 0.1.5 and the `readonly` preset, `validate` can succeed while `plan` reports `PLG-6013`. The `limits/operator-deny-bash` rule checks `argv`, which Bash does not provide. Do not rely on this rule to block Bash.
 
 ## Available Namespaces
 

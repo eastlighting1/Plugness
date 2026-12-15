@@ -15,12 +15,13 @@ const client = await Plugness.open('./my-project', {
 
 try {
   const validation = await client.validate();
-  const plan = await client.plan({ host: 'codex' });
-  console.log({ validation, plan });
+  console.log({ validation });
 } finally {
   await client.close();
 }
 ```
+
+使用 `plugness-core` 0.1.5 的 `readonly` 预设时，即使 `validate` 成功，`plan` 仍可能报告 `PLG-6013`。`limits/operator-deny-bash` 规则检查 Bash 未提供的 `argv`，因此无法通过该规则阻止 Bash 执行。
 
 ## 可用命名空间
 
