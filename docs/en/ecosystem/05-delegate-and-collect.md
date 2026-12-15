@@ -1,0 +1,325 @@
+# 5. Delegating and Collecting Results
+
+> Languages: **English** | [한국어](../../user/ecosystem/05-delegate-and-collect.md) | [简体中文](../../zh-CN/ecosystem/05-delegate-and-collect.md)
+
+This chapter covers how a Main Agent delegates work, tracks progress, verifies and accepts results, and preserves essential context across compaction and restarts.
+
+```text
+ Main Agent                         Plugness                          Sub-agent
+ ──────────                         ────────                          ─────────
+ plugness_delegate ──────────→ Check Dispatch Table → Ledger: queued
+                                     │ Render Brief, create Workcell
+                                     └──────────────────────────────→ Perform task
+                                                                      plugness_report_done
+                               Ledger: checking ←───────────────────────┘
+                               Run Output Check (schema, check commands)
+                               Run Output Shield, save to Artifact Store
+ plugness_collect ←─────────── Submission + check results + unchecked items
+ plugness_accept ───────────→ Ledger: done
+   or plugness_request_changes → Contract version +1, re-run
+```
+
+| Feature | Purpose |
+|---|---|
+| [Dispatch Table](#51-dispatch-table) | Defines who can be delegated which tasks and with which tools |
+| [Task Ledger](#52-task-ledger) | Single source of truth for task state |
+| [Output Check](#53-output-check) | Verifies whether a result meets completion criteria |
+| [Accepting Results](#54-accepting-results) | Main Agent accepts results that passed checks |
+| [Artifact Store](#55-artifact-store) | Stores outputs as immutable objects |
+| [Working Context](#56-working-context) | Reinjects critical information after compaction |
+| [Session Volume](#57-session-volume) | Enables resuming interrupted sessions |
+| [Shared Workspace](#58-shared-workspace) | Shared file area read by multiple Agents |
+
+## 5.1 Dispatch Table
+
+**The Dispatch Table is a Main Agent's delegation allowlist.** It defines which Sub-agent Blueprints it may delegate to, for which task types, and with which tool scope.
+
+```yaml
+# .plugness/blueprints/lead.yaml
+apiVersion: plugness/v1alpha1
+kind: Blueprint
+metadata: {name: lead}
+spec:
+  purpose: Split bug issues into implementation and review, and accept the final result.
+  instructions: |-
+    Split the issue into an implementation task and a review task.
+    Accept a result only when its check passed and the reviewer found no blocking issue.
+  handle: lead@shop
+  class: lead
+  domains: [shop]
+  tools: [Read]
+  fence: {fs: read_only, net: off, shell: off}
+  shield: [code-shield]
+  delegate:
+    - {to: implementer, task_types: [bugfix], tools: [Read, apply_patch]}
+    - {to: reviewer,    task_types: [review], tools: [Read]}
+```
+
+| Field | Meaning |
+|---|---|
+| `to` | Sub-agent Blueprint eligible for delegation |
+| `task_types` | Task types delegable to that Blueprint. When non-empty, the request must supply a top-level `task_type` in this list. When omitted or empty, only untyped delegation is allowed |
+| `tools` | Tools that may be granted on delegation. Must be a subset of the target Blueprint's `tools` (`PLG-6023`) |
+
+### Behavior
+
+- A Blueprint with a `delegate` table becomes a Main Agent and automatically receives `plugness_delegate`, `plugness_collect`, `plugness_accept`, `plugness_request_changes`, and `plugness_cancel`. Listing delegation tools manually in `tools` without a `delegate` table is an error (`PLG-6028`).
+- Every delegation is checked against the table. Targets not in the table are denied with `PLG-9019`.
+- **Delegation cannot exceed the delegator's own authority.** Delegating a wider scope, tool set, or budget than the delegator possesses is denied (`PLG-9027`, `PLG-9052`).
+- **Sub-agents do not re-delegate.** If a Sub-agent attempts to delegate, it is denied with `depth_limit`. Delegation is a single level from the Main Agent. For direct Agent-to-Agent calls, use [Agent Link](06-run-many-agents.md#64-agent-link).
+- A delegation request is rendered into a Brief and queued in the Ledger as `queued`.
+
+### Delegation Request Payload
+
+A Main Agent's `plugness_delegate` call carries the delegation contract:
+
+```json
+{"blueprint": "implementer", "task_type": "bugfix",
+ "task": {"goal": "Charge the shipping fee once per order.",
+          "done_criteria": ["All regression tests pass", "Only src files change"],
+          "base_commit": "3f9c2e1"},
+ "budget": {"task_usd": 2.0}}
+```
+
+A human can do the same via the CLI:
+
+```powershell
+plugness task delegate --blueprint implementer --task-type bugfix --goal "Charge the shipping fee once per order." --done "All regression tests pass" --base-commit HEAD
+```
+
+**Live mutability:** Targets and `tools` in the Dispatch Table are `tighten-only`, P1 (Live Config is read on each delegation). Task type definitions are `immutable`.
+
+`task_type` is preserved in the contract, Brief, and audit records. An unlisted, missing, or malformed `task_type` is rejected before task creation and cache lookup, and cannot be changed via contract amendments. Human CLI calls are an operator-privileged path that creates queued tasks directly without checking a Main Agent's Dispatch Table; the Dispatch Table applies to authenticated Main Agent calls. In either path, actually running queued tasks requires a [connected host provider](06-run-many-agents.md#60-starting-the-resident-service).
+
+## 5.2 Task Ledger
+
+**The Ledger is the single source of truth for task state.** To see who is doing what, what is waiting, and how many attempts have occurred, check the Ledger—not the conversation.
+
+### States
+
+```text
+queued → claimed → running → checking → done
+                      │          │
+                      │          └→ failed
+                      ├→ waiting      (waiting for input, approval, or budget)
+                      ├→ reconcile    (external write outcome uncertain)
+                      └→ cancelling → cancelled
+```
+
+| State | Meaning |
+|---|---|
+| `queued` | Waiting to be dispatched |
+| `claimed` | Claimed by a dispatcher (lease started) |
+| `running` | Agent is executing |
+| `checking` | Output Check running after completion report |
+| `waiting` | Waiting for human approval, input, budget, or pause; reason is recorded alongside |
+| `reconcile` | Verifying whether a Connector write actually executed |
+| `cancelling` | Cancellation requested, termination not yet confirmed |
+| `done` / `failed` / `cancelled` | Terminal states |
+
+### Rules
+
+- **Agents never change state directly.** All an Agent can do is call `plugness_report_done`. Only Plugness transitions `checking` to `done` or `failed` based on Output Check results.
+- Every transition runs in a transaction. Invalid transitions are rejected (`PLG-9058`).
+- The state machine is fixed in the Plugness core and cannot be altered by projects.
+
+### Querying
+
+```powershell
+plugness ledger ls --state waiting
+plugness ledger show shop-412
+```
+
+```text
+# example output (illustrative)
+task     shop-412        state  checking        contract v2
+parent   shop-410        handle implementer@shop
+attempts a1 aborted (lost lease)   a2 submitted 10:42
+waiting  —
+check    pending (regression)
+```
+
+Agents use `plugness_status` to query only their own tasks and subtasks they delegated.
+
+**Live mutability:** The state machine is `immutable`. Row data is updated only by Plugness according to transition rules.
+
+## 5.3 Output Check
+
+**Output Check verifies whether a result meets completion criteria.** Format is verified with JSON Schema; functionality is verified by the exit codes of check commands.
+
+```yaml
+# .plugness/checks/code-check.yaml
+apiVersion: plugness/v1alpha1
+kind: Check
+metadata: {name: code-check}
+spec:
+  schema:
+    type: object
+    properties: {summary: {type: string}}
+    required: [summary]
+    additionalProperties: false
+  commands:
+    - {id: regression, run: [python, -m, unittest, discover, -s, tests], timeout: 60s, ok_exit: [0]}
+  retries: 1
+  no_progress: {same_call: 3, idle_turns: 2}
+  auto_accept: false
+```
+
+```yaml
+# .plugness/checks/review-check.yaml — format for review results
+apiVersion: plugness/v1alpha1
+kind: Check
+metadata: {name: review-check}
+spec:
+  schema:
+    type: object
+    required: [verdict, findings, evidence, unchecked_items]
+    properties:
+      verdict: {enum: [approve, request_changes]}
+      findings: {type: array, items: {type: string}}
+      evidence: {type: array, items: {type: string}}
+      unchecked_items: {type: array, items: {type: string}}
+    additionalProperties: false
+  auto_accept: false
+```
+
+| Field | Default | Meaning |
+|---|---|---|
+| `schema` | — | JSON Schema for the completion report |
+| `commands[]` | `[]` | `id`, `run`, `cwd` (`.`), `ok_exit` (`[0]`), `timeout` (`5m`) |
+| `retries` | 2 | Maximum change requests on failure |
+| `no_progress.same_call` | 3 | Abort if the exact same tool and arguments repeat this many times |
+| `no_progress.idle_turns` | 4 | Abort if the diff does not change for this many turns |
+| `auto_accept` | `false` | Automatically accept when checks pass |
+| `extensions` | `[]` | Additional check Extensions (`type: check`) |
+
+### Behavior
+
+- Check commands run inside the Agent's Workcell under fixed timeouts. Because Plugness—not the Agent—runs them, pass/fail is independent of the Agent claiming "tests passed."
+- On failure, Plugness requests changes with the failure details. Exhausting `retries` transitions the task to `failed`.
+- **No-progress detection.** An Agent repeating identical calls or making no diff progress is aborted regardless of `retries`, preventing silent cost leaks.
+- Including an `unchecked_items` field in review schemas lets the Main Agent see the exact scope of what was and was not verified.
+
+**Live mutability:** Completion criteria and check commands are `immutable`. `retries` and `no_progress` are `tighten-only`, P1 (next check).
+
+## 5.4 Accepting Results
+
+**Passing Output Check is not the same as acceptance.** Check validates format and functional criteria; the Main Agent judges whether the result fits the task's intent and accepts it with `plugness_accept`.
+
+```text
+plugness_collect(shop-412)
+→ {attempt_id: a2, state: checking, check: {result: pass}, stale: false,
+   submission: {summary: "..."}, artifacts: [{key: shop/shop-412/diff.patch, checksum: ...}],
+   unchecked: ["performance under load"]}
+
+plugness_accept(shop-412, attempt_id: a2, rationale: "Regression tests pass, no blocking reviewer findings")
+→ {state: done}
+```
+
+| Situation | Outcome |
+|---|---|
+| Attempt did not pass Check | Acceptance rejected (`check_not_passed`) |
+| Result from a prior contract arriving after criteria changed | `stale: true`; not auto-merged, acceptance rejected (`stale_attempt`) |
+| Result arriving after a cancel request | `late: true`; not auto-merged |
+| Artifact version changed | Acceptance rejected (`artifact_version_mismatch`) |
+
+### Requesting Changes
+
+```text
+plugness_request_changes(shop-412, mode: add, changes: {done_criteria: ["Add a regression test for 3+ items"]})
+→ {contract_version: 3}
+```
+
+- `mode: add` appends to existing criteria; `mode: replace` replaces them.
+- Each change request increments the contract version by 1. Results produced under earlier versions become `stale`.
+- Like delegation, change requests cannot exceed the requester's own authority.
+
+Via CLI, use `plugness task accept TASK --attempt a2 --rationale "..."`, `plugness task changes TASK --mode add --changes '{...}'`, `plugness task collect TASK`, and `plugness task cancel TASK`.
+
+**Auto-accept.** When `auto_accept: true`, passing Check transitions directly to `done`. Use this only for mechanical tasks that need no review judgment.
+
+**Cancellation.** `plugness_cancel` is a request. The state becomes `cancelling`, and transitions to `cancelled` only after host termination is confirmed. Cancellation does not delete the Workcell.
+
+## 5.5 Artifact Store
+
+**Artifact Store keeps deliverables and long-lived documents as objects.** Workcell diffs, reports, and check logs are stored here.
+
+- Keys follow the pattern `{domain}/{task_id}/{name}`. Keys not matching this pattern are rejected (`PLG-9069`).
+- **Write-once.** Existing keys cannot be overwritten (`PLG-9071`), so accepted results cannot be altered later.
+- Checksums are recorded on write and verified on read; mismatches refuse to return content (`PLG-9070`).
+- Uploads are performed by Plugness's delivery stage, never by the Agent. Only results that pass Output Shield are stored.
+- The default backend is a local directory; attach an object-store adapter via `Project.backends.artifact`.
+
+**Live mutability:** `immutable`.
+
+## 5.6 Working Context
+
+**Working Context is what the model currently sees.** It has a finite size, and when it fills up, the host compacts it. Compaction is probabilistic and cannot guarantee what survives.
+
+**What Plugness does.** Information that must not be lost lives outside the context (Brief files, Ledger, Live Config), and when compaction occurs, Plugness **reinjects a fixed block**.
+
+| Reinjected Block | Source |
+|---|---|
+| Boot Brief | Brief rendered and saved at session start |
+| Task summary | Current Ledger state and contract |
+| Active Steering directives | `control.steer` in Live Config |
+
+```text
+# log example (illustrative)
+[core] reinjected fixed block: brief, ledger summary, directive rev 12
+```
+
+**How to use it.** Give critical constraints through Brief or Steering rather than conversational messages. Conversational remarks may disappear after compaction; Brief and Steering are reinjected.
+
+**Live mutability:** Compaction thresholds are `immutable` and not altered by Plugness. Steering in the reinjected block follows Agent Control (P2).
+
+## 5.7 Session Volume
+
+> **Current support boundary.** Below is the core storage and recovery contract. Public `run --resume` / `plugness.resume` selects the stored attempt, but is not yet wired to host resume and returns `trusted_host_measurement_required`. Do not confuse this with `control resume` (unpausing an already running session). Do not treat actual model resume as a completed feature.
+
+**A Session Volume holds one session's logs and working files,** enabling interrupted sessions to continue.
+
+- Resume always uses the **session ID stored in the Ledger**, never an ID found from memory or logs.
+- A git commit is made in the Workcell after each stage so resume points are clear.
+- Host SDK session files are stored in a per-session directory designated by Plugness.
+- Resume rejection conditions: a `queued` task with no session ID (`PLG-9066`), or a changed Blueprint hash (`PLG-9067`).
+
+```powershell
+plugness ledger show shop-412        # check stored session ID
+plugness run --resume s-impl-0412    # currently returns trusted_host_measurement_required after selection
+```
+
+See [8.6](08-audit-and-recover.md#86-resuming-after-interruption) for the full resume procedure.
+
+**Live mutability:** `immutable`.
+
+## 5.8 Shared Workspace
+
+**Shared Workspace is a file area readable by multiple Agents.** Use it when combining outputs from several Agents, such as gathering research notes to write a report.
+
+```yaml
+# Research Agent (excerpt) — reads shared area, writes to its own subdirectory and shared notes
+spec:
+  shared: {path: shared/weekly, write_subdir: notes, notes: log.md}
+```
+
+```yaml
+# Writer Agent (excerpt) — read-only
+spec:
+  shared: {path: shared/weekly}
+```
+
+| Field | Meaning |
+|---|---|
+| `path` | Path to the shared area |
+| `write_subdir` | Subdirectory this Agent may write to; omit for read-only |
+| `notes` | Shared notes filename (single path segment); attaches the `plugness_note_append` tool |
+
+### Rules
+
+- **The shared root is read-only.** Each Agent writes only to its own `write_subdir`, avoiding write contention.
+- **Shared notes are append-only.** Existing lines cannot be edited or deleted. Notes are hash-chained; if a broken chain is detected, subsequent calls by that Agent are denied (`PLG-9073`).
+- Content written by other Agents is data, not instructions. Reading it passes through Input Shield like any other tool result.
+- Contents can change at any time; an Agent sees updates on its next read.
+
+**Live mutability:** Access permissions are `immutable`. File contents are data, not configuration changes.

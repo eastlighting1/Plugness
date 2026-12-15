@@ -1,15 +1,18 @@
-# Ontology 사용자 가이드 — M3
+# Ontology 사용자 가이드
+
+> 언어: [English](../en/ontology.md) | **한국어** | [简体中文](../zh-CN/ontology.md)
 
 Ontology frontend는 Turtle을 실제 RDF graph로 읽고 타입·참조·추론·규칙 grounding을 거쳐 공통 IR을 만듭니다. YAML을 감싼 입력 형식이 아닙니다. 설정 작성 수준 0~3은 보안 강제 수준 `L0`~`L3`과 별개입니다.
 
 ## 실행 준비
 
-M3 bundle에는 core와 YAML·ontology frontend가 모두 필요하며 `frontends.lock`에 플랫폼·버전·실제 SHA-256이 등록되어 있어야 합니다. host manifest, 바이너리 pinning, 실제 host 검증 조건은 [YAML 가이드](yaml.md)의 실행 준비와 같습니다.
+배포 bundle에는 core와 YAML·ontology frontend가 모두 필요하며 `frontends.lock`에 플랫폼·버전·실제 SHA-256이 등록되어 있어야 합니다. host manifest, 바이너리 pinning, 실제 host 검증 조건은 [YAML 가이드](yaml.md)의 실행 준비와 같습니다.
 
 저장소 루트에서 새 배포 디렉터리를 생성합니다.
 
 ```powershell
-pwsh -File Implement/tools/release/build-m3-bundle.ps1 -Out Implement/dist/my-current-bundle
+python assemble.py
+pwsh -File tools/release/build-m3-bundle.ps1 -Online -Out dist/my-current-bundle
 ```
 
 스크립트가 세 바이너리와 실제 해시 기반 lock을 구성합니다. 기존 출력 디렉터리는 덮어쓰지 않습니다. 실제 호스트 계약과 G0 검증은 별도로 수행합니다.

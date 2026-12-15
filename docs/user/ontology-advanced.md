@@ -1,14 +1,16 @@
 # Ontology inference, Policy grounding and audit queries
 
-Use the current core/frontend bundle with its matching frontends.lock. Historical M6 results are checkpoint evidence, not validation of later changes. `plugness-onto` is a read-only
+> Languages: **English** ([docs/en](../en/ontology-advanced.md)) | [한국어](../ko/ontology-advanced.md) | [简体中文](../zh-CN/ontology-advanced.md)
+
+Use the current core/frontend bundle with its matching `frontends.lock`. `plugness-onto` is a read-only
 inspection executable; `plugness-frontend-onto` also accepts the commands and
 continues to serve FEP on stdin/stdout when invoked without arguments.
 
 ## Explain the effective value
 
 ```
-plugness-onto explain Blueprint/coder:requires.egress --root PROJECT
-plugness-onto explain Blueprint/coder:requires.egress --root PROJECT --json
+plugness-onto explain Blueprint/coder:fence.net --root PROJECT
+plugness-onto explain Blueprint/coder:fence.net --root PROJECT --json
 ```
 
 The report includes origins and the inferred chain down to asserted triples with

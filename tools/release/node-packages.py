@@ -19,7 +19,7 @@ for name, manifest in [("plugness-core", "core.json"), ("plugness", "package.jso
     with tempfile.TemporaryDirectory() as tmp:
         stage = Path(tmp)
         shutil.copy(node / manifest, stage / "package.json")
-        shutil.copy(node / "README.md", stage)
+        shutil.copy(root / "dist/registry/README.md", stage)
         for license in ["LICENSE-APACHE", "LICENSE-MIT"]:
             shutil.copy(root / license, stage)
         if name == "plugness-core":

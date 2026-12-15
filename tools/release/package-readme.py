@@ -20,21 +20,14 @@ def absolute(match):
 
 def render():
     source = (ROOT / "README.md").read_text("utf8")
-    header, body = source.split("</p>\n\n`Plugness`", 1)
-    header = re.sub(r"<h1[^>]*>(.*?)</h1>", r"# \1", header)
-    header = re.sub(r'<img src="([^"]+)" alt="([^"]+)">', r"![\2](\1)", header)
-    header = re.sub(r'<a href="([^"]+)">(.*?)</a>', r"[\2](\1)", header)
-    header = re.sub(r"<strong>(.*?)</strong>", r"**\1**", header)
-    header = re.sub(r"</?p[^>]*>", "", header)
-    header = "\n\n".join(" ".join(p.split()) for p in header.split("\n\n") if p.strip())
-    markdown = header + "\n\n`Plugness`" + body
-    chunks = markdown.split("```")
+    chunks = source.split("```")
     for i in range(0, len(chunks), 2):
         chunks[i] = re.sub(r"\]\(([^)]+)\)", absolute, chunks[i])
     return "```".join(chunks)
 
 
 if __name__ == "__main__":
-    content = render().encode("utf8")
-    for package in ("python", "node"):
-        (ROOT / "bindings" / package / "README.md").write_bytes(content)
+    # Binding READMEs are maintained independently from registry descriptions.
+    output = ROOT / "dist/registry/README.md"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_bytes(render().encode("utf8"))

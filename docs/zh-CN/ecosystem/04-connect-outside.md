@@ -1,0 +1,394 @@
+# 4. 连接外部
+
+> 语言: [English](../../en/ecosystem/04-connect-outside.md) | [한국어](../../user/ecosystem/04-connect-outside.md) | **简体中文**
+
+本章介绍如何将 Agent 接入公网、内部服务、内部知识库与项目自定义代码。所有外部连接均遵循相同的三条原则：
+
+- **最小敞口。** 仅暴露必要的目标与操作。
+- **入口必检。** 所有经由连接返回的数据都必须经过 Input Shield。
+- **出口必记。** 所有对外请求与调用都记入 Action Trail。
+
+| 功能 | 连接目标 | 配置位置 |
+|---|---|---|
+| [Web Gate](#41-web-gate) | 公开互联网 | `Blueprint.spec.web` |
+| [Egress Proxy](#42-egress-proxy) | 所有对外网络连接 | `.plugness/egress/` |
+| [Private Connector](#43-private-connector) | 单个内部服务 | `.plugness/connectors/` |
+| [Knowledge Index](#44-knowledge-index) | 内部文档 | `.plugness/knowledge/` |
+| [Result Cache](#45-result-cache) | 复用历史只读结果 | `.plugness/caches/` |
+| [Extension](#46-extension) | 项目自研代码 | `kind: Extension` + `plugness_ext/` |
+
+## 4.1 Web Gate
+
+**Web Gate 是通往公开互联网的闸门。** 由于公网访问面最广、污染风险最高，默认处于关闭状态。
+
+```yaml
+# .plugness/blueprints/scout.yaml（节选）
+spec:
+  tools: [WebFetch]
+  web: on
+  egress: research-net
+  fence: {fs: read_only, net: egress, shell: off}
+  requires: {egress: L3}
+  shield: [research-shield]
+```
+
+**规则。**
+
+- 开启 `web: on` 时必须引用 `egress`（PLG-6010）。所有网页请求都经由 Egress Proxy 发出，所有响应都必须经过 Input Shield。
+- `web: off` 的 Agent 发起网页调用会被 PLG-9018 拒绝。
+- 像调研 Agent 这类必须阅读网页内容的场景，建议搭配 Input Shield 的 `on_flag: mark` 使用（见 [3.4](03-boundaries.md#34-input-shield)）。
+
+**运行时变更。**
+
+| 变更 | 是否允许 | 生效时机 |
+|---|---|---|
+| `off → on` | 不允许（不可变） | 下一次会话 |
+| `on → off` | 仅限收紧 | Claude Code P1（hook 拦截网页工具调用）、Codex P2（切换至断网沙箱 resume） |
+
+## 4.2 Egress Proxy
+
+**Egress Proxy 代理 Agent 发起的所有外部网络连接**，统一实施域名白名单与传输体积限制，将所有数据出站路径收口至一处。
+
+```yaml
+# .plugness/egress/research-net.yaml
+apiVersion: plugness/v1alpha1
+kind: Egress
+metadata: {name: research-net}
+spec:
+  allow:
+    - dart.fss.or.kr
+    - "*.rival-a.example"
+    - news.trusted-wire.example
+  ports: [443]
+  max_response_bytes: 2097152
+  requires: L3
+```
+
+| 字段 | 默认值 | 含义 |
+|---|---|---|
+| `allow` | — | 允许访问的主机名，支持 `*.example.com` 通配模式；不可填写 IP 地址（PLG-6018） |
+| `allow_ip` | `[]` | 必须通过 IP 访问的目标 |
+| `ports` | `[80, 443]` | 允许端口 |
+| `max_request_bytes` | 1 MiB | 请求体大小上限 |
+| `max_response_bytes` | 10 MiB | 响应体大小上限 |
+| `requires` | `L1` | 该 Egress 的最低执行级别 |
+
+### 运行行为
+
+- 每个会话启动一个本地回环代理，代理地址与凭据仅注入宿主运行环境。
+- 不在白名单内的请求返回 403；无论放行还是拒绝，所有请求均记录在 Action Trail 中。
+- **仅靠代理本身无法防止绕过。** 代理环境变量只能约束配合的程序（L2）；要拦住忽略代理的程序，必须依赖沙箱断网或容器网络策略（L3）。设置 `requires: L3` 后，`doctor` 实测不足 L3 时会话将拒绝启动。
+
+```text
+# doctor 输出示例（仅用于展示格式）
+egress  required L3  measured L2  (proxy env only; direct socket not blocked)
+PLG-9008 measured level L2 is below the required L3; all calls are denied
+```
+
+**运行时变更。** 白名单与体积上限仅限收紧，P1 生效。代理每次收到请求都会读取 Live Config，最终生效的白名单为启动配置与 Live 配置的交集。
+
+```powershell
+plugness live set "Egress/research-net:spec.allow" '["dart.fss.or.kr"]' --scope domain --id strategy
+```
+
+## 4.3 Private Connector
+
+**Private Connector 是仅对接单一内部服务的窄口径工具集。** Agent 在不知道服务地址与凭据的情况下，只能调用预先定义好的操作。
+
+**为何不用通用工具而用 Connector。** 赋予通用 HTTP 工具或数据库客户端，意味着 Agent 可以拼出任意 URL 或 SQL。Connector 将请求模板固化在配置中，只允许填入参数，让 Agent 能做什么在配置里一目了然。
+
+### HTTP Connector 示例
+
+```yaml
+# .plugness/connectors/orders.yaml
+apiVersion: plugness/v1alpha1
+kind: Connector
+metadata: {name: orders}
+spec:
+  type: http
+  base_url: https://orders.internal.example
+  auth: {scheme: bearer, secret: secret://orders_api}
+  timeout: 5s
+  tools:
+    - name: get_order
+      description: 查询工单关联的单笔订单状态。
+      method: GET
+      path: /v2/orders/{order_id}
+      input:
+        type: object
+        properties: {order_id: {type: string, pattern: '^ORD-[0-9]{8}$'}}
+        required: [order_id]
+        additionalProperties: false
+      returns: [order_id, status, items, shipping.eta]
+      max_bytes: 8192
+    - name: issue_refund
+      description: 为发错货的订单发起退款。
+      method: POST
+      path: /v2/refunds
+      input:
+        type: object
+        properties:
+          ticket_id: {type: string}
+          order_id: {type: string, pattern: '^ORD-[0-9]{8}$'}
+          amount: {type: integer, minimum: 1}
+        required: [ticket_id, order_id, amount]
+        additionalProperties: false
+      returns: [refund_id, status, amount]
+      write: true
+      idempotency: {key: ticket_id}
+      status: {path: "/v2/refunds/by-ticket/{ticket_id}"}
+```
+
+在 Blueprint 中以 `<connector>.<tool>` 形式引用：
+
+```yaml
+spec:
+  tools: [orders.get_order, orders.issue_refund]
+  secrets: {orders: [secret://orders_api]}
+```
+
+### Connector 类型
+
+| `type` | 连接目标 | 类型必填字段 | 工具必填字段 |
+|---|---|---|---|
+| `http` | 内部 HTTP API | `base_url` | `path`（另可选 `method`、`params`、`headers`、`body`） |
+| `sql` | 数据库 | `driver`、`target` | `query`（另可选 `max_rows`） |
+| `command` | 本地命令 | —（`cwd`、`env` 可选） | `argv`（另可选 `output`、`ok_exit`） |
+| `file` | 文件存储 | `root` | `op`（`read`·`list`）、`path` |
+| `mcp` | 现有 MCP 服务 | `server`（另可选 `transport`） | — |
+
+所有工具均必填 `name`、`description`、`input`（JSON Schema）与 `returns`。
+
+### 强制执行的约束
+
+- **输入 Schema 校验。** 每次调用前按 `input` 校验，不合法不执行（PLG-9028）。Schema 中每个属性都必须声明 `type`（只写 `enum` 会报 PLG-3105）。
+- **固定请求模板。** 路径、SQL、命令框架固化在配置中，仅在 `{变量}` 占位处填入参数。接收任意自由 SQL、URL、命令或路径的输入定义会报错（PLG-6007）。
+- **返回字段白名单。** 仅将 `returns` 列出的字段返回给 Agent，并以 `max_bytes` 限制返回体积。
+- **超时控制。** 超出 `timeout` 即判失败（PLG-9029）。
+- **Schema 锁定。** 运行期间工具 Schema 若发生变动，调用将被拒绝（PLG-9013）。
+- 返回数据经字段过滤后，还需经过 Input Shield 才会送达 Agent。
+
+### 写入工具：幂等与不确定结果
+
+标记了 `write: true` 的工具应声明以下两项：
+
+| 声明 | 作用 |
+|---|---|
+| `idempotency.key` | 确保携带同一幂等键的重试请求在服务端只执行一次 |
+| `status` | 当结果不确定时用于反查实际执行状态的接口路径 |
+
+- 若未显式声明幂等键，Plugness 会根据 Domain、任务、工具、输入哈希与调用序号自动生成并保存；响应丢失后的重试会复用同一幂等键。
+- 当出现超时无响应等**无法确定是否已执行**的情况时，任务会进入 `reconcile` 状态。Plugness 会通过 `status` 查询真实结果以继续推进；若直至审批超时仍无法确认，则以 `failed(unreconciled)` 结束。
+- **切勿换一个新键重发来绕过 reconcile**，否则会导致重复执行（例如重复退款）。
+- 缺少 `idempotency` 或 `status` 的写入工具会触发警告（PLG-6014）。
+
+> **当前构建的已知空缺。** `command` 类型工具暂不支持 `idempotency` 与 `status` 字段，因此 `write: true` 的 Command 工具总会带有 PLG-6014 警告。尽管警告提示建议在 Policy 中用 `ask` 起步，但在当前构建中即使配置了 `ask` 规则，该警告仍会保留。警告不会阻止快照生成。
+
+### 在 Codex 中用 Command Connector 替代 Shell
+
+此处“内置 Shell”指普通 SDK 运行路径，与 Native 托管路径的 Core 文件工具 adapter 不同（见 [3.3](03-boundaries.md#在-codex-中实现参数级控制)）。
+
+普通 Codex 内置 Shell 无法按调用拦截。将所需命令封装为 Command Connector 后，即可实现参数级判定与运行时控制（P1）。
+
+```yaml
+# .plugness/connectors/devtools.yaml
+apiVersion: plugness/v1alpha1
+kind: Connector
+metadata: {name: devtools}
+spec:
+  type: command
+  timeout: 15m
+  tools:
+    - name: run_tests
+      description: 运行指定路径下的测试。
+      argv: [python, -m, pytest, "{path}", -q]
+      input: {type: object, properties: {path: {type: string, pattern: '^tests/[a-z_/]+$'}},
+              required: [path], additionalProperties: false}
+      output: lines
+      returns: [output]
+      ok_exit: [0, 1]
+```
+
+`output` 为 `lines` 或 `text` 的工具使用 `returns: [output]`。
+
+**运行时变更。** 工具列表与 Schema 不可变；返回字段白名单与结果大小上限仅限收紧，P1 生效。
+
+## 4.4 Knowledge Index
+
+**Knowledge Index 负责检索内部文档，只向 Agent 返回相关片段**，结果中附带文档 ID 与索引版本号。
+
+```yaml
+# .plugness/knowledge/strategy-wiki.yaml
+apiVersion: plugness/v1alpha1
+kind: Knowledge
+metadata: {name: strategy-wiki}
+spec:
+  sources:
+    - {id: competitor-notes, paths: [wiki/competitors/**]}
+    - {id: roadmap, paths: [wiki/roadmap/**], exclude: [wiki/roadmap/drafts/**]}
+  chunking: {strategy: headings, max_lines: 80}
+  search: {mode: keyword, top_k: 8, min_score: 40}
+```
+
+```yaml
+# Blueprint（节选）
+spec:
+  knowledge: strategy-wiki     # 自动挂载 plugness_knowledge_search 工具
+```
+
+| 字段 | 默认值 | 含义 |
+|---|---|---|
+| `sources[]` | — | `id`、`paths`（glob）、`exclude` |
+| `chunking.strategy` | `lines` | `lines`、`paragraphs`、`headings` |
+| `chunking.max_lines` / `overlap_lines` | 40 / 5 | 分块行数与重叠行数 |
+| `search.mode` | `keyword` | `keyword`、`vector`、`hybrid`；后两者需配置索引 Backend（PLG-6024） |
+| `search.top_k`、`min_score`、`snippet_max_chars` | 5、0、800 | 检索参数 |
+| `max_file_bytes` | 1 MiB | 参与索引的单文件大小上限 |
+| `pin.index_version` | — | 锁定到指定索引版本 |
+
+### 使用方式
+
+```powershell
+plugness knowledge build strategy-wiki
+plugness knowledge search "竞品定价策略" --k 5
+plugness knowledge search "竞品定价策略" --index-version 14
+```
+
+### 运行行为
+
+- **会话启动时的索引版本会锁定到该会话。** 即使运行期间重建了索引，正在运行的会话仍继续读取旧版本，新版本从下一次会话生效，从而能准确追溯产物的依据版本。
+- 被活跃会话锁定的索引版本不可删除（PLG-9072）。
+- 检索参数在 Blueprint 级别固化，Agent 无法篡改。
+- 检索结果会经过 Input Shield（`applies_to: retrieval`），文档中的语句一律视作数据而非指令。
+- 索引缺失或构建失败直接报错，绝不以空结果冒充成功。
+
+**运行时变更：** 不可变。
+
+## 4.5 Result Cache
+
+**Result Cache 复用相同只读任务的结果**，适合定期调研等反复读取同一批资料的场景，降低成本与耗时。
+
+```yaml
+# .plugness/caches/research-cache.yaml
+apiVersion: plugness/v1alpha1
+kind: Cache
+metadata: {name: research-cache}
+spec:
+  task_types: [source-digest]
+  ttl: 6d
+  max_entries: 2000
+```
+
+```yaml
+# Blueprint（节选）
+spec:
+  cache: research-cache
+  fence: {fs: read_only, net: egress, shell: off}
+```
+
+| 字段 | 默认值 | 含义 |
+|---|---|---|
+| `task_types` | — | 参与缓存的任务类型 |
+| `ttl` | `1h` | 缓存有效期 |
+| `max_entries` | 10000 | 最大缓存条目数 |
+| `data_version` | `""` | 源数据版本；修改后旧条目自动失效 |
+
+### 运行行为
+
+- 缓存键由 Blueprint 哈希、规范化输入、数据版本与 Plugness 版本共同哈希生成；修改 Blueprint 会自动切换到新键。
+- **仅限只读任务使用。** 若启用缓存的 Blueprint 不是只读角色，直接报错（PLG-6020），避免缓存跳过有副作用的写入操作。
+- 为提高 prompt cache 命中率，Plugness 会固定系统提示词与工具列表的顺序。
+
+**失效与变更。**
+
+```powershell
+plugness cache purge --blueprint scout
+plugness cache purge --older-than 3d
+```
+
+TTL 为自由变更，P3（下一次查询）生效；缓存键规则不可变。
+
+## 4.6 Extension
+
+**Extension 允许用项目代码挂载 YAML 声明无法表达的自定义判定或外部接入。** Plugness 按固定契约调用 Extension，并将其结果与其余判定合并。
+
+| `type` | 职责 | 引用位置 |
+|---|---|---|
+| `rule` | 追加判定逻辑（如金额阈值、工作时间） | `Policy.spec.extensions` |
+| `check` | 追加完成条件检查 | `Check.spec.extensions` |
+| `scanner` | Output Shield 的外部扫描器 | `Project.backends.scanner` |
+| `classifier` | Input Shield 的分类器 | `Project.backends.classifier` |
+| `backend` | 存储、队列、密钥等基础设施适配器 | `Project.backends.*` |
+| `connector` | 自定义 Connector 实现 | Connector |
+
+### 声明与代码
+
+```yaml
+# .plugness/extensions/refund-limit.yaml
+apiVersion: plugness/v1alpha1
+kind: Extension
+metadata: {name: refund-limit}
+spec:
+  type: rule
+  protocol: 1
+  run: [node, plugness_ext/refund-limit/main.mjs]
+  timeout: 2s
+  code_sha256: "<由 plugness_ext/refund-limit/ 下所有文件计算得到的哈希>"
+```
+
+```yaml
+# plugness.yaml（节选）
+spec:
+  include: [.plugness/extensions/refund-limit.yaml]
+```
+
+```yaml
+# .plugness/policies/support-policy.yaml（节选）
+spec:
+  extensions: [refund-limit]
+```
+
+```js
+// plugness_ext/refund-limit/main.mjs — 超过 10 万韩元的退款交由人工处理
+// command 模式：从标准输入读取一行请求 JSON，向标准输出写入一行响应 JSON。
+let raw = "";
+process.stdin.on("data", (chunk) => (raw += chunk));
+process.stdin.on("end", () => {
+  const { request } = JSON.parse(raw);
+  const tooLarge = request.tool === "orders.issue_refund" && request.input.amount >= 100000;
+  const answer = tooLarge
+    ? { decision: "deny", reason: "10 万以上退款需走结算团队审批流程" }
+    : { decision: "allow", reason: "在限额内" };   // allow 不会放宽已有判定
+  process.stdout.write(JSON.stringify(answer) + "\n");
+});
+```
+
+`rule` 扩展接收的请求与返回的响应采用固定格式：
+
+```text
+请求: {"protocol":1, "extension":"refund-limit", "call_id":"…", "type":"rule",
+       "request":{"domain","session","role","host","phase","tool","input","chain","snapshot_id","live_revision"},
+       "clock":"2026-12-11T09:00:00Z"}
+响应: {"decision":"deny"|"ask"|"allow", "reason":"…"}
+```
+
+响应中只能包含 `decision` 与 `reason` 两个键；缺键、多键或值不在三者之中均视作格式错误并判 `deny`；退出码非 0 同样判 `deny`。`mode: resident` 会在会话期间常驻进程，通过 JSON-RPC 2.0（`extension.call`）通信。
+
+| 字段 | 含义 |
+|---|---|
+| `type`、`protocol` | 扩展类型与协议版本 |
+| `run` | 启动命令 |
+| `mode` | `command`（每次调用启动进程，默认）或 `resident`（常驻） |
+| `timeout`、`startup_timeout` | 单次调用超时与启动超时 |
+| `env`、`cwd` | 执行环境 |
+| `code_sha256` | 代码完整性哈希 |
+
+### 规则
+
+- **声明文件必须通过 `spec.include` 引入**，Extension 没有专属类型目录。
+- **扩展只能把判定收得更严。** 最终判定取规则判定与扩展判定中更严格的一方；扩展返回 `allow` 无法推翻规则的 `deny` 或 `ask`。
+- **失败即拒绝。** 超时、异常、不符合契约的响应一律判 `deny`（PLG-9006）。挂载了无法加载的 rule 扩展时，相关判定全部拒绝且 `doctor` 报错。
+- **锁定代码哈希。** `code_sha256` 是将 `plugness_ext/<名称>/` 下所有文件的“路径 + SHA-256”按路径排序组成 JSON 数组后再取 SHA-256。哈希不匹配则拒绝加载；省略会报警告（PLG-6021）。该哈希同时记录在 Run Fingerprint 中。
+- 扩展以 Plugness 进程自身权限运行，无沙箱隔离。`doctor` 会明确打印这一事实及各扩展的哈希，请仅加载受信任的代码。
+
+> **注意。** 在当前构建中，若 `code_sha256` 与实际代码不一致，`validate` 只输出 `Configuration validation failed` 而不打印诊断列表。遇到无明细的校验失败时，请先重新计算扩展哈希。若把声明文件（`extension.yaml`）放进 `plugness_ext/<名称>/` 目录里，声明文件本身也会被计入哈希，因此应将声明文件放在 `.plugness/extensions/` 下并通过 `include` 引入。

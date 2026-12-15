@@ -1,5 +1,7 @@
 # Plugness Agent Ecosystem 기능 설명서
 
+> 언어: [English](../../en/ecosystem/README.md) | **한국어** | [简体中文](../../zh-CN/ecosystem/README.md)
+
 이 설명서는 Plugness로 Agent 실행 환경을 **구성하고 운영하는 사람**을 위한 문서다. 각 기능이 무엇이고, 언제 쓰고, 어떻게 설정하고, 실행 중에 어떻게 동작하는지 설명한다.
 
 - 설계의 이유와 배경은 [Agent Ecosystem 설계](../../reference/agent-ecosystem.md)에 있다.

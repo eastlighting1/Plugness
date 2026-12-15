@@ -28,7 +28,7 @@ plugness --root <이-디렉터리의-절대경로> --json validate
 plugness --root <이-디렉터리의-절대경로> --json run implementer --brief task.yaml --host codex --timeout 120s
 ```
 
-현재는 [Codex admission 공백](../../docs/development/case-studies/codex-startup-resolution.md)으로 실행되지 않는다. `tools: []`로 바꾸거나 실제 inventory 검사를 생략해서 이 제한을 숨기지 않는다.
+단일 구현자(implementer) 흐름의 실제 관리 실행 기록은 [codex-native-managed-run.md](../../docs/development/case-studies/codex-native-managed-run.md)에 있습니다. 실행 전 호스트 manifest·admission 조건은 [Codex 시작 차단 원인과 해결안](../../docs/development/case-studies/codex-startup-resolution.md)을 참고하며, `tools: []`로 바꾸거나 실제 inventory 검사를 생략해 제한을 우회하지 않습니다.
 
 `src/totals.py`는 배송비를 수량만큼 더하는 의도적인 결함을 가진다. 회귀의 `test_three`는 수정 전 실패해야 한다. 테스트를 변경해 성공시키거나 예제 소스를 미리 고치면 하네스 검증 입력이 달라진다. 실제 운영에서는 테스트 무결성과 검사 실행 환경도 고정한다.
 

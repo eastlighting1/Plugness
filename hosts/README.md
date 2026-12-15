@@ -1,7 +1,7 @@
 # Versioned host declarations
 
 These bundled declarations derive from the locally captured help/version and
-Codex protocol export under `Implement/tracking/host-probes` (in the [verification evidence asset](../docs/history/verification/0.1.0.md)). They do not contain
+Codex protocol export under `tracking/host-probes` (in the [verification evidence asset](../docs/history/verification/0.1.0.md)). They do not contain
 measurements or pass G0 gates. Exact version bounds prevent extrapolation.
 
 L1 entries and mechanism names are adapter targets, not observed availability.

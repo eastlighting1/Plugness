@@ -1,4 +1,6 @@
-# M5 operator guide
+# Runtime Operations Guide
+
+> Languages: **English** | [한국어](../ko/operations.md) | [简体中文](../zh-CN/operations.md) | Also see [Unified Operations Guide (EN)](../en/operations.md)
 
 Run commands from the project directory, or pass `--root`. Use `--domain` where the project has more than one Domain. `--json` returns the shared operation envelope used by IPC and the language bindings.
 
@@ -28,7 +30,7 @@ Configured alarms and export run from the active applied snapshot. Merely buildi
 
 An Egress resource is referenced by `Blueprint.spec.egress`. Web access must also be enabled by `web: on`. Session startup owns the loopback proxy and gives its credentials only to the host launch environment. Direct native-host bypass resistance still requires the measured host sandbox level; an HTTP proxy alone is not evidence of OS isolation.
 
-Connector tools are declared in Connector resources and granted by their exact `Blueprint.spec.tools` names, `<connector>__<tool>`. There is no `Blueprint.spec.connectors` field. The gateway validates the pinned tool schema, applies Policy and current Live restrictions, executes the fixed template and filters the result before Input Shield delivery. Never replace fixed endpoint/query declarations with free URL or SQL input.
+Connector tools are declared in Connector resources and granted by their exact `Blueprint.spec.tools` names, `<connector>.<tool>`. There is no `Blueprint.spec.connectors` field. The gateway validates the pinned tool schema, applies Policy and current Live restrictions, executes the fixed template and filters the result before Input Shield delivery. Never replace fixed endpoint/query declarations with free URL or SQL input.
 
 Write calls use idempotency keys. If omitted, the framework durably generates one from the Domain, task, tool, input digest and call sequence. An identical generated-key call reuses its allocation to protect a lost-response retry; an intentionally separate identical write needs a different explicit key. If execution may have happened but its result is uncertain, the task enters reconciliation. Do not issue another write with a new key merely to bypass reconciliation. A declared status query resolves the outcome; an unresolved approval deadline ends the task as `failed(unreconciled)` even without another client call.
 

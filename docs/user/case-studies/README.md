@@ -1,5 +1,7 @@
 # Plugness 케이스 스터디
 
+> 언어: [English](../../en/case-studies/README.md) | **한국어** | [简体中文](../../zh-CN/case-studies/README.md)
+
 이 묶음은 **Plugness를 도입하고 운영하는 사람**의 입장에서 Plugness를 설명한다. 각 케이스는 한 사람이 실제로 겪는 하루에서 출발한다. 기능 목록에서 출발하지 않는다. 업무를 맡기는 사람(상담원, 팀장, 감사 담당자)은 상황 안의 등장인물로 나온다.
 
 설계 배경은 [Agent Ecosystem 설계](../../reference/agent-ecosystem.md)에 있다. 기능별 설정과 동작은 [Agent Ecosystem 사용 설명서](../ecosystem/README.md)에서 찾는다.

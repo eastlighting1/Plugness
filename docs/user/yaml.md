@@ -1,15 +1,18 @@
-# YAML 사용자 가이드 — M3
+# YAML 사용자 가이드
 
-이 가이드는 `Implement/plugness-iac`의 YAML frontend와 `Implement/plugness`의 CLI를 설명합니다. 설정 작성 수준 0~3은 보안 강제 수준 `L0`~`L3`과 별개입니다.
+> 언어: [English](../en/yaml.md) | **한국어** | [简体中文](../zh-CN/yaml.md)
+
+이 가이드는 `plugness-iac` YAML frontend와 `plugness` CLI의 설정 작성 방법을 설명합니다. 설정 작성 수준 0~3은 보안 강제 수준 `L0`~`L3`과 별개입니다.
 
 ## 실행 준비
 
-M3 배포 bundle에는 `plugness`, `plugness-frontend-yaml`, `plugness-frontend-onto`가 모두 필요합니다. 실행 플랫폼과 실제 바이너리 SHA-256을 기록한 `frontends.lock`, 호스트 manifest도 함께 준비합니다. 호스트 manifest는 실행 시 확인할 호스트 계약입니다.
+배포 bundle에는 `plugness`, `plugness-frontend-yaml`, `plugness-frontend-onto`가 모두 필요합니다. 실행 플랫폼과 실제 바이너리 SHA-256을 기록한 `frontends.lock`, 호스트 manifest도 함께 준비합니다. 호스트 manifest는 실행 시 확인할 호스트 계약입니다.
 
-개발 빌드는 저장소 루트에서 수행합니다. 아래 명령은 구현 디렉터리 안에 산출물을 만듭니다.
+개발 빌드는 저장소 루트에서 수행합니다. 아래 명령은 `dist/` 안에 산출물을 만듭니다.
 
 ```powershell
-pwsh -File Implement/tools/release/build-m3-bundle.ps1 -Out Implement/dist/my-current-bundle
+python assemble.py
+pwsh -File tools/release/build-m3-bundle.ps1 -Online -Out dist/my-current-bundle
 ```
 
 이 명령은 세 바이너리와 실제 해시 기반 lock을 새 bundle 디렉터리에 생성합니다. 기존 출력 디렉터리는 덮어쓰지 않습니다. 아래 `plugness` 명령은 해당 bundle의 실행 파일을 찾을 수 있는 환경에서 사용합니다. 실제 호스트의 G0 판정은 별도로 수행합니다.

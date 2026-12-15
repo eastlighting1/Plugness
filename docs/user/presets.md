@@ -1,5 +1,7 @@
 # Presets and examples
 
+> Languages: **English** ([docs/en](../en/presets.md)) | [한국어](../ko/presets.md) | [简体中文](../zh-CN/presets.md)
+
 Create a new directory and run `plugness --root DIRECTORY init --frontend yaml
 --preset NAME` or select `--frontend onto`. Use the same directory basename when
 comparing notations: it becomes the Project name.
@@ -19,7 +21,7 @@ Generated files are editable authoring examples. `validate` checks declarations;
 example compiling successfully does not assert that a host meets its controls.
 Read the generated Blueprint and references before running it.
 
-`node Implement/tools/product-tests/test-m7-examples.mjs BUNDLE` initializes all seven presets
+`node tools/product-tests/test-m7-examples.mjs BUNDLE` initializes all seven presets
 in both notations, compiles through the actual frontend processes and compares
 the complete resource arrays after removing provenance. Independent authored
 expectations also require each preset's Blueprint files, exact role names,

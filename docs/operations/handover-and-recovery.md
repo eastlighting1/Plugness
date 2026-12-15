@@ -1,11 +1,13 @@
 # 운영과 인수인계
 
+> 언어: [English](../en/operations.md) | **한국어** ([통합 운영 가이드](../ko/operations.md)) | [简体中文](../zh-CN/operations.md)
+
 실행 파일, 두 frontend와 `frontends.lock`, host manifest를 같은 bundle에서 사용합니다.
 `doctor --json`으로 빌드·도구·호스트 상태를 확인하고 변경 전 `plan --host codex`
 또는 `plan --host claude`를 저장합니다. 모든 명령과 자원 필드는
-[생성 reference](../reference/cli-and-schema.md), 네트워크·Knowledge·Watch 운영은
-[M5 운영 가이드](runtime-operations.md), 추론과 질의는
-[M6 ontology 가이드](../user/ontology-advanced.md)에 있습니다.
+[CLI·스키마 레퍼런스](../reference/cli-and-schema.md), 네트워크·Knowledge·Watch 운영은
+[런타임 운영 가이드](runtime-operations.md), 추론과 질의는
+[Ontology 추론·감사 가이드](../user/ontology-advanced.md)에 있습니다.
 
 ## 작성 수준 0–3
 
@@ -50,7 +52,7 @@ Workcell, SQLite DB 또는 lock 파일을 임의 삭제하지 않습니다. 복�
 
 ## 재현 가능한 fake-host 시연
 
-`pwsh -File Implement/tools/product-tests/test-m7-demo.ps1 -Bundle BUNDLE`은 실제 YAML/ontology
+`pwsh -File tools/product-tests/test-m7-demo.ps1 -Bundle BUNDLE`은 실제 YAML/ontology
 frontend가 만든 snapshot을 동일 native fake-host lifecycle에 넣습니다. 두 표기의
 snapshot 일치, Brief 주입, compaction 후 재주입, findings/evidence/unchecked_items
 출력 검사, 수락 완료, 원문 보존과 Trail 검증을 확인하고

@@ -36,7 +36,7 @@ def build(bundle, out):
     for name, files in COMPONENTS.items():
         with tempfile.TemporaryDirectory() as tmp:
             stage = Path(tmp)
-            shutil.copy(PYTHON / "README.md", stage)
+            shutil.copy(ROOT / "dist/registry/README.md", stage)
             shutil.copy(PYTHON / "setup.py", stage)
             dest = stage / "plugness/bin"
             dest.mkdir(parents=True)
