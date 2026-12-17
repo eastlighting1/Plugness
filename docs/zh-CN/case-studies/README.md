@@ -21,33 +21,23 @@ A 是最小的起点。B 和 C 扩展了边界（数据、外部输入）。D �
 
 ## 每个案例的固定结构
 
-| 章节 | 内容 |
-|---|---|
-| 1. 人物与场景 | 主角是谁，当下正打算解决什么问题 |
-| 2. 如果没有 Plugness | 若有替代方案，使用该方案会遇到什么困难；若无替代方案，会发生什么事故 |
-| 3. 最佳实践 | 实际的配置文件、命令以及可能产生的运行结果 |
-| 4. 深度拆解 | 按目的将配置拆分为若干片段，说明做了什么以及为什么需要 |
-| 5. 本案例的边界 | Plugness 不会代劳的部分 |
+全部六个案例均按照相同的五个部分展开。首先，**1. 人物与场景**介绍主角是谁，以及当下正准备解决什么问题。接着，**2. 如果没有 Plugness**剖析在有替代方案时会遇到的麻烦，以及在没有替代方案时会发生的真实事故。**3. 最佳实践**给出实际可用的配置文件、命令与具有代表性的输出。**4. 深度拆解**按目的将配置拆成若干片段，逐一说明它做了什么以及为何必需。最后，**5. 本案例的边界**明确划出 Plugness 不会代劳的范围。
 
 ## 功能编排原则
 
-- 每个案例只聚焦**一个核心问题**。
-- 功能分为**主角**（在“深度拆解”中深入讲解）和**配角**（一笔带过并链接到其主角案例）。每个案例的主角为 5~8 个。
-- 每个功能都有**且仅有一个作为主角的案例**。读完全部六个案例，即可完整、深入地了解所有功能。
-- 第 2 节中的每一场事故，都在第 3 节中至少有一个对应的配置片段。没有对应场景的功能不会强行塞入该案例。
-- 如果对“能否告诉这个团队关闭此功能？”的回答是“可以”，则不予纳入，因为这里展示的是最佳实践。
+每个案例只聚焦**一个核心问题**。功能分为在“深度拆解”中深入讲解的**主角**（每个案例 5~8 个）和一笔带过并链接到主角案例的**配角**。每个功能都有**且仅有一个作为主角的案例**，因此读完全部六篇，就能把所有功能系统、深入地理解一遍。
+
+同时，第 2 节中的每一场事故都在第 3 节中至少对应一个配置片段，没有对应场景的功能不会被强行塞入。如果面对“能否告诉这个团队关闭此功能？”可以回答“可以”，该功能也会被排除，以保证每篇内容都是贴合实战的最佳实践。
 
 ## 各功能的主角案例索引
 
-| 领域 | 功能 → 主角案例（括号内为配角出场） |
-|---|---|
-| 空间与关系 | Agent Domain **F** · Workcell **A** (E) · Tool Port **A** · Agent Handle **D** (E) · Dispatch Table **A** · Web Gate **C** · Egress Proxy **C** (F) · Private Connector **B** · Agent Link **F** · Agent Hub **F** (D) |
-| 边界与权限 | Tool Fence **A** (E) · Action Policy **B** (E, F) · Input Shield **C** (B) · Output Shield **B** (A) · Credential Broker **B** (F) |
-| 执行 | Agent Blueprint **A** · Boot Brief **A** (E) · Agent Class **C** (E) · Agent Instance **A** · Intent Router **D** · Work Dispatcher **D** · Result Cache **C** · Agent Scaler **D** · Output Check **A** (C, E) |
-| 信息 | Working Context **E** · Session Volume **E** · Shared Workspace **C** · Artifact Store **A** (F) · Task Ledger **D** (B, E) · Knowledge Index **C** |
-| 观测与干预 | Agent Watch **D** · Action Trail **F** (B, E) · Agent Control **E** · Human Attach **B** (E) · Budget Guard **D** (C, E) |
-| 配置与原则 | YAML 规则构建器与冲突诊断 **A** · Reader **A** (F) · 强制执行级别测量与 `doctor` **C** (A) · 配置合并顺序（D8）与 `Project.limits` **F** · 扩展代码（D9） **F** (B) · Backend 替换（D10）与库入口 **D** · Live Config 分级与生效时机 **E** · Run Fingerprint **F** (A) · 默认拒绝（D2） **B** |
-| Ecosystem 概念 | 角色·任务·实例·尝试 **A** · 提交与验收 **A** · 数据与指令的区分 **C** (B) · 无响应的外部写入 **B** · 并行化与单一作者 **C** · 失败原因区分 **D** · 终止请求与迟到结果 **E** · Main 重启与所有权 **E** · SDK 选择 **A** (E) |
+下面按领域列出各功能担任主角的案例，括号内标注其作为配角出场的案例。
+
+**空间与关系**涵盖 Agent Domain（**F**）、Workcell（**A**，配角 E）、Tool Port（**A**）、Agent Handle（**D**，配角 E）、Dispatch Table（**A**）、Web Gate（**C**）、Egress Proxy（**C**，配角 F）、Private Connector（**B**）、Agent Link（**F**）以及 Agent Hub（**F**，配角 D）。**边界与权限**包括 Tool Fence（**A**，配角 E）、Action Policy（**B**，配角 E、F）、Input Shield（**C**，配角 B）、Output Shield（**B**，配角 A）和 Credential Broker（**B**，配角 F）。
+
+**执行**领域包含 Agent Blueprint（**A**）、Boot Brief（**A**，配角 E）、Agent Class（**C**，配角 E）、Agent Instance（**A**）、Intent Router（**D**）、Work Dispatcher（**D**）、Result Cache（**C**）、Agent Scaler（**D**）以及 Output Check（**A**，配角 C、E）。**信息**领域涵盖 Working Context（**E**）、Session Volume（**E**）、Shared Workspace（**C**）、Artifact Store（**A**，配角 F）、Task Ledger（**D**，配角 B、E）和 Knowledge Index（**C**）。**观测与干预**则覆盖 Agent Watch（**D**）、Action Trail（**F**，配角 B、E）、Agent Control（**E**）、Human Attach（**B**，配角 E）与 Budget Guard（**D**，配角 C、E）。
+
+**配置与原则**依次讲解 YAML 规则构建器与冲突诊断（**A**）、Reader（**A**，配角 F）、强制执行级别测量与 `doctor`（**C**，配角 A）、配置合并顺序（D8）与 `Project.limits`（**F**）、扩展代码（D9）（**F**，配角 B）、Backend 替换（D10）与库入口（**D**）、Live Config 分级与生效时机（**E**）、Run Fingerprint（**F**，配角 A）以及默认拒绝（D2）（**B**）。最后，**Ecosystem 概念**梳理角色·任务·实例·尝试（**A**）、提交与验收（**A**）、数据与指令的区分（**C**，配角 B）、无响应的外部写入（**B**）、并行化与单一作者（**C**）、失败原因区分（**D**）、终止请求与迟到结果（**E**）、Main 重启与所有权（**E**）以及 SDK 选择（**A**，配角 E）。
 
 ## 关于配置与输出的约定
 

@@ -20,21 +20,29 @@ This quarter also brought an incident: SOC analyst **Namgung Seon** spotted sign
 
 ## 2. Without Plugness
 
-At first, each team operated its own Agents, while company-wide controls relied on existing infrastructure.
+At first, each team operated its own Agents, while company-wide controls relied on existing infrastructure. Once team boundaries and audit requirements met, seven gaps surfaced.
 
-| Alternative | What It Can Do | Difficulties Hyunwoo Ran Into |
-|---|---|---|
-| Per-team harnesses and configs | Team autonomy | The two teams had different "forbidden command" lists. Support's Agent was reusing a read-only settlement DB account directly (**Incident 1**) |
-| Distributing a shared config template | Share a baseline | Nothing stopped a team from overwriting template values. One team raised its per-task budget to 4× the template (**Incident 2**) |
-| API gateway and service mesh | Control service-to-service calls | Controls exist at the service layer, not the Agent call-chain layer. The FX Agent called the settlement Agent back in a loop, spiking calls (**Incident 3**) |
-| Cross-team messages over a shared Slack channel | Inter-Agent queries | Unstructured messages flew back and forth; malformed messages silently vanished, leaving queries unanswered (**Incident 4**) |
-| Central log aggregation (ELK, Splunk) | Post-hoc search | Audit asked: "How do you prove these logs were never altered?" Nobody could answer (**Incident 5**) |
-| Tracking config history in Git | Track config edits | Git did not know what was **actually in effect** on December 3: live overrides, host versions, and extension code versions were missing (**Incident 6**) |
-| Rotating keys and restarting all services | Incident response | Rotating a key required restarting every Agent, halting merchant inquiry handling during the restart (**Incident 7**) |
+First, team isolation and baseline enforcement eroded quickly. Letting each team run its own harness and config produced diverging "forbidden command" lists, and Support's Agent ended up reusing a read-only settlement DB account directly (**Incident 1**). Distributing a shared config template did not stop teams from overwriting it; one team raised its per-task budget to 4× the template (**Incident 2**). The API gateway and service mesh enforced service-to-service rules but had no visibility into the Agent call chain, so the FX Agent called the settlement Agent back in a loop and spiked traffic (**Incident 3**). Passing cross-team Agent queries over a shared Slack channel left unstructured messages flying back and forth, with malformed messages silently vanishing and queries going unanswered (**Incident 4**).
+
+Auditability and incident response exposed three more blind spots. Central log aggregators like ELK or Splunk made search easy, yet nobody could answer Audit's question: "How do you prove these logs were never altered?" (**Incident 5**). Git history could not reconstruct what was **actually in effect** on December 3 either, because live overrides, host versions, and extension code versions were missing (**Incident 6**). Finally, when a key leaked, rotating it forced a full restart of every Agent service, halting merchant inquiry handling during the rollout (**Incident 7**).
 
 Each tool is adequate in its own layer. What is missing are boundaries and tamper-evident records at the **Agent layer**.
 
 ## 3. Best Practice
+
+The diagram below illustrates how `Project.limits` enforces the company baseline across the `support` and `payments` Domains, how Agent Hub and Agent Link control communication, and how an auditor verifies history via Action Trail, Run Fingerprint, and Reader.
+
+```mermaid
+flowchart LR
+    Limits["Project.limits (company floor)"] -. "validates" .-> Sup
+    Limits -. "validates" .-> Settle
+    Sup["support Domain (support-bot@support)"] -- "Agent Hub (cross-domain routes)" --> Settle["payments Domain (settlement@payments)"]
+    Settle -- "Agent Link (depth <= 2)" --> FX["fx-rate@payments"]
+    Settle --> Trail["Action Trail (hash chain + WORM)"]
+    Settle --> FP["Run Fingerprint (snapshot + code hashes)"]
+    Trail --> Audit["Auditor + Reader (trail verify / read --snapshot)"]
+    FP --> Audit
+```
 
 ### 3.1 Configuration Files
 

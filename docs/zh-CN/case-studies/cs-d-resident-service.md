@@ -19,20 +19,29 @@
 
 ## 2. 如果没有 Plugness
 
-俊浩手头已经有一套熟悉的基础设施：Webhook、任务队列、Worker 和监控系统。
+俊浩手头已经有一套熟悉的基础设施：Webhook、任务队列、Worker 和监控系统。但把它们直接拼起来跑 Agent 服务后，六起运维事故接二连三地出现了。
 
-| 替代方案 | 能做到什么 | 俊浩遇到的困难 |
-|---|---|---|
-| Issue 追踪系统 Webhook + 按标签写 `if` 分支 | 将请求分发给对应脚本 | 没有标签、或者同时打了 `bug, question` 两个标签的 Issue 无处可去，直接石沉大海（**事故 1**） |
-| Celery、SQS 等任务队列 + Worker | 异步处理与重试 | 队列只保证“消息投递”，不保证“任务状态”。由于可见性超时短于 Agent 的长耗时任务，同一个 Issue 被两个 Worker 同时处理（**事故 2**） |
-| 固定数量 Worker + cron 健康检查 | 基础运维 | 卡死在模型调用上的 Worker 进程依然存活，顺利通过健康检查，结果 30 个 Issue 被卡住整整半天（**事故 3**） |
-| 云账单控制台 | 查看费用 | 费用隔天才汇总出来，一个陷入死循环的任务一夜之间烧掉了 200 美元（**事故 4**） |
-| 用单个机器人账号发表评论 | 对接外部系统 | Worker 重启后会话就变了，评审者在评论里 `@devassist 再帮我看一下` 时，系统无法关联回之前的任务（**事故 5**） |
-| 采集日志后搭建看板 | 事后分析 | 成功率下滑两天后才被发现，而且缺少“允许/拒绝判定数”这类 Agent 专属指标（**事故 6**） |
+首先是路由与任务归属失控。在 Issue 追踪系统的 Webhook 里按标签写 `if` 分支，遇到没有标签或同时打了 `bug, question` 两个标签的 Issue 时，请求无处可去、直接石沉大海（**事故 1**）。引入 Celery、SQS 等任务队列后问题依然存在：队列只保证“消息投递”，不理解“任务状态”，可见性超时短于 Agent 的长耗时任务，导致同一个 Issue 被两个 Worker 同时处理（**事故 2**）。固定数量 Worker 加 cron 健康检查也拦不住卡死，因为卡在模型调用上的 Worker 进程依然存活、顺利通过健康检查，结果 30 个 Issue 被卡住整整半天（**事故 3**）。
+
+费用管控与可观测性同样留有盲区。云账单控制台隔天才汇总费用，一个陷入死循环的任务一夜之间就烧掉了 200 美元（**事故 4**）。用单个机器人账号发表评论来对接外部系统时，Worker 一旦重启就会更换会话，评审者评论 `@devassist 再帮我看一下` 时根本无法关联回之前的任务（**事故 5**）。就算采集日志搭了看板，成功率下滑也是两天后才被发现，而且缺少“允许/拒绝判定数”这类 Agent 专属指标（**事故 6**）。
 
 这些熟悉的工具在各自领域都运转良好，问题在于它们都不理解**Agent 任务的状态**。队列只认消息，监控只认进程，账单只认金额；没有任何地方知道“这个 Issue 现在归谁管、做到哪一步了、花了多少钱、是否已经结束”。
 
 ## 3. 最佳实践
+
+下面的架构图展示了常驻进程 `plugness serve` 如何将 Intent Router、Task Ledger、Work Dispatcher、Agent Scaler、Budget Guard 与 Agent Watch 协同在一起。
+
+```mermaid
+flowchart TD
+    Webhook["Issue Webhook (Plugness.open)"] --> Router["Intent Router (task_type -> 关键词 -> 模型分类)"]
+    Router -- "未匹配" --> Human["人工审核队列 (human_review)"]
+    Router -- "命中 Blueprint" --> Ledger["Task Ledger + Queue (Postgres Backend)"]
+    Ledger --> Dispatcher["Work Dispatcher (原子 claim + 20 分钟 lease)"]
+    Scaler["Agent Scaler (上限 12, 空闲 10 分钟)"] --> Dispatcher
+    Budget["Budget Guard (单任务 4 USD, 日 250 USD, 域 6000 USD)"] -. "耗尽时暂停分派" .-> Dispatcher
+    Dispatcher --> Workers["Worker 池 (bugfixer / doc-answerer / dep-bumper)"]
+    Workers --> Watch["Agent Watch (OTLP 导出与告警)"]
+```
 
 ### 3.1 配置文件
 

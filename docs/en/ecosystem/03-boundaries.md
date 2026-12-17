@@ -2,17 +2,23 @@
 
 > Languages: **English** | [한국어](../../user/ecosystem/03-boundaries.md) | [简体中文](../../zh-CN/ecosystem/03-boundaries.md)
 
-This chapter covers the features that restrict **what an Agent can reach**, **what actions it can take**, and **what content enters and leaves**.
+This chapter covers seven controls that restrict **what an Agent can reach**, **what actions it can take**, and **what content enters and leaves**.
 
-| Feature | Question | Unit of Judgment |
-|---|---|---|
-| [Enforcement Levels](#31-enforcement-levels-l0l3) | Is this control actually enforced on this host? | Session start |
-| [Tool Fence](#32-tool-fence) | Which tools, paths, and networks can it reach? | Entire session |
-| [Action Policy](#33-action-policy) | Is this call allowed with these arguments? | Single call |
-| [Input Shield](#34-input-shield) | Could incoming content act like an instruction? | Single input |
-| [Output Shield](#35-output-shield) | Does the output contain secrets, PII, or unauthorized edits? | Single output |
-| [Credential Broker](#36-credential-broker) | Are credentials kept invisible to the Agent? | Single connector call |
-| [Project.limits](#37-projectlimits-organizational-baseline) | What ceiling can no team config exceed? | Config validation |
+Before a session even begins, [Project.limits](#37-projectlimits-organizational-baseline) verifies during configuration validation that no team setting exceeds the organization's ceiling, and [Enforcement Levels](#31-enforcement-levels-l0l3) confirm at session start that the host actually enforces the declared controls. Once the session opens, [Tool Fence](#32-tool-fence) fixes the tools, file paths, and network boundaries available for the entire session.
+
+During execution, four controls operate per unit of traffic or action. [Input Shield](#34-input-shield) inspects every incoming piece of text to catch content trying to act as an instruction, and [Action Policy](#33-action-policy) evaluates each individual tool call and its arguments. Whenever an external connector is invoked, [Credential Broker](#36-credential-broker) injects credentials per connector call so they never become visible to the Agent. Finally, [Output Shield](#35-output-shield) inspects each outgoing result for secrets, PII, or unauthorized file edits before delivery.
+
+```mermaid
+flowchart LR
+  IN["Incoming Text"] --> IS["Input Shield"]
+  IS --> AG["Agent (Inside Tool Fence)"]
+  AG --> AP["Action Policy"]
+  AP -->|"allow"| CB["Credential Broker / Tool Execution"]
+  AP -->|"ask"| HU["Human Approval"]
+  AP -->|"deny"| BL["Call Denied"]
+  AG --> OS["Output Shield"]
+  OS --> DL["Result Delivery"]
+```
 
 Three principles apply throughout this chapter:
 
@@ -33,6 +39,8 @@ Three principles apply throughout this chapter:
 
 ### Declaring Required Levels
 
+Project-wide minimums are declared in `plugness.yaml`, while per-role minimums live in each Blueprint.
+
 ```yaml
 # plugness.yaml (excerpt) — project-wide minimum level
 spec:
@@ -47,14 +55,9 @@ spec:
   on_unavailable: reject_assignment
 ```
 
-| Field | Target |
-|---|---|
-| `requires.fence` | Filesystem and shell boundaries ([3.2](#32-tool-fence)) |
-| `requires.egress` | External network boundary ([4.2](04-connect-outside.md#42-egress-proxy)) |
-| `requires.policy` | Degree to which pre-call decisions happen per argument ([3.3](#33-action-policy)). Calls that Plugness decides itself are L2, and both hosts can reach L2 |
+Requirements are split across three domains. `requires.fence` covers filesystem and shell boundaries ([3.2](#32-tool-fence)), while `requires.egress` covers external network boundaries ([4.2](04-connect-outside.md#42-egress-proxy)). `requires.policy` measures the degree to which pre-call decisions happen per argument ([3.3](#33-action-policy)); calls decided directly by Plugness are L2, and both hosts can reach L2.
 
-- A Blueprint requiring a lower level than Project is an error (`PLG-6008`).
-- You can specify host version ranges in `Project.requires.hosts`, e.g., `codex: {min: 0.175.0}`.
+A Blueprint requiring a lower level than Project is an error (`PLG-6008`). You can also constrain host version ranges in `Project.requires.hosts`, for example `codex: {min: 0.175.0}`.
 
 ### Measurement
 
@@ -64,12 +67,7 @@ plugness doctor --host codex --probe --require L3
 
 `doctor --probe` tests whether blocking actually occurs on the given host, version, and configuration. The result is `measured`, `failed`, or `unknown`. Measurement results are preserved together with fingerprints of the executable, manifest, and configuration. If the host version or configuration changes, past measurements are no longer valid evidence for the new setup.
 
-**When measured is below required.**
-
-| `on_unavailable` | Outcome |
-|---|---|
-| `reject_assignment` (default) | Refuses to start the session. Assignment rejection is a normal outcome, not an execution success |
-| `warn` | Logs a warning and starts anyway. Do not use for security-sensitive roles |
+When the measured level falls below the required level, `on_unavailable` governs what happens next. Under the default `reject_assignment`, Plugness refuses to start the session; assignment rejection is a normal outcome rather than an execution success. Setting `warn` logs a warning and starts anyway, which should never be used for security-sensitive roles.
 
 Plugness cannot prevent a host from starting a session outside Plugness. In that case, hooks deny every call (`PLG-9008`, `PLG-9010`).
 
@@ -88,13 +86,9 @@ spec:
     paths: []         # allowed paths when fs: paths
 ```
 
-| Field | Value | Default | Meaning |
-|---|---|---|---|
-| `fs` | `read_only` | | No writes. Listing a write tool in `tools` produces `PLG-6001` |
-| | `workcell` | ✔ | Read and write only inside its own [Workcell](02-define-agents.md#27-workcell) |
-| | `paths` | | Only paths listed in `paths`. Paths outside the project root and shared path produce `PLG-6026` |
-| `shell` | `on` / `off` | `off` | Whether shell tools are enabled. Listing a shell tool while `off` produces `PLG-6012` |
-| `net` | `off` / `egress` | `off` | When `egress`, outbound traffic goes only through [Egress Proxy](04-connect-outside.md#42-egress-proxy). Missing an Egress reference produces `PLG-6010` |
+The filesystem boundary `fs` defaults to `workcell`, restricting reads and writes to the Agent's own [Workcell](02-define-agents.md#27-workcell). Setting `fs: read_only` prohibits all writes, and listing any write tool in `tools` produces `PLG-6001`. Setting `fs: paths` restricts access strictly to the entries in `paths`; referencing a path outside the project root and shared path produces `PLG-6026`.
+
+The `shell` flag defaults to `off`, and listing a shell tool while `shell` is `off` produces `PLG-6012`. The `net` boundary also defaults to `off`; setting it to `egress` routes all outbound traffic exclusively through [Egress Proxy](04-connect-outside.md#42-egress-proxy), and omitting an Egress reference produces `PLG-6010`.
 
 **Per-host application.** Fence is applied via host options at session start. On both hosts, the paths of file tools are checked on every call (L1). Shell commands on Codex also run inside the OS sandbox. If you need stronger isolation, write `requires: {fence: L3}` in the Blueprint and set a container image ([Chapter 1](01-getting-started.md#l3-isolation-in-a-container)). The whole host then runs in a container.
 
@@ -124,6 +118,20 @@ spec:
 
 ### Evaluation Order
 
+Every tool call passes through a fixed seven-step evaluation pipeline before a decision is returned:
+
+```mermaid
+flowchart TD
+  C["Tool Call"] --> D["1. Domain Match (PLG-9009)"]
+  D --> TP["2. Tool Port Check (PLG-9016)"]
+  TP --> FN["3. Tool Fence Check (PLG-9017)"]
+  FN --> RL["4. Policy Rules (first match, default deny PLG-9007)"]
+  RL --> EX["5. Extension Rules (stricter wins)"]
+  EX --> LV["6. Live Config Policy (stricter wins)"]
+  LV --> TR["7. Record in Action Trail (failure denies PLG-9005)"]
+  TR --> OUT["Final Decision: allow / ask / deny"]
+```
+
 1. Check Domain match (mismatch denies immediately, `PLG-9009`)
 2. Check that the tool is in Tool Port (otherwise `PLG-9016`)
 3. Check Fence (outside denies with `PLG-9017`)
@@ -134,25 +142,13 @@ spec:
 
 ### Rule Structure
 
-| Key | Required | Meaning |
-|---|---|---|
-| `id` | ✔ | Rule ID unique within the project; recorded in Trail as `rule:<id>` |
-| `tool` | ✔ | Exact tool name; wildcards not allowed |
-| `decide` | ✔ | `allow`, `ask`, or `deny` |
-| `match` | | Condition; if omitted, applies to all calls of that tool |
-| `reason` | | Explanation returned to the host and human |
+Each rule requires three keys: `id` (a rule ID unique within the project, recorded in the Trail as `rule:<id>`), `tool` (the exact tool name, with no wildcards allowed), and `decide` (`allow`, `ask`, or `deny`). Two optional keys refine behavior: `match` restricts when the rule applies (omitting it applies the rule to every call of that tool), and `reason` supplies the explanation returned to the host and human approver.
 
 There is no `default` key to change the fallback decision. Unmatched calls are always denied.
 
 ### Conditions (`match`)
 
-| Condition | Target | Example |
-|---|---|---|
-| `argv` | Shell command tokens | `[git, {any: [status, diff]}, "**"]` |
-| `path` | File path (when extractable from the tool) | `{within: workcell}`, `{within: shared}`, `{within: ./src}`, `{glob: ["src/**/*.py"]}` |
-| `url` | URL `scheme`, `host`, `port`, `path` | `{host: {glob: "*.example.com"}}` |
-| `arg` | JSON pointer value in tool input | `{pointer: /kind, equals: shipping_delay_3000}` |
-| `all`, `any`, `not` | Boolean combinators | `{all: [{...}, {...}]}` |
+Inside `match`, you can combine five condition types. `argv` matches tokenized shell commands such as `[git, {any: [status, diff]}, "**"]`. `path` matches file paths when extractable from the tool, using forms like `{within: workcell}`, `{within: shared}`, `{within: ./src}`, or `{glob: ["src/**/*.py"]}`. `url` inspects a URL's `scheme`, `host`, `port`, and `path` (for example `{host: {glob: "*.example.com"}}`), while `arg` extracts a JSON pointer value from the tool input (for example `{pointer: /kind, equals: shipping_delay_3000}`). Boolean combinators `all`, `any`, and `not` compose multiple conditions, such as `{all: [{...}, {...}]}`.
 
 - `arg` supports only `equals`, `in`, `glob`, and `matches` (regex). **There is no numeric comparison.** Conditions like "100,000 KRW or more" are written as Extension rules ([4.6](04-connect-outside.md#46-extension)).
 - Regular expressions run on a non-backtracking engine and are limited to 1024 characters. Inline flags like `(?i)` are not supported; express case-insensitivity with character classes like `[Ii]gnore`.
@@ -171,11 +167,7 @@ Shell commands are parsed into **tokens**, not matched as raw strings.
 
 ### Warnings
 
-| Code | Situation |
-|---|---|
-| `PLG-6003` | Rule shadowed by an earlier rule and never evaluated |
-| `PLG-6004` | Rule allowing a shell tool unconditionally or with only `**` |
-| `PLG-6013` | Rule conditioning on an input field the tool does not have (never matches) |
+Policy validation warns about three common authoring mistakes: `PLG-6003` flags a rule shadowed by an earlier rule so it can never be evaluated, `PLG-6004` flags a rule that allows a shell tool unconditionally or with only `**`, and `PLG-6013` flags a rule conditioning on an input field that the target tool does not have (so it can never match).
 
 ### Human Approval (`ask`)
 
@@ -195,12 +187,7 @@ In a Codex session started by Plugness, tools such as `Read`, `apply_patch`, and
 
 ### Live Mutability
 
-| Change | Tier | Reflection |
-|---|---|---|
-| Adding or tightening rules | `tighten-only` | P1 (next tool call). Same on both hosts |
-| Loosening beyond start policy | — | Next session (P4) |
-
-Evaluation runs both the start policy and Live policy and takes the stricter decision. Thus writing `allow` in Live Config can never loosen beyond the start policy ([7.2](07-intervene-live.md#72-change-tiers)).
+Adding or tightening rules falls under the `tighten-only` tier and takes effect at P1 (the next tool call) on both hosts. Loosening beyond the start policy is never applied live and takes effect only in the next session (P4). Because evaluation runs both the start policy and the Live policy and takes the stricter decision, writing `allow` in Live Config can never loosen beyond the start policy ([7.2](07-intervene-live.md#72-change-tiers)).
 
 ## 3.4 Input Shield
 
@@ -221,22 +208,11 @@ spec:
   on_flag: mark
 ```
 
-| Field | Default | Meaning |
-|---|---|---|
-| `input.patterns[]` | `[]` | `id`, `regex`, `action` (`flag` · `block`), `applies_to` |
-| `applies_to` | All four | `user`, `tool_result`, `retrieval`, `agent_message` |
-| `input.max_bytes` | 1 MiB | Maximum input size |
-| `input.allowed_mime` | Text types | Allowed MIME types |
-| `input.classifier` | None | Classifier score `flag_threshold` and `block_threshold` |
-| `on_flag` | `mark` | How to handle `flag`ged input |
+Under `spec.input`, you can cap payload size with `input.max_bytes` (default 1 MiB) and restrict formats with `input.allowed_mime` (default text types). `input.patterns[]` (default `[]`) lists regex detectors, each with `id`, `regex`, `action` (`flag` or `block`), and `applies_to` (which defaults to all four sources: `user`, `tool_result`, `retrieval`, and `agent_message`). If you attach an external classifier via `input.classifier` (default none), you configure its `flag_threshold` and `block_threshold` scores.
 
 ### `flag` and `on_flag`
 
-| `on_flag` | Result | When to Use |
-|---|---|---|
-| `mark` | Delivers input tagged as "suspicious data" | When the task requires reading external documents (research) |
-| `ask` | Escalates subsequent decisions after that input to human approval | When marking alone is not enough |
-| `deny` | Rejects the input | When work must stop upon seeing flagged input |
+When an input is flagged, `on_flag` (default `mark`) decides how Plugness responds. `mark` delivers the input tagged as "suspicious data," which works well when the task requires reading external documents such as research. When marking alone is not enough, `ask` escalates subsequent decisions after that input to human approval. When work must stop immediately upon seeing flagged input, set `on_flag: deny` to reject it.
 
 A pattern with `action: block` blocks the input regardless of `on_flag`. If user input is blocked, that turn does not start (`PLG-9033`).
 
@@ -267,11 +243,7 @@ spec:
         - {id: kr-mobile, label: Mobile phone, regex: '01[016789]-?\d{3,4}-?\d{4}'}
 ```
 
-| Field | Default | Meaning |
-|---|---|---|
-| `output.allowed_paths` | `["**"]` | Paths the diff is allowed to modify |
-| `output.pii.patterns[]` | `[]` | PII regular expressions (`id`, `label`, `regex`) |
-| `output.external` | `false` | When `true`, also runs the external scanner in `Project.backends.scanner` |
+Three settings configure output inspection: `output.allowed_paths` (default `["**"]`) restricts which paths a diff may modify, `output.pii.patterns[]` (default `[]`) defines PII regular expressions (`id`, `label`, `regex`), and `output.external` (default `false`) runs the external scanner configured in `Project.backends.scanner` when set to `true`.
 
 ### Behavior
 

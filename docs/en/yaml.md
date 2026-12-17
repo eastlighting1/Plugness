@@ -4,6 +4,14 @@
 
 This guide covers authoring Plugness configurations with the YAML frontend (`plugness-iac`) and the `plugness` CLI. Authoring levels 0–3 describe configuration complexity and are separate from security enforcement levels `L0`–`L3`.
 
+```mermaid
+flowchart LR
+  Y["YAML Files (plugness.yaml, .plugness/)"] --> P["Strict Parser"]
+  P --> M["Pack & Layer Merge"]
+  M --> R["rules: Shorthand Expansion"]
+  R --> IR["Canonical IR"]
+```
+
 For frontend-specific details, see [`plugness-iac/README.md`](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.md) and [Packs & Presets](https://github.com/eastlighting1/Plugness-IaC/blob/main/docs/en/packs-and-presets.md).
 
 ## Prerequisites
@@ -55,11 +63,9 @@ plugness fmt --check
 
 ## Level 1: Override Only What You Need
 
-Specify fields on `Blueprint.spec` such as `class: standard`, `tools: [Read]`, and `fence: {fs: read_only, shell: "off"}`. Project values overlay pack values. Plain arrays replace earlier layers; supported list fields also accept `$append` and `$prepend`. Policy rule order is significant: an earlier `deny` is not undone by a later rule.
+Specify fields on `Blueprint.spec` such as `class: standard`, `tools: [Read]`, and `fence: {fs: read_only, shell: "off"}`. Project values overlay pack values. Plain arrays replace earlier layers, while supported list fields also accept `$append` and `$prepend`. Policy rule order is significant: an earlier `deny` is not undone by a later rule.
 
-- Use `instructions: file://instructions.md` to embed a project-local file into IR (no environment interpolation or network fetch). To write literal text starting with `file://`, use a literal block scalar (`|-`).
-- Export editor JSON Schemas to `.plugness/schema/` with `plugness schema export` (no remote `$ref`).
-- Unknown fields fail with source position, error code, and repair hint. Look up any code with `plugness explain PLG-3104`.
+You can embed a project-local file into IR using `instructions: file://instructions.md` without environment interpolation or network fetching; if you need literal text starting with `file://`, wrap it in a literal block scalar (`|-`). For editor autocompletion, export self-contained JSON Schemas (with no remote `$ref`) to `.plugness/schema/` via `plugness schema export`. Any unknown field fails compilation with its source position, error code, and repair hint, and you can look up any code with `plugness explain PLG-3104`.
 
 ## Level 2: Policies, Operating Resources & `rules:` Shorthand
 
@@ -102,6 +108,6 @@ plugness convert --to onto --out converted-onto
 
 ## Strict YAML Constraints
 
-- File size limits: 1 MiB per YAML file, 16 MiB total project input, max 1,024 files, and 2,048 IR resources.
-- Prohibited YAML constructs: anchors (`&`), aliases (`*`), merge keys (`<<`), arbitrary tags, and duplicate keys.
-- Omitting `Project.spec.default_domain` derives the single declared Domain by default. To explicitly omit a default Domain, set `default_domain: null` (an authoring-only marker stripped before IR emission).
+To guarantee deterministic parsing and bounded memory use, `plugness-iac` enforces hard size limits of 1 MiB per YAML file, 16 MiB across the entire project, at most 1,024 files, and 2,048 IR resources. Ambiguous or dynamic YAML constructs—specifically anchors (`&`), aliases (`*`), merge keys (`<<`), arbitrary tags, and duplicate keys—are unconditionally rejected.
+
+Finally, omitting `Project.spec.default_domain` derives the single declared Domain automatically. If you want a project with no default Domain, set `default_domain: null` explicitly; this authoring-only marker is stripped before IR emission.

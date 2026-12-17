@@ -4,6 +4,14 @@
 
 이 가이드는 YAML 프런트엔드(`plugness-iac`)와 `plugness` CLI로 설정을 작성하는 방법을 설명합니다. 여기서 다루는 설정 작성 수준 0–3은 보안 강제 수준 `L0`–`L3`과 별개입니다.
 
+```mermaid
+flowchart LR
+  Y["YAML 파일 (plugness.yaml, .plugness/)"] --> P["Strict 파서"]
+  P --> M["팩 및 계층 병합"]
+  M --> R["rules: 축약 전개"]
+  R --> IR["정규 IR"]
+```
+
 프런트엔드 상세 문서는 [`plugness-iac/README.ko.md`](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.ko.md)와 [팩과 프리셋](https://github.com/eastlighting1/Plugness-IaC/blob/main/docs/ko/packs-and-presets.md)을 참고하세요. *(테스트가 직접 컴파일하는 실행 가능 원문은 [`docs/user/yaml.md`](../user/yaml.md)에 있습니다.)*
 
 ## 실행 준비
@@ -57,9 +65,7 @@ plugness fmt --check
 
 `Blueprint.spec`에 `class: standard`, `tools: [Read]`, `fence: {fs: read_only, shell: "off"}`처럼 바꿀 값만 명시합니다. 프로젝트 설정이 팩 설정 위에 덮어씌워지며, 일반 배열은 통째로 교체됩니다. 지원하는 목록 필드에서는 `$append`와 `$prepend`로 항목을 앞뒤에 추가할 수 있습니다. Policy 규칙은 선언한 순서대로 평가되므로 앞선 `deny`를 뒤 규칙이 되돌릴 수 없습니다.
 
-- `instructions: file://instructions.md`처럼 작성하면 프로젝트 루트 안의 파일을 읽어 IR에 넣습니다(환경 변수 보간이나 네트워크 fetch는 하지 않습니다). `file://`로 시작하는 일반 문자열이 필요하면 literal block(`|-`)을 사용하세요.
-- `plugness schema export`를 실행하면 `.plugness/schema/`에 원격 `$ref` 없는 에디터용 JSON Schema가 생성됩니다.
-- 알 수 없는 필드는 파일 위치, 오류 코드, 수정 힌트와 함께 거부됩니다. 개별 오류 코드는 `plugness explain PLG-3104`처럼 조회할 수 있습니다.
+`instructions: file://instructions.md`처럼 작성하면 환경 변수 보간이나 네트워크 요청 없이 프로젝트 루트 안의 파일을 읽어 IR에 넣습니다. `file://`로 시작하는 일반 문자열이 필요하면 literal block(`|-`)을 사용하세요. 에디터 자동 완성이 필요하면 `plugness schema export`로 `.plugness/schema/`에 원격 `$ref` 없는 JSON Schema를 내보낼 수 있습니다. 알 수 없는 필드는 파일 위치, 오류 코드, 수정 힌트와 함께 거부되며 개별 오류 코드는 `plugness explain PLG-3104`처럼 조회합니다.
 
 ## 수준 2: Policy, 운영 리소스, `rules:` 축약 문법
 
@@ -102,6 +108,6 @@ plugness convert --to onto --out converted-onto
 
 ## Strict YAML 제약 사항
 
-- 크기와 개수 제한은 파일당 1 MiB, 프로젝트 전체 16 MiB, 최대 파일 1,024개, IR 리소스 2,048개입니다.
-- anchor(`&`), alias(`*`), merge key(`<<`), 임의 tag, 중복 key는 허용하지 않습니다.
-- `Project.spec.default_domain`을 생략하면 단일 Domain이 기본값으로 도출됩니다. 기본 Domain을 두지 않으려면 `default_domain: null`을 명시하세요(작성 전용 표식으로 IR 출력 전에 제거됩니다).
+결정론적 파싱과 제한된 메모리 사용을 보장하기 위해 `plugness-iac`은 파일당 1 MiB, 프로젝트 전체 16 MiB, 최대 파일 1,024개, IR 리소스 2,048개 상한을 적용합니다. 모호하거나 동적인 YAML 구문인 anchor(`&`), alias(`*`), merge key(`<<`), 임의 tag, 중복 key는 모두 거부합니다.
+
+또한 `Project.spec.default_domain`을 생략하면 단일 Domain이 기본값으로 자동 도출됩니다. 기본 Domain을 두지 않으려면 `default_domain: null`을 명시하세요. 이 값은 작성 전용 표식으로 IR 출력 전에 제거됩니다.

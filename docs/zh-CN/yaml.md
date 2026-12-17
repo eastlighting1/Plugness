@@ -4,6 +4,14 @@
 
 本指南介绍如何使用 YAML 前端（`plugness-iac`）与 `plugness` CLI 编写配置。编写层级 0–3 仅表示配置复杂度，与安全强制级别 `L0`–`L3` 相互独立。
 
+```mermaid
+flowchart LR
+  Y["YAML 文件 (plugness.yaml, .plugness/)"] --> P["Strict 解析器"]
+  P --> M["Pack 与分层合并"]
+  M --> R["rules: 简写展开"]
+  R --> IR["规范 IR"]
+```
+
 前端专项说明请参阅 [`plugness-iac/README.zh-CN.md`](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.zh-CN.md) 与 [Pack 与预设参考](https://github.com/eastlighting1/Plugness-IaC/blob/main/docs/zh-CN/packs-and-presets.md)。
 
 ## 准备工作
@@ -57,9 +65,7 @@ plugness fmt --check
 
 在 `Blueprint.spec` 中显式指定字段，例如 `class: standard`、`tools: [Read]`、`fence: {fs: read_only, shell: "off"}`。项目值会叠加在 Pack 值之上；普通数组为整表替换，支持的列表字段可使用 `$append` 与 `$prepend`。Policy 规则顺序敏感，先匹配到的 `deny` 不会被后续规则推翻。
 
-- `instructions: file://instructions.md` 会从项目根目录读取本地文件并嵌入 IR（不做环境变量插值，也不发起网络请求）。若需字面值以 `file://` 开头，请使用字面块标量（`|-`）。
-- 运行 `plugness schema export` 可将无远程 `$ref` 的编辑器 JSON Schema 导出至 `.plugness/schema/`。
-- 未知字段会附带位置、错误码与修复提示报错；使用 `plugness explain PLG-3104` 可查询错误码说明。
+使用 `instructions: file://instructions.md` 可从项目根目录读取本地文件并嵌入 IR，期间不进行环境变量插值也不发起网络请求；若需字面值以 `file://` 开头，请使用字面块标量（`|-`）。运行 `plugness schema export` 可将无远程 `$ref` 的编辑器 JSON Schema 导出至 `.plugness/schema/`。任何未知字段都会附带位置、错误码与修复提示报错，使用 `plugness explain PLG-3104` 即可查询错误码说明。
 
 ## 层级 2：Policy、运维资源与 `rules:` 简写
 
@@ -102,6 +108,6 @@ plugness convert --to onto --out converted-onto
 
 ## Strict YAML 限制
 
-- 规模上限：单文件 1 MiB、项目总输入 16 MiB、最多 1,024 个文件与 2,048 个 IR 资源。
-- 禁用语法：锚点（`&`）、别名（`*`）、合并键（`<<`）、自定义标签（tag）以及重复键。
-- 省略 `Project.spec.default_domain` 时会自动推导唯一声明的 Domain；若需明确无默认 Domain，请写 `default_domain: null`（仅编写期标记，生成 IR 前自动移除）。
+为确保确定性解析与有界内存占用，`plugness-iac` 对输入规模施加了严格上限：单文件 1 MiB、项目总输入 16 MiB、最多 1,024 个文件以及 2,048 个 IR 资源。锚点（`&`）、别名（`*`）、合并键（`<<`）、自定义标签（tag）以及重复键等容易产生歧义的 YAML 特性均被禁用。
+
+省略 `Project.spec.default_domain` 时，前端会自动推导唯一声明的 Domain。如果确实需要无默认 Domain，请显式写为 `default_domain: null`，该编写期标记会在生成 IR 前自动移除。

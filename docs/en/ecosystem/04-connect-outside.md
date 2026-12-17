@@ -2,20 +2,30 @@
 
 > Languages: **English** | [한국어](../../user/ecosystem/04-connect-outside.md) | [简体中文](../../zh-CN/ecosystem/04-connect-outside.md)
 
-This chapter covers connecting Agents to the public web, internal services, company knowledge, and project code. The same principles apply to every connection:
+This chapter covers six features that connect Agents to the public web, internal services, company knowledge, and project code. The same three principles apply to every connection:
 
 - **Open narrowly.** Expose only the required targets and operations.
 - **Inspect everything coming in.** Every result arriving through a connection passes through Input Shield.
 - **Record everything going out.** Every request and call is recorded in Action Trail.
 
-| Feature | Connection Target | Config |
-|---|---|---|
-| [Web Gate](#41-web-gate) | Public internet | `Blueprint.spec.web` |
-| [Egress Proxy](#42-egress-proxy) | All outbound connections | `.plugness/egress/` |
-| [Private Connector](#43-private-connector) | One internal service | `.plugness/connectors/` |
-| [Knowledge Index](#44-knowledge-index) | Internal documents | `.plugness/knowledge/` |
-| [Result Cache](#45-result-cache) | Reusing prior results | `.plugness/caches/` |
-| [Extension](#46-extension) | Custom project code | `kind: Extension` + `plugness_ext/` |
+For external network access, [Web Gate](#41-web-gate) (`Blueprint.spec.web`) opens or closes the path to the public internet, while [Egress Proxy](#42-egress-proxy) (`.plugness/egress/`) mediates and restricts all outbound connections through a single choke point. To expose a single internal service safely, use [Private Connector](#43-private-connector) (`.plugness/connectors/`); to search internal documents and return only relevant excerpts, attach a [Knowledge Index](#44-knowledge-index) (`.plugness/knowledge/`). Repeated read-only work can be accelerated with [Result Cache](#45-result-cache) (`.plugness/caches/`), and custom decisions or infrastructure adapters that cannot be expressed in YAML alone are wired in as an [Extension](#46-extension) (`kind: Extension` + `plugness_ext/`).
+
+```mermaid
+flowchart LR
+  AG["Agent"] --> WG["Web Gate"]
+  WG --> EG["Egress Proxy"]
+  EG --> PUB["Public Internet / HTTP Targets"]
+  AG --> PC["Private Connector"]
+  PC --> INT["Internal Services / Local Commands"]
+  AG --> KI["Knowledge Index"]
+  KI --> DOC["Internal Documents"]
+  AG --> RC["Result Cache"]
+  AG --> EX["Extension (Project Code)"]
+  PUB --> IS["Input Shield"]
+  INT --> IS
+  DOC --> IS
+  IS --> AG
+```
 
 ## 4.1 Web Gate
 
@@ -38,12 +48,7 @@ spec:
 - Web calls by an Agent with `web: off` are denied with `PLG-9018`.
 - For roles that must read web content, such as research Agents, pair this with Input Shield's `on_flag: mark` ([3.4](03-boundaries.md#34-input-shield)).
 
-**Live mutability.**
-
-| Change | Allowed | Reflection |
-|---|---|---|
-| `off → on` | No (`immutable`) | Next session |
-| `on → off` | `tighten-only` | P1 (denied from the next web call). Same on both hosts |
+**Live mutability.** Switching from `off` to `on` is `immutable` and takes effect only in the next session. Closing access from `on` to `off` is `tighten-only` and applies at P1 (denied starting from the next web call) on both hosts.
 
 ## 4.2 Egress Proxy
 
@@ -64,14 +69,7 @@ spec:
   requires: L3
 ```
 
-| Field | Default | Meaning |
-|---|---|---|
-| `allow` | — | Allowed hosts. Wildcard patterns like `*.example.com` are supported. Do not put IP addresses here (`PLG-6018`) |
-| `allow_ip` | `[]` | Targets that must be reached by IP |
-| `ports` | `[80, 443]` | Allowed ports |
-| `max_request_bytes` | 1 MiB | Maximum request size |
-| `max_response_bytes` | 10 MiB | Maximum response size |
-| `requires` | `L1` | Minimum enforcement level for this Egress |
+`allow` lists permitted hostnames and supports wildcard patterns such as `*.example.com`, but must not contain IP addresses (`PLG-6018`). Targets that must be reached by IP go in `allow_ip` (default `[]`). `ports` defaults to `[80, 443]`, payload sizes are capped by `max_request_bytes` (default 1 MiB) and `max_response_bytes` (default 10 MiB), and `requires` sets the minimum enforcement level for this Egress (default `L1`).
 
 ### Behavior
 
@@ -162,9 +160,9 @@ If the first `argv` value of a Command Connector is only a name, such as `python
 |---|---|---|---|
 | `http` | Internal HTTP API | `base_url` | `path` (+ `method`, `params`, `headers`, `body`) |
 | `sql` | Database | `driver`, `target` | `query` (+ `max_rows`) |
-| `command` | Local command | — (`cwd`, `env` optional) | `argv` (+ `output`, `ok_exit`) |
+| `command` | Local command | None (`cwd`, `env` optional) | `argv` (+ `output`, `ok_exit`) |
 | `file` | File store | `root` | `op` (`read` · `list`), `path` |
-| `mcp` | Existing MCP server | `server` (+ `transport`) | — |
+| `mcp` | Existing MCP server | `server` (+ `transport`) | None |
 
 Every tool requires `name`, `description`, `input` (JSON Schema), and `returns`.
 
@@ -179,12 +177,18 @@ Every tool requires `name`, `description`, `input` (JSON Schema), and `returns`.
 
 ### Write Tools: Deduplication and Uncertain Outcomes
 
-Tools with `write: true` declare two things:
+Tools with `write: true` declare two safeguards: `idempotency.key`, which ensures repeated requests with the same key are processed once by the service, and `status`, which provides an endpoint to query whether the write actually succeeded when the outcome is uncertain.
 
-| Declaration | Purpose |
-|---|---|
-| `idempotency.key` | Ensures repeated requests with the same key are processed once by the service |
-| `status` | Endpoint to query whether the write actually succeeded when the outcome is uncertain |
+```mermaid
+flowchart TD
+  W["Write Tool Call (with idempotency.key)"] --> OK{"Clear response received?"}
+  OK -->|"Yes"| DONE["Proceed normally"]
+  OK -->|"No (timeout / lost)"| REC["Task state: reconcile"]
+  REC --> ST["Query status endpoint for actual outcome"]
+  ST --> CONF{"Confirmed before approval timeout?"}
+  CONF -->|"Yes"| CONT["Continue task with confirmed result"]
+  CONF -->|"No"| FAIL["failed(unreconciled)"]
+```
 
 - If no key is declared, Plugness generates and stores one from the Domain, task, tool, input hash, and call sequence. Retries after a lost response reuse the same key.
 - If **execution outcome is uncertain** (for example, a timeout with no response), the task enters the `reconcile` state. Plugness queries `status` to confirm the actual outcome and proceed. If still unconfirmed by the approval timeout, the task ends in `failed(unreconciled)`.
@@ -243,15 +247,9 @@ spec:
   knowledge: strategy-wiki     # attaches the plugness_knowledge_search tool
 ```
 
-| Field | Default | Meaning |
-|---|---|---|
-| `sources[]` | — | `id`, `paths` (glob), `exclude` |
-| `chunking.strategy` | `lines` | `lines`, `paragraphs`, `headings` |
-| `chunking.max_lines` / `overlap_lines` | 40 / 5 | Chunk size and overlap |
-| `search.mode` | `keyword` | `keyword`, `vector`, `hybrid`. The latter two require an index Backend (`PLG-6024`) |
-| `search.top_k`, `min_score`, `snippet_max_chars` | 5, 0, 800 | Search parameters |
-| `max_file_bytes` | 1 MiB | Maximum file size to index |
-| `pin.index_version` | — | Pin to a specific index version |
+Indexed documents are declared under `sources[]` with `id`, glob `paths`, and optional `exclude` patterns, while `max_file_bytes` (default 1 MiB) caps individual file size. Chunking is controlled by `chunking.strategy` (default `lines`, or `paragraphs` and `headings`), `chunking.max_lines` (default 40), and `chunking.overlap_lines` (default 5).
+
+Search behavior uses `search.mode` (default `keyword`; `vector` and `hybrid` require an index Backend, `PLG-6024`), along with `search.top_k` (default 5), `min_score` (default 0), and `snippet_max_chars` (default 800). To lock a Blueprint to a particular build, set `pin.index_version`.
 
 ### Usage
 
@@ -293,12 +291,7 @@ spec:
   fence: {fs: read_only, net: egress, shell: off}
 ```
 
-| Field | Default | Meaning |
-|---|---|---|
-| `task_types` | — | Task types eligible for caching |
-| `ttl` | `1h` | Entry lifetime |
-| `max_entries` | 10000 | Maximum cached entries |
-| `data_version` | `""` | Source data version; changing it invalidates older entries |
+A Cache specification declares the eligible `task_types`, an entry lifetime `ttl` (default `1h`), and a capacity ceiling `max_entries` (default `10000`). Changing `data_version` (default `""`) invalidates older entries whenever the underlying source data changes.
 
 ### Behavior
 
@@ -394,14 +387,7 @@ classifier  Request:  {…, "text":"input to inspect"}
 - A scanner is called once for the final answer and once for each changed file. If `findings` is not empty, delivery is blocked.
 - Classifier scores are integers from 0 to 1000. The highest score is compared with the Shield thresholds. The timeout is at most 500ms.
 
-| Field | Meaning |
-|---|---|
-| `type`, `protocol` | Extension type and contract version |
-| `run` | Command to execute |
-| `mode` | `command` (spawn per call, default) or `resident` (long-lived) |
-| `timeout`, `startup_timeout` | Per-call and startup timeouts |
-| `env`, `cwd` | Execution environment. In `env`, list the names of the environment variables to pass to the extension. Variables that are not listed are not passed |
-| `code_sha256` | Code-pinning hash |
+An Extension declaration specifies `type` and `protocol` (the extension kind and contract version), `run` (the command to execute), and `mode` (`command` to spawn per call by default, or `resident` for a long-lived process). You can also configure per-call `timeout` and `startup_timeout`, a working directory `cwd`, an `env` allowlist naming the environment variables to pass through (unlisted variables are never passed), and `code_sha256` to pin the code.
 
 ### Rules
 

@@ -21,33 +21,23 @@ A is the smallest starting point. B and C expand the boundaries (data and extern
 
 ## Structure of Each Case
 
-| Section | Contents |
-|---|---|
-| 1. Characters and Situation | Who the protagonist is and what they are trying to do right now |
-| 2. Without Plugness | Difficulties when using alternatives if they exist, or incidents that happen if none exist |
-| 3. Best Practice | Actual configuration files and commands, plus representative outputs |
-| 4. Walkthrough | Breaking the configuration into purpose-driven pieces to explain what each does and why it is needed |
-| 5. Boundaries of This Case | What Plugness does not do for you |
+Every case study follows the same five-part arc. **1. Characters and Situation** introduces the protagonist and the immediate problem they are trying to solve. **2. Without Plugness** examines the friction of workarounds if alternatives exist, or the concrete incidents that happen if none do. **3. Best Practice** presents the working configuration files, commands, and representative outputs. **4. Walkthrough** breaks that configuration into purpose-driven pieces to explain what each part does and why it is necessary. Finally, **5. Boundaries of This Case** draws a clear line around what Plugness does not do for you.
 
 ## Feature Placement Principles
 
-- Each case has **one core question**.
-- Features are divided into **lead roles** (covered in depth in the Walkthrough) and **supporting roles** (mentioned in one line with a link to their lead case). Each case has 5–8 lead features.
-- Every feature has **exactly one lead case**. Reading all six cases gives you one in-depth explanation of every feature.
-- Every incident in Section 2 maps to at least one configuration piece in Section 3. Features with no corresponding incident are left out of that case.
-- If the answer to "Could you tell this team it's fine to turn this feature off?" is "Yes," it is omitted, because these are best practices.
+Each case centers on **one core question**. Features are split into **lead roles** (5–8 per case, examined in depth in the Walkthrough) and **supporting roles** (mentioned in a single line with a link back to their lead case). Because every feature has **exactly one lead case**, reading all six cases gives you one thorough explanation of every capability.
+
+Every incident introduced in Section 2 maps to at least one configuration piece in Section 3; features with no corresponding incident are left out. Likewise, if the answer to "Could you tell this team it is fine to turn this feature off?" is "Yes," that feature is omitted, because each case is meant to be a practical best practice.
 
 ## Lead Case by Feature
 
-| Area | Feature → Lead Case (Supporting Appearances in Parentheses) |
-|---|---|
-| Spaces & Relations | Agent Domain **F** · Workcell **A** (E) · Tool Port **A** · Agent Handle **D** (E) · Dispatch Table **A** · Web Gate **C** · Egress Proxy **C** (F) · Private Connector **B** · Agent Link **F** · Agent Hub **F** (D) |
-| Boundaries & Permissions | Tool Fence **A** (E) · Action Policy **B** (E, F) · Input Shield **C** (B) · Output Shield **B** (A) · Credential Broker **B** (F) |
-| Execution | Agent Blueprint **A** · Boot Brief **A** (E) · Agent Class **C** (E) · Agent Instance **A** · Intent Router **D** · Work Dispatcher **D** · Result Cache **C** · Agent Scaler **D** · Output Check **A** (C, E) |
-| Information | Working Context **E** · Session Volume **E** · Shared Workspace **C** · Artifact Store **A** (F) · Task Ledger **D** (B, E) · Knowledge Index **C** |
-| Observation & Intervention | Agent Watch **D** · Action Trail **F** (B, E) · Agent Control **E** · Human Attach **B** (E) · Budget Guard **D** (C, E) |
-| Configuration & Principles | YAML Rule Builder & Conflict Diagnostics **A** · Reader **A** (F) · Enforcement Level Measurement & `doctor` **C** (A) · Config Merge Order (D8) & `Project.limits` **F** · Extension Code (D9) **F** (B) · Backend Replacement (D10) & Library Entry Point **D** · Live Config Tiers & Reflection Points **E** · Run Fingerprint **F** (A) · Default Deny (D2) **B** |
-| Ecosystem Concepts | Role, Task, Instance, Attempt **A** · Submission vs. Acceptance **A** · Separation of Data and Instructions **C** (B) · Unacknowledged External Writes **B** · Parallelization & Single Writer **C** · Failure Cause Classification **D** · Stop Requests & Late Results **E** · Main Restart & Ownership **E** · SDK Selection **A** (E) |
+Below is where each feature plays its lead role, grouped by area, with supporting appearances in parentheses.
+
+In **Spaces & Relations**, the lead cases are Agent Domain (**F**), Workcell (**A**, supporting E), Tool Port (**A**), Agent Handle (**D**, supporting E), Dispatch Table (**A**), Web Gate (**C**), Egress Proxy (**C**, supporting F), Private Connector (**B**), Agent Link (**F**), and Agent Hub (**F**, supporting D). **Boundaries & Permissions** covers Tool Fence (**A**, supporting E), Action Policy (**B**, supporting E, F), Input Shield (**C**, supporting B), Output Shield (**B**, supporting A), and Credential Broker (**B**, supporting F).
+
+In **Execution**, you will find Agent Blueprint (**A**), Boot Brief (**A**, supporting E), Agent Class (**C**, supporting E), Agent Instance (**A**), Intent Router (**D**), Work Dispatcher (**D**), Result Cache (**C**), Agent Scaler (**D**), and Output Check (**A**, supporting C, E). **Information** spans Working Context (**E**), Session Volume (**E**), Shared Workspace (**C**), Artifact Store (**A**, supporting F), Task Ledger (**D**, supporting B, E), and Knowledge Index (**C**). **Observation & Intervention** comprises Agent Watch (**D**), Action Trail (**F**, supporting B, E), Agent Control (**E**), Human Attach (**B**, supporting E), and Budget Guard (**D**, supporting C, E).
+
+Under **Configuration & Principles**, the cases explain YAML Rule Builder & Conflict Diagnostics (**A**), Reader (**A**, supporting F), Enforcement Level Measurement & `doctor` (**C**, supporting A), Config Merge Order (D8) & `Project.limits` (**F**), Extension Code (D9) (**F**, supporting B), Backend Replacement (D10) & Library Entry Point (**D**), Live Config Tiers & Reflection Points (**E**), Run Fingerprint (**F**, supporting A), and Default Deny (D2) (**B**). Finally, **Ecosystem Concepts** covers Role, Task, Instance, Attempt (**A**), Submission vs. Acceptance (**A**), Separation of Data and Instructions (**C**, supporting B), Unacknowledged External Writes (**B**), Parallelization & Single Writer (**C**), Failure Cause Classification (**D**), Stop Requests & Late Results (**E**), Main Restart & Ownership (**E**), and SDK Selection (**A**, supporting E).
 
 ## Commitments on Configuration and Output
 

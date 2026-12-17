@@ -2,25 +2,19 @@
 
 > 语言: [English](../en/presets.md) | [한국어](../ko/presets.md) | **简体中文**
 
-创建新目录后，运行 `plugness --root DIRECTORY init --frontend yaml --preset NAME`（或 `--frontend onto`）。如需比较两种前端的输出，请使用相同的目录名（目录名将作为 `Project` 名称）。
+创建新目录后，运行 `plugness --root DIRECTORY init --frontend yaml --preset NAME`（或 `--frontend onto`）。如需横向对比 YAML 与 Ontology 两种前端的输出，请保持目录名一致，因为目录名会直接成为 `Project` 名称。
 
-| 预设 | 起始角色 |
-| --- | --- |
-| `starter` | 最小只读助手与通用默认配置 |
-| `readonly` | 附带拒绝写入 Policy 的只读角色 |
-| `reviewer` | 含结构化评审 Brief 与 Check 的代码审查员 |
-| `code-worker` | 限定在 Workcell 边界内的代码工作者 |
-| `net-closed` | 关闭外部网络的起始配置 |
-| `shield-basic` | 基础 Input 与 Output Shield 配置 |
-| `multi-agent` | 多角色与任务委派声明配置 |
+Plugness 内置了七套面向常见起始角色的预设。如果目标是轻量只读分析与评审，可以选择具备通用默认配置的最小只读助手 `starter`、附带显式拒绝写入 Policy 的 `readonly`，以及包含结构化评审 Brief 与 Output Check 的代码审查员 `reviewer`。
 
-生成的文件是可直接编辑的起点。`validate` 检查声明有效性，`plan --host HOST` 在宿主实测与 `apply` 之前展示所需控制要求。示例成功编译并不代表宿主已满足强制执行要求，运行前请务必审查生成的 Blueprint 及引用资源。
+当任务涉及代码修改或更严格的隔离边界时，`code-worker` 提供限定在 Workcell 边界内的代码工作者配置，而 `net-closed` 则以关闭外部网络的起始配置运行。若希望快速验证输入输出防护或多角色协同，`shield-basic` 会配置基础 Input 与 Output Shield，`multi-agent` 则声明多角色及其委派关系。
+
+所有生成文件都是可直接编辑的起点。`validate` 用于校验声明有效性，`plan --host HOST` 会在宿主实测与 `apply` 之前展示所需的控制要求。预设能够顺利编译并不代表目标宿主已经满足强制执行条件，运行会话前请务必审查生成的 Blueprint 及引用资源。
 
 ## 在 Codex 上使用预设
 
-`starter`、`readonly`、`reviewer` 和 `shield-basic` 无需更换工具即可在两个宿主上通过 `plan`。用 Codex 运行时，请按下面的 `classes` 为 Class 指定 Codex 模型。
+`starter`、`readonly`、`reviewer` 和 `shield-basic` 无需更换工具即可在两个宿主上通过 `plan`。在 Codex 上运行时，只需参照下面的 `classes` 为 Class 指定 Codex 模型即可。
 
-`code-worker`、`net-closed` 和 `multi-agent` 会给 Agent 提供 `Bash` 工具。Codex 没有 `Bash`，因此 `plan --host codex` 会报告 `PLG-4001`。在 Windows 上，请改用 `PowerShell` 并添加相应的 shell 规则：
+而 `code-worker`、`net-closed` 和 `multi-agent` 会给 Agent 授予 `Bash` 工具。由于 Codex 没有 `Bash`，`plan --host codex` 会报告 `PLG-4001`。在 Windows 环境下，请将其替换为 `PowerShell` 并补充对应的 shell 规则：
 
 ```yaml
 # .plugness/blueprints/coder.yaml
@@ -53,11 +47,9 @@ spec:
   workcell: {mode: copy}
 ```
 
-- `policy` 会替换 Pack 中的列表。Pack 的 `code-worker-shell-ask` 只涉及 `Bash`，所以 `validate` 会提示该 Policy 未被使用（`PLG-6009`，警告）。
-- 使用 `mode: copy` 时，`git` 可以在 Codex sandbox 内运行，而 git worktree 的仓库数据位于 sandbox 之外。
-- `net-closed` 修改 `offline-worker.yaml`，`multi-agent` 修改 `agents.yaml` 中的 `worker` 角色。
+在 Blueprint 中声明 `policy` 会替换 Pack 的默认列表。因为 Pack 内置的 `code-worker-shell-ask` 只覆盖 `Bash`，`validate` 会提示该 Policy 未被使用（`PLG-6009`，警告）。将 `workcell.mode` 设为 `copy` 可以让 `git` 在 Codex sandbox 内正常工作，因为 git worktree 的仓库元数据位于 sandbox 外部。对于 `net-closed`，请在 `offline-worker.yaml` 中做同样调整；对于 `multi-agent`，则修改 `agents.yaml` 中的 `worker` 角色。
 
-使用 Ontology 表示法时，把 Blueprint 中的 `core#Bash` 改为 `core#PowerShell`，并添加以下内容。`PROJECT` 是 Project 名称。Pack 已经使用 `https://example.org/pack/class#standard`，因此请为 Class 指定单独的 IRI。
+使用 Ontology 表示法时，将 Blueprint 中的 `core#Bash` 改为 `core#PowerShell`，并添加下方的 Policy、Blueprint 覆盖与 Project Class 声明。请将 `PROJECT` 替换为实际的 Project 名称，并为 Class 指定独立 IRI，因为 Pack 已经占用了 `https://example.org/pack/class#standard`：
 
 ```turtle
 # .plugness/onto/policies/codex-shell.ttl

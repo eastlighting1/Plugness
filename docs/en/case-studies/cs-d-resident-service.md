@@ -19,20 +19,29 @@ Weekday volume is 300–500 requests per day, spiking on Monday mornings and rig
 
 ## 2. Without Plugness
 
-Junho already has familiar internal tooling: webhooks, job queues, workers, and monitoring.
+Junho already has familiar internal tooling: webhooks, job queues, workers, and monitoring. Yet stitching them together directly to run an Agent service quickly triggered six operational incidents.
 
-| Alternative | What It Can Do | Difficulties Junho Ran Into |
-|---|---|---|
-| Issue-tracker webhook + label `if` branches | Route requests to handler scripts | Issues with no label, or with two labels like `bug, question`, fell through the cracks and vanished (**Incident 1**) |
-| Job queues like Celery or SQS + workers | Asynchronous processing and retries | Queues guarantee "message delivery," not "task state." The visibility timeout was shorter than a long Agent run, so two workers processed the same issue simultaneously (**Incident 2**) |
-| Fixed worker count + cron health checks | Basic operations | A worker stuck on a model call still had a live process and passed health checks. Thirty issues stalled for half a day (**Incident 3**) |
-| Cloud billing dashboard | Track spend | Costs were aggregated the next day. One task stuck in a loop burned \$200 overnight (**Incident 4**) |
-| Single bot account posting comments | Integrate with external systems | Restarting a worker changed its session. When a reviewer commented "@devassist take another look," it did not connect back to the prior task (**Incident 5**) |
-| Log aggregation + dashboards | Post-hoc analysis | They only noticed a drop in success rate two days later. Agent-specific metrics like policy verdicts (allow/deny) did not exist (**Incident 6**) |
+First, routing and task ownership broke down. Wiring issue-tracker webhooks to label-based `if` branches meant issues with no label, or with two labels like `bug, question`, fell through the cracks and vanished (**Incident 1**). Putting Celery or SQS in front of workers did not solve ownership either: queues guarantee "message delivery," not "task state," so when the visibility timeout expired before a long Agent run finished, two workers ended up processing the same issue at once (**Incident 2**). Keeping a fixed worker pool behind cron health checks failed when a worker hung on a model call; its process stayed alive, passed every health check, and stalled 30 issues for half a day (**Incident 3**).
+
+Cost control and observability showed the same blind spots. A cloud billing dashboard only aggregated spend the next day, so a single task stuck in a loop burned \$200 overnight (**Incident 4**). Using a single bot account to post comments lost continuity whenever a worker restarted and its session changed; a reviewer commenting "@devassist take another look" could not be tied back to the prior task (**Incident 5**). Even with centralized log dashboards, a drop in success rate went unnoticed for two days, and Agent-specific signals like policy allow/deny verdicts did not exist at all (**Incident 6**).
 
 Each familiar tool works well on its own. The problem is that none of them know **Agent task state**. The queue knows messages, monitoring knows processes, and billing knows dollars. Nowhere knows "who is working on this issue right now, how much it has spent, and whether it is done."
 
 ## 3. Best Practice
+
+The diagram below shows how the resident `plugness serve` daemon coordinates Intent Router, Task Ledger, Work Dispatcher, Agent Scaler, Budget Guard, and Agent Watch.
+
+```mermaid
+flowchart TD
+    Webhook["Issue Webhook (Plugness.open)"] --> Router["Intent Router (task_type -> keywords -> classify)"]
+    Router -- "no match" --> Human["Human Review Queue"]
+    Router -- "matched blueprint" --> Ledger["Task Ledger + Queue (Postgres Backend)"]
+    Ledger --> Dispatcher["Work Dispatcher (atomic claim + 20m lease)"]
+    Scaler["Agent Scaler (max 12, idle 10m)"] --> Dispatcher
+    Budget["Budget Guard (4 USD/task, 250 USD/day, 6000 USD/domain)"] -. "pause on exhausted" .-> Dispatcher
+    Dispatcher --> Workers["Worker Pool (bugfixer / doc-answerer / dep-bumper)"]
+    Workers --> Watch["Agent Watch (OTLP export + alarms)"]
+```
 
 ### 3.1 Configuration Files
 

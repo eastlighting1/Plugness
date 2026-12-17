@@ -21,20 +21,30 @@ Seoyeon does not just want this one bug fixed. She wants **a team that works by 
 
 ## 2. Without Plugness
 
-Seoyeon first tried using Claude Code and Codex as-is. You can get quite far that way. The trouble starts when you try to harden it into "team rules."
+Seoyeon first tried using Claude Code and Codex as-is. You can get quite far that way, but cracks appear the moment you try to harden individual habits into "team rules."
 
-| Alternative | What It Can Do | Difficulties Seoyeon Ran Into |
-|---|---|---|
-| Writing rules in `CLAUDE.md` and `AGENTS.md` | Share common team guidelines | Guidelines are only requests. She told the reviewer "do not edit files," yet the reviewer directly fixed a typo anyway (**Incident 1**) |
-| Per-developer `settings.json` permissions | Allow/deny tools | Settings split and merge across `~/.claude` and the project. Effective permissions differed across developer laptops, producing different outcomes for the same issue (**Incident 2**) |
-| Claude Code subagent definitions | Limit tools per role | Useful inside Claude, but the moment she ran the implementer on Codex, she had to port the same rules separately into Codex config. The two configs drifted apart |
-| Manual `git worktree` | Isolate workspaces | Someone has to create and delete them every time. Once, two implementers worked in the same directory and overwrote each other's edits (**Incident 3**) |
-| Hook scripts to run tests | Check on completion | Every teammate had a different script. An implementer changed a test expectation to `3900` and reported "all tests pass," and the hook script did not stop it (**Incident 4**) |
-| Copy-pasting prompts | Task instructions | Rewriting goals, base commits, and acceptance criteria for every issue. If a condition was missed, nobody noticed (**Incident 5**) |
+The first wall was the gap between guidelines and actual enforcement. Writing team rules into `CLAUDE.md` and `AGENTS.md` is easy to share, yet guidelines are only requests. She explicitly told the reviewer "do not edit files," and the reviewer went ahead and fixed a typo anyway (**Incident 1**). Trying to lock down tools with per-developer `settings.json` files did not hold either: because settings split and merge across `~/.claude` and the project directory, effective permissions differed across developer laptops and produced different outcomes for the same issue (**Incident 2**). Claude Code's subagent definitions helped restrict tools per role inside Claude, but the moment she ran the implementer on Codex, she had to port the same rules separately into Codex config, and the two configurations steadily drifted apart.
+
+Managing workspaces and completion criteria by hand broke down just as quickly. Creating and cleaning up `git worktree` directories manually meant one slip was enough: two implementers once ended up in the same directory and overwrote each other's edits (**Incident 3**). Hook scripts for running tests on completion varied from laptop to laptop; an implementer changed a test expectation to `3900` and reported "all tests pass," and the hook script let it through (**Incident 4**). On top of that, copy-pasting prompts to specify goals, base commits, and acceptance criteria for every issue meant a missing requirement went completely unnoticed (**Incident 5**).
 
 In short, alternatives let you build **each piece** individually. Binding those pieces into team rules, and verifying that those rules were actually enforced, still fell on Seoyeon.
 
 ## 3. Best Practice
+
+The diagram below shows how the Main Agent receives a Boot Brief, delegates implementation and review under fixed boundaries, and accepts the verified diff into the Artifact Store.
+
+```mermaid
+flowchart LR
+    Brief["Boot Brief (shop-412)"] --> Main["Main (lead@shop, read_only)"]
+    Main -- "delegate (bugfix)" --> Impl["Implementer (Workcell)"]
+    Impl --> Shield["Output Shield (src/**)"]
+    Shield --> Check["Output Check (regression)"]
+    Check --> Main
+    Main -- "delegate (review)" --> Rev["Reviewer (read_only, L3)"]
+    Rev --> RevCheck["Output Check (review-check)"]
+    RevCheck --> Main
+    Main -- "accept" --> Artifact["Artifact Store (workcell.diff)"]
+```
 
 ### 3.1 Project Layout
 

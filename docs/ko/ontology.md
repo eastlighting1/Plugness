@@ -4,6 +4,14 @@
 
 Ontology 프런트엔드(`plugness-onto`)는 프로젝트 내부 Turtle 파일을 실제 RDF 그래프로 읽은 뒤 SHACL 형태 검증, 고정 추론, 클래스 수준 정책 grounding을 거쳐 공통 정규 IR을 생성합니다. YAML을 감싼 래퍼가 아닙니다. 설정 작성 수준 0–3은 보안 강제 수준 `L0`–`L3`과 별개입니다.
 
+```mermaid
+flowchart LR
+  T["Turtle 파일 (plugness.onto.ttl)"] --> S["SHACL 검증"]
+  S --> I["고정 추론"]
+  I --> G["클래스 규칙 Grounding"]
+  G --> IR["정규 IR"]
+```
+
 추론 근거 설명, SPARQL 감사 질의, 불변식 활용은 [Ontology 추론·정책 grounding·감사 질의](ontology-advanced.md)를 참고하세요. 프런트엔드 상세 문서는 [`plugness-onto/README.ko.md`](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.ko.md)에 있습니다. *(테스트가 직접 컴파일하는 실행 가능 원문은 [`docs/user/ontology.md`](../user/ontology.md)에 있습니다.)*
 
 ## 실행 준비
@@ -54,11 +62,9 @@ plugness validate
 
 ## 수준 1: 명시적 속성, 집합·목록 구분 및 로컬 import
 
-Blueprint에는 `plg:class "standard"`, `plg:uses plg:Read`, `plg:fenceFs "read_only"`, `plg:fenceShell "off"` 같은 속성을 선언합니다.
+Blueprint에는 `plg:class "standard"`, `plg:uses plg:Read`, `plg:fenceFs "read_only"`, `plg:fenceShell "off"` 같은 속성을 선언합니다. RDF 표기에서는 순서 없는 집합과 순서 있는 목록을 엄격히 구분합니다. **집합(set)**은 속성을 반복해 작성하며(예: `plg:uses` 반복, 빈 집합은 `rdf:nil`), **순서가 있는 목록(list)**은 RDF list `( ... )`를 사용합니다(빈 목록은 `( )`). 두 형식을 섞거나 단일 스칼라 속성에 서로 다른 값을 지정하면 컴파일이 실패합니다. 마찬가지로 `plg:use`는 순서가 있는 팩·프로파일 목록으로 프로젝트 선언보다 먼저 적용됩니다.
 
-- **집합(set)**은 속성을 반복해 쓰고(예: `plg:uses` 반복, 빈 집합은 `rdf:nil`), **순서가 있는 목록(list)**은 RDF list `( ... )`를 사용합니다(빈 목록은 `( )`). 둘을 섞어 쓰거나 단일 스칼라 속성에 서로 다른 두 값을 주면 오류가 발생합니다.
-- `plg:use`는 순서가 있는 팩·프로파일 목록으로, 프로젝트 선언보다 먼저 적용됩니다.
-- 로컬 온톨로지 import는 `.plugness/onto/catalog.xml`에 등록합니다.
+네트워크 없이 팀 공통 어휘를 공유하려면 로컬 온톨로지 import를 `.plugness/onto/catalog.xml`에 등록합니다.
 
 ```xml
 <catalog xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog">
@@ -99,6 +105,4 @@ plugness golden verify <golden-id>
 plugness convert --to yaml --out converted-yaml
 ```
 
-- `export`는 15종 리소스를 모두 전개된 형태로 출력하며(`tools.ttl`, `plugness.onto.ttl`, kind별 폴더) 원래 팩이나 클래스 추상화를 역추측하지 않습니다.
-- 변환은 공통 IR을 거쳐 대상 프런트엔드로 재컴파일한 뒤 스냅샷 일치를 확인하고 `roundtrip_verified`를 보고합니다.
-- YAML과의 표기 동등성 상세는 [표기 동등성 안내](https://github.com/eastlighting1/Plugness-Onto/blob/main/docs/ko/parity.md)를 참고하세요.
+내보내기 시 `export`는 15종 리소스를 모두 전개된 구체 형태로 출력하며(`tools.ttl`, `plugness.onto.ttl`, kind별 폴더) 원래 팩이나 클래스 추상화를 역추측하지 않습니다. 왕복 변환은 항상 공통 IR을 거쳐 대상 프런트엔드로 재컴파일한 뒤 스냅샷 일치를 확인하고 `roundtrip_verified`를 보고합니다. YAML과의 표기 동등성 상세는 [표기 동등성 안내](https://github.com/eastlighting1/Plugness-Onto/blob/main/docs/ko/parity.md)를 참고하세요.

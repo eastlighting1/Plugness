@@ -2,33 +2,25 @@
 
 > 언어: [English](../../en/ecosystem/05-delegate-and-collect.md) | **한국어** | [简体中文](../../zh-CN/ecosystem/05-delegate-and-collect.md)
 
-이 장에서는 Main Agent가 일을 나눠 맡기고, 진행을 추적하며, 결과를 검사해 받아들이는 흐름과 그 과정에서 정보를 잃지 않게 하는 기능을 다룹니다.
+이 장에서는 Main Agent가 일을 나눠 맡기고, 진행을 추적하며, 결과를 검사해 받아들이는 흐름과 그 과정에서 정보를 잃지 않게 하는 여덟 가지 기능을 다룹니다.
 
-```text
- Main Agent                         Plugness                          Sub-agent
- ──────────                         ────────                          ─────────
- plugness_delegate ──────────→ Dispatch Table 확인 → Ledger: queued
-                                     │ Brief 렌더링, Workcell 생성
-                                     └──────────────────────────────→ 작업 수행
-                                                                      plugness_report_done
-                               Ledger: checking ←───────────────────────┘
-                               Output Check 실행 (스키마, 검사 명령)
-                               Output Shield 검사, Artifact Store 저장
- plugness_collect ←─────────── 제출물 + 검사 결과 + 미검사 항목
- plugness_accept ───────────→ Ledger: done
-   또는 plugness_request_changes → 계약 버전 +1, 다시 수행
+```mermaid
+sequenceDiagram
+  participant M as Main Agent
+  participant P as Plugness
+  participant S as Sub-agent
+  M->>P: plugness_delegate
+  Note over P: Dispatch Table 확인, Ledger queued 기록
+  P->>S: Brief 렌더링 및 Workcell 생성 후 작업 수행
+  S->>P: plugness_report_done
+  Note over P: Ledger checking, Output Check 및 Output Shield, Artifact Store 저장
+  P->>M: plugness_collect (제출물, 검사 결과, 미검사 항목)
+  M->>P: plugness_accept (Ledger done) 또는 plugness_request_changes (계약 +1)
 ```
 
-| 기능 | 하는 일 |
-|---|---|
-| [Dispatch Table](#51-dispatch-table) | 누구에게 어떤 일을 어떤 도구로 맡길 수 있는지 정합니다 |
-| [Task Ledger](#52-task-ledger) | 작업 상태의 단일 원본 |
-| [Output Check](#53-output-check) | 결과가 완료 조건을 충족하는지 검사합니다 |
-| [결과 수용](#54-결과-수용) | 검사를 통과한 결과를 Main Agent가 받아들입니다 |
-| [Artifact Store](#55-artifact-store) | 산출물을 변경 불가능한 객체로 보관합니다 |
-| [Working Context](#56-working-context) | 압축 뒤에도 잃으면 안 되는 정보를 다시 주입합니다 |
-| [Session Volume](#57-session-volume) | 중단된 세션을 이어 갈 수 있게 합니다 |
-| [Shared Workspace](#58-shared-workspace) | 여러 Agent가 함께 읽는 자료 공간 |
+위임과 검증의 뼈대는 네 가지 기능이 이룹니다. [Dispatch Table](#51-dispatch-table)이 누구에게 어떤 일을 어떤 도구로 맡길 수 있는지 정하고, [Task Ledger](#52-task-ledger)가 모든 작업 상태의 단일 원본을 유지합니다. Sub-agent가 완료를 보고하면 [Output Check](#53-output-check)가 결과가 완료 조건을 충족하는지 검사하며, 검사를 통과한 결과는 [결과 수용](#54-결과-수용) 절차를 거쳐 Main Agent가 최종적으로 받아들입니다.
+
+이 흐름에서 산출물과 맥락을 안전하게 이어 주는 기능도 네 가지입니다. [Artifact Store](#55-artifact-store)는 산출물을 변경 불가능한 객체로 보관하고, [Working Context](#56-working-context)는 컨텍스트 압축 뒤에도 잃으면 안 되는 정보를 자동으로 다시 주입합니다. 중단된 세션은 [Session Volume](#57-session-volume)을 통해 이어 갈 수 있으며, 여러 Agent가 함께 읽는 자료 공간이 필요할 때는 [Shared Workspace](#58-shared-workspace)를 사용합니다.
 
 ## 5.1 Dispatch Table
 
@@ -55,17 +47,13 @@ spec:
     - {to: reviewer,    task_types: [review], tools: [Read]}
 ```
 
-| 필드 | 뜻 |
-|---|---|
-| `to` | 맡길 수 있는 Sub-agent Blueprint |
-| `task_types` | 그 Blueprint에 맡길 수 있는 작업 유형. 비어 있지 않으면 요청의 최상위 `task_type`이 필수이며 목록에 있어야 합니다. 생략·빈 목록은 유형 없는 위임만 허용합니다 |
-| `tools` | 위임할 때 줄 수 있는 도구. 대상 Blueprint의 `tools` 안에 있어야 합니다(PLG-6023) |
+`delegate` 목록의 각 항목은 세 필드로 구성됩니다. `to`는 일을 맡길 수 있는 대상 Sub-agent Blueprint를 지정합니다. `task_types`는 그 Blueprint에 맡길 수 있는 작업 유형 목록으로, 비어 있지 않으면 요청의 최상위 `task_type`이 필수이며 반드시 목록 안에 있어야 하고, 생략하거나 빈 목록으로 두면 유형 없는 위임만 허용합니다. `tools`는 위임할 때 부여할 수 있는 도구 범위이며 반드시 대상 Blueprint의 `tools` 안에 포함되어야 합니다(`PLG-6023`).
 
 ### 동작
 
-- `delegate` 표가 있는 Blueprint는 Main Agent가 되고, `plugness_delegate`, `plugness_collect`, `plugness_accept`, `plugness_request_changes`, `plugness_cancel`, `plugness_control` 도구를 받습니다. 표가 없는 Blueprint가 위임 도구를 `tools`에 적으면 오류(PLG-6028)가 발생합니다.
-- 위임할 때마다 표와 대조하며, 표에 없는 대상은 PLG-9019로 거부됩니다.
-- **위임은 자기 권한을 넘을 수 없습니다.** 맡기는 범위, 도구, 예산이 위임자 자신의 것보다 크면 거부됩니다(PLG-9027, PLG-9052).
+- `delegate` 표가 있는 Blueprint는 Main Agent가 되고, `plugness_delegate`, `plugness_collect`, `plugness_accept`, `plugness_request_changes`, `plugness_cancel`, `plugness_control` 도구를 받습니다. 표가 없는 Blueprint가 위임 도구를 `tools`에 적으면 오류(`PLG-6028`)가 발생합니다.
+- 위임할 때마다 표와 대조하며, 표에 없는 대상은 `PLG-9019`로 거부됩니다.
+- **위임은 자기 권한을 넘을 수 없습니다.** 맡기는 범위, 도구, 예산이 위임자 자신의 것보다 크면 거부됩니다(`PLG-9027`, `PLG-9052`).
 - **Sub-agent는 다시 위임하지 않습니다.** Sub-agent가 위임하려 하면 `depth_limit`으로 거부됩니다. 위임 구조는 Main Agent 한 단계입니다. Agent끼리 직접 호출이 필요하면 [Agent Link](06-run-many-agents.md#64-agent-link)를 쓰세요.
 - 위임 요청은 Brief로 렌더링되고 Ledger에 `queued` 작업으로 들어갑니다. `plugness run`으로 시작한 Main의 하위 작업은 그 `run`이, 그 밖의 작업은 `plugness serve`가 실행합니다.
 - 맡긴 뒤 Main이 기다리는 동안에는 turn을 쓰지 않습니다. 하위 작업의 상태가 바뀌면 Plugness가 알림을 주입하고 Main이 이어서 일합니다.
@@ -99,13 +87,23 @@ plugness task delegate --blueprint implementer --task-type bugfix --goal "Charge
 
 ### 상태
 
-```text
-queued → claimed → running → checking → done
-                      │          │
-                      │          └→ failed
-                      ├→ waiting      (입력·승인·예산을 기다림)
-                      ├→ reconcile    (외부 쓰기의 결과가 불확실)
-                      └→ cancelling → cancelled
+```mermaid
+stateDiagram-v2
+  [*] --> queued
+  queued --> claimed
+  claimed --> running
+  running --> checking
+  running --> waiting: 입력 / 승인 / 예산 대기
+  waiting --> running
+  running --> reconcile: 외부 쓰기 결과 불확실
+  reconcile --> running
+  running --> cancelling
+  cancelling --> cancelled
+  checking --> done
+  checking --> failed
+  done --> [*]
+  failed --> [*]
+  cancelled --> [*]
 ```
 
 | 상태 | 뜻 |
@@ -122,7 +120,7 @@ queued → claimed → running → checking → done
 ### 규칙
 
 - **Agent는 상태를 직접 바꾸지 않습니다.** Agent가 할 수 있는 것은 `plugness_report_done`(완료 보고)뿐입니다. `checking`에서 `done`·`failed`로 바꾸는 것은 Output Check 결과를 받은 Plugness입니다.
-- 모든 전이는 트랜잭션으로 실행되며, 규칙에 맞지 않는 전이는 거부됩니다(PLG-9058).
+- 모든 전이는 트랜잭션으로 실행되며, 규칙에 맞지 않는 전이는 거부됩니다(`PLG-9058`).
 - 상태 기계 정의는 Plugness 코어에 고정되어 있으며 프로젝트가 바꿀 수 없습니다.
 
 ### 조회
@@ -186,15 +184,9 @@ spec:
   auto_accept: false
 ```
 
-| 필드 | 기본값 | 뜻 |
-|---|---|---|
-| `schema` | — | 완료 보고의 JSON Schema |
-| `commands[]` | `[]` | `id`, `run`, `cwd`(`.`), `ok_exit`(`[0]`), `timeout`(`5m`) |
-| `retries` | 2 | 실패 시 수정을 요청할 최대 횟수 |
-| `no_progress.same_call` | 3 | 같은 도구·같은 인자를 이 횟수만큼 반복하면 중단 |
-| `no_progress.idle_turns` | 4 | 이 turn 수 동안 diff가 바뀌지 않으면 중단 |
-| `auto_accept` | `false` | 검사 통과 시 자동 수용 |
-| `extensions` | `[]` | 추가 검사 Extension(`type: check`) |
+Check 선언에서 `schema`는 완료 보고의 JSON Schema를 정의하고, `commands[]`(기본값 `[]`)는 각 항목마다 `id`, `run`, `cwd`(기본값 `.`), `ok_exit`(기본값 `[0]`), `timeout`(기본값 `5m`)을 지정해 기능 검사 명령을 실행합니다. 추가 검사가 필요하면 `extensions`(기본값 `[]`)에 `type: check` Extension을 연결할 수 있습니다.
+
+실패 시 수정을 요청할 최대 횟수는 `retries`(기본값 2)로 제한하며, 무진전 중단은 `no_progress.same_call`(기본값 3, 같은 도구와 인자를 반복한 횟수)과 `no_progress.idle_turns`(기본값 4, diff가 바뀌지 않은 turn 수)로 제어합니다. 검사를 통과하자마자 자동으로 수용하려면 `auto_accept`(기본값 `false`)를 `true`로 설정합니다.
 
 ### 동작
 
@@ -248,9 +240,9 @@ CLI로는 `plugness task accept TASK --attempt ATTEMPT --rationale "..."`, `plug
 
 **Artifact Store는 산출물과 장기 문서를 객체로 보관합니다.** Workcell diff, 보고서, 검사 로그가 여기 남으며 파일 변경은 항상 `workcell.diff`라는 이름으로 저장됩니다.
 
-- 키 규칙은 `{domain}/{task_id}/{name}`입니다. 규칙에 맞지 않는 키는 저장하지 않습니다(PLG-9069).
-- **한 번 쓴 키는 덮어쓰지 않습니다**(PLG-9071). 수용된 결과가 나중에 바뀌지 않습니다.
-- 저장할 때 체크섬을 기록하고 읽을 때 대조합니다. 다르면 내용을 돌려주지 않습니다(PLG-9070).
+- 키 규칙은 `{domain}/{task_id}/{name}`입니다. 규칙에 맞지 않는 키는 저장하지 않습니다(`PLG-9069`).
+- **한 번 쓴 키는 덮어쓰지 않습니다**(`PLG-9071`). 수용된 결과가 나중에 바뀌지 않습니다.
+- 저장할 때 체크섬을 기록하고 읽을 때 대조합니다. 다르면 내용을 돌려주지 않습니다(`PLG-9070`).
 - 업로드는 Agent가 아니라 결과 전달 단계의 Plugness 코드가 수행하며 Output Shield를 통과한 결과만 저장됩니다.
 - 기본 저장소는 로컬 디렉터리입니다. `Project.backends.artifact`로 객체 저장소 어댑터를 붙일 수 있습니다.
 
@@ -260,13 +252,7 @@ CLI로는 `plugness task accept TASK --attempt ATTEMPT --rationale "..."`, `plug
 
 **Working Context는 모델이 지금 보고 있는 정보입니다.** 크기에 한계가 있고, 넘치면 호스트가 압축합니다. 압축은 확률적이라 무엇이 남을지 보장할 수 없습니다.
 
-**Plugness가 하는 일.** 잃으면 안 되는 정보는 컨텍스트 밖(Brief 파일, Ledger, Live Config)에 두고, 압축이 일어나면 **고정 블록을 다시 주입합니다.**
-
-| 재주입 블록 | 출처 |
-|---|---|
-| Boot Brief | 세션 시작 때 렌더링해 저장한 Brief |
-| 작업 요약 | Ledger의 현재 상태와 계약 |
-| 활성 Steering 지시 | Live Config의 `control.steer` |
+**Plugness가 하는 일.** 잃으면 안 되는 정보는 컨텍스트 밖(Brief 파일, Ledger, Live Config)에 두고, 압축이 일어나면 세 가지 **고정 블록을 다시 주입합니다.** 세션 시작 때 렌더링해 저장한 Boot Brief, Ledger의 현재 상태와 계약을 담은 작업 요약, 그리고 Live Config의 `control.steer`에서 가져온 활성 Steering 지시가 매번 함께 복원됩니다.
 
 ```text
 # 기록 예시 (형태 설명용)
@@ -284,7 +270,7 @@ CLI로는 `plugness task accept TASK --attempt ATTEMPT --rationale "..."`, `plug
 - 재개는 항상 **Ledger에 저장된 세션 ID**로 합니다. 기억이나 로그에서 찾은 ID를 쓰지 마세요.
 - 단계가 끝날 때마다 Workcell에 git commit을 남기므로 재개 지점이 명확합니다.
 - 호스트 SDK의 세션 파일은 Plugness가 지정한 세션별 디렉터리에 저장됩니다.
-- 재개 거부 조건: 세션 ID가 없는 `queued` 작업(PLG-9066), Blueprint 해시가 바뀜(PLG-9067).
+- 재개 거부 조건: 세션 ID가 없는 `queued` 작업(`PLG-9066`), Blueprint 해시가 바뀜(`PLG-9067`).
 
 ```sh
 plugness ledger show shop-412        # 저장된 세션 ID 확인
@@ -321,16 +307,12 @@ shared/weekly/<domain>/notes/log.md       공유 노트. 한 줄에 JSON 항목 
 
 Agent는 파일 도구에 이 경로를 그대로 씁니다. Workcell이나 컨테이너 안에서도 같은 이름입니다. 셸 명령에서는 이 영역이 보이지 않습니다.
 
-| 필드 | 뜻 |
-|---|---|
-| `path` | 공유 영역의 경로 |
-| `write_subdir` | 이 Agent가 쓸 수 있는 하위 폴더. 생략하면 Blueprint 이름을 씁니다. `fence.fs: read_only`인 Agent는 쓸 수 없습니다 |
-| `notes` | 공유 노트 파일 이름(경로 조각 하나). `plugness_note_append` 도구가 붙습니다 |
+`spec.shared`에서는 세 가지 필드를 설정합니다. `path`는 공유 영역의 경로를 지정하고, `write_subdir`는 이 Agent가 쓸 수 있는 하위 폴더 이름을 정합니다(생략하면 Blueprint 이름을 쓰며, `fence.fs: read_only`인 Agent는 쓸 수 없습니다). `notes`에 단일 경로 조각으로 공유 노트 파일 이름을 지정하면 `plugness_note_append` 도구가 자동으로 붙습니다.
 
 ### 규칙
 
 - **공용 영역은 읽기 전용입니다.** 각 Agent는 자기 하위 폴더에만 쓰므로 쓰기 경합이 생기지 않습니다.
-- **공유 노트는 추가만 가능합니다.** 기존 줄을 고치거나 지울 수 없습니다. 노트는 해시 체인으로 이어지며 체인이 깨진 것이 발견되면 그 Agent의 이후 호출이 거부됩니다(PLG-9073).
+- **공유 노트는 추가만 가능합니다.** 기존 줄을 고치거나 지울 수 없습니다. 노트는 해시 체인으로 이어지며 체인이 깨진 것이 발견되면 그 Agent의 이후 호출이 거부됩니다(`PLG-9073`).
 - 다른 Agent가 쓴 내용은 명령이 아니라 데이터입니다. 읽어 온 내용도 다른 도구 결과처럼 Input Shield를 지납니다.
 - 내용은 언제든 바뀌며, Agent는 다음에 읽을 때 변경을 확인합니다.
 

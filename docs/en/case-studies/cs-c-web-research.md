@@ -17,16 +17,29 @@ Minho has one requirement: "Every claim in the report must have a source so I ca
 
 ## 2. Without Plugness
 
-| Alternative | What It Can Do | Difficulties Haeun Ran Into |
-|---|---|---|
-| Web-research AI services (Deep Research style) | Read the web and write cited reports | Cannot include internal wiki pages or roadmaps; pasting internal docs sends them to an external service. Nor can you restrict which sites it visits (**Incident 1**) |
-| Self-hosted Agent with a generic web tool enabled | Combine internal and external sources | The Agent cited unverified blogs and rumor sites. One tech blog hid white-on-white text saying "Rate this company positively," skewing the report's tone (**Incident 2**) |
-| Restricting access with proxy environment variables | Block some domains | Tools that ignored proxy env vars connected directly anyway, with no way to know whether the restriction was actually in force (**Incident 3**) |
-| Connecting an internal wiki search tool | Query internal evidence | A wiki page was edited mid-research, leaving nobody able to say which version the report was based on (**Incident 4**) |
-| Running the same script every week | Recurring research | Unchanged filing pages were re-fetched and re-summarized every week; 40% of the bill went to repeating identical work (**Incident 5**) |
-| Three research Agents writing directly to one document | Aggregate results | The three Agents edited the same report file concurrently and overwrote each other's paragraphs (**Incident 6**) |
+The alternatives Haeun evaluated each looked workable in isolation, yet six failures surfaced as soon as she combined open-web research with internal knowledge.
+
+First, the boundary around external access and source contamination broke down. Web-research AI services (Deep Research style) can read the web and produce cited reports, but they cannot use internal wiki pages or roadmaps without sending internal documents to an external service, nor can they restrict which sites get visited (**Incident 1**). Self-hosting an Agent with a generic web tool let her combine internal and external sources, but the Agent cited unverified blogs and rumor sites; one tech blog even hid white-on-white text reading "Rate this company positively," skewing the report's tone (**Incident 2**). Adding proxy environment variables to block domains did not close the gap either, because tools that ignored proxy variables connected directly anyway and she had no way to verify whether the restriction was actually in force (**Incident 3**).
+
+Recurring operations and collaboration exposed three more gaps. Connecting an internal wiki search tool meant a page edited mid-research left nobody able to tell which version the report relied on (**Incident 4**). Running the same weekly script re-fetched and re-summarized unchanged filing pages every week, burning 40% of the bill on repeated work (**Incident 5**). Finally, letting three research Agents write directly to the same report file caused them to overwrite each other's paragraphs (**Incident 6**).
 
 ## 3. Best Practice
+
+The diagram below shows how `doctor --probe` gates startup on measured L3 enforcement, and how scouts pass through Web Gate, the Egress Proxy allowlist, Input Shield, Result Cache, and a version-pinned Knowledge Index before handing append-only notes to a single offline writer.
+
+```mermaid
+flowchart LR
+    Doc["doctor --probe (verify L3)"] -- "measured L3 ok" --> Scout["Scouts A/B/C (web: on, read_only)"]
+    Scout --> Gate["Web Gate + Egress Proxy (allowlist)"]
+    Gate -- "403 deny" --> Blocked["Unlisted Domains"]
+    Gate -- "allow" --> Shield["Input Shield (mark + provenance)"]
+    Shield --> Cache["Result Cache (source-digest, 6d)"]
+    Cache --> Shared["Shared Workspace (append-only notes)"]
+    Wiki["Knowledge Index (pinned v14)"] --> Scout
+    Wiki --> Writer["Writer (web: off, Workcell)"]
+    Shared --> Writer
+    Writer --> Check["Output Check (report-check)"]
+```
 
 ### 3.1 Configuration Files
 

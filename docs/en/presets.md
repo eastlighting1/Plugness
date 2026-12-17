@@ -2,25 +2,19 @@
 
 > Languages: **English** | [한국어](../ko/presets.md) | [简体中文](../zh-CN/presets.md)
 
-Create a new directory and run `plugness --root DIRECTORY init --frontend yaml --preset NAME` (or `--frontend onto`). Use the same directory basename when comparing notations, since it becomes the `Project` name.
+Create a new directory and run `plugness --root DIRECTORY init --frontend yaml --preset NAME` (or `--frontend onto`). When comparing YAML and Ontology outputs side by side, use the same directory basename for both projects because Plugness derives the `Project` name from that directory.
 
-| Preset | Starting Role |
-| --- | --- |
-| `starter` | Minimal read-only assistant with common defaults |
-| `readonly` | Read-only role with a write-denying Policy |
-| `reviewer` | Structured code reviewer with review Brief and Check |
-| `code-worker` | Workcell-scoped code worker |
-| `net-closed` | Network-closed starting configuration |
-| `shield-basic` | Basic Input and Output Shield configuration |
-| `multi-agent` | Multiple roles and delegation declarations |
+Plugness ships with seven built-in presets tailored to common starting roles. For lightweight read-only inspection and review workflows, `starter` initializes a minimal read-only assistant with shared defaults, `readonly` adds an explicit write-denying Policy so accidental mutations are blocked from the start, and `reviewer` provisions a structured code reviewer equipped with a review Brief and Output Check.
 
-Generated files are editable starting points. `validate` checks declarations and `plan --host HOST` shows required controls before host measurement and `apply`. A preset compiling successfully does not assert that a host meets its enforcement requirements, so always inspect the generated Blueprint and references before running.
+When an agent needs to modify code or run under stricter isolation boundaries, `code-worker` creates a Workcell-scoped code worker suited to repository edits, while `net-closed` starts from a network-closed configuration that prevents outbound connectivity. For teams validating guardrails or coordinating multiple specialists, `shield-basic` wires up baseline Input and Output Shield protection, and `multi-agent` sets up multiple roles along with explicit delegation declarations.
+
+Every generated file is an editable starting point rather than a frozen template. Running `validate` verifies declaration integrity, and `plan --host HOST` reveals the controls required before host measurement and `apply`. Because a preset compiling cleanly does not prove that a target host satisfies its enforcement requirements, always review the generated Blueprint and its referenced resources before running a session.
 
 ## Use a Preset on Codex
 
-`starter`, `readonly`, `reviewer`, and `shield-basic` pass `plan` on both hosts without a tool change. For a Codex run, set the Class models as shown under `classes` below.
+The `starter`, `readonly`, `reviewer`, and `shield-basic` presets pass `plan` on both hosts without changing tools; to run them on Codex, simply configure the Class models under `classes` as shown below.
 
-`code-worker`, `net-closed`, and `multi-agent` give an Agent the `Bash` tool, which Codex does not have, so `plan --host codex` reports `PLG-4001`. On Windows, replace it with `PowerShell` and add shell rules for it:
+By contrast, `code-worker`, `net-closed`, and `multi-agent` grant an Agent the `Bash` tool, which Codex does not expose, causing `plan --host codex` to report `PLG-4001`. On Windows, replace `Bash` with `PowerShell` and attach matching shell rules:
 
 ```yaml
 # .plugness/blueprints/coder.yaml
@@ -53,11 +47,9 @@ spec:
   workcell: {mode: copy}
 ```
 
-- `policy` replaces the pack's list. The pack Policy `code-worker-shell-ask` covers only `Bash`, so `validate` reports it as unused (`PLG-6009`, a warning).
-- `mode: copy` lets `git` work inside the Codex sandbox; with a git worktree, the repository data lives outside the sandbox.
-- For `net-closed`, update `offline-worker.yaml`; for `multi-agent`, update the `worker` role in `agents.yaml`.
+Setting `policy` on the Blueprint replaces the pack's default list. Because the pack's built-in `code-worker-shell-ask` Policy targets only `Bash`, `validate` reports it as unused with a `PLG-6009` warning. Setting `workcell.mode` to `copy` ensures `git` works inside the Codex sandbox, since a git worktree keeps repository metadata outside the sandbox boundary. For `net-closed`, apply the equivalent tool adjustment in `offline-worker.yaml`; for `multi-agent`, update the `worker` role inside `agents.yaml`.
 
-In ontology notation, replace `core#Bash` with `core#PowerShell` in the Blueprint and add the following. `PROJECT` is the Project name. Give the Class an IRI of its own, because the pack already uses `https://example.org/pack/class#standard`.
+In ontology notation, replace `core#Bash` with `core#PowerShell` in the Blueprint and add the policy, blueprint override, and project class declarations below. Substitute `PROJECT` with your `Project` name, and assign the `Class` its own IRI because the pack already defines `https://example.org/pack/class#standard`:
 
 ```turtle
 # .plugness/onto/policies/codex-shell.ttl

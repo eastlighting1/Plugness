@@ -2,33 +2,25 @@
 
 > 语言: [English](../../en/ecosystem/05-delegate-and-collect.md) | [한국어](../../user/ecosystem/05-delegate-and-collect.md) | **简体中文**
 
-本章介绍 Main Agent 拆解并委派工作、追踪进度、检验并验收结果的完整流程，以及在这一过程中防止关键信息丢失的相关机制。
+本章介绍八项核心机制，支撑 Main Agent 拆解并委派工作、追踪进度、检验并验收结果的完整流程，同时确保关键信息在上下文压缩与会话中断后不会丢失。
 
-```text
- Main Agent                         Plugness                          Sub-agent
- ──────────                         ────────                          ─────────
- plugness_delegate ──────────→ 校验 Dispatch Table → Ledger: queued
-                                     │ 渲染 Brief，创建 Workcell
-                                     └──────────────────────────────→ 执行任务
-                                                                      plugness_report_done
-                               Ledger: checking ←───────────────────────┘
-                               运行 Output Check（Schema、检查命令）
-                               执行 Output Shield 检查，存入 Artifact Store
- plugness_collect ←─────────── 提交物 + 检查结果 + 未检查项
- plugness_accept ───────────→ Ledger: done
-   或 plugness_request_changes → 契约版本 +1，重新执行
+```mermaid
+sequenceDiagram
+  participant M as Main Agent
+  participant P as Plugness
+  participant S as Sub-agent
+  M->>P: plugness_delegate
+  Note over P: 校验 Dispatch Table, Ledger 记为 queued
+  P->>S: 渲染 Brief 并创建 Workcell, 执行任务
+  S->>P: plugness_report_done
+  Note over P: Ledger 记为 checking, 运行 Output Check 与 Output Shield, 存入 Artifact Store
+  P->>M: plugness_collect (提交物, 检查结果, 未检查项)
+  M->>P: plugness_accept (Ledger done) 或 plugness_request_changes (契约 +1)
 ```
 
-| 功能 | 职责 |
-|---|---|
-| [Dispatch Table](#51-dispatch-table) | 规定可向谁委派何种任务及授予哪些工具 |
-| [Task Ledger](#52-task-ledger) | 任务状态的唯一事实来源 |
-| [Output Check](#53-output-check) | 检验结果是否满足完成条件 |
-| [结果验收](#54-结果验收) | 由 Main Agent 决定是否接受通过检验的结果 |
-| [Artifact Store](#55-artifact-store) | 以不可变对象保存产物 |
-| [Working Context](#56-working-context) | 在上下文压缩后重新注入不可丢失的关键信息 |
-| [Session Volume](#57-session-volume) | 使中断的会话可以继续 |
-| [Shared Workspace](#58-shared-workspace) | 供多个 Agent 共享读取的资料空间 |
+委派与检验的主线由四项机制构成：[Dispatch Table](#51-dispatch-table) 规定可向谁委派何种任务及授予哪些工具，[Task Ledger](#52-task-ledger) 作为任务状态的唯一事实来源，[Output Check](#53-output-check) 检验结果是否满足完成条件，最后在 [结果验收](#54-结果验收) 环节由 Main Agent 决定接受或退回通过检验的结果。
+
+围绕这条主线，另有四项机制负责持久化产物与上下文：[Artifact Store](#55-artifact-store) 以不可变对象保存产物，[Working Context](#56-working-context) 在上下文压缩后自动重新注入不可丢失的关键信息，[Session Volume](#57-session-volume) 使中断的会话可以继续，[Shared Workspace](#58-shared-workspace) 则提供供多个 Agent 共享读取的资料空间。
 
 ## 5.1 Dispatch Table
 
@@ -55,17 +47,13 @@ spec:
     - {to: reviewer,    task_types: [review], tools: [Read]}
 ```
 
-| 字段 | 含义 |
-|---|---|
-| `to` | 允许委派的目标 Sub-agent Blueprint |
-| `task_types` | 允许委派给该 Blueprint 的任务类型；若非空，请求顶层必须携带 `task_type` 且位于该列表中；省略或为空列表时仅允许无类型委派 |
-| `tools` | 委派时可授予的工具范围，必须是目标 Blueprint `tools` 的子集（PLG-6023） |
+`delegate` 列表中的每一项包含三个字段：`to` 指定允许委派的目标 Sub-agent Blueprint；`task_types` 限定允许委派给该 Blueprint 的任务类型（若非空，请求顶层必须携带 `task_type` 且位于该列表中；省略或为空列表时仅允许无类型委派）；`tools` 指定委派时可授予的工具范围，且必须是目标 Blueprint `tools` 的子集（`PLG-6023`）。
 
 ### 运行行为
 
-- 配置了 `delegate` 表的 Blueprint 即成为 Main Agent，自动获得 `plugness_delegate`、`plugness_collect`、`plugness_accept`、`plugness_request_changes`、`plugness_cancel`、`plugness_control` 工具。未配置 `delegate` 表却在 `tools` 中手写委派工具会报错（PLG-6028）。
-- 每次委派都会核对委派表，不在表中的目标报 PLG-9019 拒绝。
-- **委派不得超越自身权限。** 若授予的范围、工具或预算超出委派者自身上限，直接拒绝（PLG-9027、PLG-9052）。
+- 配置了 `delegate` 表的 Blueprint 即成为 Main Agent，自动获得 `plugness_delegate`、`plugness_collect`、`plugness_accept`、`plugness_request_changes`、`plugness_cancel`、`plugness_control` 工具。未配置 `delegate` 表却在 `tools` 中手写委派工具会报错（`PLG-6028`）。
+- 每次委派都会核对委派表，不在表中的目标报 `PLG-9019` 拒绝。
+- **委派不得超越自身权限。** 若授予的范围、工具或预算超出委派者自身上限，直接拒绝（`PLG-9027`、`PLG-9052`）。
 - **Sub-agent 不可二次委派。** 若 Sub-agent 试图继续委派，会以 `depth_limit` 拒绝。委派层级固定为 Main Agent 单层；若需要 Agent 间直接调用，请使用 [Agent Link](06-run-many-agents.md#64-agent-link)。
 - 委派请求会渲染为 Brief，并在 Ledger 中创建一条 `queued` 状态的任务。由 `plugness run` 启动的 Main，其子任务由该 `run` 执行，其他任务由 `plugness serve` 执行。
 - 委派之后，Main 在等待期间不消耗 turn。子任务状态变化时，Plugness 会注入通知，Main 继续工作。
@@ -99,13 +87,23 @@ plugness task delegate --blueprint implementer --task-type bugfix --goal "Charge
 
 ### 状态流转
 
-```text
-queued → claimed → running → checking → done
-                      │          │
-                      │          └→ failed
-                      ├→ waiting      （等待输入、审批或预算）
-                      ├→ reconcile    （外部写入结果不确定）
-                      └→ cancelling → cancelled
+```mermaid
+stateDiagram-v2
+  [*] --> queued
+  queued --> claimed
+  claimed --> running
+  running --> checking
+  running --> waiting: 等待输入 / 审批 / 预算
+  waiting --> running
+  running --> reconcile: 外部写入结果不确定
+  reconcile --> running
+  running --> cancelling
+  cancelling --> cancelled
+  checking --> done
+  checking --> failed
+  done --> [*]
+  failed --> [*]
+  cancelled --> [*]
 ```
 
 | 状态 | 含义 |
@@ -122,7 +120,7 @@ queued → claimed → running → checking → done
 ### 规则
 
 - **Agent 不能直接修改状态。** Agent 唯一能做的是调用 `plugness_report_done` 上报完成；从 `checking` 转入 `done` 或 `failed` 由接收 Output Check 结果的 Plugness 执行。
-- 所有状态迁移均在事务中完成，非法迁移一律拒绝（PLG-9058）。
+- 所有状态迁移均在事务中完成，非法迁移一律拒绝（`PLG-9058`）。
 - 状态机定义固化在 Plugness 内核中，项目无法篡改。
 
 ### 查询
@@ -186,15 +184,9 @@ spec:
   auto_accept: false
 ```
 
-| 字段 | 默认值 | 含义 |
-|---|---|---|
-| `schema` | — | 完成报告的 JSON Schema |
-| `commands[]` | `[]` | `id`、`run`、`cwd`（`.`）、`ok_exit`（`[0]`）、`timeout`（`5m`） |
-| `retries` | 2 | 检查失败时允许要求返工的最大次数 |
-| `no_progress.same_call` | 3 | 以相同参数重复调用同一工具达到此次数时中止 |
-| `no_progress.idle_turns` | 4 | 连续若干 turn 内 diff 无任何变化时中止 |
-| `auto_accept` | `false` | 检查通过后是否自动验收 |
-| `extensions` | `[]` | 附加检查 Extension（`type: check`） |
+Check 声明通过 `schema` 定义完成报告的 JSON Schema，通过 `commands[]`（默认 `[]`）配置功能检查命令，每条命令包含 `id`、`run`、`cwd`（默认 `.`）、`ok_exit`（默认 `[0]`）与 `timeout`（默认 `5m`）。如需自定义检查逻辑，可在 `extensions`（默认 `[]`）中挂载 `type: check` 类型的 Extension。
+
+检查失败时允许要求返工的最大次数由 `retries`（默认 2）决定；无进展中止由 `no_progress.same_call`（默认 3，以相同参数重复调用同一工具的上限）和 `no_progress.idle_turns`（默认 4，连续无 diff 变化的 turn 数上限）共同控制。若希望在检查通过后直接自动验收，可将 `auto_accept`（默认 `false`）设为 `true`。
 
 ### 运行行为
 
@@ -248,9 +240,9 @@ CLI 对应命令为：`plugness task accept TASK --attempt ATTEMPT --rationale "
 
 **Artifact Store 以对象形式持久化产物与长期文档**，包括 Workcell diff、报告与检查日志。文件改动始终以 `workcell.diff` 为名保存。
 
-- 键名规范为 `{domain}/{task_id}/{name}`，不符合规范拒绝写入（PLG-9069）。
-- **写一次即不可覆盖**（PLG-9071），确保已验收的结果事后无法被篡改。
-- 写入时记录校验和，读取时重新核对，不一致则拒绝返回内容（PLG-9070）。
+- 键名规范为 `{domain}/{task_id}/{name}`，不符合规范拒绝写入（`PLG-9069`）。
+- **写一次即不可覆盖**（`PLG-9071`），确保已验收的结果事后无法被篡改。
+- 写入时记录校验和，读取时重新核对，不一致则拒绝返回内容（`PLG-9070`）。
 - 上传由结果交付阶段的 Plugness 代码执行而非 Agent，且仅保存通过 Output Shield 的产物。
 - 默认存储为本地目录，可通过 `Project.backends.artifact` 接入对象存储适配器。
 
@@ -260,13 +252,7 @@ CLI 对应命令为：`plugness task accept TASK --attempt ATTEMPT --rationale "
 
 **Working Context 是模型当前可见的上下文窗口。** 容量有限，溢出时由宿主触发压缩；压缩具有概率性，无法保证哪段内容会被保留。
 
-**Plugness 的对策。** 将不可丢失的信息保存在上下文之外（Brief 文件、Ledger、Live Config），一旦发生压缩，自动**重新注入固定区块**。
-
-| 重注入区块 | 来源 |
-|---|---|
-| Boot Brief | 会话启动时渲染并保存的 Brief |
-| 任务摘要 | Ledger 中的当前状态与契约 |
-| 生效中的 Steering 指令 | Live Config 中的 `control.steer` |
+**Plugness 的对策。** 将不可丢失的信息保存在上下文之外（Brief 文件、Ledger、Live Config），一旦发生压缩，自动**重新注入固定区块**，包含三项内容：会话启动时渲染并保存的 Boot Brief、来自 Ledger 的当前状态与契约摘要，以及 Live Config 中 `control.steer` 下正在生效的 Steering 指令。
 
 ```text
 # 日志示例（仅用于展示格式）
@@ -284,7 +270,7 @@ CLI 对应命令为：`plugness task accept TASK --attempt ATTEMPT --rationale "
 - 恢复必须始终依据 **Ledger 中记录的会话 ID**，切勿从记忆或日志中随意拼凑 ID。
 - 每个阶段结束时都会在 Workcell 中留下 git commit，使断点清晰可辨。
 - 宿主 SDK 的会话文件存放在 Plugness 指定的会话专属目录中。
-- 拒绝恢复的条件：没有会话 ID 的 `queued` 任务（PLG-9066）、Blueprint 哈希已变化（PLG-9067）。
+- 拒绝恢复的条件：没有会话 ID 的 `queued` 任务（`PLG-9066`）、Blueprint 哈希已变化（`PLG-9067`）。
 
 ```sh
 plugness ledger show shop-412        # 查看保存的会话 ID
@@ -321,16 +307,12 @@ shared/weekly/<domain>/notes/log.md       共享笔记，每行一个 JSON 条�
 
 Agent 在文件工具中直接使用这些路径。在 Workcell 或容器内名称也相同。Shell 命令看不到该区域。
 
-| 字段 | 含义 |
-|---|---|
-| `path` | 共享区域路径 |
-| `write_subdir` | 允许该 Agent 写入的子目录。省略时使用 Blueprint 名称。`fence.fs: read_only` 的 Agent 不能写入 |
-| `notes` | 共享笔记文件名（单段路径名），配置后自动挂载 `plugness_note_append` 工具 |
+`spec.shared` 包含三个字段：`path` 指定共享区域路径；`write_subdir` 指定允许该 Agent 写入的子目录名称（省略时默认使用 Blueprint 名称，`fence.fs: read_only` 的 Agent 不能写入）；`notes` 指定单段路径名的共享笔记文件，配置后会自动挂载 `plugness_note_append` 工具。
 
 ### 规则
 
 - **公共区域对所有 Agent 只读。** 每个 Agent 只能写入各自专属子目录，从根本上避免写入冲突。
-- **共享笔记仅支持追加**，不可修改或删除已有行。笔记按哈希链串联，一旦检测到断链，该 Agent 后续调用将被拒绝（PLG-9073）。
+- **共享笔记仅支持追加**，不可修改或删除已有行。笔记按哈希链串联，一旦检测到断链，该 Agent 后续调用将被拒绝（`PLG-9073`）。
 - 其他 Agent 写入的内容属于数据而非指令，读取后同样需要经过 Input Shield。
 - 目录内容随时可能更新，Agent 在下一次读取时即可看到最新变化。
 

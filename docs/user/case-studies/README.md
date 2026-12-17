@@ -21,33 +21,23 @@ A는 가장 작은 출발점입니다. B와 C는 경계(데이터, 외부 입력
 
 ## 각 케이스의 틀
 
-| 절 | 내용 |
-|---|---|
-| 1. 등장인물과 상황 | 주인공이 누구이고 지금 무엇을 하려는지 |
-| 2. Plugness 없이 하면 | 대체 수단이 있으면 그 수단으로 했을 때의 어려움, 없으면 생기는 사고 |
-| 3. Best practice | 실제 설정 파일과 명령, 그리고 나올 만한 결과 |
-| 4. 톺아보기 | 설정을 목적 단위의 조각으로 나눠 무엇을 했고 왜 필요한지 설명 |
-| 5. 이 케이스의 경계 | Plugness가 대신하지 않는 것 |
+여섯 편의 케이스는 모두 같은 다섯 단계로 전개됩니다. 먼저 **1. 등장인물과 상황**에서 주인공이 누구이며 지금 무엇을 해결하려는지 소개합니다. 이어 **2. Plugness 없이 하면**에서는 대체 수단이 있을 때 겪는 어려움과, 없을 때 벌어지는 실제 사고를 짚어 봅니다. **3. Best practice**에서는 문제를 막아 주는 실제 설정 파일과 명령, 그리고 기대할 수 있는 대표 출력을 함께 제시합니다. **4. 톺아보기**에서는 앞선 설정을 목적 단위의 조각으로 나누어 각 설정이 무엇을 수행하고 왜 필요한지 차근차근 설명합니다. 마지막으로 **5. 이 케이스의 경계**에서 Plugness가 대신하지 않는 영역을 분명히 선 긋고 마무리합니다.
 
 ## 기능 배치 원칙
 
-- 한 케이스에는 **핵심 질문이 하나**만 있습니다.
-- 기능은 **주연**(톺아보기에서 깊게 다룸)과 **조연**(한 줄로 언급하고 주연 케이스에 링크)으로 나눕니다. 주연은 케이스당 5~8개입니다.
-- 모든 기능은 **주연으로 다루는 케이스가 정확히 하나**입니다. 여섯 개를 모두 읽으면 전체 기능이 한 번씩 깊게 설명됩니다.
-- 2절의 사고마다 3절의 설정 조각이 하나 이상 대응합니다. 대응이 없는 기능은 그 케이스에 넣지 않습니다.
-- "이 팀에게 이 기능을 꺼도 된다고 말할 수 있는가?"에 "예"라면 넣지 않습니다. Best practice이기 때문입니다.
+각 케이스에는 **핵심 질문이 하나**만 담겨 있습니다. 기능은 톺아보기에서 깊게 다루는 **주연**(케이스당 5~8개)과, 한 줄로 언급하고 주연 케이스로 링크하는 **조연**으로 나눕니다. 모든 기능은 주연으로 다루는 케이스가 정확히 하나뿐이므로, 여섯 편을 모두 읽으면 전체 기능을 빠짐없이 한 번씩 깊게 이해할 수 있습니다.
+
+또한 2절에서 다룬 사고마다 3절의 설정 조각이 하나 이상 대응하도록 구성했습니다. 사고와 대응하지 않는 기능은 넣지 않으며, "이 팀에게 이 기능을 꺼도 된다고 말할 수 있는가?"라는 질문에 "예"라고 답할 수 있는 기능 역시 Best practice의 기준에 따라 제외했습니다.
 
 ## 기능별 주연 케이스
 
-| 영역 | 기능 → 주연 케이스 (괄호는 조연 등장) |
-|---|---|
-| 공간·관계 | Agent Domain **F** · Workcell **A** (E) · Tool Port **A** · Agent Handle **D** (E) · Dispatch Table **A** · Web Gate **C** · Egress Proxy **C** (F) · Private Connector **B** · Agent Link **F** · Agent Hub **F** (D) |
-| 경계·권한 | Tool Fence **A** (E) · Action Policy **B** (E, F) · Input Shield **C** (B) · Output Shield **B** (A) · Credential Broker **B** (F) |
-| 실행 | Agent Blueprint **A** · Boot Brief **A** (E) · Agent Class **C** (E) · Agent Instance **A** · Intent Router **D** · Work Dispatcher **D** · Result Cache **C** · Agent Scaler **D** · Output Check **A** (C, E) |
-| 정보 | Working Context **E** · Session Volume **E** · Shared Workspace **C** · Artifact Store **A** (F) · Task Ledger **D** (B, E) · Knowledge Index **C** |
-| 관찰·개입 | Agent Watch **D** · Action Trail **F** (B, E) · Agent Control **E** · Human Attach **B** (E) · Budget Guard **D** (C, E) |
-| 설정과 원칙 | YAML 룰 빌더·충돌 진단 **A** · Reader **A** (F) · 집행 수준 측정과 `doctor` **C** (A) · 설정 병합 순서(D8)와 `Project.limits` **F** · 확장 코드(D9) **F** (B) · Backend 교체(D10)와 라이브러리 진입점 **D** · Live Config 등급과 반영 시점 **E** · Run Fingerprint **F** (A) · 기본 거부(D2) **B** |
-| Ecosystem 개념 | 역할·작업·인스턴스·시도 **A** · 제출과 수용 **A** · 데이터와 지시의 구분 **C** (B) · 응답 없는 외부 변경 **B** · 병렬화와 단일 작성자 **C** · 실패 원인 구분 **D** · 종료 요청과 늦은 결과 **E** · Main 재시작과 소유권 **E** · SDK 선택 **A** (E) |
+각 기능이 어느 케이스에서 주연으로 다뤄지는지 영역별로 정리하면 다음과 같습니다. 괄호 안은 조연으로 등장하는 케이스입니다.
+
+**공간과 관계**에서는 Agent Domain(**F**), Workcell(**A**, 조연 E), Tool Port(**A**), Agent Handle(**D**, 조연 E), Dispatch Table(**A**), Web Gate(**C**), Egress Proxy(**C**, 조연 F), Private Connector(**B**), Agent Link(**F**), Agent Hub(**F**, 조연 D)를 다룹니다. **경계와 권한**은 Tool Fence(**A**, 조연 E), Action Policy(**B**, 조연 E·F), Input Shield(**C**, 조연 B), Output Shield(**B**, 조연 A), Credential Broker(**B**, 조연 F)로 구성됩니다.
+
+**실행** 영역은 Agent Blueprint(**A**), Boot Brief(**A**, 조연 E), Agent Class(**C**, 조연 E), Agent Instance(**A**), Intent Router(**D**), Work Dispatcher(**D**), Result Cache(**C**), Agent Scaler(**D**), Output Check(**A**, 조연 C·E)가 맡습니다. **정보** 영역은 Working Context(**E**), Session Volume(**E**), Shared Workspace(**C**), Artifact Store(**A**, 조연 F), Task Ledger(**D**, 조연 B·E), Knowledge Index(**C**)로 나뉩니다. **관찰과 개입**에서는 Agent Watch(**D**), Action Trail(**F**, 조연 B·E), Agent Control(**E**), Human Attach(**B**, 조연 E), Budget Guard(**D**, 조연 C·E)를 살펴봅니다.
+
+**설정과 원칙**에서는 YAML 룰 빌더와 충돌 진단(**A**), Reader(**A**, 조연 F), 집행 수준 측정과 `doctor`(**C**, 조연 A), 설정 병합 순서(D8)와 `Project.limits`(**F**), 확장 코드(D9)(**F**, 조연 B), Backend 교체(D10)와 라이브러리 진입점(**D**), Live Config 등급과 반영 시점(**E**), Run Fingerprint(**F**, 조연 A), 기본 거부(D2)(**B**)를 설명합니다. 마지막으로 **Ecosystem 개념**에서는 역할·작업·인스턴스·시도(**A**), 제출과 수용(**A**), 데이터와 지시의 구분(**C**, 조연 B), 응답 없는 외부 변경(**B**), 병렬화와 단일 작성자(**C**), 실패 원인 구분(**D**), 종료 요청과 늦은 결과(**E**), Main 재시작과 소유권(**E**), SDK 선택(**A**, 조연 E)을 깊이 있게 다룹니다.
 
 ## 설정과 출력에 대한 약속
 

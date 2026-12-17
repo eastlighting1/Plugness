@@ -4,6 +4,14 @@
 
 The Ontology frontend (`plugness-onto`) parses project-local Turtle into a real RDF graph, validates SHACL shapes, runs fixed bounded inference and class-level rule grounding, and emits the shared canonical IR. It is not a wrapper around YAML. Authoring levels 0–3 are separate from security enforcement levels `L0`–`L3`.
 
+```mermaid
+flowchart LR
+  T["Turtle Files (plugness.onto.ttl)"] --> S["SHACL Validation"]
+  S --> I["Bounded Inference"]
+  I --> G["Class Rule Grounding"]
+  G --> IR["Canonical IR"]
+```
+
 For inference explanation, SPARQL audit queries, and invariants, see [Ontology Inference & Audit Queries](ontology-advanced.md). For frontend-specific references, see [`plugness-onto/README.md`](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.md).
 
 ## Prerequisites
@@ -54,11 +62,9 @@ Resource names come from IRI local names and follow the same lowercase `Name` ru
 
 ## Level 1: Explicit Properties, Sets vs. Lists & Local Imports
 
-Declare Blueprint properties such as `plg:class "standard"`, `plg:uses plg:Read`, `plg:fenceFs "read_only"`, and `plg:fenceShell "off"`.
+Declare Blueprint properties such as `plg:class "standard"`, `plg:uses plg:Read`, `plg:fenceFs "read_only"`, and `plg:fenceShell "off"`. The RDF surface distinguishes unordered sets from ordered lists: **sets** use repeated predicates (for example, repeated `plg:uses`, with `rdf:nil` representing an empty set), whereas **ordered collections** use RDF lists `( ... )` (with `( )` for an empty list). Mixing the two forms or assigning conflicting scalar values to a single-valued property fails compilation. Likewise, `plg:use` is an ordered pack and profile list evaluated before project assertions.
 
-- **Sets** use repeated predicates (e.g., repeated `plg:uses`; empty set is `rdf:nil`). **Ordered collections** use RDF lists `( ... )` (empty list is `( )`). Mixing the two or assigning conflicting scalar values fails compilation.
-- `plg:use` is an ordered pack/profile list applied before project assertions.
-- Register local ontology imports in `.plugness/onto/catalog.xml`:
+To share team vocabularies locally without network access, register local ontology imports in `.plugness/onto/catalog.xml`:
 
 ```xml
 <catalog xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog">
@@ -99,6 +105,4 @@ plugness golden verify <golden-id>
 plugness convert --to yaml --out converted-yaml
 ```
 
-- `export` writes expanded concrete resources across all 15 resource kinds (`tools.ttl`, `plugness.onto.ttl`, and per-kind folders) without guessing original packs or class abstractions.
-- Conversion passes through canonical IR and recompiles with the destination frontend before reporting `roundtrip_verified`.
-- See [Authoring Parity Notes](https://github.com/eastlighting1/Plugness-Onto/blob/main/docs/en/parity.md) for notation equivalence details.
+When exporting, `export` writes expanded concrete resources across all 15 resource kinds (`tools.ttl`, `plugness.onto.ttl`, and per-kind folders) without guessing original packs or class abstractions. Round-trip conversion always passes through canonical IR and recompiles with the destination frontend before reporting `roundtrip_verified`. For notation equivalence details, see [Authoring Parity Notes](https://github.com/eastlighting1/Plugness-Onto/blob/main/docs/en/parity.md).

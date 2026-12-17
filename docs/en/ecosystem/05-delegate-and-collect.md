@@ -2,33 +2,25 @@
 
 > Languages: **English** | [한국어](../../user/ecosystem/05-delegate-and-collect.md) | [简体中文](../../zh-CN/ecosystem/05-delegate-and-collect.md)
 
-This chapter covers how a Main Agent delegates work, tracks progress, verifies and accepts results, and preserves essential context across compaction and restarts.
+This chapter covers eight features that let a Main Agent delegate work, track progress, verify and accept results, and preserve essential context across compaction and restarts.
 
-```text
- Main Agent                         Plugness                          Sub-agent
- ──────────                         ────────                          ─────────
- plugness_delegate ──────────→ Check Dispatch Table → Ledger: queued
-                                     │ Render Brief, create Workcell
-                                     └──────────────────────────────→ Perform task
-                                                                      plugness_report_done
-                               Ledger: checking ←───────────────────────┘
-                               Run Output Check (schema, check commands)
-                               Run Output Shield, save to Artifact Store
- plugness_collect ←─────────── Submission + check results + unchecked items
- plugness_accept ───────────→ Ledger: done
-   or plugness_request_changes → Contract version +1, re-run
+```mermaid
+sequenceDiagram
+  participant M as Main Agent
+  participant P as Plugness
+  participant S as Sub-agent
+  M->>P: plugness_delegate
+  Note over P: Check Dispatch Table, Ledger queued
+  P->>S: Render Brief and create Workcell, perform task
+  S->>P: plugness_report_done
+  Note over P: Ledger checking, Output Check and Output Shield, save to Artifact Store
+  P->>M: plugness_collect (submission, check results, unchecked items)
+  M->>P: plugness_accept (Ledger done) or plugness_request_changes (contract +1)
 ```
 
-| Feature | Purpose |
-|---|---|
-| [Dispatch Table](#51-dispatch-table) | Defines who can be delegated which tasks and with which tools |
-| [Task Ledger](#52-task-ledger) | Single source of truth for task state |
-| [Output Check](#53-output-check) | Verifies whether a result meets completion criteria |
-| [Accepting Results](#54-accepting-results) | Main Agent accepts results that passed checks |
-| [Artifact Store](#55-artifact-store) | Stores outputs as immutable objects |
-| [Working Context](#56-working-context) | Reinjects critical information after compaction |
-| [Session Volume](#57-session-volume) | Enables resuming interrupted sessions |
-| [Shared Workspace](#58-shared-workspace) | Shared file area read by multiple Agents |
+Four features form the core delegation and verification loop: [Dispatch Table](#51-dispatch-table) defines who can be delegated which tasks and with which tools, [Task Ledger](#52-task-ledger) acts as the single source of truth for task state, [Output Check](#53-output-check) verifies whether a result meets completion criteria, and [Accepting Results](#54-accepting-results) lets the Main Agent accept or send back checked submissions.
+
+Four companion features preserve outputs and context throughout that lifecycle: [Artifact Store](#55-artifact-store) stores deliverables as immutable objects, [Working Context](#56-working-context) reinjects critical information after compaction, [Session Volume](#57-session-volume) enables resuming interrupted sessions, and [Shared Workspace](#58-shared-workspace) provides a shared file area read by multiple Agents.
 
 ## 5.1 Dispatch Table
 
@@ -55,11 +47,7 @@ spec:
     - {to: reviewer,    task_types: [review], tools: [Read]}
 ```
 
-| Field | Meaning |
-|---|---|
-| `to` | Sub-agent Blueprint eligible for delegation |
-| `task_types` | Task types delegable to that Blueprint. When non-empty, the request must supply a top-level `task_type` in this list. When omitted or empty, only untyped delegation is allowed |
-| `tools` | Tools that may be granted on delegation. Must be a subset of the target Blueprint's `tools` (`PLG-6023`) |
+Each entry in `delegate` specifies three fields: `to` names the eligible Sub-agent Blueprint; `task_types` lists the task types delegable to that Blueprint (when non-empty, the request must supply a top-level `task_type` in this list, whereas omitting it or leaving it empty allows only untyped delegation); and `tools` caps the tools that may be granted on delegation, which must be a subset of the target Blueprint's `tools` (`PLG-6023`).
 
 ### Behavior
 
@@ -99,13 +87,23 @@ plugness task delegate --blueprint implementer --task-type bugfix --goal "Charge
 
 ### States
 
-```text
-queued → claimed → running → checking → done
-                      │          │
-                      │          └→ failed
-                      ├→ waiting      (waiting for input, approval, or budget)
-                      ├→ reconcile    (external write outcome uncertain)
-                      └→ cancelling → cancelled
+```mermaid
+stateDiagram-v2
+  [*] --> queued
+  queued --> claimed
+  claimed --> running
+  running --> checking
+  running --> waiting: input / approval / budget
+  waiting --> running
+  running --> reconcile: uncertain external write
+  reconcile --> running
+  running --> cancelling
+  cancelling --> cancelled
+  checking --> done
+  checking --> failed
+  done --> [*]
+  failed --> [*]
+  cancelled --> [*]
 ```
 
 | State | Meaning |
@@ -186,15 +184,9 @@ spec:
   auto_accept: false
 ```
 
-| Field | Default | Meaning |
-|---|---|---|
-| `schema` | — | JSON Schema for the completion report |
-| `commands[]` | `[]` | `id`, `run`, `cwd` (`.`), `ok_exit` (`[0]`), `timeout` (`5m`) |
-| `retries` | 2 | Maximum change requests on failure |
-| `no_progress.same_call` | 3 | Abort if the exact same tool and arguments repeat this many times |
-| `no_progress.idle_turns` | 4 | Abort if the diff does not change for this many turns |
-| `auto_accept` | `false` | Automatically accept when checks pass |
-| `extensions` | `[]` | Additional check Extensions (`type: check`) |
+In a Check specification, `schema` defines the JSON Schema for the completion report, and `commands[]` (default `[]`) runs verification commands where each entry defines `id`, `run`, `cwd` (default `.`), `ok_exit` (default `[0]`), and `timeout` (default `5m`). Additional verification logic can be attached via `extensions` (default `[]`, referencing `type: check` Extensions).
+
+Failure handling is governed by `retries` (default 2, maximum change requests on failure) and no-progress thresholds: `no_progress.same_call` (default 3, aborting when the exact same tool and arguments repeat) and `no_progress.idle_turns` (default 4, aborting when the diff does not change for that many turns). Setting `auto_accept` (default `false`) to `true` accepts the task automatically once checks pass.
 
 ### Behavior
 
@@ -260,13 +252,7 @@ Via CLI, use `plugness task accept TASK --attempt ATTEMPT --rationale "..."`, `p
 
 **Working Context is what the model currently sees.** It has a finite size, and when it fills up, the host compacts it. Compaction is probabilistic and cannot guarantee what survives.
 
-**What Plugness does.** Information that must not be lost lives outside the context (Brief files, Ledger, Live Config), and when compaction occurs, Plugness **reinjects a fixed block**.
-
-| Reinjected Block | Source |
-|---|---|
-| Boot Brief | Brief rendered and saved at session start |
-| Task summary | Current Ledger state and contract |
-| Active Steering directives | `control.steer` in Live Config |
+**What Plugness does.** Information that must not be lost lives outside the context (Brief files, Ledger, Live Config), and when compaction occurs, Plugness **reinjects a fixed block** composed of three items: the Boot Brief rendered and saved at session start, a task summary reflecting the current Ledger state and contract, and any active Steering directives from `control.steer` in Live Config.
 
 ```text
 # log example (illustrative)
@@ -321,11 +307,7 @@ shared/weekly/<domain>/notes/log.md       Shared notes. One JSON entry per line
 
 Agents use these paths as they are in file tools. The names are the same inside a Workcell or a container. Shell commands cannot see this area.
 
-| Field | Meaning |
-|---|---|
-| `path` | Path to the shared area |
-| `write_subdir` | Subdirectory this Agent may write to. If omitted, the Blueprint name is used. An Agent with `fence.fs: read_only` cannot write |
-| `notes` | Shared notes filename (single path segment); attaches the `plugness_note_append` tool |
+`spec.shared` accepts three fields: `path` locates the shared area; `write_subdir` names the subdirectory this Agent may write to (defaulting to the Blueprint name, though an Agent with `fence.fs: read_only` cannot write); and `notes` names a single-segment shared notes file, which automatically attaches the `plugness_note_append` tool.
 
 ### Rules
 

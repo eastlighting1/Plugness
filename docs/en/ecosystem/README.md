@@ -11,6 +11,19 @@ This guide is for **people who configure and operate** Agent execution environme
 
 ## Chapters
 
+A Plugness environment is built progressively: create a project and define Agents, enforce boundaries, attach outside connections, and then scale out with delegation, multi-Agent operations, live intervention, and auditing. The diagram below maps out how the chapters fit together.
+
+```mermaid
+flowchart LR
+    C1["1. Getting Started (Project & First Run)"] --> C2["2. Defining Agents (Blueprint & Workcell)"]
+    C2 --> C3["3. Setting Boundaries (L0–L3 & Policy)"]
+    C3 --> C4["4. Connecting Outside (Web & Internal)"]
+    C4 --> C5["5. Delegating & Collecting (Ledger & Checks)"]
+    C5 --> C6["6. Running Many Agents (Routing & Collab)"]
+    C6 --> C7["7. Intervening Live (Live Config & Control)"]
+    C7 --> C8["8. Audit & Recover (Action Trail & Resume)"]
+```
+
 | Chapter | Question Covered | Key Features |
 |---|---|---|
 | [1. Getting Started](01-getting-started.md) | How do I create a project and get to my first run? | File layout, presets, `validate` · `plan` · `doctor` · `run`, config merging, snapshots, Reader |
@@ -33,24 +46,21 @@ Plugness does not replace either of them. Plugness is **a harness that enforces 
 
 ### Four Distinctions
 
-Most Plugness features operate on the distinctions below. Missing these distinctions makes it easy to misunderstand what a feature does.
+Most Plugness features operate on four foundational distinctions. Missing these distinctions makes it easy to misunderstand what a configuration does at runtime.
 
-| Distinction | First | Second | Why They Are Separate |
-|---|---|---|---|
-| Role / Task | Blueprint: what kind of Agent this is | Boot Brief: what it is doing this time | Roles are reused while task conditions are pinned fresh each time |
-| Declaration / Enforcement | Restrictions written in config | Restrictions actually blocked by the host | Writing a restriction does not mean it is blocked; enforcement levels are measured |
-| Decision / Acceptance | Policy core decides whether a request is allowed | Main Agent accepts the result | Passing format and permission checks does not prove the result is right; that is judged separately |
-| Request / Confirmation | Requesting termination, change, or a write | Confirming that it actually happened | Results can still arrive after a cancel request, and a write with no response may still have occurred |
+First, Plugness separates **Role from Task**. A Blueprint defines what kind of Agent this is so the role can be reused, while a Boot Brief pins what the Agent is doing this time so each run has fresh, explicit task conditions.
+
+Second, it separates **Declaration from Enforcement**. Restrictions written in a configuration file are not automatically blocked by the host; Plugness measures actual enforcement capability as levels L0–L3 rather than trusting declarations on paper.
+
+Third, it separates **Decision from Acceptance**. The policy core decides whether each tool request is allowed, but passing format and permission checks does not prove the output is right. The Main Agent judges and accepts the result separately.
+
+Fourth, it separates **Request from Confirmation**. Requesting termination, a live config change, or an external write is distinct from confirming that it actually happened. Results can still arrive after a cancel request, and a write whose response timed out may still have taken effect on the remote system.
 
 ### Units of Execution
 
-| Unit | Meaning | Where to See It |
-|---|---|---|
-| Task | A unit of work to accomplish this time, identified by `task_id` | `plugness ledger show TASK` |
-| Attempt | A single execution performing the same task; a new one is created on each retry | `attempts` in the Ledger |
-| Session (Agent Instance) | One actual Agent execution carrying out an attempt | `session` in Trail, Handle mapping |
-| Snapshot | An immutable copy of configuration that passed validation | `validate` output, Run Fingerprint |
-| revision | Version of a live configuration change (Live Config) | `plugness live history` |
+Plugness tracks runtime state and audit records through five units. A **Task** is the goal to accomplish this time, identified by `task_id` and inspected with `plugness ledger show TASK`. Each execution performing that same task creates an **Attempt**, with retries recorded under `attempts` in the Ledger. One actual Agent execution carrying out an attempt is a **Session (Agent Instance)**, visible in the Action Trail `session` field and Handle mappings.
+
+Configuration state has two versioning units of its own. A **Snapshot** is an immutable copy of configuration that passed validation, reported by `validate` and recorded in the Run Fingerprint. Each live configuration change during a session increments a **revision**, whose history can be queried with `plugness live history`.
 
 ### Three Core Principles
 
@@ -61,6 +71,6 @@ Most Plugness features operate on the distinctions below. Missing these distinct
 ## Conventions in This Guide
 
 - **Live mutability** indicates whether a configuration item can be changed during a session. It is written as a tier (`immutable`, `tighten-only`, `approval`, `free`) and a reflection point (`P1` next decision, `P2` next turn, `P3` next cycle, `P4` next session). See [Chapter 7](07-intervene-live.md#72-change-tiers) for details.
-- Default values and mutability tiers in field tables are taken from `spec/ir/*.schema.json`.
+- Default values and mutability tiers for configuration fields are taken from `spec/ir/*.schema.json`.
 - Example configurations were verified with `validate` on the 2026-12-11 CLI build. **Example outputs** illustrate format only; because Agents are non-deterministic, exact wording and ordering vary from run to run.
 - The features in this guide work with the same configuration on Codex and Claude Code. Where the hosts differ, the relevant section says so. OS-level isolation (L3) and network use from a shell need a container image ([Chapter 1](01-getting-started.md#l3-isolation-in-a-container)).

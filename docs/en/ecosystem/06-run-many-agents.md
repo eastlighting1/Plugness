@@ -4,29 +4,22 @@
 
 This chapter covers resident services handling continuous requests and environments where Agents across teams communicate with one another.
 
-```text
-Request ─→ Intent Router ─→ Ledger(queued) ─→ Work Dispatcher ─→ Agent Instance
-           select Blueprint                   assign free slot        │
-                                                   ↑                  │
-                                             Agent Scaler       Budget Guard
-                                             adjust slots &     cost ceilings
-                                             replace stuck runs
-
-Agent ←── Agent Link (direct call) ──→ Agent
-Agent ←── Agent Hub (routed by table, incl. cross-Domain) ──→ Agent
-                      Agent Watch: metrics and alarms
+```mermaid
+flowchart LR
+  Req["Request"] --> Router["Intent Router (select Blueprint)"]
+  Router --> Ledger["Ledger (queued)"]
+  Ledger --> Disp["Work Dispatcher (assign free slot)"]
+  Disp --> Agent["Agent Instance"]
+  Scaler["Agent Scaler (adjust slots, replace stuck runs)"] --> Disp
+  Budget["Budget Guard (cost ceilings)"] --> Agent
+  Agent <-->|"Agent Link (direct call)"| Peer1["Other Agent"]
+  Agent <-->|"Agent Hub (routed by table, incl. cross-Domain)"| Peer2["Other Team Agent"]
+  Agent -.-> Watch["Agent Watch (metrics and alarms)"]
 ```
 
-| Feature | Purpose | Config |
-|---|---|---|
-| [Intent Router](#61-intent-router) | Selects the responsible Blueprint from request content | `Routes.spec.intent` |
-| [Work Dispatcher](#62-work-dispatcher) | Assigns queued tasks to available Agent slots | `Operations.spec.dispatch` |
-| [Agent Scaler](#63-agent-scaler) | Scales running Agent count and replaces stalled sessions | `Operations.spec.scale` |
-| [Agent Link](#64-agent-link) | Lets one Agent call another directly like a tool | `Blueprint.spec.links` |
-| [Agent Hub](#65-agent-hub) | Mediates messages between Agents via a routing table | `Routes.spec.hub` |
-| [Budget Guard](#66-budget-guard) | Enforces cost ceilings | `.plugness/budgets/` |
-| [Agent Watch](#67-agent-watch) | Collects metrics and fires alarms on anomalies | `.plugness/watch/` |
-| [Backend](#68-backend) | Swaps storage, queues, and other infrastructure | `Project.spec.backends` |
+In a resident deployment, eight components divide the operational responsibilities. First, [Intent Router](#61-intent-router) (`Routes.spec.intent`) inspects incoming requests to select the responsible Blueprint, and [Work Dispatcher](#62-work-dispatcher) (`Operations.spec.dispatch`) assigns queued tasks to available Agent slots. [Agent Scaler](#63-agent-scaler) (`Operations.spec.scale`) scales the number of running Agents to match queue depth and replaces stalled sessions.
+
+Inter-Agent collaboration runs through two channels: [Agent Link](#64-agent-link) (`Blueprint.spec.links`) lets one Agent call another directly like a tool, while [Agent Hub](#65-agent-hub) (`Routes.spec.hub`) mediates messages between Agents via a routing table. Overall reliability and growth are backed by [Budget Guard](#66-budget-guard) (`.plugness/budgets/`) to enforce cost ceilings, [Agent Watch](#67-agent-watch) (`.plugness/watch/`) to collect metrics and fire alarms on anomalies, and [Backend](#68-backend) (`Project.spec.backends`) to swap storage, queues, and other infrastructure.
 
 ## 6.0 Starting the Resident Service
 
@@ -35,12 +28,7 @@ plugness serve
 plugness serve --host claude     # pin every session to one host
 ```
 
-`serve` validates the configuration it will apply, then does the following until it is stopped.
-
-- It assigns queued tasks and starts host sessions. The host is chosen for each task by the Blueprint's Class ([Chapter 1](01-getting-started.md#choosing-a-host)).
-- It returns stalled sessions and interrupted tasks to the queue, delivers Hub messages, handles approval timeouts, and computes metrics and alarms.
-
-A session whose assignment time (lease) passed while the computer was asleep also returns to the queue and starts again in the same way.
+`serve` validates the configuration it will apply, then assigns queued tasks and starts host sessions until it is stopped. The host is chosen for each task by the Blueprint's Class ([Chapter 1](01-getting-started.md#choosing-a-host)). In parallel, `serve` returns stalled sessions and interrupted tasks to the queue, delivers Hub messages, handles approval timeouts, and computes metrics and alarms. A session whose assignment time (lease) passed while the computer was asleep also returns to the queue and starts again in the same way.
 
 Submit tasks from another terminal or program.
 
@@ -71,9 +59,7 @@ try {
 
 ## 6.1 Intent Router
 
-**Intent Router selects the responsible Blueprint based on request content.** Selection proceeds through three stages; once an earlier stage matches, later stages are skipped.
-
-It is used for requests submitted with `plugness task submit`. `task delegate` names the Blueprint directly, so it does not go through the Router.
+**Intent Router selects the responsible Blueprint based on request content.** It is used for requests submitted with `plugness task submit`; `task delegate` names the Blueprint directly, so it bypasses the Router.
 
 ```yaml
 # .plugness/routes/devassist.yaml
@@ -93,19 +79,28 @@ spec:
     on_no_match: human_review
 ```
 
-| Priority | Basis | Config |
-|---|---|---|
-| 1 | Request's `task_type` field | `intent.task_types` (task type → Blueprint) |
-| 2 | Keyword rules | `intent.keywords[]` (matches if any listed term appears) |
-| 3 | Model classification | `intent.classify` (`enabled: false` by default) |
+Selection proceeds through three stages in priority order, and once an earlier stage matches, later stages are skipped. First, the Router checks the request's `task_type` field against `intent.task_types` (mapping task type to Blueprint). If that does not match, it evaluates the keyword rules in `intent.keywords[]`, selecting a Blueprint when any listed term in `any` appears. Finally, if enabled (`enabled: false` by default), it falls back to model classification via `intent.classify`.
+
+```mermaid
+flowchart TD
+  Sub["Request (task submit)"] --> S1{"Stage 1: task_type matches?"}
+  S1 -->|"Match"| Ledger["Create Ledger task (queued)"]
+  S1 -->|"No match"| S2{"Stage 2: keywords rule matches?"}
+  S2 -->|"Match"| Ledger
+  S2 -->|"No match"| S3{"Stage 3: classify enabled and succeeds?"}
+  S3 -->|"Selected from choices"| Ledger
+  S3 -->|"none or failure"| NM{"on_no_match policy"}
+  NM -->|"human_review (default)"| Rev["Approval queue (approve --blueprint)"]
+  Rev -->|"Approved"| Ledger
+  Rev -->|"Denied (deny)"| Drop["Discard request"]
+  NM -->|"reject"| Rej["Reject request"]
+```
 
 ### Behavior
 
-- Model classification output is constrained to the Blueprint names in `choices` plus `none`. Out-of-list values, malformed outputs, and classification failures are never accepted as selections.
-- If no stage matches, `on_no_match` applies:
-  - `human_review` (default): Places the request in the human review queue. At this point it is **not yet a Ledger task**. It appears in the approval queue (`plugness approve --list`), and the task is created when a human assigns a Blueprint with `plugness approve apr-12 --blueprint bugfixer`. `plugness deny apr-12` discards the request.
-  - `reject`: Rejects the request.
-- Both the selected Blueprint and the basis (stage and rule) are recorded.
+Model classification output is constrained to the Blueprint names in `choices` plus `none`. Out-of-list values, malformed outputs, and classification failures are never accepted as selections.
+
+If no stage matches, `on_no_match` applies. Under the default `human_review`, the request is placed in the human review queue; at this point it is **not yet a Ledger task**. It appears in the approval queue (`plugness approve --list`), and the task is created when a human assigns a Blueprint with `plugness approve apr-12 --blueprint bugfixer`, whereas `plugness deny apr-12` discards the request. Setting `on_no_match` to `reject` rejects unmatched requests immediately. Both the selected Blueprint and the basis (stage and rule) are recorded.
 
 **Live mutability:** Routing rules are `free`, P3 (next request). In-progress sessions are unaffected.
 
@@ -133,42 +128,23 @@ spec:
     retries: {max: 2, backoff_base: 1m, backoff_cap: 10m, jitter_permille: 200}
 ```
 
-| Field | Default | Meaning | Live Mutability |
-|---|---|---|---|
-| `dispatch.max_concurrent` | 4 | Maximum concurrently running tasks | `free`, P3 (next claim) |
-| `dispatch.lease` | `10m` | Duration of a single claim lease | `immutable` |
-| `dispatch.heartbeat` | `1m` | Liveness heartbeat interval; `lease` must be at least 3× `heartbeat` (`PLG-6019`) | `immutable` |
-| `dispatch.policies[]` | `[]` | Per-Blueprint dispatch conditions (`blueprint`, `min_queue`) | `immutable` |
+Dispatching is governed by four fields under `spec.dispatch`. `dispatch.max_concurrent` sets the maximum number of concurrently running tasks (default `4`) and is `free`, P3 (next claim) for live mutability. The remaining three fields are `immutable`: `dispatch.lease` sets the duration of a single claim lease (default `10m`), `dispatch.heartbeat` sets the liveness heartbeat interval (default `1m`) with `lease` required to be at least 3× `heartbeat` (`PLG-6019`), and `dispatch.policies[]` (default `[]`) defines per-Blueprint dispatch conditions using `blueprint` and `min_queue`.
 
 ### Behavior
 
-- Claiming is an atomic update: two dispatchers never claim the same task simultaneously.
-- Lease duration is fixed at claim time; changing config does not alter leases already held.
-- When a lease expires, the task returns to `queued` and that attempt is recorded as `lost`.
-- Tasks are not claimed if blocked by budget or concurrency limits (`PLG-9061`).
-- A project may have only one `Operations` resource (`PLG-6022`).
+Claiming is an atomic update, so two dispatchers never claim the same task simultaneously. Lease duration is fixed at claim time, meaning config changes do not alter leases already held. When a lease expires, the task returns to `queued` and that attempt is recorded as `lost`. Tasks are not claimed if blocked by budget or concurrency limits (`PLG-9061`), and a project may have only one `Operations` resource (`PLG-6022`).
 
 ## 6.3 Agent Scaler
 
 **Agent Scaler adjusts the number of running Agents to queue depth and replaces stalled sessions.**
 
-| Field | Default | Meaning |
-|---|---|---|
-| `scale.k` | 1 | Queued tasks per Agent |
-| `scale.max` | 4 | Maximum Agent count |
-| `scale.interval` | `30s` | Evaluation interval |
-| `scale.idle_timeout` | `10m` | Session is treated as stalled if no events occur for this duration |
-| `scale.retries.max` | 3 | Maximum retry count |
-| `scale.retries.backoff_base` / `backoff_cap` / `jitter_permille` | `5s` / `5m` / 100 | Retry backoff parameters |
+Scaling and retry behavior are configured under `spec.scale` in `Operations`. `scale.k` (default `1`) sets the number of queued tasks per Agent, `scale.max` (default `4`) caps the maximum Agent count, and `scale.interval` (default `30s`) sets how often Scaler evaluates queue depth. If a session emits no events for `scale.idle_timeout` (default `10m`), it is treated as stalled. Retries are bounded by `scale.retries.max` (default `3`), with backoff governed by `scale.retries.backoff_base` (default `5s`), `backoff_cap` (default `5m`), and `jitter_permille` (default `100`).
 
 ### Behavior
 
-- Target Agent count = `min(max, ceil(queue_length / k))`, which is deterministic for a given queue length.
-- If no event occurs for `idle_timeout` after the last event, the session is stopped and the task is returned to the queue. Time spent waiting for delegated subtasks, waiting for human approval, or in a Connector call within its own `timeout` is not counted.
-- The task of a session stopped for no progress because it only repeated the same call also returns to the queue, up to the retry limit.
-- A Blueprint with a `handle` has one slot. The next task for the same Handle waits until the previous one is accepted. Blueprints that differ only in Handle, such as `fixer`, `fixer-01`, and `fixer-02`, can stand in for each other.
-- Once retries hit the limit, the task transitions to `failed`.
-- When Budget Guard signals exhaustion, Scaler stops new claims.
+Target Agent count is computed as `min(max, ceil(queue_length / k))`, which is deterministic for a given queue length. If no event occurs for `idle_timeout` after the last event, the session is stopped and the task returns to the queue; time spent waiting for delegated subtasks, waiting for human approval, or in a Connector call within its own `timeout` is not counted. Tasks from sessions stopped for no progress because they only repeated the same call also return to the queue, up to the retry limit.
+
+A Blueprint with a `handle` has one slot, so the next task for the same Handle waits until the previous one is accepted. Blueprints that differ only in Handle, such as `fixer`, `fixer-01`, and `fixer-02`, can stand in for each other. Once retries hit the limit, the task transitions to `failed`, and when Budget Guard signals exhaustion, Scaler stops new claims.
 
 **Live mutability:** All parameters are `free`, P3 (next evaluation cycle).
 
@@ -190,28 +166,15 @@ spec:
   handle: fx-rate@payments
 ```
 
-| Field | Default | Meaning |
-|---|---|---|
-| `links.allow[].to` | `[]` | Targets this Agent may invoke |
-| `links.max_depth` | 2 | Maximum call chain depth |
+Configuration takes two fields: `links.allow[].to` (default `[]`) lists the Blueprint names or Handles this Agent may invoke, and `links.max_depth` (default `2`) caps the maximum call chain depth.
 
 ### Behavior
 
-- An Agent with `links.allow` receives the `plugness_link` tool. In `to`, write a Blueprint name or a Handle. The called Agent runs a separate session with its own tools and boundaries, and the answer that passed Check comes back as the tool result. There is no separate acceptance. The call waits at most 5 minutes.
-- Links are directional: allowing A → B does not allow B → A.
-- Cycles in configuration (A → B → … → A) are validation errors (`PLG-6006`).
-- At runtime, the call chain travels with the message; if the same Handle reappears in the chain, the call is denied.
-- Inputs and outputs are validated against schemas.
-- `max_depth` cannot exceed `Project.limits.link_depth`.
-- Because Link calls are evaluated outside the host process, they are enforced at P1 on Codex as well.
+An Agent with `links.allow` receives the `plugness_link` tool. The called Agent runs a separate session with its own tools and boundaries, and the answer that passed Check comes back as the tool result with no separate acceptance step, waiting at most 5 minutes. Inputs and outputs are validated against schemas.
 
-**Link vs. Delegation.**
+Links are directional: allowing A → B does not allow B → A. Cycles in configuration (A → B → … → A) are validation errors (`PLG-6006`), and at runtime the call chain travels with the message so that if the same Handle reappears in the chain, the call is denied. `max_depth` cannot exceed `Project.limits.link_depth`. Because Link calls are evaluated outside the host process, they are enforced at P1 on Codex as well.
 
-| | Agent Link | Delegation (Dispatch Table) |
-|---|---|---|
-| Shape | Single tool call, immediate response | Task creation, Ledger tracking |
-| Result verification | Schema | Output Check + acceptance |
-| Best for | Short queries (FX lookup, policy check) | Work producing standalone artifacts |
+Agent Link and Delegation (Dispatch Table) serve different shapes of work. Agent Link is a single tool call with an immediate response verified by schema, making it suited to short queries like FX lookups or policy checks. Delegation creates a tracked Ledger task verified through Output Check and acceptance, making it suited to work that produces standalone artifacts.
 
 **Live mutability:** Allowlist and depth limit are `tighten-only`, P1.
 
@@ -235,31 +198,19 @@ spec:
          types: [submit], cross_domain: true}
 ```
 
-| Field | Default | Meaning |
-|---|---|---|
-| `hub.routes[]` | `[]` | `id`, `from`, `to` (Handles), `types`, `cross_domain` |
-| `routes[].types` | `assign`, `amend`, `question`, `progress`, etc. | Allowed message types |
-| `routes[].cross_domain` | `false` | Whether the route may cross Domains |
-| `hub.max_payload_bytes` | 64 KiB | Maximum message size |
-| `hub.queue_limit` | 1000 | Maximum queue depth |
+Routing rules live in `hub.routes[]` (default `[]`), where each route defines `id`, source and destination Handles (`from` and `to`), allowed message types (`types`, such as `assign`, `amend`, `question`, `progress`), and whether the route may cross Domains (`cross_domain`, default `false`). At the Hub level, `hub.max_payload_bytes` caps individual message size (default 64 KiB) and `hub.queue_limit` caps maximum queue depth (default 1000).
 
 ### Behavior
 
-- Message fields are fixed: `from`, `to`, `task_id`, `type`, `payload`, `chain`.
-- Unlisted routes, disallowed types, and cross-Domain messages with `cross_domain: false` are denied (`PLG-9009`).
-- Messages failing schema validation go to a dead-letter queue so they can be inspected rather than silently dropped.
-- When the queue is full, new messages are rejected (`PLG-9031`) so the sender knows.
-- If the Handle that receives a `question` has no running session, a session is started with a new task. That Agent's answer goes back to the asker as `submit`, and the task ends automatically when it passes Check. The Agent waiting for the answer uses no turns and continues its work when the answer arrives. If the answer does not arrive in time, the task ends in `failed(input_timeout)`.
-- Messages delivered to a receiving Agent pass through Input Shield (`applies_to: agent_message`).
-- The default queue is SQLite; swap it via `Project.backends.queue`.
+Message fields are fixed: `from`, `to`, `task_id`, `type`, `payload`, `chain`. Unlisted routes, disallowed types, and cross-Domain messages with `cross_domain: false` are denied (`PLG-9009`). Messages failing schema validation go to a dead-letter queue so they can be inspected rather than silently dropped, and when the queue is full, new messages are rejected (`PLG-9031`) so the sender knows immediately.
+
+If the Handle that receives a `question` has no running session, a session is started with a new task. That Agent's answer goes back to the asker as `submit`, and the task ends automatically when it passes Check. The Agent waiting for the answer uses no turns and continues its work when the answer arrives; if the answer does not arrive in time, the task ends in `failed(input_timeout)`. Messages delivered to a receiving Agent pass through Input Shield (`applies_to: agent_message`). The default queue is SQLite and can be swapped via `Project.backends.queue`.
 
 ```sh
 plugness hub send --to settlement@payments --type question --payload '{"merchant":"M-2231","question":"Reason for settlement hold"}'
 ```
 
-Messages sent by a human come from `operator@<domain>`. To use this command, the routing table must have a route with `from: operator@payments, to: settlement@payments`.
-
-Agents send messages via the `plugness_hub_send` tool.
+Messages sent by a human come from `operator@<domain>`. To use this command, the routing table must have a route with `from: operator@payments, to: settlement@payments`. Agents send messages via the `plugness_hub_send` tool.
 
 **Live mutability:** Routing table is `free`, P3 (next message). Message schema is `immutable`.
 
@@ -292,29 +243,15 @@ spec:
   budget: devassist-budget
 ```
 
-| Field | Default | Meaning |
-|---|---|---|
-| `limits.session_usd` / `task_usd` / `day_usd` / `domain_usd` | — | Session, task, UTC day, and cumulative Domain ceilings (no monthly reset). Amounts are written as strings |
-| `pricing.version` | — | Pricing table version; recorded in Run Fingerprint |
-| `pricing.models.<model>` | — | `input_per_mtok`, `output_per_mtok`, `cache_read_per_mtok`, `cache_write_per_mtok`, `max_output_tokens` |
-| `on_exhausted` | `waiting` | On exhaustion: `waiting` (wait for budget) or `failed` |
-| `waiting_timeout` | `1h` | Maximum time to wait for budget |
+Cost ceilings are specified under `limits` as `session_usd`, `task_usd`, `day_usd` (UTC day), and `domain_usd` (cumulative Domain ceiling with no monthly reset), all written as strings. Pricing is defined by `pricing.version` (recorded in the Run Fingerprint) and per-model rates under `pricing.models.<model>` (`input_per_mtok`, `output_per_mtok`, `cache_read_per_mtok`, `cache_write_per_mtok`, `max_output_tokens`). Exhaustion handling is controlled by `on_exhausted` (default `waiting`, or `failed`) and `waiting_timeout` (default `1h`) for the maximum budget wait duration.
 
 ### Behavior
 
-- After each turn, cumulative cost is computed as `usage × pricing table`. If usage recording fails, execution does not proceed (`PLG-9051`).
-- Once a ceiling is exceeded, **the next turn does not start** (an in-progress turn is not cut off mid-flight). Scaler stops new claims.
-- With `on_exhausted: waiting`, the task enters `waiting(budget_exhausted)` and resumes after an approved budget increase.
-- If a Blueprint's Class model is missing from the pricing table, validation fails (`PLG-6016`).
-- A delegated subtask's budget cannot exceed the delegator's remaining budget (`PLG-9052`).
-- If `Project.limits.budget` is set, every Budget must stay within it and every Blueprint must declare `budget` ([3.7](03-boundaries.md#37-projectlimits-organizational-baseline)).
+After each turn, cumulative cost is computed as `usage × pricing table`, and if usage recording fails, execution does not proceed (`PLG-9051`). Once a ceiling is exceeded, an in-progress turn is not cut off mid-flight, but **the next turn does not start**, and Scaler stops new claims. With `on_exhausted: waiting`, the task enters `waiting(budget_exhausted)` and resumes after an approved budget increase.
 
-**Live mutability.**
+If a Blueprint's Class model is missing from the pricing table, validation fails (`PLG-6016`). A delegated subtask's budget cannot exceed the delegator's remaining budget (`PLG-9052`), and if `Project.limits.budget` is set, every Budget must stay within it and every Blueprint must declare `budget` ([3.7](03-boundaries.md#37-projectlimits-organizational-baseline)).
 
-| Change | Tier | Reflection |
-|---|---|---|
-| Lowering ceiling | `tighten-only` | P2 |
-| Raising ceiling | `approval` | P2. The command creates an approval request, and the change applies as soon as it is approved |
+**Live mutability:** Lowering a ceiling is `tighten-only` and reflects at P2. Raising a ceiling requires `approval` and also reflects at P2: the command creates an approval request, and as soon as it is approved, the change applies and waiting tasks continue.
 
 ```sh
 plugness live set "Budget/devassist-budget:spec.limits.day_usd" '"300"' --scope domain --id devassist
@@ -339,18 +276,11 @@ spec:
     otlp: {enabled: true, endpoint: https://otel.internal.example:4318, protocol: http_protobuf, interval: 30s}
 ```
 
-| Field | Default | Meaning |
-|---|---|---|
-| `alarms[]` | `[]` | `id`, `metric`, `op` (`gt` · `gte` · `lt` · `lte`), `threshold`, `window` (`5m`), optional `domain` · `blueprint` |
-| `export.otlp` | Disabled | OpenTelemetry export (`endpoint`, `protocol`: `http_protobuf` · `grpc`, `interval`, `headers`) |
+Alarm rules are defined in `alarms[]` (default `[]`) using `id`, `metric`, comparison operator `op` (`gt`, `gte`, `lt`, `lte`), `threshold`, aggregation `window` (default `5m`), and optional `domain` and `blueprint` filters. External telemetry export is disabled by default and configured under `export.otlp` with `endpoint`, `protocol` (`http_protobuf` or `grpc`), `interval`, and `headers`.
 
 ### Behavior
 
-- Metric names and units are fixed per Plugness version. An unlisted metric name is a validation error (`PLG-4007`).
-- Alarms are fixed threshold rules. Because evaluation runs every 60 seconds, a `window` shorter than 60s emits a warning (`PLG-6029`).
-- Alarms and exports run from the configuration that `plugness serve` activated when it started. If you change the configuration, restart `serve`.
-- Watch failures (such as export failures) never affect security decisions; failed exports buffer samples.
-- A project may have only one `Watch` resource (`PLG-6022`).
+Metric names and units are fixed per Plugness version, so an unlisted metric name is a validation error (`PLG-4007`). Alarms are fixed threshold rules evaluated every 60 seconds, so a `window` shorter than 60s emits a warning (`PLG-6029`). Alarms and exports run from the configuration that `plugness serve` activated when it started; restart `serve` after changing the configuration. Watch failures (such as export failures) never affect security decisions, and failed exports buffer samples. A project may have only one `Watch` resource (`PLG-6022`).
 
 ```sh
 plugness watch --name plugness.queue.length --window 15m
@@ -386,8 +316,7 @@ spec:
 | `metrics` | Local | Agent Watch |
 | `notifier` | stdout of `serve` | Approval and alarm notifications |
 
-- Build adapters as `type: backend` Extensions and load them via `include` ([4.6](04-connect-outside.md#46-extension)).
-- Run the contract test before attaching an adapter:
+Build adapters as `type: backend` Extensions and load them via `include` ([4.6](04-connect-outside.md#46-extension)). Run the contract test before attaching an adapter:
 
 ```sh
 plugness backend test postgres-ledger
@@ -396,8 +325,6 @@ plugness backend test vault-secrets
 
 The name is the Extension name. This test verifies the adapter contract against an isolated temporary store and remembers its code hash. An adapter that has not passed the test, or whose code changed after it passed, is not used, and the session ends with the reason before it starts.
 
-- Declare an adapter with `mode: resident` and `protocol: 1`. One program may serve several interfaces.
-- A working example is in `examples/file-backend` in the repository. It is one program that implements every interface with files.
-- The local SQLite stays in use even when you attach a `ledger`, `queue`, `trail`, or `live` adapter. Local records are copied to the adapter in order, and if the adapter refuses them, the work does not proceed.
+Declare an adapter with `mode: resident` and `protocol: 1`; one program may serve several interfaces. A working example is in `examples/file-backend` in the repository, implementing every interface with files in one program. Note that local SQLite stays in use even when you attach a `ledger`, `queue`, `trail`, or `live` adapter: local records are copied to the adapter in order, and if the adapter refuses them, the work does not proceed.
 
 **Live mutability:** `immutable`.

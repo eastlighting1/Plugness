@@ -17,21 +17,40 @@ This case follows three days in chronological order. Two colleagues appear along
 
 ## 2. Without Plugness
 
-Last quarter, Jimin ran a similar migration directly across a handful of Claude Code and Codex sessions.
+Last quarter, Jimin ran a similar migration directly across a handful of Claude Code and Codex sessions. The work itself progressed, but trying to intervene mid-flight over three days exposed seven recurring failures.
 
-| Alternative | What It Can Do | Difficulties Jimin Ran Into |
-|---|---|---|
-| Sending follow-up instructions in chat | Steer direction | When long-session context compacted, the instruction "keep monetary fields as Decimal" added two days earlier vanished. Three modules got converted to `float` (**Incident 1**) |
-| Editing config files and restarting sessions | Change permissions | To honor an urgent Security request, she restarted every session, losing in-flight context across five modules (**Incident 2**) |
-| Teammates editing configs individually | Collaborate | A teammate re-opened a permission because "tests were blocked." Nobody knew who loosened it or when (**Incident 3**) |
-| Switching models directly in a session | Put a stronger model on hard modules | Switched without budget approval, and afterward nobody could trace which session ran on which model (**Incident 4**) |
-| Pressing Ctrl+C to abort work | Cancel a dropped module | A test started right before cancellation finished and sent its result to Main, which integrated the cancelled module anyway (**Incident 5**) |
-| Resuming a session with `--resume` | Restore conversation | The chat came back, but "which modules are done and which await review" was not in the chat. The restarted Main and the old Main (not actually dead) both sent instructions (**Incident 6**) |
-| Checking in occasionally by hand | Catch loops | One implementer ran the same failing test 40 times overnight (**Incident 7**) |
+First, mid-run steering and permission changes refused to stick safely. Sending follow-up instructions in chat worked until long-session context compacted, erasing the "keep monetary fields as Decimal" directive added two days earlier so three modules got converted to `float` (**Incident 1**). Honoring an urgent Security request meant editing config files and restarting every session, wiping out in-flight context across five modules (**Incident 2**). When a teammate re-opened a permission because "tests were blocked," nobody knew who loosened it or when (**Incident 3**). Switching a struggling session directly to a stronger model bypassed budget approval and left no record of which session ran on which model (**Incident 4**).
+
+Cancellation, recovery, and monitoring broke down just as easily. Pressing Ctrl+C to drop a module did not stop a test that had already started from finishing and delivering its result to Main, which integrated the cancelled module anyway (**Incident 5**). Resuming a crashed session with `--resume` restored chat history but not "which modules are done and which await review," and the restarted Main collided with the old Main that was not actually dead (**Incident 6**). Finally, relying on occasional manual check-ins let one implementer run the same failing test 40 times overnight (**Incident 7**).
 
 Hosts already provide individual primitives like resume, model switching, and interruption. What is missing are **the rules of change**: what can change when, who must approve it, and when each change takes effect.
 
 ## 3. Best Practice
+
+The sequence diagram below traces how `steer`, `live set`, `change-class`, and `pause`/`cancel` take effect across the `P1`–`P4` reflection points without stopping running sessions.
+
+```mermaid
+sequenceDiagram
+    participant Op as Operator (Jimin)
+    participant Core as Plugness Core + Live Config
+    participant Attach as Human Attach
+    participant Agent as Running Session (Codex / Claude)
+
+    Op->>Core: control steer (rev 12)
+    Core-->>Agent: P2 Next turn: inject directive (reinjected on compaction)
+
+    Op->>Core: live set Policy tighten (rev 13: staging -> deny)
+    Core-->>Agent: P1 Next decision: DENY in same turn
+
+    Op->>Core: control change-class (worker -> worker-strong)
+    Core->>Attach: Queue approval (Approval tier)
+    Attach-->>Core: Approved
+    Core-->>Agent: P2 Next turn: resume with effort=high
+
+    Op->>Core: control pause / task cancel
+    Core-->>Agent: P2 pause or stop_grace 30s (late results held)
+    Note over Core,Agent: P3 Out-of-session cycle · P4 Immutable and relaxations wait for next session
+```
 
 ### 3.1 Configuration Files
 
