@@ -1,6 +1,12 @@
 # 저장소 구조와 문서 이동
 
-최근 갱신: 2026-12-13.
+최근 갱신: 2026-12-18.
+
+## 2026-12-18: 개발 기록 삭제
+
+- `tracking/`, `docs/history/`, 생성 추적표(`traceability.md`, `inspections.md`, `test-gaps.md`), `ci/m*-workflow.yml.template`, `ci/M3.md`, `ci/M7.md`를 지웠다. 이 기록을 만들거나 검사하기만 하던 스크립트도 함께 지웠다. 모두 `v0.1.6` 태그에 남아 있다.
+- `compatibility-matrix.json`은 `tools/compat/`으로 옮겼다. 시험 스크립트가 `tracking/`에 쓰던 결과는 git이 무시하는 `target/` 계열 폴더에 쓴다.
+- 아래 과거 항목의 `tracking/`, `docs/history/` 언급은 당시 기록이므로 그대로 둔다.
 
 ## 2026-12-13: 일회용 파일 정리
 
@@ -19,7 +25,7 @@
 
 ## 2026-12-12: 검증 증거를 릴리스 자산으로
 
-구조 기획안 5단계, 결정 D4(A안). `tracking/`에서 저장소에 남는 것은 검토 기록(`*.md`)과 구조 카탈로그 JSON 8개다. 나머지(실행 결과 폴더, 로그, 측정 데이터, 빌드·아카이브 보고 6,282개)는 `.gitignore`가 빼고, 릴리스 때 [`tools/release/evidence-bundle.py`](../../tools/release/evidence-bundle.py)가 `plugness-evidence-<버전>.tar.gz` 하나로 묶는다. 해시와 구성은 [`docs/history/verification/`](../history/verification/0.1.0.md)에 남는다. 설명은 [tracking/README.md](../../tracking/README.md).
+구조 기획안 5단계, 결정 D4(A안). `tracking/`에서 저장소에 남는 것은 검토 기록(`*.md`)과 구조 카탈로그 JSON 8개다. 나머지(실행 결과 폴더, 로그, 측정 데이터, 빌드·아카이브 보고 6,282개)는 `.gitignore`가 빼고, 릴리스 때 [`tools/release/evidence-bundle.py`](https://github.com/eastlighting1/Plugness/blob/v0.1.6/tools/release/evidence-bundle.py)가 `plugness-evidence-<버전>.tar.gz` 하나로 묶는다. 해시와 구성은 [`docs/history/verification/`](https://github.com/eastlighting1/Plugness/blob/v0.1.6/docs/history/verification/0.1.0.md)에 남는다. 설명은 [tracking/README.md](https://github.com/eastlighting1/Plugness/blob/v0.1.6/tracking/README.md).
 
 - 남길 파일의 규칙은 `source-distribution.py`의 `tracking_kept` 하나다. 증거 묶음이 이 함수를 가져다 쓰고, `test-evidence-bundle.py`가 `.gitignore`와 git의 계산 결과가 같은지 검사한다.
 - 묶음은 결정적이다(정렬, mtime 0, gzip mtime 0). 같은 `tracking/`이면 같은 해시가 나온다. 안에는 파일별 SHA-256 목록 `EVIDENCE-INVENTORY.json`이 있고 `verify`가 이를 검사한다.

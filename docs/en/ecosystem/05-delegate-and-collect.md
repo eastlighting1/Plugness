@@ -18,9 +18,7 @@ sequenceDiagram
   M->>P: plugness_accept (Ledger done) or plugness_request_changes (contract +1)
 ```
 
-Four features form the core delegation and verification loop: [Dispatch Table](#51-dispatch-table) defines who can be delegated which tasks and with which tools, [Task Ledger](#52-task-ledger) acts as the single source of truth for task state, [Output Check](#53-output-check) verifies whether a result meets completion criteria, and [Accepting Results](#54-accepting-results) lets the Main Agent accept or send back checked submissions.
-
-Four companion features preserve outputs and context throughout that lifecycle: [Artifact Store](#55-artifact-store) stores deliverables as immutable objects, [Working Context](#56-working-context) reinjects critical information after compaction, [Session Volume](#57-session-volume) enables resuming interrupted sessions, and [Shared Workspace](#58-shared-workspace) provides a shared file area read by multiple Agents.
+Delegation and verification flow through Dispatch Table, Task Ledger, Output Check, and Accepting Results. Artifact Store, Working Context, Session Volume, and Shared Workspace preserve deliverables and state across the lifecycle.
 
 ## 5.1 Dispatch Table
 
@@ -47,17 +45,21 @@ spec:
     - {to: reviewer,    task_types: [review], tools: [Read]}
 ```
 
-Each entry in `delegate` specifies three fields: `to` names the eligible Sub-agent Blueprint; `task_types` lists the task types delegable to that Blueprint (when non-empty, the request must supply a top-level `task_type` in this list, whereas omitting it or leaving it empty allows only untyped delegation); and `tools` caps the tools that may be granted on delegation, which must be a subset of the target Blueprint's `tools` (`PLG-6023`).
+Each entry in `delegate` specifies three fields:
+
+- `to`: Eligible target Sub-agent Blueprint.
+- `task_types`: Allowed task types for that Blueprint. When non-empty, requests must supply a matching top-level `task_type`; omitting or leaving it empty allows only untyped delegation.
+- `tools`: Tool subset grantable on delegation, which must stay within the target Blueprint's `tools` (`PLG-6023`).
 
 ### Behavior
 
-- A Blueprint with a `delegate` table becomes a Main Agent and automatically receives `plugness_delegate`, `plugness_collect`, `plugness_accept`, `plugness_request_changes`, `plugness_cancel`, and `plugness_control`. Listing delegation tools manually in `tools` without a `delegate` table is an error (`PLG-6028`).
-- Every delegation is checked against the table. Targets not in the table are denied with `PLG-9019`.
-- **Delegation cannot exceed the delegator's own authority.** Delegating a wider scope, tool set, or budget than the delegator possesses is denied (`PLG-9027`, `PLG-9052`).
-- **Sub-agents do not re-delegate.** If a Sub-agent attempts to delegate, it is denied with `depth_limit`. Delegation is a single level from the Main Agent. For direct Agent-to-Agent calls, use [Agent Link](06-run-many-agents.md#64-agent-link).
-- A delegation request is rendered into a Brief and queued in the Ledger as `queued`. Subtasks of a Main started with `plugness run` are run by that `run`, and all other tasks by `plugness serve`.
-- While the Main waits after delegating, it uses no turns. When the state of a subtask changes, Plugness injects a notice and the Main continues its work.
-- To pass the output of an earlier task as input to a later one, put the artifact key (for example `shop/shop-412.1/workcell.diff`) in `inputs`. Plugness verifies the content and delivers it to the Sub-agent.
+- A Blueprint with a `delegate` table becomes a Main Agent and automatically receives `plugness_delegate`, `plugness_collect`, `plugness_accept`, `plugness_request_changes`, `plugness_cancel`, and `plugness_control`. Listing them manually without a `delegate` table raises `PLG-6028`.
+- Every delegation is checked against the table; unlisted targets are denied with `PLG-9019`.
+- **Delegation cannot exceed the delegator's own authority.** Wider scope, tools, or budget is denied with `PLG-9027` or `PLG-9052`.
+- **Sub-agents do not re-delegate.** Attempts are denied with `depth_limit`; use Agent Link in Chapter 6 for direct Agent-to-Agent calls.
+- Delegations render into Briefs and enter the Ledger as `queued`. Subtasks of a Main started with `plugness run` are run by that `run`; other queued tasks are run by `plugness serve`.
+- While waiting for subtasks, the Main consumes no turns; Plugness notifies it when subtask state changes.
+- Pass earlier deliverables to later tasks by listing artifact keys (e.g., `shop/shop-412.1/workcell.diff`) in `inputs`.
 
 ### Delegation Request Payload
 
@@ -71,19 +73,19 @@ A Main Agent's `plugness_delegate` call carries the delegation contract:
  "budget": {"task_usd": 2.0}}
 ```
 
-A human can do the same via the CLI:
+A human can queue the same task via CLI:
 
 ```sh
 plugness task delegate --blueprint implementer --task-type bugfix --goal "Charge the shipping fee once per order." --done "All regression tests pass" --base-commit HEAD
 ```
 
-**Live mutability:** Targets and `tools` in the Dispatch Table are `tighten-only`, P1 (Live Config is read on each delegation). Task type definitions are `immutable`.
+**Live mutability:** Targets and `tools` are `tighten-only`, P1 (read on each delegation). Task type definitions are `immutable`.
 
-`task_type` is preserved in the contract, Brief, and audit records. An unlisted, missing, or malformed `task_type` is rejected before task creation and cache lookup, and cannot be changed via contract amendments. Human CLI calls are an operator-privileged path that creates queued tasks directly without checking a Main Agent's Dispatch Table; the Dispatch Table applies to authenticated Main Agent calls. Tasks queued this way are run by [`plugness serve`](06-run-many-agents.md#60-starting-the-resident-service).
+`task_type` is preserved in the contract, Brief, and audit records; unlisted, missing, or malformed values are rejected before task creation and cannot be changed via amendments. Human CLI calls use operator privileges directly without checking a Main Agent's Dispatch Table, and tasks queued this way are executed by `plugness serve`.
 
 ## 5.2 Task Ledger
 
-**The Ledger is the single source of truth for task state.** To see who is doing what, what is waiting, and how many attempts have occurred, check the Ledger, not the conversation.
+**The Ledger is the single source of truth for task state.** Check the Ledger—not the conversation—to see who is doing what, what is waiting, and how many attempts occurred.
 
 ### States
 
@@ -111,17 +113,17 @@ stateDiagram-v2
 | `queued` | Waiting to be dispatched |
 | `claimed` | Claimed by a dispatcher (lease started) |
 | `running` | Agent is executing |
-| `checking` | Output Check running after completion report, or checks passed and waiting for acceptance |
-| `waiting` | Waiting for human approval, input, budget, or pause; reason is recorded alongside (for example `waiting(approval)`) |
+| `checking` | Output Check running, or checks passed and waiting for acceptance |
+| `waiting` | Waiting for approval, input, budget, or pause (e.g., `waiting(approval)`) |
 | `reconcile` | Verifying whether a Connector write actually executed |
 | `cancelling` | Cancellation requested, termination not yet confirmed |
 | `done` / `failed` / `cancelled` | Terminal states |
 
 ### Rules
 
-- **Agents never change state directly.** All an Agent can do is call `plugness_report_done`. Only Plugness transitions `checking` to `done` or `failed` based on Output Check results.
-- Every transition runs in a transaction. Invalid transitions are rejected (`PLG-9058`).
-- The state machine is fixed in the Plugness core and cannot be altered by projects.
+- **Agents never change state directly.** An Agent can only call `plugness_report_done`; Plugness transitions `checking` to `done` or `failed` based on Output Check.
+- Every transition runs in a transaction; invalid transitions are rejected with `PLG-9058`.
+- The state machine is fixed in Plugness core and cannot be modified by projects.
 
 ### Querying
 
@@ -142,11 +144,11 @@ cost       $0.00
 
 Agents use `plugness_status` to query only their own tasks and subtasks they delegated.
 
-**Live mutability:** The state machine is `immutable`. Row data is updated only by Plugness according to transition rules.
+**Live mutability:** The state machine is `immutable`. Row data changes only via Plugness transition rules.
 
 ## 5.3 Output Check
 
-**Output Check verifies whether a result meets completion criteria.** Format is verified with JSON Schema; functionality is verified by the exit codes of check commands.
+**Output Check verifies whether a result meets completion criteria.** Format is verified with JSON Schema; functionality is verified by check command exit codes.
 
 ```yaml
 # .plugness/checks/code-check.yaml
@@ -184,22 +186,29 @@ spec:
   auto_accept: false
 ```
 
-In a Check specification, `schema` defines the JSON Schema for the completion report, and `commands[]` (default `[]`) runs verification commands where each entry defines `id`, `run`, `cwd` (default `.`), `ok_exit` (default `[0]`), and `timeout` (default `5m`). Additional verification logic can be attached via `extensions` (default `[]`, referencing `type: check` Extensions).
+Check settings fall into two groups:
 
-Failure handling is governed by `retries` (default 2, maximum change requests on failure) and no-progress thresholds: `no_progress.same_call` (default 3, aborting when the exact same tool and arguments repeat) and `no_progress.idle_turns` (default 4, aborting when the diff does not change for that many turns). Setting `auto_accept` (default `false`) to `true` accepts the task automatically once checks pass.
+- Verification criteria
+  - `schema`: JSON Schema for the completion report.
+  - `commands[]` (default `[]`): Functional check commands specifying `id`, `run`, `cwd` (default `.`), `ok_exit` (default `[0]`), and `timeout` (default `5m`).
+  - `extensions` (default `[]`): Additional `type: check` Extensions.
+- Retry and acceptance controls
+  - `retries` (default `2`): Maximum change requests on failure.
+  - `no_progress`: Aborts stalled runs via `same_call` (default `3`, identical repeated calls) and `idle_turns` (default `4`, turns without diff changes).
+  - `auto_accept` (default `false`): Automatically accepts when checks pass if `true`.
 
 ### Behavior
 
-- Check commands run inside the Agent's Workcell under fixed timeouts. Because Plugness, not the Agent, runs them, pass/fail is independent of the Agent claiming "tests passed."
-- On failure, Plugness requests changes with the failure details. Exhausting `retries` transitions the task to `failed`.
-- **No-progress detection.** An Agent repeating identical calls or making no diff progress is aborted regardless of `retries`, preventing silent cost leaks.
-- Including an `unchecked_items` field in review schemas lets the Main Agent see the exact scope of what was and was not verified.
+- Check commands run inside the Agent's Workcell under fixed timeouts by Plugness itself, independent of the Agent's claims.
+- Failures request changes with failure details; exhausting `retries` transitions the task to `failed`.
+- **No-progress detection**: Stalled Agents abort regardless of `retries`, preventing silent cost leaks.
+- Including `unchecked_items` in review schemas makes the exact scope of verification visible to the Main Agent.
 
-**Live mutability:** Completion criteria and check commands are `immutable`. `retries` and `no_progress` are `tighten-only`, P1 (next check).
+**Live mutability:** Criteria and check commands are `immutable`. `retries` and `no_progress` are `tighten-only`, P1 (next check).
 
 ## 5.4 Accepting Results
 
-**Passing Output Check is not the same as acceptance.** Check validates format and functional criteria; the Main Agent judges whether the result fits the task's intent and accepts it with `plugness_accept`.
+**Passing Output Check is not the same as acceptance.** Check validates format and tests; the Main Agent judges whether the result meets the goal and accepts it with `plugness_accept`.
 
 ```text
 plugness_collect(shop-412)
@@ -215,7 +224,7 @@ plugness_accept(shop-412, attempt_id: attempt-47269e7d…, rationale: "Regressio
 | Situation | Outcome |
 |---|---|
 | Attempt did not pass Check | Acceptance rejected (`check_not_passed`) |
-| Result from a prior contract arriving after criteria changed | `stale: true`; not auto-merged, acceptance rejected (`stale_attempt`) |
+| Result from a prior contract after criteria changed | `stale: true`; not auto-merged, rejected (`stale_attempt`) |
 | Result arriving after a cancel request | `late: true`; not auto-merged |
 | Artifact version changed | Acceptance rejected (`artifact_version_mismatch`) |
 
@@ -227,63 +236,75 @@ plugness_request_changes(shop-412, mode: add, changes: {done_criteria: ["Add a r
 ```
 
 - `mode: add` appends to existing criteria; `mode: replace` replaces them.
-- Each change request increments the contract version by 1. Results produced under earlier versions become `stale`.
-- Like delegation, change requests cannot exceed the requester's own authority.
+- Each change request increments the contract version by 1, marking results from older versions `stale`.
+- Change requests cannot exceed the requester's own authority.
 
-Via CLI, use `plugness task accept TASK --attempt ATTEMPT --rationale "..."`, `plugness task changes TASK --mode add --changes '{...}'`, `plugness task collect TASK`, and `plugness task cancel TASK`. The attempt ID is the `attempt_id` from `task collect`. If you `collect` a task that has no attempt yet, it returns `no_attempt` with the current state.
+From the CLI, use these four commands to collect, accept, amend, or cancel tasks (obtain `ATTEMPT` from `attempt_id` in `task collect`; collecting before any attempt returns `no_attempt`):
 
-**Auto-accept.** When `auto_accept: true`, passing Check transitions directly to `done`. Use this only for mechanical tasks that need no review judgment.
+```sh
+# 1. Collect submission and check results
+plugness task collect TASK
 
-**Cancellation.** `plugness_cancel` is a request. The state becomes `cancelling`, and transitions to `cancelled` only after host termination is confirmed. Cancellation does not delete the Workcell.
+# 2. Accept the result
+plugness task accept TASK --attempt ATTEMPT --rationale "Regression tests pass"
+
+# 3. Request contract changes
+plugness task changes TASK --mode add --changes '{"done_criteria":["Add regression test"]}'
+
+# 4. Request cancellation
+plugness task cancel TASK
+```
+
+When `auto_accept: true`, passing Check transitions directly to `done`; use only for mechanical tasks requiring no judgment. `plugness_cancel` enters `cancelling` until host termination is confirmed (`cancelled`) and does not delete the Workcell.
 
 ## 5.5 Artifact Store
 
-**Artifact Store keeps deliverables and long-lived documents as objects.** Workcell diffs, reports, and check logs are stored here. File changes are always stored under the name `workcell.diff`.
+**Artifact Store keeps deliverables and long-lived documents as objects.** Workcell diffs, reports, and check logs are stored here, with file changes always named `workcell.diff`.
 
-- Keys follow the pattern `{domain}/{task_id}/{name}`. Keys not matching this pattern are rejected (`PLG-9069`).
-- **Write-once.** Existing keys cannot be overwritten (`PLG-9071`), so accepted results cannot be altered later.
-- Checksums are recorded on write and verified on read; mismatches refuse to return content (`PLG-9070`).
-- Uploads are performed by Plugness's delivery stage, never by the Agent. Only results that pass Output Shield are stored.
-- The default backend is a local directory; attach an object-store adapter via `Project.backends.artifact`.
+- Keys follow `{domain}/{task_id}/{name}`; invalid keys are rejected with `PLG-9069`.
+- **Write-once.** Overwriting existing keys fails with `PLG-9071`, preserving accepted outputs.
+- Checksums are recorded on write and verified on read; mismatches fail with `PLG-9070`.
+- Uploads run in Plugness's delivery stage only after Output Shield passes, never by the Agent.
+- Default storage is a local directory; attach an object-store adapter via `Project.backends.artifact`.
 
 **Live mutability:** `immutable`.
 
 ## 5.6 Working Context
 
-**Working Context is what the model currently sees.** It has a finite size, and when it fills up, the host compacts it. Compaction is probabilistic and cannot guarantee what survives.
+**Working Context is what the model currently sees.** When it fills up, the host compacts it probabilistically without guaranteeing what survives.
 
-**What Plugness does.** Information that must not be lost lives outside the context (Brief files, Ledger, Live Config), and when compaction occurs, Plugness **reinjects a fixed block** composed of three items: the Boot Brief rendered and saved at session start, a task summary reflecting the current Ledger state and contract, and any active Steering directives from `control.steer` in Live Config.
+Plugness stores critical state outside the context (Brief files, Ledger, Live Config) and **reinjects a fixed block** after compaction containing three items: the rendered Boot Brief, a task summary of current Ledger state and contract, and active Steering directives from `control.steer`.
 
 ```text
 # log example (illustrative)
 [core] reinjected fixed block: brief, ledger summary, directive rev 12
 ```
 
-**How to use it.** Give critical constraints through Brief or Steering rather than conversational messages. Conversational remarks may disappear after compaction; Brief and Steering are reinjected.
+Pass critical constraints via Brief or Steering rather than conversation so they survive compaction.
 
-**Live mutability:** Compaction thresholds are `immutable` and not altered by Plugness. Steering in the reinjected block follows Agent Control (P2).
+**Live mutability:** Compaction thresholds are `immutable`. Steering follows Agent Control (P2).
 
 ## 5.7 Session Volume
 
 **A Session Volume holds one session's logs and working files,** enabling interrupted sessions to continue.
 
-- Resume always uses the **session ID stored in the Ledger**, never an ID found from memory or logs.
-- A git commit is made in the Workcell after each stage so resume points are clear.
-- Host SDK session files are stored in a per-session directory designated by Plugness.
-- Resume rejection conditions: a `queued` task with no session ID (`PLG-9066`), or a changed Blueprint hash (`PLG-9067`).
+- Always resume using the **session ID stored in the Ledger**, never an ID from memory or logs.
+- A git commit is created in the Workcell after each stage to mark clean resume points.
+- Host SDK session files live in a per-session directory managed by Plugness.
+- Resuming fails on a `queued` task without a session ID (`PLG-9066`) or a changed Blueprint hash (`PLG-9067`).
 
 ```sh
 plugness ledger show shop-412        # check stored session ID
-plugness run --resume s-impl-0412    # continues from the previous conversation and Workcell
+plugness run --resume s-impl-0412    # continue from previous conversation and Workcell
 ```
 
-This is different from `plugness control resume`, which restarts a paused session. See [8.6](08-audit-and-recover.md#86-resuming-after-interruption) for the full resume procedure.
+This differs from `plugness control resume`, which unpauses a paused session. See [8.6 Resuming After Interruption](08-audit-and-recover.md#86-resuming-after-interruption) for the full procedure.
 
 **Live mutability:** `immutable`.
 
 ## 5.8 Shared Workspace
 
-**Shared Workspace is a file area readable by multiple Agents.** Use it when combining outputs from several Agents, such as gathering research notes to write a report.
+**Shared Workspace is a file area readable by multiple Agents.** Use it to gather outputs from multiple Agents, such as research notes feeding a report.
 
 ```yaml
 # Research Agent (excerpt) — reads shared area, writes to its own subdirectory and shared notes
@@ -297,23 +318,31 @@ spec:
   shared: {path: shared/weekly}
 ```
 
-The area is split by Domain, and missing folders are created when a session starts.
+The area is split by Domain, and missing folders are created at session start:
 
 ```text
-shared/weekly/<domain>/common/            Material that everyone reads. A human puts it here
-shared/weekly/<domain>/agents/<name>/     Folder that only that Agent writes to. The name is write_subdir
-shared/weekly/<domain>/notes/log.md       Shared notes. One JSON entry per line
+shared/weekly/<domain>/common/            Material that everyone reads (placed by humans)
+shared/weekly/<domain>/agents/<name>/     Folder writable only by that Agent (write_subdir)
+shared/weekly/<domain>/notes/log.md       Shared notes (one JSON entry per line)
 ```
 
-Agents use these paths as they are in file tools. The names are the same inside a Workcell or a container. Shell commands cannot see this area.
+Agents use these paths directly in file tools (even inside Workcells or containers); shell commands cannot see this area.
 
-`spec.shared` accepts three fields: `path` locates the shared area; `write_subdir` names the subdirectory this Agent may write to (defaulting to the Blueprint name, though an Agent with `fence.fs: read_only` cannot write); and `notes` names a single-segment shared notes file, which automatically attaches the `plugness_note_append` tool.
+`spec.shared` accepts three fields:
+
+- `path`: Root path of the shared area.
+- `write_subdir`: Subdirectory this Agent may write to (defaults to the Blueprint name; Agents with `fence.fs: read_only` cannot write).
+- `notes`: Single-segment shared notes file name, which automatically attaches `plugness_note_append`.
 
 ### Rules
 
-- **The common area is read-only.** Each Agent writes only to its own subdirectory, avoiding write contention.
-- **Shared notes are append-only.** Existing lines cannot be edited or deleted. Notes are hash-chained; if a broken chain is detected, subsequent calls by that Agent are denied (`PLG-9073`).
-- Content written by other Agents is data, not instructions. Reading it passes through Input Shield like any other tool result.
-- Contents can change at any time; an Agent sees updates on its next read.
+- **The common area is read-only.** Each Agent writes only to its own subdirectory, preventing write contention.
+- **Shared notes are append-only.** Notes are hash-chained; detecting a broken chain denies subsequent calls by that Agent with `PLG-9073`.
+- Content written by other Agents is treated as data and passes through Input Shield.
+- Contents can change at any time and are observed on the next read.
 
-**Live mutability:** Access permissions are `immutable`. File contents are data, not configuration changes.
+**Live mutability:** Access permissions are `immutable`. File contents are data, not configuration.
+
+---
+
+**Previous Chapter:** [Chapter 4. Connecting to the Outside](04-connect-outside.md) | **Next Chapter:** [Chapter 6. Operating Multiple Agents](06-run-many-agents.md) covers Intent Router, Work Dispatcher, Agent Scaler, Agent Link, Agent Hub, and Budget Guard.

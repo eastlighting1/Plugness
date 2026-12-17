@@ -128,7 +128,7 @@ Component and service codes (used in requirement IDs): DOM, WCL, TPT, HDL, DSP, 
 | [R-16] | W3C RDF 1.1, Turtle, SHACL, and SPARQL 1.1 recommendations. |
 | [R-17] | `docs/development/testing/Test-Scenarios.md` (PLG-TSC-001): test scenarios derived from this SRS, the Philosophy, and the Glossary. |
 | [R-18] | `docs/development/testing/Test-Cases.md` (PLG-TCS-001): test cases that implement the scenarios. |
-| [R-19] | `docs/history/WBS.md` (PLG-WBS-001): work breakdown structure derived from this SRS set and the test documents. |
+| [R-19] | [`docs/history/WBS.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.6/docs/history/WBS.md), kept at tag `v0.1.6` (PLG-WBS-001): work breakdown structure derived from this SRS set and the test documents. |
 
 ### 1.5 Overview
 

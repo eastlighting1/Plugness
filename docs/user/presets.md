@@ -1,26 +1,36 @@
 # Presets and Examples
 
-> Languages: **English** ([docs/en](../en/presets.md)) | [한국어](../ko/presets.md) | [简体中文](../zh-CN/presets.md)
+> Languages: **English** | [한국어](../ko/presets.md) | [简体中文](../zh-CN/presets.md)
 
-Create a new directory and run `plugness --root DIRECTORY init --frontend yaml --preset NAME` (or `--frontend onto`). Use the same directory basename when comparing notations, since it becomes the Project name.
+Create a new directory and initialize a YAML or Ontology preset. Use the same directory basename when comparing notations, since it becomes the Project name.
 
-| Preset | Starting role |
-| --- | --- |
-| `starter` | Minimal read-only assistant and common defaults |
-| `readonly` | Read-only role, write-denying Policy |
-| `reviewer` | Structured review and review Brief |
-| `code-worker` | Workcell-scoped code worker |
-| `net-closed` | Network-closed starting configuration |
-| `shield-basic` | Basic Input and Output Shield configuration |
-| `multi-agent` | Multiple roles and delegation declarations |
+```sh
+plugness --root DIRECTORY init --frontend yaml --preset NAME
+plugness --root DIRECTORY init --frontend onto --preset NAME
+```
 
-Generated files are editable authoring examples. `validate` checks declarations, and `plan --host HOST` shows requirements before host measurement and `apply`. An example compiling successfully does not assert that a host meets its controls, so always read the generated Blueprint and references before running it.
+## Seven Built-In Presets
+
+- **Read-only inspection and review**
+  - `starter`: minimal read-only assistant and common defaults.
+  - `readonly`: read-only role with an explicit write-denying Policy.
+  - `reviewer`: structured review with a review Brief and Output Check.
+- **Code editing and isolation**
+  - `code-worker`: Workcell-scoped code worker.
+  - `net-closed`: network-closed starting configuration.
+- **Guardrails and multi-agent collaboration**
+  - `shield-basic`: basic Input and Output Shield configuration.
+  - `multi-agent`: multiple roles and delegation declarations.
+
+Generated files are editable authoring examples. `validate` checks declarations, and `plan --host HOST` shows requirements before host measurement and `apply`. An example compiling successfully does not assert that a host meets its controls, so always review the generated Blueprint and references before running it.
 
 ## Use a Preset on Codex
 
 `starter`, `readonly`, `reviewer`, and `shield-basic` pass `plan` on both hosts without a tool change. For a Codex run, set the Class models as shown under `classes` below.
 
-`code-worker`, `net-closed`, and `multi-agent` give an Agent the `Bash` tool, which Codex does not have, so `plan --host codex` reports `PLG-4001`. On Windows, replace it with `PowerShell` and add shell rules for it:
+`code-worker`, `net-closed`, and `multi-agent` give an Agent the `Bash` tool, which Codex does not expose, so `plan --host codex` reports `PLG-4001`. On Windows, replace it with `PowerShell` and add matching shell rules.
+
+### Adapting YAML for Codex
 
 ```yaml
 # .plugness/blueprints/coder.yaml
@@ -53,11 +63,13 @@ spec:
   workcell: {mode: copy}
 ```
 
-- `policy` replaces the pack's list. The pack Policy `code-worker-shell-ask` covers only `Bash`, so `validate` reports it as unused (`PLG-6009`, a warning).
-- `mode: copy` lets `git` work inside the Codex sandbox; with a git worktree, the repository data is outside the sandbox.
+- `policy` replaces the pack's list. Because the pack Policy `code-worker-shell-ask` covers only `Bash`, `validate` reports it as unused with a `PLG-6009` warning.
+- `mode: copy` lets `git` work inside the Codex sandbox, since a git worktree keeps repository data outside the sandbox.
 - For `net-closed`, update `offline-worker.yaml`; for `multi-agent`, update the `worker` role in `agents.yaml`.
 
-In ontology notation, replace `core#Bash` with `core#PowerShell` in the Blueprint and add the following. `PROJECT` is the Project name. Give the Class an IRI of its own, because the pack already uses `https://example.org/pack/class#standard`.
+### Adapting Ontology for Codex
+
+In ontology notation, replace `core#Bash` with `core#PowerShell` in the Blueprint and add the declarations below. Substitute `PROJECT` with the Project name, and give the Class its own IRI because the pack already uses `https://example.org/pack/class#standard`:
 
 ```turtle
 # .plugness/onto/policies/codex-shell.ttl
@@ -94,6 +106,9 @@ ex:ask-other a plg:Rule ;
 
 ## Check That Both Notations Agree
 
-`node tools/product-tests/test-m7-examples.mjs BUNDLE` initializes all seven presets in both notations, compiles them through the actual frontend processes, and compares the complete resource arrays after removing provenance. Independent authored expectations also require each preset's Blueprint files, exact role names, tools, instructions, and fences, plus the review Check and delegation links, so two frontends omitting the same assets cannot pass merely by agreeing. The test fails on a missing IR, missing preset content, diagnostics failure, or difference.
+Initialize the same preset with `--frontend yaml` and `--frontend onto` (using the same project name) and run `plugness validate` in each directory to confirm identical snapshot IDs. For repository-wide parity test scripts used by maintainers, see [Release & Verification](../en/release.md).
 
-See [YAML levels 0–3](yaml.md) and [ontology levels 0–3](ontology.md) for the runnable authoring guides.
+## Next Steps
+
+- Runnable authoring guides: [YAML levels 0–3](yaml.md) and [Ontology levels 0–3](ontology.md)
+- Localized English guides: [YAML Authoring Guide](../en/yaml.md) and [Ontology Authoring Guide](../en/ontology.md)

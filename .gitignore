@@ -30,19 +30,6 @@
 .process-recovery-*/
 
 
-# Verification evidence leaves the repository: tools/release/evidence-bundle.py packs it into a
-# release asset, and docs/history/verification/<version>.md records its hash. Only review records and
-# structural catalogues stay (tools/release/source-distribution.py, TRACKING_CATALOGUES).
-/tracking/*
-!/tracking/*.md
-!/tracking/baseline.json
-!/tracking/compatibility-matrix.json
-!/tracking/m0-requirement-coverage.json
-!/tracking/M6-ONT-CATALOG.json
-!/tracking/M7-COVERAGE.json
-!/tracking/M7-COVERAGE-PHI-review.json
-!/tracking/M7-COVERAGE-NFR-review.json
-!/tracking/M7-COVERAGE-terminology.json
 
 # iac check outputs. The four files check-m1-corpus.mjs reads by default stay; the rest is evidence.
 /plugness-iac/evidence/*

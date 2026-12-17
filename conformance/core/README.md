@@ -23,7 +23,7 @@ that the 50 pinned and 10 admitted-session fixture IDs exactly cover the stored
 60-vector set, preserving all five surface outputs. A default full run fails while
 a required set is missing or below its Annex F minimum; targeted `--set` execution
 never certifies that the full inventory is complete.
-Per-set execution reports under `tracking/conformance-*` identify the exact core
+Per-set execution reports under `target/conformance-*` identify the exact core
 binary and corpus manifest. They do not establish Linux or release compatibility.
 
 `author-snapshot-vectors.py` and `author-live-vectors.py` are explicit authoring
@@ -38,7 +38,7 @@ inferred merely from changing the IR frontend metadata.
 exact file SHA-256. Regenerate with `node tools/conformance/conformance-corpus.mjs`;
 `--check` refuses drift. Expected values are written from the specification,
 not recorded from successful implementation outputs. Canonical digest provenance
-is in `tracking/M0-32-COVERAGE.md`.
+is in [`M0-32-COVERAGE.md`](https://github.com/eastlighting1/Plugness/blob/v0.1.6/tracking/M0-32-COVERAGE.md).
 
 Operations: canonical serialization/hash; resource normalization or exact
 diagnostics; early decision gates with an explicit clock and default-deny policy.

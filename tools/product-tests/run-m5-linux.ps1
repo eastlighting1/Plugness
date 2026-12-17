@@ -11,5 +11,5 @@ $arguments=@('run','--rm','--network','none','--memory','2g','--cpus','2',
  '--mount',"type=bind,source=$registry,target=/usr/local/cargo/registry,readonly",
  '-w','/work','rust@sha256:e51d0265072d2d9d5d320f6a44dde6b9ef13653b035098febd68cce8fa7c0bc4',
  'sh',"/work/tools/$Script")
-& docker @arguments *> (Join-Path $implement "tracking/$Log")
+& docker @arguments *> (Join-Path $implement "target-linux/$Log")
 exit $LASTEXITCODE

@@ -10,7 +10,7 @@
 | `reports/` | 검증 보고서(VT report) 스키마 | 직접 편집합니다. |
 
 프런트엔드 전용 스키마는 각 저장소에서 관리합니다.
-- YAML 작성 스키마: [Plugness-IaC `spec/yaml/`](https://github.com/eastlighting1/Plugness-IaC/tree/main/spec/yaml)
-- Ontology 작성 스키마·SHACL·어휘: [Plugness-Onto `spec/onto/`](https://github.com/eastlighting1/Plugness-Onto/tree/main/spec/onto)
+- YAML 작성 스키마 : [Plugness-IaC `spec/yaml/`](https://github.com/eastlighting1/Plugness-IaC/tree/main/spec/yaml)
+- Ontology 작성 스키마·SHACL·어휘 : [Plugness-Onto `spec/onto/`](https://github.com/eastlighting1/Plugness-Onto/tree/main/spec/onto)
 
 생성된 파일은 손으로 직접 고치지 않습니다. 원본을 수정한 뒤 생성기를 다시 실행하세요.

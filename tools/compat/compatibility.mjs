@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const root = new URL('../../', import.meta.url);
 const read = path => readFileSync(new URL(path, root), 'utf8');
-const matrix = JSON.parse(read('tracking/compatibility-matrix.json'));
+const matrix = JSON.parse(read('tools/compat/compatibility-matrix.json'));
 const execution = JSON.parse(read('hosts/compat/matrix.yaml'));
 const defaults = read('crates/plugness-types/src/parameters/defaults.rs');
 const cargo = read('Cargo.toml');

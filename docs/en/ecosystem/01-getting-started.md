@@ -2,22 +2,34 @@
 
 > Languages: **English** | [한국어](../../user/ecosystem/01-getting-started.md) | [简体中文](../../zh-CN/ecosystem/01-getting-started.md)
 
-This chapter covers the workflow from creating a project and validating configuration to running your first Agent. It also introduces shared concepts used throughout later chapters: file layout, configuration merging, snapshots, and Reader.
+This chapter walks through the complete workflow from creating a new project and validating its configuration to running your first Agent. Along the way, you will learn the shared concepts used in later chapters: file layout, configuration merging, snapshots, and Reader.
 
 ## 1.1 Prerequisites
 
-Running Plugness requires four files from the same release bundle plus a host CLI to execute the actual Agent. The bundle supplies the `plugness` executable (entry point for all commands), `plugness-frontend-yaml` and `plugness-frontend-onto` (frontends that parse YAML and ontology configurations), `frontends.lock` (SHA-256 pinning for the frontend binaries), and the host manifest (the capability contract for Claude Code or Codex). Alongside those four files, install the host CLI (`claude` or `codex`) that launches the Agent session. See the [YAML Guide](../yaml.md#prerequisites) for how to build a bundle.
+Running Plugness requires the **Plugness CLI** and a **host CLI** (`claude` or `codex`) to execute the actual Agent.
 
-To use Plugness as a library instead of a CLI, use the Node package `plugness` or the Python package `plugness` (`bindings/python`). The CLI and libraries share the same core, so their policy decisions are identical.
+On Windows x64 with Python 3.11+ or Node.js 20+, one command installs the core together with both the YAML and ontology frontends:
+
+```sh
+# Python (uv)
+uv add plugness
+
+# Node.js (npm)
+npm i plugness
+```
+
+If you installed locally in a project, substitute `uv run plugness` or `npx plugness` for `plugness` in the commands below. To call Plugness from code instead of the CLI, use the Node.js or Python API from the same package; both evaluate through the exact same Rust core, so policy decisions are identical.
 
 ## 1.2 Project File Layout
 
+A Plugness project consists of `plugness.yaml` at the root and resource directories under `.plugness/`.
+
 ```text
 my-project/
-├── plugness.yaml              # Project: project-wide configuration (required, only one)
+├── plugness.yaml              # Project-wide configuration (required, only one)
 ├── .plugness/
-│   ├── blueprints/            # Blueprint: Agent roles
-│   ├── briefs/                # Brief: task templates
+│   ├── blueprints/            # Blueprint: Agent role definitions
+│   ├── briefs/                # Brief: task input templates
 │   ├── policies/              # Policy: tool call decision rules
 │   ├── shields/               # Shield: input/output inspection
 │   ├── checks/                # Check: completion criteria
@@ -29,25 +41,28 @@ my-project/
 │   ├── routes/                # Routes: request classification and inter-Agent message paths
 │   ├── operations/            # Operations: dispatch and scaling parameters
 │   ├── watch/                 # Watch: alarms and metric exports
-│   ├── live/                  # Live Config store (written by Plugness; git-ignored)
-│   └── state/                 # Snapshots, sessions, Workcells (written by Plugness)
+│   ├── live/                  # Live Config store (auto-generated, git-ignored)
+│   └── state/                 # Snapshots, sessions, Workcells (auto-generated, git-ignored)
 └── plugness_ext/              # Extension code (optional)
 ```
 
-The loader reads only `.yaml` files from the **13 kind directories** above. Creating subdirectories inside a kind directory is an error (`PLG-1007`). File names are free-form; a resource's name is `metadata.name` inside the file.
+Although the layout looks large at first glance, only four rules matter:
 
-Extension declaration files (`kind: Extension`) have no dedicated kind directory, and teams sometimes organize configs outside the standard kind directories. In both cases, list the files or folders explicitly in `spec.include` of `plugness.yaml`. Given a directory path, `include` reads every `.yaml` file directly inside that directory.
+- **You do not need to create every directory.** Running `plugness init` creates the folders needed for your chosen preset. When building from scratch, create only the kind directories you actually use.
+- **Directory names are fixed; file names are free.** The loader reads only `.yaml` files directly inside the 13 kind directories above. Renaming a kind directory is not supported, and adding subdirectories inside a kind directory raises `PLG-1007`. File names can be anything; each resource's name comes from `metadata.name` inside the file.
+- **Version-controlled vs. runtime folders are separate.** Commit `plugness.yaml` and the 13 configuration folders under `.plugness/` to Git. Add `.plugness/live/` and `.plugness/state/` to `.gitignore` and never edit them by hand.
+- **Files outside kind directories must be explicitly included.** Extension declarations (which have no kind directory) or team-organized folders must be listed in `spec.include` of `plugness.yaml`.
 
 ```yaml
 spec:
   include:
     - .plugness/extensions/refund-limit.yaml   # single file
-    - teams/payments/agents                    # single directory (all .yaml directly inside)
+    - teams/payments/agents                    # all .yaml files directly inside the folder
 ```
 
-> **Caution.** Files placed outside the kind directories (e.g., `.plugness/routes.yaml`, `.plugness/misc/`) are **not loaded** unless listed in `include`. If another resource references that name, you get `PLG-4001` (missing reference), but unreferenced resources like Routes or Watch are silently skipped. Whenever you move files, verify what was actually loaded with `plugness read list`.
+> **Caution.** Files outside the kind directories are ignored unless listed in `spec.include`. Referencing a missing resource raises `PLG-4001`, but unreferenced resources like Routes or Watch are silently skipped. After moving files, verify what was loaded with `plugness read list`.
 
-Every resource shares the same header:
+Every resource file shares the same four top-level fields:
 
 ```yaml
 apiVersion: plugness/v1alpha1
@@ -60,15 +75,29 @@ spec: {...}                # kind-specific body
 
 ### Starting from a Preset
 
+The fastest way to begin is generating a skeleton from a built-in preset:
+
 ```sh
 plugness --root my-project init --preset readonly
 ```
 
-There are seven presets: `starter`, `readonly`, `code-worker`, `reviewer`, `net-closed`, `shield-basic`, and `multi-agent`. See [Presets](../presets.md) for what each one includes. Generated files are only a starting point; open, read, and edit them.
+Choose from seven presets based on your goal:
+
+- Reading and review
+  - `starter`: Lightest default read-only setup
+  - `readonly`: Read-only setup with explicit write-blocking Policy
+  - `reviewer`: Reviewer setup with structured review Brief and Output Check
+- Editing, isolation, and collaboration
+  - `code-worker`: Worker setup for modifying code inside a Workcell
+  - `net-closed`: Isolated setup with all external network access blocked
+  - `shield-basic`: Base setup with input/output sensitive-data Shield enabled
+  - `multi-agent`: Team setup with multiple roles and task delegation
+
+Generated files are a starting point; open and tailor them to your project. (See [Presets](../presets.md) for details such as switching shell tools for Codex.)
 
 ### Writing from Scratch
 
-The smallest runnable configuration is one Project and one Blueprint paired with a minimal Policy and Shield.
+The smallest runnable configuration without a preset requires four files: Project, Blueprint, Policy, and Shield.
 
 ```yaml
 # plugness.yaml
@@ -115,31 +144,56 @@ metadata: {name: basic}
 spec: {}
 ```
 
-Four rules govern this minimal setup. First, `Project.spec.domains` and `classes` are required: every Agent must belong to at least one Domain, and models are selected only through Classes. Second, omitting `shield` from a Blueprint defaults to `[shield-basic]`, which exists only when you import the `shield-basic` pack. Without that pack, create a Shield and reference it explicitly to avoid `PLG-4001`.
+Four rules govern this minimal setup:
 
-Third, `tools` takes host built-in tool names, which differ by host (Claude Code provides `Read`, `Write`, `Edit`, `MultiEdit`, `Grep`, `Glob`, `Bash`, `WebFetch`, `NotebookEdit`; Codex provides `Read`, `Write`, `Edit`, `apply_patch`, `Grep`, `Glob`, `PowerShell`, `cmd`, `WebFetch`). `validate` checks against the union of all hosts, while `plan` and `apply` re-check against the selected host's list. To run on both hosts, stick to the common tools (`Read`, `Write`, `Edit`, `apply_patch`, `Grep`, `Glob`, `WebFetch`) and Connector tools. Even tools with the same name take different input fields: the file path is `file_path` on Claude and `path` on Codex, while `apply_patch` uses `path` on both. Finally, any tool call not matched by a Policy rule is denied by default, so listing a tool in `tools` is never enough without an allow rule.
+- **Domain and Class are required.** Every Agent must belong to at least one Domain, and models are selected only through Classes defined in `classes`.
+- **Declare a Shield explicitly when not using packs.** Omitting `shield` defaults to `shield-basic`, which exists only when the `shield-basic` pack is imported. Without packs, define and reference even an empty Shield to avoid `PLG-4001`.
+- **Listing a tool without an allow rule is never enough.** Any call not matched by a `decide: allow` Policy rule is denied by default.
+- **Choose tool names with host compatibility in mind.** `Read`, `Write`, `Edit`, `apply_patch`, `Grep`, `Glob`, `WebFetch`, and Connector tools work on both Claude Code and Codex. Shell tools differ: `Bash` on Claude Code, and `PowerShell` or `cmd` on Codex.
 
 ## 1.4 From Validation to Execution
 
-Moving from written YAML to a running session follows five stages: validate, plan, probe, apply, and run.
+Moving from written configuration to a running Agent follows five ordered stages.
 
 ```mermaid
 flowchart LR
-    V["validate (Config Check)"] --> P["plan (Required vs Achievable)"]
-    P --> D["doctor --probe (Host Probe)"]
-    D --> A["apply (Write Host Config)"]
-    A --> R["run (Start Session)"]
+    V["1. validate (Config Check)"] --> P["2. plan (Host Plan)"]
+    P --> D["3. doctor --probe (Host Probe)"]
+    D --> A["4. apply (Write Host Config)"]
+    A --> R["5. run (Start Session)"]
 ```
 
-| Stage | Command | What It Checks | What It Does Not Check |
-|---|---|---|---|
-| Validate | `plugness validate` | Schema, references, conflicts, limit violations; outputs snapshot ID on success | Whether the host actually enforces controls |
-| Plan | `plugness plan --host codex` | Enforcement level required by Blueprints (Required) vs. achievable per host contract (Achievable) | Measured results |
-| Probe | `plugness doctor --host codex --probe --require L3` | Whether blocking actually occurs on this host version and config | Other hosts or versions |
-| Apply | `plugness apply --host codex` | Shows files that will change, asks for confirmation, then writes (`--dry-run` previews, `--yes` skips prompt) | Later manual edits |
-| Run | `plugness run reader --brief tasks/summary.yaml --host codex` | Starts a session pinned to the applied snapshot | Post-run acceptance |
+### 1. Validate Configuration (`validate`)
 
-`plan` compares the required level with the achievable level for each Blueprint and shows the files that `apply` will write.
+```sh
+plugness validate
+```
+
+Checks schema, resource references, policy conflicts, and organizational limits, outputting an immutable snapshot ID on success. It verifies configuration consistency only and does not prove that the host can enforce the controls.
+
+On success it prints a snapshot ID; on failure it prints the exact file location, error code, and hint:
+
+```text
+Snapshot sha256:c5b8c31ef0abaf2f7207745fd456a61f6a92fc170a0dab8590201e3ca7cc46d9
+```
+
+```text
+Configuration validation failed
+.plugness/blueprints/reviewer.yaml:13:3  error  PLG-6001
+Blueprint "reviewer" has fence.fs read_only but lists write tool "apply_patch"
+hint: remove "apply_patch" from tools, or set fence.fs to workcell
+more: plugness explain PLG-6001
+```
+
+Look up any error code with `plugness explain PLG-6001`, or browse all code ranges in [Error Codes](../errors.md). Warnings (such as `PLG-6014` or `PLG-6021`) do not block snapshot creation, but resolve them to avoid operational gaps.
+
+### 2. Review the Host Plan (`plan`)
+
+```sh
+plugness plan --host codex
+```
+
+Compares each Blueprint's required enforcement level against what the chosen host can achieve and previews the files `apply` will write. This is a contract check, not a live measurement.
 
 ```text
 reviewer
@@ -155,62 +209,66 @@ Files that apply writes:
 Result: OK. Measure this host with: plugness doctor --host codex --probe
 ```
 
-If a Blueprint cannot reach its required level, `plan` ends with exit code 4 and `PLG-7001`. Running `apply` again writes only the files that changed, and `plugness drift --host codex` finds files edited by hand afterward. If you run `apply` without `--yes` outside a terminal, it writes nothing and ends with exit code 2.
+If any Blueprint cannot meet its required level, `plan` exits with code 4 and `PLG-7001`.
 
-The output of `validate` is either a snapshot ID or a structured diagnostic report:
+### 3. Probe the Host (`doctor --probe`)
 
-```text
-Snapshot sha256:c5b8c31ef0abaf2f7207745fd456a61f6a92fc170a0dab8590201e3ca7cc46d9
+```sh
+plugness doctor --host codex --probe --require L3
 ```
 
-```text
-Configuration validation failed
-.plugness/blueprints/reviewer.yaml:13:3  error  PLG-6001
-Blueprint "reviewer" has fence.fs read_only but lists write tool "apply_patch"
-hint: remove "apply_patch" from tools, or set fence.fs to workcell
-more: plugness explain PLG-6001
+Tests whether blocking actually occurs on the installed host version and configuration. Measurement results are pinned to the current executable, host manifest, and configuration fingerprint and cannot be reused across hosts or versions. If the measured level is below a Blueprint's requirement, the session refuses to start.
+
+### 4. Apply Host Configuration (`apply`)
+
+```sh
+plugness apply --host codex
 ```
 
-Errors show the file, line, column, code, cause, and hint. Run `plugness explain PLG-6001` to see the cause and fix for an error code. Common codes are listed in the [Appendix](09-appendix.md#common-error-codes).
+Displays files that will change and writes them after confirmation. Use `--dry-run` to preview or `--yes` to skip confirmation; in non-interactive environments without `--yes`, `apply` writes nothing and exits with code 2. Detect later manual edits with `plugness drift --host codex`.
 
-> **Warnings do not block snapshot creation.** Even with warnings (such as `PLG-6014` missing status lookup on a write tool, or `PLG-6021` unpinned extension code), a snapshot is still produced. However, most warnings indicate gaps that lead to operational incidents, so fix them.
+### 5. Start a Session (`run`)
 
-> **Files that are not read.** A YAML file is read only if it is in a kind directory (such as `.plugness/blueprints/`) or listed in `spec.include`. Files placed anywhere else are ignored without a warning.
+```sh
+plugness run reader --brief tasks/summary.yaml --host codex
+```
 
-> **Declaration is not enforcement.** Passing `validate` does not mean the host actually blocks writes. Actual blocking is measured by `doctor --probe`. If the measured level is below a Blueprint's required level, the session will not start ([Chapter 3](03-boundaries.md#31-enforcement-levels-l0l3)).
+Starts an Agent session pinned to the validated snapshot and Brief input. Whether the final output is accepted is decided afterward through Output Check and acceptance.
 
 ### Choosing a Host
 
-If you omit `--host`, the host follows from the company of the model that the Blueprint's Class points to: Claude Code for a Claude model, Codex for a GPT model. Delegated work and sessions started by `serve` use the same rule. If you pass `--host`, child Agents that use a model from the same company also run on that host.
+If you omit `--host`, Plugness picks the host automatically from the model provider in the Blueprint's Class: Claude Code for Claude models and Codex for GPT models. Delegated subtasks and `serve` follow the same rule.
 
-The npm package keeps its executables in a per-user cache folder (`%LOCALAPPDATA%\plugness\runtime` on Windows, `~/.cache/plugness/runtime` elsewhere). The configuration that `apply` writes points to these files, so do not delete them while they are in use. If you deleted them, run `apply` again.
+The npm package stores its executables in a per-user cache folder (`%LOCALAPPDATA%\plugness\runtime` on Windows, `~/.cache/plugness/runtime` elsewhere). Configuration written by `apply` points to this path, so do not delete it while in use; if deleted, run `apply` again.
 
 ### Running on Codex
 
-`plugness run BLUEPRINT --brief FILE --host codex` starts the installed Codex CLI. First log in to your ChatGPT account with `codex login`; API key login is not supported. Plugness decides every tool call outside Codex and runs the tool itself.
+Before using Codex, log in to your ChatGPT account with `codex login`. API key login is not supported.
 
-File tools take paths relative to the project. For `apply_patch`, supply the `sha256` that `Read` just returned in `expected_sha256`; if the file has changed in the meantime, the call is refused. The shell tools are `PowerShell` and `cmd`, running inside Codex's OS sandbox (note that Windows PowerShell 5.1 has no `&&`).
+In a Codex session, Plugness decides and executes every tool directly. File tools take project-relative paths, and `apply_patch` requires the `sha256` returned by the preceding `Read` as `expected_sha256` to prevent stale overwrites. Shell tools use `PowerShell` and `cmd` inside Codex's OS sandbox.
 
-If a Blueprint requires a level above L1 for `fence` or `egress`, Codex runs in a Linux container. Build an image containing the Codex CLI and set it in `PLUGNESS_CODEX_IMAGE`; the image requirements match the [Claude image](#l3-isolation-in-a-container), except that `codex` must be on `PATH` instead of `claude`. To route through a gateway on the same machine, set `PLUGNESS_CODEX_UPSTREAM` to a loopback address (such as `http://127.0.0.1:8080`). Non-loopback addresses are rejected so the account token never leaves the machine.
+If a Blueprint requires `fence` or `egress` above L1, Codex runs in a Linux container. Build an image containing the Codex CLI and set `PLUGNESS_CODEX_IMAGE`; requirements match [L3 isolation in a container](#l3-isolation-in-a-container) except `codex` replaces `claude` on `PATH`. To route through a local gateway, set `PLUGNESS_CODEX_UPSTREAM` to a loopback address (such as `http://127.0.0.1:8080`).
 
 ### Running on Claude Code
 
-`plugness run BLUEPRINT --brief FILE --host claude` starts Claude Code 2.1.186 or later. Because Plugness does not read the stored Claude login, set one credential in the environment first: `ANTHROPIC_API_KEY` for an API key, `CLAUDE_CODE_OAUTH_TOKEN` for a subscription token from `claude setup-token`, or the pair `ANTHROPIC_AUTH_TOKEN` and `ANTHROPIC_BASE_URL` (HTTPS or loopback only) for a gateway.
+Claude Code 2.1.186 or later is supported. Plugness does not read stored Claude logins, so set one of the following environment variables before running:
 
-Before each run, Plugness starts the installed Claude once against a local scripted endpoint without using a model or account. It attempts forbidden calls for every tool in the Blueprint, and the session starts only if every single one is refused without effect. User, project, and local Claude settings are not loaded.
+- API key: `ANTHROPIC_API_KEY`
+- Subscription token (`claude setup-token`): `CLAUDE_CODE_OAUTH_TOKEN`
+- Internal gateway: `ANTHROPIC_AUTH_TOKEN` and `ANTHROPIC_BASE_URL` (HTTPS or loopback only)
 
-Runtime behavior on Claude Code follows these rules:
+Before each session starts, Plugness runs a local scripted preflight check against the installed Claude without consuming API credits. It attempts forbidden calls for every tool in the Blueprint and opens the session only if all are refused without effect. User and project Claude settings are not loaded.
 
-- A Class `model` can be `haiku`, `sonnet`, `opus`, or a full model ID; aliases are pinned to the ID reported by the installed Claude. If Claude reports that a model has no effort setting (such as Haiku 4.5), `effort` is not sent and `doctor --probe` reports `effort_supported: false`.
-- Every tool call goes through Policy and Fence. Core provides and executes `apply_patch` and Connector tools (`<connector>.<tool>`) directly, so one Blueprint works across Codex and Claude as long as the Class `model` is a Claude model. `MultiEdit` is not available in Claude Code 2.1.186, so Blueprints listing it do not start.
-- Any call receiving an `ask` decision waits for `plugness approve` regardless of tool kind, keeping the task in `waiting(approval)` until approved or timed out. `change-class` applies the new model and effort from the next turn, and Plugness sends the next input only after confirming the values Claude reports.
-- `Bash` works only inside a container ([below](#l3-isolation-in-a-container)); without one, every `Bash` call is refused with `PLG-9017`. `WebFetch` is executed by Plugness rather than Claude and connects only to hosts allowed by Egress.
-- Missing environment values listed in a Blueprint's `secrets` end the run with `secret_missing` before startup. To use Output Check `commands` with the npm package, set `PLUGNESS_CHECK_EXECUTABLES` to the absolute path of a `check-executables.lock` pinning the executables (prepare Python on Windows with `tools/dev/prepare-check-python.py` from the repository).
-- Without a container, `fence` and `egress` are L1; in a container, they are L3. `policy` is L2 in both cases because Plugness makes the decision. Any Blueprint requiring a higher level does not start.
+Key behaviors on Claude Code:
+
+- **Tools and models**: Core provides `apply_patch` and Connector tools directly, so changing the Class model lets you reuse the same Blueprint across Codex and Claude. `MultiEdit` is absent in Claude Code 2.1.186, so Blueprints listing it will not start.
+- **Approvals and live changes**: Calls receiving `ask` wait for `plugness approve` regardless of tool kind. `change-class` applies the new model or effort from the next turn.
+- **Bash and WebFetch**: `Bash` is allowed only inside a container; without one, it is refused with `PLG-9017`. `WebFetch` is executed by Plugness according to the Egress allowlist.
+- **Enforcement levels and secrets**: Without a container, `fence` and `egress` are L1; in a container, they are L3 (`policy` is L2 in both). Missing `secrets` exit before startup with `secret_missing`, and using Output Check `commands` with npm requires setting `PLUGNESS_CHECK_EXECUTABLES` to the absolute path of `check-executables.lock`.
 
 #### L3 isolation in a container
 
-Plugness runs Claude in a Linux container when a Blueprint requires `fence` or `egress` above L1 or sets `fence.net` to anything other than `off`. A Blueprint with `Bash` also uses the container when an image is set. You need Docker (Docker Desktop on Windows) and a Linux image containing Claude Code.
+Docker and a Linux image are required when a Blueprint requires `fence` or `egress` above L1, enables external networking, or runs `Bash` in isolation.
 
 ```dockerfile
 FROM node:22-slim
@@ -223,11 +281,11 @@ $env:PLUGNESS_CLAUDE_IMAGE = docker image inspect --format '{{.Id}}' plugness-cl
 plugness run scout-a --brief task.yaml --host claude
 ```
 
-The Claude Code version inside the image must match `claude --version` on your machine, and Claude Code must remain installed on the host as well. The image must be Linux-based with `node`, `sh`, and `claude` on `PATH` and no `VOLUME` declarations, plus any tools `Bash` needs such as `git` or `python`. `PLUGNESS_CLAUDE_IMAGE` accepts only an exact digest (`sha256:<64 hex digits>` or `name@sha256:<64 hex digits>`), and Plugness never pulls images. If `docker` is outside the default location, set `PLUGNESS_DOCKER_EXECUTABLE`; the Docker engine must run on the same machine.
+The Claude Code version inside the image must match `claude --version` on the host, with `node`, `sh`, and `claude` on `PATH` (plus any tools `Bash` needs such as `git` or `python`). `PLUGNESS_CLAUDE_IMAGE` accepts only a `sha256:<64 hex digits>` digest, and Plugness never pulls remote images.
 
-The container has no network and a read-only root file system. It sees only the Workcell at `/work` and a session state directory. With `fs: paths`, the rest of the Workcell is read-only and each listed directory must already exist. Model requests leave through Plugness; the container receives a placeholder instead of your Claude credential, and Connector secrets never enter it.
+The container starts with no network and a read-only root filesystem. It sees only the Workcell mounted at `/work` and a session state directory; real Claude credentials and Connector secrets never enter the container.
 
-Before each run, Plugness tries forbidden writes and connections inside the container and starts the session only if all of them fail. `doctor --host claude --probe` shows the measured level for each Blueprint:
+Before startup, Plugness verifies that forbidden writes and network connections inside the container are blocked. Run `plugness doctor --host claude --probe` to inspect measured levels per Blueprint:
 
 ```text
 host claude 2.1.186 (supported version)
@@ -240,34 +298,34 @@ frontends ok
 trail last_write_succeeded
 ```
 
-If a required level is not reached, the exit code is non-zero. `--json` reports the same values under `native_inventory.blueprints[].measured_levels`. The container is removed when the session ends, and if Plugness itself is killed, the container stops on its own.
-
-Keep four operational limits in mind. Commands joined with `;`, `&&`, `||`, or `|` are evaluated one by one ([3.3](03-boundaries.md#shell-commands)), but commands containing redirections (`>`), variables (`$`), or wildcards (`*`) cannot be parsed and are refused even when `Bash` is allowed; place such logic in a Workcell script file and run the script instead. On Windows, the project folder can be at most 11 levels below the drive (such as `C:\1\2\…\11`) because Docker Desktop cannot share deeper paths (`fence.paths` entries add their own depth, and exceeding the limit ends with `container_mount_unreadable`). If the Workcell is a Git worktree, `git` commands inside the container do not work because the repository metadata lives outside it. Container isolation has been tested with Docker Desktop on Windows only.
+Keep three container limits in mind. First, commands chained with `;`, `&&`, `||`, or `|` are evaluated individually, but redirections (`>`), variables (`$`), and wildcards (`*`) cannot be parsed and are refused; put complex logic in a Workcell script file instead. Second, Windows Docker Desktop cannot share mounts deeper than 11 path levels, so keep project paths shallow. Third, `git` commands inside the container do not work on Git worktree Workcells because repository metadata lives outside the container.
 
 ## 1.5 Configuration Merging
 
-The configuration applied to an Agent comes from five layers merged in a fixed order, followed by a ceiling check against `Project.spec.limits`.
+The final configuration applied to an Agent is merged across five layers in a fixed order and then checked against the organizational ceiling (`Project.spec.limits`).
 
 ```mermaid
 flowchart LR
-    D["Plugness Defaults"] --> PK["pack (use:)"]
+    D["Plugness Defaults"] --> PK["Pack (use:)"]
     PK --> PJ["plugness.yaml"]
     PJ --> BP["Blueprint"]
     BP --> AR["Run Args (--set)"]
     AR --> LM{"Project.spec.limits Check"}
     LM -->|"Within Ceiling"| OK["Pin Snapshot"]
-    LM -->|"Exceeded or Omitted"| ERR["PLG-5101 / PLG-5102"]
+    LM -->|"Exceeded / Omitted"| ERR["PLG-5101 / PLG-5102"]
 ```
 
-Later layers override earlier layers, but a value exceeding `Project.spec.limits` (company/project ceiling) is never silently clamped; it triggers a **configuration error** (`PLG-5101`). Omitting a field that has a ceiling in `limits` is also an error (`PLG-5102`), preventing "omit to fall back to default" from bypassing limits. User-global settings (`~/.claude`, `~/.codex`) are never read, so anyone running from the same repository gets the exact same configuration. Unresolvable conflicts (such as read-only and write-required on the same target) are reported as errors (`PLG-5003`, `PLG-6001`) rather than resolved by file order.
+Later layers override earlier ones, but values exceeding `Project.spec.limits` are rejected with `PLG-5101` rather than silently clamped. Omitting a field that has a ceiling in `limits` also raises `PLG-5102`, preventing defaults from bypassing limits.
 
-Use `provenance` to trace where any value came from:
+User-global settings (`~/.claude`, `~/.codex`) are never read, so every developer running from the same repository gets identical configuration. Unresolvable conflicts (such as read-only and write-required on the same target) fail with `PLG-5003` or `PLG-6001` instead of silently overriding by file order.
+
+Trace where any value came from using `provenance`:
 
 ```sh
 plugness read provenance --key "Blueprint/reader:spec.fence.fs"
 ```
 
-```text
+```json
 {
   "status": "ok",
   "result": {"entries": [{"kind": "Blueprint", "name": "reader", "key_path": "spec.fence.fs",
@@ -277,36 +335,58 @@ plugness read provenance --key "Blueprint/reader:spec.fence.fs"
 }
 ```
 
-Keys use the format `<Kind>/<name>:spec.<key path>`, the same format as Live Config. `runtime_application: not_checked` in the response means "this is the declared value; host enforcement has not been checked."
-
 ## 1.6 Snapshots
 
-A configuration that passes `validate` becomes an **immutable snapshot**. The snapshot ID is a hash computed from the contents of source files, referenced files, schema version, and interpreter version.
+A configuration that passes `validate` is pinned as an immutable snapshot. The snapshot ID is a SHA-256 hash computed from all source files, referenced files, schema version, and interpreter version.
 
-Each session is pinned to one snapshot at startup, so editing YAML files while it runs never affects that session. If you edit YAML after `apply` without running `apply` again, new sessions are rejected with `PLG-9003` (configuration changed after snapshot). Items that can change during a session are modified only through Live Config ([Chapter 7](07-intervene-live.md)).
+Each session is bound to one snapshot at startup, so editing YAML files during a run never affects active sessions. Conversely, editing YAML after `apply` without running `apply` again causes new sessions to fail with `PLG-9003`. To adjust settings for a running session, use Live Config in [Chapter 7. Intervening Live](07-intervene-live.md).
 
 ## 1.7 Reader: Querying Configuration
 
-**Reader** is a read-only interface for structurally querying configuration from a validated snapshot. Humans invoke it via the CLI, while Agents call the `plugness_read` tool provided automatically. Unlike grepping raw YAML files, Reader knows which role or condition owns each value and evaluates using the **same interpreter** Plugness uses at runtime, so query results never drift from runtime behavior. Reading configuration never executes tools or fetches remote data.
+Reader is a read-only interface for structurally querying final configuration from a validated snapshot. Humans run `plugness read` from the CLI, and Agents call the automatically attached `plugness_read` tool.
 
-Reader exposes six operations. Use `role` (`plugness read role --role reviewer`) to inspect a role and its linked resources, `effective_config` (`plugness read effective_config --role reviewer`) to see the final merged configuration, and `provenance` (`plugness read provenance --key "Blueprint/reviewer:spec.tools"`) to trace which file and layer supplied a value. To inspect the snapshot, Fingerprint, and applied Live revision pinned to a specific run, use `run_config` (`plugness read run_config --snapshot sha256:…`); to list current errors and warnings, use `diagnostics` (`plugness read diagnostics`); and to confirm which resources were loaded, use `list` (`plugness read list --kind Blueprint`).
+Grepping raw YAML files cannot show merged values or provenance, whereas Reader evaluates through the same interpreter used at runtime so query results never drift from execution. The six most common queries are:
 
-Every response uses the same envelope: `status`, `cause`, `result`, `complete` (whether a list was truncated), `cursor` (next page), `snapshot_id`, and `runtime_application`. When Reader cannot answer, it distinguishes the cause as `absent` (`PLG-9053`), `config_error` (`PLG-9054`), `access_denied` (`PLG-9055`), or `reader_failure` (`PLG-9056`). Failures are never turned into empty results, so an empty list is never mistaken for "no restrictions."
+```sh
+# 1. Inspect a role and its linked resources
+plugness read role --role reviewer
 
-> **Caution.** Reader shows declared configuration. "YAML says `read_only`" is not the same as "the host actually blocked writes." Verify actual enforcement through `doctor` measurement results and runtime records (`run_config`, Action Trail).
+# 2. View the final merged configuration
+plugness read effective_config --role reviewer
+
+# 3. Trace the source file and line of a specific setting
+plugness read provenance --key "Blueprint/reviewer:spec.tools"
+
+# 4. Inspect the snapshot configuration and applied Live revision for a run
+plugness read run_config --snapshot sha256:...
+
+# 5. List current configuration errors and warnings
+plugness read diagnostics
+
+# 6. Verify which resources were actually loaded
+plugness read list --kind Blueprint
+```
+
+All Reader responses share a common JSON envelope. Missing targets, denied access, or internal errors return explicit codes from `PLG-9053` to `PLG-9056` instead of an empty list, preventing an empty response from being mistaken for "no restrictions."
+
+> **Caution.** Reader displays declared configuration, not proof of host enforcement. Verify actual enforcement through `doctor --probe` and Action Trail records.
 
 ## 1.8 Command Summary for This Chapter
 
-```text
-plugness init --preset NAME             Generate initial project files
-plugness validate                       Validate config and print snapshot ID
-plugness plan --host claude|codex       Check required vs. achievable enforcement levels
-plugness doctor --host H --probe --require L3   Probe host enforcement
-plugness apply --host claude|codex      Apply host configuration (--dry-run, --yes)
-plugness drift --host claude|codex      Find files changed after apply
-plugness run BLUEPRINT --brief FILE [--host H]  Start a session
-plugness run --resume SESSION           Continue an interrupted session
-plugness approve --list                 Show calls waiting for human approval
-plugness read OPERATION [--role R] [--snapshot ID]   Query configuration
-plugness explain PLG-nnnn               Explain an error code
+```sh
+plugness init --preset NAME                      # Generate initial project files
+plugness validate                                # Validate config and print snapshot ID
+plugness plan --host claude|codex                # Check required vs. achievable levels
+plugness doctor --host H --probe --require L3    # Probe host enforcement
+plugness apply --host claude|codex               # Apply host config (--dry-run, --yes)
+plugness drift --host claude|codex               # Find manual edits after apply
+plugness run BLUEPRINT --brief FILE [--host H]   # Start a session
+plugness run --resume SESSION                    # Resume an interrupted session
+plugness approve --list                          # List calls waiting for approval
+plugness read OPERATION [--role R]               # Query snapshot configuration
+plugness explain PLG-nnnn                        # Explain an error code
 ```
+
+---
+
+**Next Chapter:** [Chapter 2. Defining Agents](02-define-agents.md) covers Blueprint, Brief, Class, Workcell, Tool Port, and Agent Handle in detail.

@@ -11,10 +11,9 @@
 ```sh
 python assemble.py
 node tools/check.mjs
-python tools/spec/trace-check --check
 ```
 
-`tools/check.mjs` 会校验生成契约（baseline、错误码目录、参数、操作词汇、覆盖率）、许可证声明、一致性语料，以及整个 Cargo workspace 的构建与测试（`MSRV 1.85`，edition 2024）。
+`tools/check.mjs` 会校验生成契约（错误码目录、参数、操作词汇）、许可证声明、一致性语料，以及整个 Cargo workspace 的构建与测试（`MSRV 1.85`，edition 2024）。
 
 ## 2. 构建可运行 Bundle
 
@@ -24,27 +23,28 @@ python tools/spec/trace-check --check
 pwsh -File tools/release/build-m3-bundle.ps1 -Online -Out dist/plugness-bundle
 ```
 
-生产 bundle 禁用故障注入（可通过 `plugness doctor --json` 核查）。
+生产 bundle 禁用故障注入，可通过 `plugness doctor --json` 核查 `failpoints` 状态。
 
-## 3. 源码归档与验证证据资产
+## 3. 源码归档
 
-**确定性源码归档**：生成包含 `SOURCE-INVENTORY.json` 的可复现 PAX tar 归档（自动排除 `target/`、缓存与原始运行日志）。
+**确定性源码归档**：生成包含 `SOURCE-INVENTORY.json` 的可复现 PAX tar 归档，自动排除 `target/`、缓存与原始运行日志。
 
 ```sh
 python tools/release/source-distribution.py --out dist/plugness-source.tar
 ```
 
-**验证证据发布资产**：`tracking/` 下的原始运行输出、日志与测量数据不提交至 git，而是单独打包为确定性发布资产。
-
-```sh
-python tools/release/evidence-bundle.py build --version <VERSION> --out dist/plugness-evidence-<VERSION>.tar.gz --summary docs/history/verification/<VERSION>.md
-python tools/release/evidence-bundle.py verify dist/plugness-evidence-<VERSION>.tar.gz --summary docs/history/verification/<VERSION>.md
-```
-
-本地用户名在计算哈希前会脱敏为 `user`，`EVIDENCE-INVENTORY.json` 锁定每个文件的 SHA-256。
-
 ## 4. 发布门禁与打包边界
 
-- **打包入口**：Rust workspace（[Cargo.toml](../../Cargo.toml)）、Node.js（[bindings/node/package.json](../../bindings/node/package.json)）、Python（[bindings/python/plugness/pyproject.toml](../../bindings/python/plugness/pyproject.toml)）。
-- **发布判定**：本地单元测试与合成宿主通过不代表真实宿主 G0 实测、实模型评测（`eval/`）、长时 Fuzz 与性能门禁通过；未执行门禁在验收台账（`tracking/M7-ACCEPTANCE.md`）中保持 `not_run`。
-- 请参阅[独立发布流程](../../BUILD-PACKAGES.md)，了解三个仓库如何发布 PyPI、npm 包和 Windows ZIP。
+- **打包入口**
+  - Rust workspace：[Cargo.toml](../../Cargo.toml)
+  - Node.js 绑定：[bindings/node/package.json](../../bindings/node/package.json)
+  - Python 绑定：[bindings/python/plugness/pyproject.toml](../../bindings/python/plugness/pyproject.toml)
+- **发布判定标准**
+  - 本地单元测试与合成宿主通过与真实宿主 G0 实测、实模型评测（`eval/`）、长时 Fuzz 与性能门禁分开追踪。
+  - 未执行门禁应标记为 `not_run`，绝不视作零失败。
+
+## 下一步
+
+- 三个仓库发布 PyPI、npm 包与独立 Windows ZIP 的流程：[独立发布流程](../../BUILD-PACKAGES.md)
+- 生产环境部署、实测与恢复：[运维、交接与恢复指南](operations.md)
+- 系统流水线与 Crates 分布：[Plugness 架构说明](architecture.md)

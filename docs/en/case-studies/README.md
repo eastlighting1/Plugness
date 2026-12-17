@@ -21,32 +21,61 @@ A is the smallest starting point. B and C expand the boundaries (data and extern
 
 ## Structure of Each Case
 
-Every case study follows the same five-part arc. **1. Characters and Situation** introduces the protagonist and the immediate problem they are trying to solve. **2. Without Plugness** examines the friction of workarounds if alternatives exist, or the concrete incidents that happen if none do. **3. Best Practice** presents the working configuration files, commands, and representative outputs. **4. Walkthrough** breaks that configuration into purpose-driven pieces to explain what each part does and why it is necessary. Finally, **5. Boundaries of This Case** draws a clear line around what Plugness does not do for you.
+Every case study follows the same five-part arc.
+
+1. **Characters and Situation:** Introduces the protagonist and the immediate problem they are trying to solve.
+2. **Without Plugness:** Examines the concrete incidents that happen when relying on manual scripts or workarounds.
+3. **Best Practice:** Presents the working configuration files, commands, and representative outputs.
+4. **How This Configuration Prevents the Incidents:** Summarizes the core mechanisms in numbered takeaways tied directly to each incident.
+5. **Boundaries of This Case:** Draws a clear line around what Plugness does not do for you.
 
 ## Feature Placement Principles
 
-Each case centers on **one core question**. Features are split into **lead roles** (5–8 per case, examined in depth in the Walkthrough) and **supporting roles** (mentioned in a single line with a link back to their lead case). Because every feature has **exactly one lead case**, reading all six cases gives you one thorough explanation of every capability.
+Each case centers on **one core question**. Features are split into **primary features** (5–8 per case, examined in depth) and **related features** (mentioned briefly with a link to their primary case). Because every feature has **exactly one primary case**, reading all six cases gives you one thorough explanation of every capability.
 
-Every incident introduced in Section 2 maps to at least one configuration piece in Section 3; features with no corresponding incident are left out. Likewise, if the answer to "Could you tell this team it is fine to turn this feature off?" is "Yes," that feature is omitted, because each case is meant to be a practical best practice.
+Every incident in Section 2 maps to at least one configuration piece in Section 3; features with no corresponding incident are left out.
 
-## Lead Case by Feature
+## Primary Case by Feature
 
-Below is where each feature plays its lead role, grouped by area, with supporting appearances in parentheses.
+Below is where each feature is covered in depth, grouped by area, with related cases in parentheses.
 
-In **Spaces & Relations**, the lead cases are Agent Domain (**F**), Workcell (**A**, supporting E), Tool Port (**A**), Agent Handle (**D**, supporting E), Dispatch Table (**A**), Web Gate (**C**), Egress Proxy (**C**, supporting F), Private Connector (**B**), Agent Link (**F**), and Agent Hub (**F**, supporting D). **Boundaries & Permissions** covers Tool Fence (**A**, supporting E), Action Policy (**B**, supporting E, F), Input Shield (**C**, supporting B), Output Shield (**B**, supporting A), and Credential Broker (**B**, supporting F).
-
-In **Execution**, you will find Agent Blueprint (**A**), Boot Brief (**A**, supporting E), Agent Class (**C**, supporting E), Agent Instance (**A**), Intent Router (**D**), Work Dispatcher (**D**), Result Cache (**C**), Agent Scaler (**D**), and Output Check (**A**, supporting C, E). **Information** spans Working Context (**E**), Session Volume (**E**), Shared Workspace (**C**), Artifact Store (**A**, supporting F), Task Ledger (**D**, supporting B, E), and Knowledge Index (**C**). **Observation & Intervention** comprises Agent Watch (**D**), Action Trail (**F**, supporting B, E), Agent Control (**E**), Human Attach (**B**, supporting E), and Budget Guard (**D**, supporting C, E).
-
-Under **Configuration & Principles**, the cases explain YAML Rule Builder & Conflict Diagnostics (**A**), Reader (**A**, supporting F), Enforcement Level Measurement & `doctor` (**C**, supporting A), Config Merge Order (D8) & `Project.limits` (**F**), Extension Code (D9) (**F**, supporting B), Backend Replacement (D10) & Library Entry Point (**D**), Live Config Tiers & Reflection Points (**E**), Run Fingerprint (**F**, supporting A), and Default Deny (D2) (**B**). Finally, **Ecosystem Concepts** covers Role, Task, Instance, Attempt (**A**), Submission vs. Acceptance (**A**), Separation of Data and Instructions (**C**, supporting B), Unacknowledged External Writes (**B**), Parallelization & Single Writer (**C**), Failure Cause Classification (**D**), Stop Requests & Late Results (**E**), Main Restart & Ownership (**E**), and SDK Selection (**A**, supporting E).
+- **Spaces & Relations**
+  - Agent Domain (**F**), Agent Link (**F**), Agent Hub (**F**, related D)
+  - Workcell (**A**, related E), Tool Port (**A**), Dispatch Table (**A**)
+  - Private Connector (**B**), Agent Handle (**D**, related E)
+  - Web Gate (**C**), Egress Proxy (**C**, related F)
+- **Boundaries & Permissions**
+  - Tool Fence (**A**, related E), Action Policy (**B**, related E, F)
+  - Input Shield (**C**, related B), Output Shield (**B**, related A)
+  - Credential Broker (**B**, related F)
+- **Execution**
+  - Agent Blueprint (**A**), Boot Brief (**A**, related E), Agent Instance (**A**), Output Check (**A**, related C, E)
+  - Agent Class (**C**, related E), Result Cache (**C**)
+  - Intent Router (**D**), Work Dispatcher (**D**), Agent Scaler (**D**)
+- **Information**
+  - Artifact Store (**A**, related F), Shared Workspace (**C**), Knowledge Index (**C**)
+  - Task Ledger (**D**, related B, E), Working Context (**E**), Session Volume (**E**)
+- **Observation & Intervention**
+  - Human Attach (**B**, related E), Agent Watch (**D**), Budget Guard (**D**, related C, E)
+  - Agent Control (**E**), Action Trail (**F**, related B, E)
+- **Configuration & Principles**
+  - YAML Rule Builder & Conflict Diagnostics (**A**), Reader (**A**, related F)
+  - Default Deny (**B**), Enforcement Level Measurement & `doctor` (**C**, related A)
+  - Backend Replacement & Library Entry Point (**D**), Live Config Tiers & Reflection Points (**E**)
+  - Config Merge Order & `Project.limits` (**F**), Extension Code (**F**, related B), Run Fingerprint (**F**, related A)
+- **Ecosystem Concepts**
+  - Role, Task, Instance, Attempt (**A**), Submission vs. Acceptance (**A**), SDK Selection (**A**, related E)
+  - Unacknowledged External Writes (**B**), Separation of Data and Instructions (**C**, related B), Parallelization & Single Writer (**C**)
+  - Failure Cause Classification (**D**), Stop Requests & Late Results (**E**), Main Restart & Ownership (**E**)
 
 ## Commitments on Configuration and Output
 
-- Configuration files follow the `plugness/v1alpha1` schema (`spec/ir/*.schema.json`). No fields outside the schema are used. A Blueprint's `tools` list includes only host built-in tools and `<connector>.<tool>`. `plugness_*` tools are attached automatically by Plugness according to role.
-- Commands use the names from the current CLI (`plugness --help`) and Node bindings (`plugness` package). `live set` uses its actual format (`live set "<Kind>/<name>:spec.<key-path>" <JSON-value>`). To choose who handles a task yourself, name the Blueprint in `tasks.delegate`. To let Plugness choose, use `tasks.submit`. `read` responses and `{variable}` substitutions in Connector paths/`argv` are abbreviated for readability.
-- **Outputs are illustrative examples.** Agents are non-deterministic, so wording and ordering vary even with the same configuration. Examples show what kind of output to expect. JSON snippets are trimmed to key fields. What does not change are the verdicts (allow, deny, approval request) and state transitions.
-- Initial configuration blocks were validated with `validate` from the 2026-12-11 CLI build (`dist/m7-windows-x64-validated`). Referenced targets omitted from the docs (some Policies, Checks, etc.) were filled in with temporary files. Subsequent updates to CS-A/C were re-validated the same way. Digests in the text may be examples from before configuration edits. The Command Connector write tool in CS-E still has a `PLG-6014` warning (see CS-E for details).
-- Each case states its verification status at the top. `Verified run` means it was confirmed with a real model, and `Mock-model run` means it was confirmed with a test model server that gives fixed responses. On 2026-12-16, the flows of all six cases were run on Codex and Claude Code with the mock model. The scope confirmed with a real model is the single-implementer flow in CS-A ([run record](../../development/case-studies/codex-native-managed-run.md)).
-- Releases up to `plugness-core` 0.1.5 do not include team execution, automatic dispatch in `serve`, `run --resume`, or running on Claude Code. These documents are based on the version after that.
+- Configuration files follow the `plugness/v1alpha1` schema (`spec/ir/*.schema.json`). A Blueprint's `tools` list includes only host built-in tools and `<connector>.<tool>`; `plugness_*` tools are attached automatically by Plugness according to role.
+- Commands use the names from the current CLI (`plugness --help`) and Node bindings (`plugness` package). Use `tasks.delegate` to choose the Blueprint explicitly, or `tasks.submit` to let Plugness route the task.
+- **Outputs are illustrative examples.** Agents are non-deterministic, so wording and ordering vary. What does not change are the verdicts (allow, deny, ask) and state transitions.
+- Initial configuration blocks were validated with `validate` from the 2026-12-11 CLI build. The Command Connector write tool in CS-E still produces a `PLG-6014` warning (see CS-E for details).
+- Each case states its verification status at the top. On 2026-12-16, all six flows were run on Codex and Claude Code with a mock model, and the single-implementer flow in CS-A was also verified with a real model ([run record](../../development/case-studies/codex-native-managed-run.md)).
+- Releases up to `plugness-core` 0.1.5 do not include team execution, automatic dispatch in `serve`, `run --resume`, or Claude Code execution. These documents target the release after that.
 
 ## Relationship to Existing Materials
 

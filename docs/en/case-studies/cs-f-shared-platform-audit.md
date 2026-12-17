@@ -2,10 +2,11 @@
 
 > Languages: **English** | [한국어](../../user/case-studies/cs-f-shared-platform-audit.md) | [简体中文](../../zh-CN/case-studies/cs-f-shared-platform-audit.md)
 
-> **Core question:** How do you hold multiple teams' Agents to one baseline and prove what happened later?
-> **Lead roles:** Agent Domain · Config Merge Order and `Project.limits` · Extension Rules · Agent Link · Agent Hub · Action Trail · Run Fingerprint
-> **Supporting roles:** Reader (→ [CS-A](cs-a-first-agent-team.md)) · Credential Broker (→ [CS-B](cs-b-customer-data.md)) · Egress Proxy (→ [CS-C](cs-c-web-research.md)) · Live Config (→ [CS-E](cs-e-live-intervention.md)) · Artifact Store (→ [CS-A](cs-a-first-agent-team.md))
-> **Verification status:** `Mock-model run`. The whole flow was run on Codex and Claude Code with the configuration in this document. Model responses and company systems were replaced by test servers.
+**Core question:** How do you hold multiple teams' Agents to one baseline and prove what happened later?
+
+- **Features covered:** Agent Domain · Config Merge Order and `Project.limits` · Extension Rules · Agent Link · Agent Hub · Action Trail · Run Fingerprint
+- **Related cases:** Reader ([CS-A](cs-a-first-agent-team.md)) · Credential Broker ([CS-B](cs-b-customer-data.md)) · Egress Proxy ([CS-C](cs-c-web-research.md)) · Live Config ([CS-E](cs-e-live-intervention.md)) · Artifact Store ([CS-A](cs-a-first-agent-team.md))
+- **Verification status:** The full flow was run on both Codex and Claude Code with a mock model. Model responses and company systems were replaced by test servers.
 
 ## 1. Characters and Situation
 
@@ -18,15 +19,82 @@ Hyunwoo's job is to let both teams move independently while ensuring **nobody cr
 
 This quarter also brought an incident: SOC analyst **Namgung Seon** spotted signs that a partner PG API key had leaked to an external repository.
 
-## 2. Without Plugness
+## 2. Seven Incidents Without Plugness
 
-At first, each team operated its own Agents, while company-wide controls relied on existing infrastructure. Once team boundaries and audit requirements met, seven gaps surfaced.
+At first, each team ran its own Agents while company-wide governance relied on existing infrastructure. Once team boundaries and audit requirements met, seven gaps surfaced.
 
-First, team isolation and baseline enforcement eroded quickly. Letting each team run its own harness and config produced diverging "forbidden command" lists, and Support's Agent ended up reusing a read-only settlement DB account directly (**Incident 1**). Distributing a shared config template did not stop teams from overwriting it; one team raised its per-task budget to 4× the template (**Incident 2**). The API gateway and service mesh enforced service-to-service rules but had no visibility into the Agent call chain, so the FX Agent called the settlement Agent back in a loop and spiked traffic (**Incident 3**). Passing cross-team Agent queries over a shared Slack channel left unstructured messages flying back and forth, with malformed messages silently vanishing and queries going unanswered (**Incident 4**).
+### Incident 1: Team boundaries erode through shared accounts
 
-Auditability and incident response exposed three more blind spots. Central log aggregators like ELK or Splunk made search easy, yet nobody could answer Audit's question: "How do you prove these logs were never altered?" (**Incident 5**). Git history could not reconstruct what was **actually in effect** on December 3 either, because live overrides, host versions, and extension code versions were missing (**Incident 6**). Finally, when a key leaked, rotating it forced a full restart of every Agent service, halting merchant inquiry handling during the rollout (**Incident 7**).
+- **Attempt**: To speed up support answers, the Support team reused a read-only settlement DB credential directly.
 
-Each tool is adequate in its own layer. What is missing are boundaries and tamper-evident records at the **Agent layer**.
+  ```env
+  # support-bot/.env
+  SETTLE_DB_URL=postgres://settle_ro:***@settle-db.internal/ledger
+  ```
+
+- **Result**: Separate harnesses developed diverging forbidden-command lists, and Support's Agent accessed Payments' database directly with no domain boundary.
+
+### Incident 2: Teams overwrite shared config templates
+
+- **Attempt**: The platform team published a recommended YAML template in a shared repo.
+
+  ```yaml
+  # teams/payments/agent-config.yaml (copied from template)
+  max_task_budget_usd: 20   # recommended baseline was 5
+  ```
+
+- **Result**: Because templates were only suggestions, one team quietly raised its per-task cap to 4× the company ceiling.
+
+### Incident 3: Service meshes miss Agent call loops
+
+- **Attempt**: Payments wired two internal Agents together over standard HTTP endpoints.
+
+  ```text
+  settlement-agent → POST /fx-rate → fx-agent → POST /settlement-status → ...
+  ```
+
+- **Result**: The API gateway saw only individual HTTP calls, missing the Agent-level recursion loop until traffic spiked.
+
+### Incident 4: Cross-team queries vanish in Slack
+
+- **Attempt**: Support and Payments passed inter-Agent questions through a shared Slack channel.
+
+  ```text
+  @settlement-bot urgent: merchant M-20931 hold reason?
+  ```
+
+- **Result**: Unstructured or malformed messages failed to parse and disappeared unanswered with no dead-letter queue.
+
+### Incident 5: Central logs cannot prove tamper-evidence
+
+- **Attempt**: Teams shipped Agent logs into ELK and Splunk for search and retention.
+
+  ```json
+  { "ts": "2026-12-03T05:12:40Z", "agent": "settlement", "action": "get_status" }
+  ```
+
+- **Result**: Searching was easy, but during audit Hyunwoo could not answer: "How do you prove these logs were never altered after the fact?"
+
+### Incident 6: Git history misses live runtime state
+
+- **Attempt**: To reconstruct December 3's rules, Hyunwoo checked out the repository commit from that date.
+
+  ```sh
+  git checkout $(git rev-list -1 --before="2026-12-03" main)
+  ```
+
+- **Result**: Git did not capture live overrides, host binary versions, measured isolation levels, or extension code hashes active at runtime.
+
+### Incident 7: Rotating a leaked key halts all Agent services
+
+- **Attempt**: When a partner PG key leaked, rotating it required redeploying every Agent container holding the env var.
+
+  ```sh
+  kubectl rollout restart deploy/settlement-agent deploy/support-agent
+  ```
+
+- **Result**: Merchant inquiry handling stalled across teams during the rolling restart.
+
 
 ## 3. Best Practice
 
@@ -44,7 +112,9 @@ flowchart LR
     FP --> Audit
 ```
 
-### 3.1 Configuration Files
+### 3.1 Lock the Company Baseline with `Project.limits`, WORM Trail, and Vault (Prevents Incidents 1, 2, 5, 6 & 7)
+
+Shared DB credentials eroded team boundaries (**Incident 1**), and copied YAML templates let teams quietly quadruple their budgets (**Incident 2**) because governance was advisory rather than structural. In Plugness, Hyunwoo anchors the company floor in a single platform-managed `plugness.yaml` that every team config merges against in fixed order.
 
 ```yaml
 # plugness.yaml — Managed by the platform team (Hyunwoo)
@@ -77,6 +147,18 @@ spec:
     secret: {extension: vault-secrets}
 ```
 
+Four blocks inside this file address five incidents at once.
+
+First, `domains` stamps every Workcell, Action Trail record, Ledger row, and artifact key with `payments` or `support`; any attempt to invoke a tool across domains is rejected first with `PLG-9009` (**Incident 1**).
+
+Second, `limits` sets hard company ceilings—`task_usd: "5"`, `day_usd: "400"`, `max_turns: 120`, `link_depth: 2`, `requires: {fence: L3, egress: L3, policy: L2}`, allowed outbound hosts, and global `deny_rules` forbidding `pg_dump`/`mysqldump`. Any team Blueprint that exceeds a ceiling or omits a required `budget` or `requires` block fails `validate` with `PLG-5101` or `PLG-5102` before it can ever run (**Incident 2**).
+
+Third, `retention` (`1825d` for 5-year compliance, `payload: redacted`) paired with `backends.trail: {extension: worm-trail-store}` writes hash-chained, log-before-execute records to WORM storage verifiable via `trail verify` (**Incident 5**). Alongside the trail, every run emits a Run Fingerprint capturing the exact snapshot ID, host binary version, live revision, measured isolation levels, and extension/Connector code hashes that Git history alone misses (**Incident 6**).
+
+Fourth, `backends.secret: {extension: vault-secrets}` resolves `secret://` references inside the Connector per call rather than baking env vars into containers, so rotating a leaked key takes effect at `P1` with zero container restarts (**Incident 7**).
+
+Company-wide operational rules—such as requiring human confirmation for settlement writes outside business hours—attach as hash-pinned `type: rule` Extensions.
+
 ```yaml
 # .plugness/extensions/after-hours-write.yaml — Company-wide extension rule
 apiVersion: plugness/v1alpha1
@@ -89,6 +171,12 @@ spec:
   timeout: 1s
   code_sha256: "0000000000000000000000000000000000000000000000000000000000000000"   # Actual value: hash computed from files under plugness_ext/<name>/. Refuses to load on mismatch.
 ```
+
+Because `code_sha256` is verified on load and recorded in the Run Fingerprint, auditors can prove the exact rule binary that ran on any given date.
+
+### 3.2 Scope Team Blueprints and Directional Agent Links (Prevents Incidents 1 & 3)
+
+Inside `teams/payments/agents/`, the Payments team manages its own Blueprints and Egress rules without waiting on the platform team—yet every resource stays scoped to `domains: [payments]` and validated against `Project.limits` (**Incident 1**).
 
 ```yaml
 # teams/payments/agents/settlement.yaml — Managed by the Payments team
@@ -142,6 +230,12 @@ spec:
   requires: L3
 ```
 
+Notice how `links` eliminates the HTTP recursion loop of **Incident 3**. An API gateway or service mesh only sees isolated HTTP requests and cannot tell that `settlement` and `fx-rate` are calling each other in a circle. Agent Link restricts calls to declared `links.allow` edges (`settlement` may call `fx-rate`, while `fx-rate` has no `links` at all), tracks the full call chain to reject cycles immediately, and enforces `Project.limits.link_depth: 2` across the entire company.
+
+### 3.3 Broker Cross-Team Messages Through Agent Hub (Prevents Incident 4)
+
+Passing inter-Agent questions through a shared Slack channel failed in **Incident 4** because malformed messages quietly disappeared without a parser or dead-letter queue. Agent Hub replaces ad-hoc chat messages with a deterministic, model-free routing table.
+
 ```yaml
 # .plugness/routes/cross-team.yaml — Cross-team messages move only through the Hub routing table
 apiVersion: plugness/v1alpha1
@@ -158,9 +252,13 @@ spec:
          types: [submit], cross_domain: true}
 ```
 
-### 3.2 Execution and Results
+Only explicitly declared `cross_domain: true` routes carrying allowed message types (`question` or `submit`) within `max_payload_bytes: 16384` are delivered. Any unlisted route, invalid message type, or schema violation is captured in the dead-letter queue with a structured failure reason instead of vanishing silently. Because the Hub runs without an LLM in the routing path and supports swappable Backend storage ([CS-D](cs-d-resident-service.md)), cross-team traffic remains predictable and auditable under load.
 
-**1. Payments tries to raise its budget.** The Payments team raises `task_usd` in `payments-budget` to `"20"`:
+### 3.4 Execution and Results
+
+#### Step 1: Reject Team Configs That Exceed Company Limits
+
+When the Payments team tries to raise `task_usd` in `payments-budget` to `"20"`, `validate` blocks the change before deployment:
 
 ```sh
 plugness --root . validate
@@ -173,9 +271,7 @@ Budget/payments-budget spec.limits.task_usd = "20" exceeds limit spec.limits.bud
 hint: lower the value or raise the limit in Project.spec.limits
 ```
 
-The Payments team must either request an increase from Hyunwoo or split the work. A team config cannot silently override a company ceiling.
-
-If a newly onboarded teammate adds another Blueprint and forgets `budget` and `requires`, the same validation step catches it:
+Notice that `PLG-5101` cites the exact file and line in `plugness.yaml` that owns the ceiling, so Payments must either split the task or request a platform limit change from Hyunwoo. Likewise, if a newly onboarded engineer adds a Blueprint and forgets `budget` or weakens `requires.egress`, the same validation step catches both:
 
 ```text
 error  PLG-5102
@@ -184,7 +280,9 @@ error  PLG-5101
 Blueprint/refund-helper spec.requires.egress = "L1" exceeds limit spec.limits.requires.egress = "L3"
 ```
 
-**2. A merchant inquiry crosses team boundaries.** On December 3, Merchant R asks, "Why hasn't this week's settlement arrived?" An illustrative trace:
+#### Step 2: Enforce Domain, Link, and Hub Boundaries on a Live Inquiry
+
+On December 3, Merchant R asks why this week's settlement has not arrived. An illustrative trace shows the allowed cross-team path:
 
 ```text
 [support-bot@support] hub_send → settlement@payments  type question  route support-asks-settlement  ok
@@ -196,28 +294,32 @@ Blueprint/refund-helper spec.requires.egress = "L1" exceeds limit spec.limits.re
 [support-bot@support] draft: "Settlement is on hold until December 5 pending FX rate finalization for international payments."
 ```
 
-That same day, if the Support Agent tries to read the settlement DB directly, the Domain check blocks it first:
+Each boundary is verified along the way: `support-bot@support` sends a typed `question` over `support-asks-settlement`, `settlement@payments` calls `fx-rate@payments` at `depth 1` within `link_depth: 2`, and the answer returns as a typed `submit`.
+
+Three negative cases from the same day show each guardrail refusing violations cleanly. First, if Support tries to call the settlement connector directly, Domain isolation blocks it before Policy even runs:
 
 ```text
 [support-bot@support] settle.get_status  DENY  PLG-9009 domain_mismatch (support → payments)
 ```
 
-If a Payments engineer tries to make `fx-rate` call `settlement` back to "also check settlement status," the cycle is rejected:
+Second, if an engineer tries to have `fx-rate` call `settlement` back, both the allowlist and cycle detection reject it:
 
 ```text
 [fx-rate@payments] link → settlement@payments  DENY  not in link allowlist (fx-rate has no links)
                    (Even with an allowlist: chain already contains settlement@payments → cycle rejected)
 ```
 
-A malformed Hub message goes to the dead-letter queue:
+Third, a malformed Hub message using an undeclared type (`"urgent"`) is preserved in the dead-letter queue (`dl-0412`) rather than silently dropped:
 
 ```text
 [hub] message from support-bot@support type "urgent" → schema invalid (types) → dead-letter dl-0412
 ```
 
-**3. February 2027, audit.** To answer Yoon Garam's question, Hyunwoo presents three pieces of evidence.
+#### Step 3: Prove Tamper-Evidence and Reconstruct December 3 in Audit
 
-First, prove the records have not been tampered with:
+In February 2027, internal auditor Yoon Garam asks for proof behind December 3's answer to Merchant R. Hyunwoo presents three verifiable artifacts.
+
+First, verify that the WORM hash chain has not been altered:
 
 ```sh
 plugness trail verify --domain payments
@@ -228,7 +330,9 @@ trail payments: 1284551 records, seq 1..1284551, head sha256:c03e…71fa
 chain: ok
 ```
 
-Second, inspect what actually happened during that task:
+`chain: ok` across all `1,284,551` records proves mathematically that no entry was edited or deleted after the fact.
+
+Second, query the exact sequence of decisions, delegations, messages, and artifacts for task `sup-77120`:
 
 ```sh
 plugness trail query --domain payments --task sup-77120 --limit 50
@@ -242,7 +346,9 @@ seq 902121  2026-12-03T05:12:58.402Z  message     submit                        
 seq 902122  2026-12-03T05:12:58.467Z  artifact    payments/sup-77120/workcell.diff  put  live_rev 41  sha256:e3b0c44298fc
 ```
 
-Third, reconstruct the exact configuration and runtime environment in force at the time:
+Every row links the exact `rule`, `live_rev 41`, and artifact digest in chronological order.
+
+Third, reconstruct the exact runtime configuration and code hashes in force at that moment via Reader:
 
 ```sh
 plugness --json read run_config --snapshot sha256:aa19…3e07
@@ -263,9 +369,11 @@ plugness --json read effective_config --role settlement --snapshot sha256:aa19�
 }
 ```
 
-This shows only the `fingerprint` part. Yoon Garam receives concrete proof: "That answer came from these rules, this code, and this configuration, and the trail has not been altered."
+This `fingerprint` block gives Yoon Garam everything Git history alone could not: the exact host binary (`claude 2.1.186`), snapshot ID, `live_revision_at_start: 39`, extension and Connector code digests, and measured `L3`/`L3`/`L2` isolation levels active when the answer was produced.
 
-**4. Key-leak incident.** Namgung Seon reports signs of a leaked partner PG key. Hyunwoo responds without stopping any Agents:
+#### Step 4: Rotate a Leaked Key Without Stopping Any Agents
+
+When SOC analyst Namgung Seon reports signs of a leaked partner PG key, Hyunwoo rotates the secret in Vault and tightens Egress live (using the `P1` live-tightening mechanism from [CS-E](cs-e-live-intervention.md)):
 
 ```text
 [vault]  secret settle_db_ro, pg_partner rotated → v2
@@ -274,99 +382,20 @@ This shows only the `fingerprint` part. Yoon Garam receives concrete proof: "Tha
 [proxy]  api.pg-partner.example  403 (live rev 52)
 ```
 
-## 4. Walkthrough
+Credential Broker fetches `v2` on the very next Connector call (`P1`), and Egress Proxy immediately returns `403` for `api.pg-partner.example` under `live rev 52`—containing the leak with zero container restarts and zero downtime for merchant support.
 
-### Piece 1. One Domain per Team—Checked First on Every Evaluation
+## 4. Incident-to-Control Summary
 
-```yaml
-domains:
-  - {id: payments, paths: [teams/payments]}
-  - {id: support,  paths: [teams/support]}
-```
+| Incident | Control | Effect |
+| --- | --- | --- |
+| Incident 1 (Shared accounts erode boundaries) | Agent Domain (`payments` / `support`) | Blocks cross-domain tool access first (`PLG-9009`) |
+| Incident 2 (Teams override config templates) | `Project.limits` (`PLG-5101` / `PLG-5102`) | Fails validation when team budgets or isolation drop below floor |
+| Incident 3 (Service meshes miss call loops) | Agent Link (`links.allow` + `link_depth: 2`) | Rejects unlisted edges, cycles, and excessive call depth |
+| Incident 4 (Cross-team queries vanish in Slack) | Agent Hub (`cross-team.yaml` + dead-letter) | Enforces typed cross-domain routes; captures bad messages |
+| Incident 5 (Logs lack tamper-evidence) | Action Trail (hash chain + WORM backend) | Logs before executing; `trail verify` proves chain integrity |
+| Incident 6 (Git misses live runtime state) | Run Fingerprint + `read --snapshot` | Reconstructs exact snapshot, live rev, and code hashes |
+| Incident 7 (Key rotation halts all Agents) | Credential Broker (`P1`) + Live Egress tighten | Rotates Vault keys and blocks leaked hosts with zero restarts |
 
-- **What was done.** Each team has its own Agent Domain. Starting a session requires a Domain ID, and every resource (Workcells, Trail records, Ledger rows, and artifact keys) is tagged with its Domain ID. The policy engine checks `request domain == target domain` first.
-- **Teams own their own files.** Team configs live under `teams/<team>/agents/` and are loaded via `include` in the company `plugness.yaml`. Teams edit only their own folder, while company caps and shared rules stay in the platform file. Everything validates together into a single snapshot.
-- **Why it is needed.** **Incident 1** happened because account sharing eroded team boundaries. Different Domains cannot access each other's data or Agents; approved cross-team exchanges go strictly through the Hub (Piece 5). Domain is immutable mid-session.
+---
 
-### Piece 2. Team Configs Cannot Cross the Company Baseline
-
-```yaml
-limits:
-  budget: {task_usd: "5", day_usd: "400"}
-  requires: {fence: L3, egress: L3, policy: L2}
-  deny_rules: [...]
-```
-
-- **What was done.** Configuration merge order is fixed: Plugness defaults → `plugness.yaml` → Blueprint → runtime arguments, with later layers overriding earlier ones, except that any value exceeding `Project.limits` fails validation instead of overriding. `deny_rules` layer on top of every team's policies as hard denies.
-- **Why it is needed.** **Incident 2** happened because templates were merely recommendations. Here, a config that exceeds limits cannot even build a snapshot (Section 3.2 ①). Inside those bounds, teams remain autonomous: Payments manages its own policies and Blueprints.
-- **Omissions are errors too.** When the company sets a budget limit, every Blueprint must declare a `budget` (`PLG-5102`), and its required enforcement levels must meet or exceed the company floor. An omitted requirement defaults to `L1`, which is weaker than `L3` and fails (`PLG-5101`). Leaving a field blank never bypasses the baseline.
-
-### Piece 3. Company Policies Beyond the Rule Language—As Strictly Narrowing Extensions
-
-```yaml
-kind: Extension
-spec: {type: rule, run: [node, plugness_ext/after-hours-write/main.mjs], timeout: 1s}
-```
-
-- **What was done.** Time-based rules like "require approval for settlement writes after 18:00 on weekdays" are added as a company-wide Extension rule.
-- **Why it is needed.** Extension code can only tighten a verdict; the final outcome is the stricter of the rule verdict and the extension verdict. Adding a company extension can never allow something a team policy forbade. Timeouts and exceptions fail closed (`deny`). Extension code hashes are recorded in the Fingerprint so audits can prove exactly which code made the decision. For a monetary threshold example, see [CS-B](cs-b-customer-data.md).
-
-### Piece 4. Direct In-Team Calls Have Fixed Direction and Depth
-
-```yaml
-# settlement.yaml                         # fx-rate.yaml
-links:                                    # no links
-  allow: [{to: fx-rate}]
-  max_depth: 2
-```
-
-- **What was done.** Agent Link lets one Agent call another like a tool. Allowlists are directional (`caller → callee`), the call chain travels with every message, and revisiting any Handle already in the chain is rejected. Inputs and outputs are schema-validated, and `link_depth: 2` caps chain depth company-wide.
-- **Why it is needed.** The loop in **Incident 3** happened because the service mesh did not know the Agent call chain. Link allowlists and depth limits can only be tightened at runtime.
-
-### Piece 5. Cross-Team Messages Move Only Through the Hub Routing Table
-
-```yaml
-routes:
-  - {id: support-asks-settlement, from: support-bot@support, to: settlement@payments,
-     types: [question], cross_domain: true}
-```
-
-- **What was done.** Cross-Domain messages are brokered by Agent Hub, which uses no model, only a routing table. The message envelope (`from`, `to`, `task_id`, `type`, `payload`, `chain`) is pinned to the Plugness version. Unlisted routes, disallowed types, and schema errors go to the dead-letter queue instead of being delivered.
-- **Why it is needed.** **Incident 4** happened because an unstructured channel swallowed failures. Dead-lettered messages remain inspectable with their failure reasons. Support never sees settlement data directly; it can only send a `question`, and Payments replies with a `submit`. Link is for direct calls within a team; Hub is for brokered communication across teams.
-- **Changes.** The routing table lives outside sessions, so it can be updated freely for the next message. The message schema is immutable. Queue storage can be swapped via a Backend ([CS-D](cs-d-resident-service.md)).
-
-### Piece 6. Tamper-Evident Records—Log Before Execute
-
-```yaml
-retention: {trail: 1825d, payload: redacted}
-backends: {trail: {extension: worm-trail-store}}
-```
-
-- **What was done.** Action Trail is append-only and hash-chained, recording the Live Config revision used for each decision. On both hosts, the record is written first and execution is allowed second. Retention is 5 years with PII-redacted payloads, backed by the company's WORM storage adapter.
-- **Why it is needed.** `trail verify` directly answers **Incident 5** ("how do you prove nothing was altered?"): mutating a single record breaks the chain. Because logging precedes execution, no action occurs unrecorded; if logging fails, execution is blocked.
-
-### Piece 7. Retrieve the Exact Configuration From That Day
-
-```sh
-plugness read run_config --snapshot sha256:aa19…3e07
-plugness read effective_config --role settlement --snapshot sha256:aa19…3e07
-```
-
-- **What was done.** Every session writes a Run Fingerprint capturing Plugness/SDK/CLI versions, Blueprint hash, merged config hash, Extension and Connector code hashes, starting Live Config revision, price table version, and measured enforcement levels. Reader can query **the snapshot pinned to that run**, not just the latest config.
-- **Why it is needed.** **Incident 6** happened because Git only knows declared config. Fingerprint + snapshot queries prove what was **actually applied**. Because Agent outputs are non-deterministic, you cannot replay the exact phrasing, but you can prove the result stayed strictly inside the same boundaries.
-
-### Piece 8. Respond to Incidents Without Stopping—Always Tightening
-
-```text
-[broker] settle connector next call uses v2 (P1)
-[live]   egress allow -= api.pg-partner.example  (tighten, P1)
-```
-
-- **What was done.** Secret values rotate freely at runtime because Connectors fetch them from Credential Broker on every call. Tightening the Egress allowlist applies immediately.
-- **Why it is needed.** **Incident 7** happened because keys were baked into running processes. Here, key rotation takes effect on the next call and compromised destinations are blocked on the next request. By contrast, the **binding** between a Connector and a secret reference is immutable; pointing a Connector at a different secret still requires a new session. Full live-change rules are covered in [CS-E](cs-e-live-intervention.md).
-
-## 5. Boundaries of This Case
-
-- Each team decides what to build with Agents. The platform provides the baseline and the audit trail.
-- Trail covers the Agent layer; it does not replace audit logs in other layers such as DB access logs or network logs.
-- Infrastructure like WORM storage and Vault is provided by the company; Plugness consumes them through Backend interfaces.
+**Next steps:** Explore detailed feature configuration in the [Agent Ecosystem User Guide](../ecosystem/README.md), or return to the [Case Studies Index](README.md).

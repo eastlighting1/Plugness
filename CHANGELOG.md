@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+### Removed
+
+- 개발 단계별 인수 기록(`tracking/`, `docs/history/`), 자동 생성 추적표, 쓰지 않는 CI 템플릿과 이 기록만 검사하던 스크립트를 저장소에서 뺐습니다. 이전 내용은 `v0.1.6` 태그에서 볼 수 있습니다. 제품 동작은 바뀌지 않습니다.
+
 ## [0.1.6] - 2026-12-17
 
 ### Added
@@ -44,7 +48,7 @@
 - `run`과 `doctor`가 Project의 `default_domain`을 반영하지 않던 문제와 `run`이 동시 작업 수를 1로 제한하던 문제를 수정해 `dispatch.max_concurrent`(기본값 4)를 따르도록 했습니다.
 - 240자를 넘는 경로나 64 MiB를 초과하는 프로젝트에서 Workcell 생성이 이유 없이 `setup_failed`로 끝나던 문제를 수정해 `workcell_path_unsupported`와 `workcell_too_large`로 경로와 한도를 안내합니다.
 - `plan`이 호스트 선언 파일의 상한과 호스트 오류를 반영하지 않고 실행 가능하다고 답하던 문제를 수정했습니다. 실행할 수 없는 구성이면 사유와 함께 종료 코드 4를 반환하며, `apply`는 파일을 쓰기 전에 중단합니다.
-- `path`·`url` 조건이 포함된 프로젝트(예: `code-worker` 프리셋)에서 `validate`가 `CHK-6013`을 미확인으로 남기고 종료 코드 1로 끝나던 문제를 수정했습니다.
+- `path`·`url` 조건이 포함된 프로젝트(예 : `code-worker` 프리셋)에서 `validate`가 `CHK-6013`을 미확인으로 남기고 종료 코드 1로 끝나던 문제를 수정했습니다.
 - Codex에서 `Write`·`Edit`의 인자를 제어할 수 없다고 잘못 안내하던 `PLG-7008`을 수정했습니다.
 - `workcell.mode: copy` 저장소에 첫 커밋이 없어 `git status`가 모든 파일을 새 파일로 표시하던 문제를 수정했습니다.
 - git 2.45.1 미만 버전에서 git worktree Workcell이 이유 없이 `setup_failed`로 끝나던 문제를 수정해 `git_version_unsupported`로 필요 버전을 안내합니다.
@@ -61,8 +65,8 @@
 
 ### Changed
 
-- **Breaking(소스 빌드)**: Rust crate 22개를 루트 `Cargo.toml` 하나의 workspace(`crates/`)로 통합했습니다(`Cargo.lock`과 `target/`도 단일화). 기존 하위 `Cargo.toml`을 지정하던 빌드 명령은 루트에서 `-p <crate>` 형식으로 변경되었습니다.
-- 검증 증거 원본(`tracking/`의 실행 결과, 로그, 측정 데이터)을 저장소에서 분리해 릴리스 자산으로 배포합니다. 저장소에는 검토 기록, 구조 카탈로그, 버전별 해시([docs/history/verification/0.1.0.md](docs/history/verification/0.1.0.md))만 유지합니다.
+- **Breaking(소스 빌드)** : Rust crate 22개를 루트 `Cargo.toml` 하나의 workspace(`crates/`)로 통합했습니다(`Cargo.lock`과 `target/`도 단일화). 기존 하위 `Cargo.toml`을 지정하던 빌드 명령은 루트에서 `-p <crate>` 형식으로 변경되었습니다.
+- 검증 증거 원본(`tracking/`의 실행 결과, 로그, 측정 데이터)을 저장소에서 분리해 릴리스 자산으로 배포합니다. 저장소에는 검토 기록, 구조 카탈로그, 버전별 해시([docs/history/verification/0.1.0.md](https://github.com/eastlighting1/Plugness/blob/v0.1.6/docs/history/verification/0.1.0.md))만 유지합니다.
 - 스키마와 계약 JSON을 `spec/`으로, 적합성 벡터와 시나리오를 `conformance/`로, 바인딩은 `bindings/`로, 호스트 선언과 호환성 표는 `hosts/`로 정리했습니다. 이동 표는 [저장소 구조 기록](docs/development/repository-layout.md)에 있습니다.
 
 ## [0.1.0] - 미출시
@@ -71,15 +75,15 @@
 
 ### Added
 
-- **선언형 설정**: YAML 프런트엔드(`plugness-iac`)와 Ontology 프런트엔드(`plugness-onto`)가 동일한 IR로 변환됩니다(`validate`, `plan`, `apply`, `doctor`, `explain`).
-- **Agent 정의와 경계**: Project, Domain, Blueprint, Brief, Class, Workcell, Tool Port, Handle과 Fence, Action Policy, Input·Output Shield, Credential Broker, `Project.limits`를 지원합니다.
-- **외부 연결**: Web Gate, Egress Proxy, Private Connector(`sql`, `http`, `command`, `file`, `mcp`), Knowledge Index, Result Cache, Extension(`rule`, `connector`, `check`, `scanner`, `classifier`, `backend`)을 지원합니다.
-- **위임과 수용**: Dispatch Table, Task Ledger, Output Check, 수용·수정 요청, Artifact Store, Working Context 재주입, Session Volume, Shared Workspace를 지원합니다.
-- **운영**: `serve` 데몬, Intent Router, Work Dispatcher, Agent Scaler, Agent Link, Agent Hub, Budget Guard, Agent Watch(OTLP), 교체 가능한 Backend를 지원합니다.
-- **실행 중 개입**: Live Config(변경 등급, 반영 시점 P1–P4), Agent Control(`stop`, `pause`, `resume`, `steer`, `change-class`), Human Attach를 지원합니다.
-- **감사**: 해시 체인 Action Trail(`trail verify`, `query`, `replay`), Run Fingerprint, 실행 시점 설정 조회(Reader)를 지원합니다.
-- **호스트**: Claude Code와 Codex를 지원하며, 호스트별 실측 수준은 `plugness doctor`로 확인합니다.
-- **바인딩**: Node.js(`plugness`, Node 20+)와 Python(`plugness`, Python 3.11+) 바인딩을 제공합니다.
+- **선언형 설정** : YAML 프런트엔드(`plugness-iac`)와 Ontology 프런트엔드(`plugness-onto`)가 동일한 IR로 변환됩니다(`validate`, `plan`, `apply`, `doctor`, `explain`).
+- **Agent 정의와 경계** : Project, Domain, Blueprint, Brief, Class, Workcell, Tool Port, Handle과 Fence, Action Policy, Input·Output Shield, Credential Broker, `Project.limits`를 지원합니다.
+- **외부 연결** : Web Gate, Egress Proxy, Private Connector(`sql`, `http`, `command`, `file`, `mcp`), Knowledge Index, Result Cache, Extension(`rule`, `connector`, `check`, `scanner`, `classifier`, `backend`)을 지원합니다.
+- **위임과 수용** : Dispatch Table, Task Ledger, Output Check, 수용·수정 요청, Artifact Store, Working Context 재주입, Session Volume, Shared Workspace를 지원합니다.
+- **운영** : `serve` 데몬, Intent Router, Work Dispatcher, Agent Scaler, Agent Link, Agent Hub, Budget Guard, Agent Watch(OTLP), 교체 가능한 Backend를 지원합니다.
+- **실행 중 개입** : Live Config(변경 등급, 반영 시점 P1–P4), Agent Control(`stop`, `pause`, `resume`, `steer`, `change-class`), Human Attach를 지원합니다.
+- **감사** : 해시 체인 Action Trail(`trail verify`, `query`, `replay`), Run Fingerprint, 실행 시점 설정 조회(Reader)를 지원합니다.
+- **호스트** : Claude Code와 Codex를 지원하며, 호스트별 실측 수준은 `plugness doctor`로 확인합니다.
+- **바인딩** : Node.js(`plugness`, Node 20+)와 Python(`plugness`, Python 3.11+) 바인딩을 제공합니다.
 
 ### Known issues
 
@@ -88,7 +92,7 @@
 - Command Connector는 `idempotency`와 `status`를 선언할 수 없어 쓰기 도구에 `PLG-6014` 경고가 항상 남습니다.
 - kind 폴더 밖에 두고 `include`하지 않은 파일은 경고 없이 무시됩니다.
 
-[Unreleased]: https://github.com/eastlighting1/Plugness/compare/v0.1.6...HEAD
-[0.1.6]: https://github.com/eastlighting1/Plugness/compare/v0.1.5...v0.1.6
-[0.1.5]: https://github.com/eastlighting1/Plugness/releases/tag/v0.1.5
-[0.1.0]: https://github.com/eastlighting1/Plugness/tree/v0.1.0
+[Unreleased] : https://github.com/eastlighting1/Plugness/compare/v0.1.6...HEAD
+[0.1.6] : https://github.com/eastlighting1/Plugness/compare/v0.1.5...v0.1.6
+[0.1.5] : https://github.com/eastlighting1/Plugness/releases/tag/v0.1.5
+[0.1.0] : https://github.com/eastlighting1/Plugness/tree/v0.1.0

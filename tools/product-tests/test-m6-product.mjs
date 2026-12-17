@@ -1,6 +1,6 @@
 // Actual immutable-bundle CLI, FEP and authenticated IPC integration.
 import {spawnSync} from 'node:child_process';
-import {mkdtempSync,readFileSync,writeFileSync,existsSync} from 'node:fs';
+import {mkdirSync,mkdtempSync,readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {resolve,join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
@@ -9,7 +9,8 @@ const implement=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 assert(process.argv[2],'bundle required');const bundle=resolve(process.argv[2]);
 const suffix=process.platform==='win32'?'.exe':'';
 const core=join(bundle,'plugness'+suffix),onto=join(bundle,'plugness-onto'+suffix),frontend=join(bundle,'plugness-frontend-onto'+suffix);
-const root=mkdtempSync(join(implement,'tracking','m6-product-'));
+mkdirSync(join(implement,'target'),{recursive:true});
+const root=mkdtempSync(join(implement,'target','m6-product-'));
 const records=[];
 function run(exe,args,code=0,input){const r=spawnSync(exe,args,{cwd:root,input,encoding:'utf8',windowsHide:true,timeout:90000,maxBuffer:32*1024*1024});assert.equal(r.error,undefined);assert.equal(r.status,code,`${args}\n${r.stdout}\n${r.stderr}`);records.push({exe:exe.split(/[\\/]/).pop(),args,code});return r;}
 run(core,['--root',root,'--json','init','--frontend','onto','--preset','starter']);

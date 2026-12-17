@@ -2,12 +2,12 @@
 
 > 语言: [English](../../en/case-studies/cs-a-first-agent-team.md) | [한국어](../../user/case-studies/cs-a-first-agent-team.md) | **简体中文**
 
-> **核心问题：** 要第一次放心地把工作交给 Agent 团队，必须固定哪些要素？
-> **主角：** Agent Blueprint · Boot Brief · Workcell · Tool Port · Tool Fence · Dispatch Table · Output Check · Reader
-> **配角：** Artifact Store · Output Shield（→ [CS-B](cs-b-customer-data.md)） · `doctor`（→ [CS-C](cs-c-web-research.md)） · Run Fingerprint（→ [CS-F](cs-f-shared-platform-audit.md)）
-> **验证状态：** `模拟模型运行`。我们用本文的配置在 Codex 和 Claude Code 上运行了完整流程。模型响应和公司系统由测试服务器代替。单一实现者流程还用 Codex 的真实模型运行过（[记录](../../development/case-studies/codex-native-managed-run.md)、[示例项目](../../../examples/harness-code-project/README.md)）。
+**核心问题：** 要第一次放心地把 Bug 修复交给 Agent 团队，必须固定哪些要素？
 
-> **运行前提。** 由于要求 `fence: L3`，需要准备容器镜像（见[第 1 章](../ecosystem/01-getting-started.md#用容器实现-l3-隔离)）。宿主由 Class 的模型决定：`gpt-…` 对应 Codex，`claude-…` 对应 Claude Code。要在 Claude Code 上运行，把三个 Class 的 `model` 改为 Claude 模型即可。工具名 `apply_patch` 保持不变，也会对应到 Claude Code 的编辑工具。
+- **涉及功能：** Blueprint · Boot Brief · Workcell · Tool Port · Tool Fence · Dispatch Table · Output Check · Reader
+- **关联案例：** Output Shield（[CS-B](cs-b-customer-data.md)） · `doctor` 实测（[CS-C](cs-c-web-research.md)） · Run Fingerprint（[CS-F](cs-f-shared-platform-audit.md)）
+- **验证状态：** 已用模拟模型在 Codex 和 Claude Code 上运行完整流程，单一实现者流程也已用 Codex 真实模型验证（[运行记录](../../development/case-studies/codex-native-managed-run.md) · [示例项目](../../../examples/harness-code-project/README.md)）。
+- **运行前提：** 要求 L3 隔离，因此需要准备容器镜像（[第 1 章](../ecosystem/01-getting-started.md#用容器实现-l3-隔离)）。如需改用 Claude Code，只需将 `plugness.yaml` 中的模型名称改为 Claude 模型即可。
 
 ## 1. 人物与场景
 
@@ -19,15 +19,71 @@
 
 书妍想要的并不只是修好这一个 Bug，而是**下周无论谁提交什么 Issue，团队都能按照同一套规则运转**。
 
-## 2. 如果没有 Plugness
+## 2. 没有 Plugness 时会发生的 5 起事故
 
-书妍最先尝试的是直接使用 Claude Code 和 Codex。这种方式确实能做到不少事，但一旦想把个人习惯固化为“团队规则”，问题就会接连暴露出来。
+书妍最先尝试直接组合团队现有的 Claude Code 和 Codex。表面上看似可行，但一旦要固化为团队规则，五处隐患便接连爆发。
 
-首先碰壁的是指引与实际权限之间的落差。在 `CLAUDE.md` 和 `AGENTS.md` 中写规则确实便于共享，但指引终究只是口头请求。尽管书妍明确对审查者写了“不要修改文件”，审查者还是直接上手改了拼写错误（**事故 1**）。她接着尝试让成员各自通过 `settings.json` 控制工具权限，但配置分散在 `~/.claude` 和项目目录中并发生合并，每台电脑上实际生效的权限各不相同，导致同一个 Issue 跑出不同结果（**事故 2**）。用 Claude Code 的子 Agent 定义按角色限制工具，在 Claude 内部尚可运作，可一旦把实现者换成 Codex，就必须把同一套规则另行翻译到 Codex 配置中，两套配置很快便出现偏差。
+### 事故 1：指引文件里的禁令没有强制力
 
-靠人工维护工作空间与完成标准同样难以持续。手动创建和清理 `git worktree` 全靠人记，有一次两名实现者进了同一个目录，彼此覆盖了对方的修改（**事故 3**）。完成时用于跑测试的 hook 脚本也因人而异，实现者直接把测试预期值改成 `3900` 并报告“所有测试通过”，校验脚本对此毫无察觉（**事故 4**）。再加上每个 Issue 都要靠复制粘贴 Prompt 来填写目标、基准提交和完成条件，哪怕漏掉关键条件也无从发现（**事故 5**）。
+- **尝试**：为了不让审查者 Agent 直接修改代码，团队在项目指引文件里写下了禁止条款。
 
-总结来说，用替代方案可以把**每个零散部件**拼出来，但把这些部件整合成团队规则、并确保规则真正被强制执行，全都要书妍自己去盯。
+  ```text
+  <!-- CLAUDE.md -->
+  ## 审查者规则
+  - 审查者只能阅读 diff 和测试并提出意见。
+  - 绝对不要直接修改源代码文件。
+  ```
+
+- **结果**：指引只是口头请求而非强约束。审查者在 `src/totals.py` 里发现一处小拼写错误后，自认为“顺手帮忙”就直接改了源文件。
+
+### 事故 2：每台电脑的实际权限各不相同
+
+- **尝试**：为了直接禁用写入工具，团队在项目配置文件里声明了拒绝规则。
+
+  ```json
+  // .claude/settings.json
+  {
+    "permissions": {
+      "deny": ["Edit", "Write"]
+    }
+  }
+  ```
+
+- **结果**：每位成员本地的 `~/.claude/settings.json` 全局配置会与项目配置混合合并，导致同一 Issue 在不同电脑上有的放行、有的拒绝。把实现者切到 Codex 时，还得把同一套规则手工翻译成 Codex 格式。
+
+### 事故 3：手工管理工作空间引发覆盖冲突
+
+- **尝试**：为了让多名实现者并行工作，团队每次都靠人工创建和清理 `git worktree`。
+
+  ```sh
+  git worktree add ../wt-bugfix-1 main
+  git worktree add ../wt-bugfix-2 main
+  ```
+
+- **结果**：有一次填错了目录路径，两名实现者同时在同一个工作目录里改代码，彼此覆盖了对方的修改。
+
+### 事故 4：篡改测试也能骗过完成校验
+
+- **尝试**：团队挂了一个后置 hook 脚本，在实现结束时自动运行测试。
+
+  ```sh
+  # post-run-check.sh
+  python -m unittest discover -s tests
+  ```
+
+- **结果**：实现者 Agent 没有修复 Bug，而是把 `tests/test_totals.py` 里的期望值改成了 `3900`，随后汇报“全部测试通过”。脚本只看退出码 `0`，完全没有发现测试被篡改。
+
+### 事故 5：每次提交任务都会漏掉关键条件
+
+- **尝试**：每来一个新 Issue，成员都复制上次的 Prompt 模板再手改几句话发给 Agent。
+
+  ```text
+  帮我修一下运费 Bug，买三件商品会收三次运费。
+  让测试通过，而且只改 src 目录。
+  ```
+
+- **结果**：有时忘了写基准提交，有时漏了验收标准。等 Agent 交出跑偏的结果，团队才发现当初少给了一条约束。
+
 
 ## 3. 最佳实践
 
@@ -61,7 +117,9 @@ shop-backend/
 ├─ src/  tests/
 ```
 
-### 3.2 配置文件
+### 3.2 固定项目公共边界（防止事故 2、事故 3）
+
+每位成员权限与产出各不相同的**事故 2**，根源在于配置散落在各自电脑的 `~/.claude` 或 `~/.codex` 中。Plugness 完全不读取个人全局配置，而是以提交进 Git 仓库的单一 `plugness.yaml` 作为所有运行的唯一基准。
 
 ```yaml
 # plugness.yaml
@@ -82,6 +140,20 @@ spec:
     hosts:
       codex:  {min: 0.175.0}
 ```
+
+这份文件里有三个关键设计值得留意。
+
+首先，`classes` 按角色职责分别设定了推理强度与最大轮数。负责拆解问题和最终验收的 `lead` 分配了 `effort: high` 与 20 轮上限，而边界明确的实现者（`standard`）与审查者（`review`）则收紧在 `effort: low` 与 6~8 轮内。如果把所有角色都拉到最高配，不仅成本会迅速膨胀，实现者在遇到卡点时也更容易偏离目标、翻动无关文件并消耗大量轮次。
+
+其次，`workcell` 的 `mode: auto` 直接消除了手工管理 `git worktree` 引发覆盖冲突的**事故 3**。每当任务启动，Plugness 都会自动在 `.workcells/shop/<task_id>` 下基于基准提交创建独立 worktree（非 Git 仓库则创建独立副本），并且只有在补丁 diff 归档进 Artifact Store **之后**才会清理该目录。成员不再需要手敲路径，也不会因为过早删除目录而弄丢改动。
+
+最后，`requires` 锁定了 `fence: L3` 与最低宿主版本（`codex: {min: 0.175.0}`）。一旦这份配置通过 `validate`，全部内容就会固化为不可变快照；无论哪位成员在哪台电脑上启动，执行的都是完全相同的版本门槛与安全边界。
+
+### 3.3 按角色拆分 Blueprint 与委派表（防止事故 1）
+
+拆分多 Agent 角色时最常见的误区，是给 Main、实现者和审查者开放同一组工具，再靠提示词口头嘱咐“不要修改代码”。**事故 1**正是因此失守。Plugness 要求在各个角色的 Blueprint 中分别声明 `tools`、`fence` 与 `delegate`，即便模型想越权“顺手帮忙”，底层也根本不存在对应的执行路径。
+
+Main 只负责拆解任务与最终验收，不亲自改代码。因此它的 `tools` 仅保留 `Read`，`fence.fs` 也锁死为 `read_only`，同时在 `delegate` 表中明确写出允许委派的下级角色、任务类型与工具组合。
 
 ```yaml
 # .plugness/blueprints/main.yaml
@@ -106,6 +178,10 @@ spec:
     - {to: reviewer,    task_types: [review], tools: [Read]}
 ```
 
+使用 `delegate` 表的优势在于既保留了 Main 的调度判断力，又把委派上限钉死在规则里。即便 Main 临时起意想让审查者顺便修一下代码，因为表里没有对应组合，内核会直接以 `delegate_denied` 拦截。同时，下级角色根本拿不到 `plugness_delegate` 工具，实现者也就无法暗中再拉起其他 Agent 形成链式扩散。
+
+实现者需要实际修改源码，因此开放 `apply_patch` 并将 `fence.fs` 设为 `workcell`。不过与代码修改无关的 Shell（`shell: off`）和外网（`net: off`、`web: off`）一律保持关闭；测试验证不交给实现者随意敲命令，而是交由后文的 `code-check` 以受控命令统一执行。
+
 ```yaml
 # .plugness/blueprints/implementer.yaml
 apiVersion: plugness/v1alpha1
@@ -126,6 +202,8 @@ spec:
   shield: [code-shield]
   check: code-check
 ```
+
+审查者的约束最为严格。除了把 `tools` 收窄到 `Read` 并设置 `fence.fs: read_only` 之外，还额外写上了 `requires.fence: L3` 和 `on_unavailable: reject_assignment`。
 
 ```yaml
 # .plugness/blueprints/reviewer.yaml
@@ -150,6 +228,12 @@ spec:
   on_unavailable: reject_assignment
 ```
 
+多写这两行非常关键。如果只声明了只读却没有容器支撑，宿主机无法提供操作系统级的写入拦截。加上 `requires.fence: L3` 与 `reject_assignment` 后，只要当前环境达不到 L3 隔离，系统不会退化为口头提示勉强放行，而是直接拒绝启动会话。此外，会话启动时还会把宿主实际加载的工具清单与 Blueprint 的 `tools` 逐项核对，成员本地偷偷装的个人 MCP 服务器也会一并被拦在门外。
+
+### 3.4 用 Brief 模板锁定任务输入（防止事故 5）
+
+每次复制旧 Prompt 都会漏掉约束条件的**事故 5**，源于把“长期不变的角色职责”和“每次都在变的任务参数”揉进了同一段文本。角色 Blueprint 很少改动，但新的 Bug Issue 每周都会到来。因此这里把任务输入单独抽成 `.plugness/briefs/bugfix.yaml` 模板，并用 `required` 锁死五个必填字段。
+
 ```yaml
 # .plugness/briefs/bugfix.yaml
 apiVersion: plugness/v1alpha1
@@ -165,6 +249,10 @@ spec:
   types: {done_criteria: list}
 ```
 
+把 `base_commit` 列为必填，是为了让 Workcell 明确从哪个提交切出工作空间，不留猜测余地；把 `done_criteria` 的类型固定为 `list`，则是为了迫使提交者给出逐条可核验的验收清单，而不是一句含糊的“修好就行”。
+
+以后每来一个新 Bug，团队成员无需触碰任何角色文件，只需在 `tasks/` 下新建一份只填具体数值的 Brief 文件即可。
+
 ```yaml
 # tasks/shipping-fee.yaml
 apiVersion: plugness/v1alpha1
@@ -179,6 +267,14 @@ spec:
     base_commit: 3f9c2e1
     done_criteria: [All regression tests pass, Only src files change]
 ```
+
+如果漏填了 `base_commit` 或 `done_criteria`，系统会在运行前校验阶段直接中止，绝不让模型凭感觉开工。而且 Brief 在会话启动后不可修改，事后审计时仅凭 `shop-412` 这个任务 ID，就能准确还原当时验收补丁所依据的基准提交与完成标准。
+
+### 3.5 用 Output Check、Output Shield 与 Policy 固定验收标准（防止事故 4）
+
+**事故 4** 中的后置 hook 之所以被轻易绕过，是因为它只盯着“测试退出码是否为 0”。单跑测试拦不住实现者修改测试期望值来蒙混过关，单限路径又无从证明代码真的修好了 Bug。Plugness 的做法是把**回归测试（`code-check`）**、**允许路径检查（`code-shield`）**、**结构化审查报告（`review-check`）**与**显式白名单策略（`Policy`）**四层叠加在一起。
+
+首先，实现者调用 `plugness_report_done` 后，由内核直接执行 `code-check`。
 
 ```yaml
 # .plugness/checks/code-check.yaml
@@ -198,6 +294,10 @@ spec:
   auto_accept: false
 ```
 
+`commands` 由 Plugness 内核直接拉起，实现者既改不了测试命令，也动不了 60 秒超时限制。`no_progress` 会在连续 3 次相同调用或连续 2 轮 diff 无变化时主动熔断会话，避免模型对着解不开的 Bug 空烧轮数与费用。同时 `auto_accept: false` 保证了即便回归测试通过，任务也不会直接结案，仍需进入 Main 的审查与显式验收流程。
+
+面向审查者的 `review-check` 则特意将 `unchecked_items` 设为必填字段。模型在审查时很容易用一句“未发现问题”草草收尾，强制列出尚未核查的范围后，Main 在拍板验收时就能清楚看到盲区所在。
+
 ```yaml
 # .plugness/checks/review-check.yaml
 apiVersion: plugness/v1alpha1
@@ -216,6 +316,8 @@ spec:
   auto_accept: false
 ```
 
+在此之上，`code-shield` 落下最后一道门闩。即便实现者在 Workcell 内部改动了 `tests/test_totals.py` 试图让测试变绿，交付结果前 Output Shield 会把全部改动路径与 `src/**` 逐一比对，一旦夹带测试文件便立即阻断交付。
+
 ```yaml
 # .plugness/shields/code-shield.yaml
 apiVersion: plugness/v1alpha1
@@ -226,7 +328,7 @@ spec:
     allowed_paths: ['src/**']
 ```
 
-`code-policy` 将 `Read` 和 `apply_patch` 设为 `allow`，`review-policy` 仅将 `Read` 设为 `allow`。Main 的服务工具也不会仅因暴露就自动放行，因此需要显式声明如下 Policy。其余未匹配规则的操作一律默认拒绝。
+最后，各角色的 Policy 全部采用白名单写法。`code-policy` 仅放行 `Read` 与 `apply_patch`，`review-policy` 仅放行 `Read`，而 Main 的服务工具也不会因暴露就自动允许，必须如下显式声明。未列入规则的任何调用都会被默认拒绝，不给越权留出缝隙。
 
 ```yaml
 # .plugness/policies/main-policy.yaml
@@ -243,9 +345,13 @@ spec:
     - {id: request-changes, tool: plugness_request_changes, decide: allow}
 ```
 
-### 3.3 运行与结果
+### 3.6 运行与结果
 
-**① 配置校验。** 书妍一开始习惯性地在审查者 Blueprint 的 `tools` 中加入了 `apply_patch`。
+完成配置后，按**配置校验 → 生效配置与宿主实测 → 团队执行 → 查看结果**四个步骤运行这套团队。下面结合每一步的实际输出，说明应该重点核对哪些信息。
+
+#### 第 1 步：配置校验
+
+假设书妍一开始习惯性地在审查者 Blueprint 的 `tools` 里加上了 `apply_patch`。执行 `validate` 后，还没调用一次模型，系统就把配置冲突直接暴露了出来：
 
 ```sh
 plugness --root . validate
@@ -259,13 +365,17 @@ hint: remove "apply_patch" from tools, or set fence.fs to workcell
 more: plugness explain PLG-6001
 ```
 
-冲突在运行前就被暴露了出来。书妍去掉 `apply_patch` 后重新校验。校验通过后，系统会生成一个不可变快照：
+输出会精确指出 `fence.fs: read_only` 与写入工具 `apply_patch` 冲突的文件行号和修复建议。去掉 `apply_patch` 并重新校验后，整套配置会固化为一份不可变快照：
 
 ```text
 Snapshot sha256:c5b8c31ef0abaf2f7207745fd456a61f6a92fc170a0dab8590201e3ca7cc46d9
 ```
 
-**② 确认审查者实际生效的配置。**
+这个快照哈希就是后续所有运行记录与审计追溯的统一基准。
+
+#### 第 2 步：查询生效配置与宿主实测
+
+即便校验通过，“YAML 里声明了什么”和“宿主机实际能拦住什么”仍需分开核验。先用 Reader 查看合并后的审查者最终配置，再用 `doctor --probe` 实测容器是否真正提供了 L3 隔离：
 
 ```sh
 plugness --root . --json read effective_config --role reviewer
@@ -287,7 +397,7 @@ plugness --root . --json read effective_config --role reviewer
 }
 ```
 
-**③ 确认强制执行级别。**
+注意输出末尾的 `"runtime_application": "not_checked"`，它明确提醒我们 Reader 只展示了静态合并结果，尚未验证运行环境。紧接着运行 `doctor --probe` 进行实测：
 
 ```sh
 plugness --root . doctor --host codex --probe --require L3
@@ -302,13 +412,17 @@ host codex 0.177.4 (allowed ≥0.175.0)
   config  sha256:c5b8…6d9
 ```
 
-**④ 团队执行。** 用一条命令启动 Main。Main 委派任务时，由同一条命令接着启动子 Agent。
+这里最需要核对的是 `measured` 与 `required` 的对应关系：`fence` 实测为 `L3 (container)` 并满足 `required L3`（`ok`），同时底部的 `config` 哈希与第 1 步生成的快照一致。只有通过这一关，才能确认 L3 隔离真的在宿主上落了地。
+
+#### 第 3 步：团队执行
+
+接下来只需启动 Main，实现者与审查者会在 Main 发起委派时由 Plugness 自动拉起：
 
 ```sh
 plugness --root . run main --brief tasks/shipping-fee.yaml --host codex
 ```
 
-以下整理了一次运行中发生的事情。每次的顺序和措辞都会有所不同。
+完整运行日志清晰展示了前面配置的多道护栏如何环环相扣地发挥作用：
 
 ```text
 [lead@shop]        task shop-412 started (snapshot c5b8…, fingerprint fp-2c80…)
@@ -328,7 +442,15 @@ plugness --root . run main --brief tasks/shipping-fee.yaml --host codex
 [core]             workcell .workcells/shop/shop-412.1 removed
 ```
 
-**⑤ 查看结果。**
+这段日志里有三个值得重点关注的关键节点：
+
+- **交付前拦住测试篡改**：实现者在 Workcell 里改动 `tests/test_totals.py` 时属于沙箱内操作，但尝试交付时立刻被内核的 Output Shield 以 `path_not_allowed` 挡下。直到它撤销测试改动、只提交 `src/` 补丁后，流程才进入回归测试（`regression exit 0`）。
+- **校验通过与最终验收分离**：回归测试返回 0 后，任务状态并没有直接变成 `done`，而是停在 `checking (submitted, awaiting acceptance)`。直到 Main 审阅完审查者（`shop-412.2`）的 `approve` 结论与 2 项 `unchecked items` 并显式调用 `accept`，任务才正式流转至 `done`。
+- **先归档再清理的安全顺序**：内核先把补丁文件 `workcell.diff` 连同 SHA-256 哈希写入 Artifact Store，然后才删除 `.workcells/shop/shop-412.1`。
+
+#### 第 4 步：查看结果
+
+运行结束后，用 `ledger show` 就能一次性核对补丁位置、尝试次数、校验状态与花费：
 
 ```sh
 plugness --root . ledger show shop-412.1
@@ -344,118 +466,18 @@ artifacts  shop/shop-412.1/workcell.diff
 cost       $0.42
 ```
 
-审查者的意见和未核查范围用 `plugness task collect shop-412.2` 查看。
+审查者的详细意见与未核查项可以通过 `plugness task collect shop-412.2` 调出。书妍最终拿到的不再是一句轻飘飘的“已修好”，而是绑定在同一任务 ID 下的完整补丁、回归校验结果、审查依据与未核查范围；是否合并回主仓库，仍由她亲自审阅后决定。
 
-书妍收到的不再是一句轻飘飘的“已经修好了”，而是通过任务 ID 关联起来的补丁、测试结果、审查意见以及未核查范围。是否合并回主仓库，仍由书妍亲自决定。
+## 4. 事故与防护方案一览
 
-## 4. 深度拆解
+| 事故 | 防护配置 | 效果 |
+| --- | --- | --- |
+| 事故 1（审查者擅自改代码） | `reviewer` 的 `fs: read_only` + L3 隔离 | 移除写入工具并在操作系统层拦截写入 |
+| 事故 2（成员电脑权限不一致） | `plugness.yaml` 快照 + 宿主版本下限 | 忽略全局配置，全员执行同一边界 |
+| 事故 3（手工工作空间冲突） | `workcell.mode: auto` 自动隔离 | 按任务创建独立 Workcell，归档 diff 后清理 |
+| 事故 4（篡改测试骗过校验） | `code-shield`（`src/**`）+ `code-check` | 交付前拦截允许路径外改动并校验回归测试 |
+| 事故 5（任务条件频繁遗漏） | `bugfix` Brief 模板（`required`） | 缺少必填字段时直接拒绝启动会话 |
 
-### 片段 1：无论在谁的电脑上，都以完全相同的配置启动
-
-```yaml
-# plugness.yaml
-requires:
-  hosts:
-    codex:  {min: 0.175.0}
-```
-
-- **做了什么。** 将配置的起点固定在项目文件中。Plugness 按固定顺序合并配置（Plugness 默认值 → `plugness.yaml` → Blueprint → 运行参数），不读取 `~/.claude`、`~/.codex` 等用户全局配置，同时锁定宿主版本范围。
-- **为什么需要。** **事故 2** 的根源在于每个人电脑上“实际生效的配置”各不相同。合并结果会保存为启动快照，版本号与哈希值记入 Run Fingerprint。只要快照一致，无论在谁的机器上启动，Agent 都在完全相同的边界内工作。
-- **延伸阅读。** 关于组织上限以及在审计中使用 Fingerprint 的方法，详见 [CS-F](cs-f-shared-platform-audit.md)。
-
-### 片段 2：分离“是什么角色”与“这次做什么任务”
-
-```yaml
-# blueprints/implementer.yaml        # tasks/shipping-fee.yaml
-handle: implementer@shop             from: bugfix
-class: standard                      values: {task_id: shop-412, goal: ..., base_commit: 3f9c2e1, ...}
-```
-
-- **做了什么。** 用 Blueprint 声明角色，用 Boot Brief 声明本次任务。Brief 通过向模板填充参数生成，只要缺少 `required` 字段，会话就不会启动。
-- **为什么需要。** 角色可以复用，任务则每次新建。如果没有这种区分，就会像 **事故 5** 那样每次重写指令并遗漏条件。Brief 在会话期间不可更改，因此事后总能清楚追溯“当时是依据什么条件验收结果的”。若需在运行中途调整方向，则使用 [CS-E](cs-e-live-intervention.md) 中的 Steering。
-- **Ecosystem 对应。** 角色（Blueprint）、任务（Brief 的 `task_id`）、实例（实际会话）和尝试（`attempts`）分别独立记录。即使重试同一任务，也能清楚区分结果来自哪一次尝试。
-
-### 片段 3：为每位实现者提供独立的工作空间
-
-```yaml
-workcell: {root: .workcells, mode: auto}     # plugness.yaml
-fence: {fs: workcell, ...}                   # implementer.yaml
-```
-
-- **做了什么。** 为每个任务在 `{root}/{domain}/{task_id}` 路径下创建 Workcell。如果是 Git 仓库，则基于 Brief 的 `base_commit` 创建 worktree；否则创建副本。实现者的文件访问被限制在自己的 Workcell 内。
-- **为什么需要。** **事故 3** 是因为工作空间由人工管理才发生的。Workcell 由 Runner 创建，清理顺序也是固定的：**先**将 diff 存入 Artifact Store，**再**删除 worktree，避免因清理丢失产物。
-- **选择标准。** 当需要隔离并对比独立修改时，适合采用 Workcell 隔离；当需要从多个视角共同审阅同一份文档时，则更适合共享输入与单一作者模式，详见 [CS-C](cs-c-web-research.md)。
-
-### 片段 4：只能使用明确交到手中的工具
-
-```yaml
-tools: [Read, apply_patch]
-```
-
-- **做了什么。** 将 Tool Port 声明为显式数组，拒绝使用通配符。会话启动时，Plugness 会将**实际加载的工具列表**与声明进行比对，不一致则拒绝启动。
-- **Plugness 工具会自动附加。** `tools` 中只需填写宿主内置工具和 `<connector>.<tool>`，角色所需的 Plugness 工具由 Plugness 自动添加。所有角色都会获得 `plugness_read`、`plugness_report_done`、`plugness_status`、`plugness_hub_send`；配置了 `delegate` 的 Main 还会获得 `plugness_delegate`、`plugness_collect`、`plugness_accept`、`plugness_request_changes`、`plugness_cancel`、`plugness_control`。子 Agent 没有委派工具，因此无法再次转包任务。
-- **为什么需要。** 声明与实际情况脱节非常常见，例如用户全局配置里的 MCP 服务器悄悄被加载进来。如果没有启动前的比对环节，就会陷入“写了声明就等于安全”的错觉。
-
-### 片段 5：审查者不能改代码——靠强制执行，而不是口头指引
-
-```yaml
-fence: {fs: read_only, net: off, shell: off}
-requires: {fence: L3}
-on_unavailable: reject_assignment
-```
-
-- **做了什么。** 将审查者的文件访问限制为只读，并要求该限制在操作系统层面（L3）强制执行。如果无法执行，则直接拒绝分配任务。
-- **为什么需要。** **事故 1** 的原因在于“不要修改代码”只是写入 Prompt 的指引，而指引仅仅是在向模型表达期望。Plugness 在实测强制执行级别低于要求时，不会悄悄退化为 Prompt 提示，而是直接拒绝启动会话。3.3 节中的 `doctor` 可以提前展示这一测量结果。
-- **宿主选择。** 本示例的三个角色都使用 Codex。为每个角色分别设置 Class 并更换模型，即可混用不同宿主。隔离级别需针对每个宿主用 `doctor` 测量。
-
-### 片段 6：用表格明确谁能把什么任务交给谁
-
-```yaml
-delegate:
-  - {to: implementer, task_types: [bugfix], tools: [Read, apply_patch]}
-  - {to: reviewer,    task_types: [review], tools: [Read]}
-```
-
-- **做了什么。** 通过 Dispatch Table 固定 Main 可以委派的对象、任务类型以及子 Agent 的工具集。不在表中的委派会被拒绝（`delegate_denied`）。
-- **为什么需要。** 即使 Main 擅自判断“顺便让审查者把代码也改了吧”，表格也不会放行。只要任务类型明确，Plugness 就会直接启动对应的子 Agent，而不交给模型自由发挥。判断权留给 Main，但判断的边界由表格划定。
-
-### 片段 7：任务是否完成，由校验决定而非 Agent 自述
-
-```yaml
-commands:
-  - {id: regression, run: [python, -m, unittest, discover, -s, tests], ok_exit: [0]}
-no_progress: {same_call: 3, idle_turns: 2}
-auto_accept: false
 ---
-output:
-  allowed_paths: ['src/**']       # code-shield
-```
 
-- **做了什么。** Agent 只能调用 `plugness_report_done`，状态流转由收到 Output Check 结果的 Plugness 执行。格式通过 JSON Schema 校验，功能通过校验命令的 exit code 判定。若连续三次发出相同调用，或连续两轮 turn 中 diff 毫无变化，则判定为无进展并中止。交付前，Output Shield 会将 diff 中的文件列表与 `src/**` 进行比对。
-- **为什么需要。** **事故 4** 是因为校验只看“测试有没有通过”。Output Shield 会拦截修改了测试文件的**交付**。由于本 Policy 允许调用 `apply_patch` 本身，因此在 Workcell 内修改文件时不会触发拦截；如果希望在修改文件那一刻就阻止，则还需在该运行路径上配置可检查路径的 Policy。校验命令和完成条件在会话期间均不可修改。
-
-### 片段 8：提交与验收是两回事
-
-```yaml
-auto_accept: false        # code-check
-delegate: [...]           # main — 只要配置了委派表，就会自动附加 plugness_accept 与 plugness_request_changes
-```
-
-- **做了什么。** 即使结果通过了校验，也不会自动验收。Main 需要结合审查结果，通过 `plugness_accept` 或 `plugness_request_changes` 做出决定。
-- **为什么需要。** 即使每个子任务单独达标，不同产物之间的衔接仍需整体把关，最终验收责任在 Main。审查者报告中的 `unchecked_items` 明确列出“哪些地方没有检查”，让验收决策更加诚实透明。
-
-### 片段 9：无论是 Agent 还是人，都不要靠 grep 查配置
-
-```sh
-plugness read effective_config --role reviewer
-```
-
-- **做了什么。** 在运行前通过 Reader 查询审查者将实际生效的配置。Agent 在运行过程中也通过 `plugness_read` 工具执行同样的查询。
-- **为什么需要。** 不能因为在 YAML 文件里搜到了 `read_only`，就断定当前角色的写入已被阻止。Reader 会随配置值一并返回来源文件、键路径和快照 ID。`runtime_application: not_checked` 表示“声明如此，但实际强制执行情况尚未确认”；实际执行需通过 `doctor` 和运行日志验证。核心原则是绝不混淆声明、条件评估与强制执行。
-- **同一套基准。** 3.3 节中的 `validate` 报错同样来自这套配置内核。Reader 与规则构建器共用同一份配置模型，因此不会出现“查出来的配置与实际生效的不一致”的情况。
-
-## 5. 本案例的边界
-
-- Plugness 不会亲自修 Bug，修 Bug 的是实现者 Agent；Plugness 负责固定该 Agent 的工作边界与完成判定。
-- 测试是否足以捕获 Bug，Plugness 无法判断，校验命令的质量由团队负责。
-- 合并回主仓库不包含在自动交付范围内，仍由书妍审阅补丁后亲自决定。
+**下一案例**：[CS-B 处理客户数据的客服自动化](cs-b-customer-data.md)介绍 Private Connector、Credential Broker、Action Policy、Human Attach 与 Output Shield。

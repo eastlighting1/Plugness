@@ -1,7 +1,7 @@
 # Versioned host declarations
 
 These bundled declarations derive from the locally captured help/version and
-Codex protocol export under `tracking/host-probes` (in the [verification evidence asset](../docs/history/verification/0.1.0.md)). They do not contain
+Codex protocol export under `tracking/host-probes` (in the [verification evidence asset](https://github.com/eastlighting1/Plugness/blob/v0.1.6/docs/history/verification/0.1.0.md)). They do not contain
 measurements or pass G0 gates. The Codex range is bounded to prevent
 extrapolation. The Claude range has no upper bound because every Claude launch
 qualifies the installed binary first; only 2.1.186 has been tested.

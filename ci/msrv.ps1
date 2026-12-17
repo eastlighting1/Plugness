@@ -12,5 +12,5 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $fixture = $build | ForEach-Object { $_ | ConvertFrom-Json } | Where-Object { $_.reason -eq 'compiler-artifact' -and $_.target.name -eq 'plugness-test-codex' -and $_.executable } | Select-Object -First 1
 if (-not $fixture) { throw 'Missing fixture build artifact.' }
 $env:PLUGNESS_TEST_CODEX_EXE = $fixture.executable
-& cargo +1.85.0 test --manifest-path $manifest --offline --locked -p plugness-types -p plugness-ir -p plugness-core -p plugness-platform -p plugness-conformance --features plugness-core/test-fixtures,plugness-platform/test-fixtures *> (Join-Path $implementRoot 'tracking/msrv-workspace-tests.log')
+& cargo +1.85.0 test --manifest-path $manifest --offline --locked -p plugness-types -p plugness-ir -p plugness-core -p plugness-platform -p plugness-conformance --features plugness-core/test-fixtures,plugness-platform/test-fixtures *> (Join-Path $implementRoot 'target-msrv/msrv-workspace-tests.log')
 exit $LASTEXITCODE

@@ -28,9 +28,9 @@ Plugness에 관심을 가져 주셔서 고맙습니다. 이 문서는 버그 신
 
 | 경로 | 내용 |
 |---|---|
-| `crates/` | 코어 Rust crate: `plugness-types`, `plugness-ir`, `plugness-platform`, `plugness-core`, `plugness-conformance`, `test-hosts` |
+| `crates/` | 코어 Rust crate : `plugness-types`, `plugness-ir`, `plugness-platform`, `plugness-core`, `plugness-conformance`, `test-hosts` |
 | `bindings/` | Node·Python IPC 바인딩 |
-| `spec/` | 도구와 구현이 읽는 계약: IR 스키마, API·오류 카탈로그. 사용법은 [spec/README.md](spec/README.md)를 참고하세요 |
+| `spec/` | 도구와 구현이 읽는 계약 : IR 스키마, API·오류 카탈로그. 사용법은 [spec/README.md](spec/README.md)를 참고하세요 |
 | `conformance/` | 적합성 벡터(`core/`)와 공유 시나리오(`scenarios/`). 자세한 내용은 [conformance/README.md](conformance/README.md)에 있습니다 |
 | `hosts/` | 호스트 선언과 호환성 표 |
 | `fuzz/`, `eval/`, `examples/` | fuzz harness(별도 Cargo 패키지), 모델 평가 과제, 예제 프로젝트 |

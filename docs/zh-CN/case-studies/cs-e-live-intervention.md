@@ -2,10 +2,11 @@
 
 > 语言: [English](../../en/case-studies/cs-e-live-intervention.md) | [한국어](../../user/case-studies/cs-e-live-intervention.md) | **简体中文**
 
-> **核心问题：** 能否在不停止运行中 Agent 的情况下，调整其方向与权限？
-> **主角：** Agent Control · Live Config（分级、生效时机、收紧合并） · Working Context · Session Volume · 终止请求与迟到结果 · Main 重启与所有权 · 两种宿主一致的生效时机
-> **配角：** Human Attach（→ [CS-B](cs-b-customer-data.md)） · Budget Guard（→ [CS-D](cs-d-resident-service.md)） · Agent Class（→ [CS-C](cs-c-web-research.md)） · Output Check 的无进展检测（→ [CS-A](cs-a-first-agent-team.md)） · Agent Handle（→ [CS-D](cs-d-resident-service.md)） · Action Trail（→ [CS-F](cs-f-shared-platform-audit.md)）
-> **验证状态：** `模拟模型运行`。我们用本文的配置在 Codex 和 Claude Code 上运行了完整流程。模型响应和公司系统由测试服务器代替。三天的时间已压缩。
+**核心问题：** 能否在不停止运行中 Agent 的情况下，调整其方向与权限？
+
+- **涉及功能：** Agent Control · Live Config（分级·生效时机·收紧合并） · Working Context · Session Volume · 终止请求与迟到结果 · Main 重启与所有权 · 双宿主一致的生效时机
+- **关联案例：** Human Attach（[CS-B](cs-b-customer-data.md)） · Budget Guard（[CS-D](cs-d-resident-service.md)） · Agent Class（[CS-C](cs-c-web-research.md)） · 无进展检测（[CS-A](cs-a-first-agent-team.md)） · Agent Handle（[CS-D](cs-d-resident-service.md)） · Action Trail（[CS-F](cs-f-shared-platform-audit.md)）
+- **验证状态：** 已用模拟模型在 Codex 和 Claude Code 上运行完整流程；模型响应和公司系统由测试服务器代替，三天时间线已压缩。
 
 ## 1. 人物与场景
 
@@ -15,15 +16,85 @@
 
 本案例按时间顺序记录这三天里发生的事情。除智敏外还有两位同事出场：安全团队的**姜泰晤**通报预发数据库上正在进行的数据迁移，同组开发者**文成民**则险些误把权限放宽回去。
 
-## 2. 如果没有 Plugness
+## 2. 没有 Plugness 时会发生的 7 起事故
 
-上个季度，智敏曾直接用几个 Claude Code 和 Codex 会话做过类似的事情。任务本身能跑起来，但在为期三天的长周期执行中尝试人工干预时，七类事故接连冒了出来。
+上个季度，智敏直接用几个 Claude Code 和 Codex 会话跑过类似迁移。在为期三天的长周期执行中尝试人工干预时，七起事故接连冒了出来。
 
-首先是方向调整与权限变更难以安全落地。在会话中发消息补充指令后，长会话一发生上下文压缩，两天前加上的“金额字段必须保持 Decimal”就被压缩掉了，随后三个模块被改成了 `float`（**事故 1**）。为响应安全团队的紧急通知而改配置并重启全部会话时，正在推进的五个模块丢掉了全部工作上下文（**事故 2**）。协作中另一名成员以“测试被拦住了”为由把权限又放了回去，事后无从查证谁在什么时候改过配置（**事故 3**）。遇到难题直接切换会话模型，不仅绕过了费用审批，事后也无法追踪哪个会话用过哪个模型（**事故 4**）。
+### 事故 1：上下文压缩抹掉关键约束
 
-中止、恢复与巡检环节同样漏洞百出。用 Ctrl+C 取消移出范围的模块时，中断前就已启动的测试跑完后仍把结果发给了 Main，Main 顺手就把已取消模块的改动集成进去了（**事故 5**）。用 `--resume` 恢复会话虽然找回了对话，却没有“哪些模块已完成、哪些待审查”的状态，重启后的新 Main 还和以为已经死掉的旧 Main 同时下发指令（**事故 6**）。再加上靠人偶尔巡检，一名实现者把同一个失败测试连夜重复跑了 40 遍也没人发现（**事故 7**）。
+- **尝试**：任务跑到一半，智敏在对话窗口里临时补发了一条金额类型约束。
 
-恢复会话、切换模型、中断执行这些零散能力，宿主工具本身就已经提供；真正缺失的是**变更的规则**：什么能改、何时能改、谁来审批，以及变更在什么时点生效。
+  ```text
+  从现在起，金额字段（amount、fee、vat）必须保持 Decimal，绝对不要改成 float。
+  ```
+
+- **结果**：第二天会话触发上下文压缩后，这条口头追加的约束被摘要抹掉，随后三个模块被改成了 `float`。
+
+### 事故 2：修改权限必须重启全部会话
+
+- **尝试**：安全团队通知紧急冻结预发数据库迁移，智敏只能修改配置文件并重启所有正在运行的会话。
+
+  ```sh
+  sed -i 's/allow/deny/' .claude/settings.json
+  pkill -f "codex|claude" && ./restart-all-migrators.sh
+  ```
+
+- **结果**：正在推进的五个模块全部丢失运行上下文，不得不从头理解代码再跑一遍。
+
+### 事故 3：权限被悄悄放宽却无迹可查
+
+- **尝试**：同组同事见模块测试被拦，随手把本地配置文件里的拒绝规则改回了放行。
+
+  ```json
+  // .claude/settings.json（手工修改，无审计留痕）
+  { "permissions": { "allow": ["Bash(alembic *)"] } }
+  ```
+
+- **结果**：预发冻结规则在无人察觉的情况下被绕过，事后也无从查证是谁在何时改回了放行。
+
+### 事故 4：切换更强模型绕过预算审批
+
+- **尝试**：遇到难啃的结算模块时，工程师直接用命令行参数切到了高阶模型重新跑。
+
+  ```sh
+  codex --model gpt-6.2-sol --effort high "继续迁移 settlement 模块"
+  ```
+
+- **结果**：既没有经过预算负责人审批，事后也无法从记录里还原哪个模块、哪几轮 turn 用过高价模型。
+
+### 事故 5：取消任务后迟到结果仍被集成
+
+- **尝试**：决定废弃旧报表模块后，智敏在终端里按下了 `Ctrl+C` 终止实现者会话。
+
+  ```sh
+  ^C
+  # 此前已启动的 pytest 子进程仍在后台跑完，并把 diff 提交给了 Main
+  ```
+
+- **结果**：`Ctrl+C` 没能拦住取消前已经启动的测试和回调，废弃模块的改动还是被 Main 合并了进去。
+
+### 事故 6：恢复会话丢失任务进度且出现双 Main 冲突
+
+- **尝试**：运行 Main 的虚拟机半夜重启，智敏次日用宿主的 `--resume` 恢复了对话。
+
+  ```sh
+  claude --resume s-lead-20261209
+  ```
+
+- **结果**：`--resume` 只找回了聊天记录，丢失了 40 个模块的真实完成状态；而且旧进程短暂复活后与新会话同时下发指令，造成双 Main 冲突。
+
+### 事故 7：夜间死循环无人拦截
+
+- **尝试**：团队靠人工偶尔巡检终端日志，夜间基本无人值守。
+
+  ```text
+  02:11 pytest tests/report_export → FAILED (attempt 38)
+  02:14 pytest tests/report_export → FAILED (attempt 39)
+  02:17 pytest tests/report_export → FAILED (attempt 40)
+  ```
+
+- **结果**：一名实现者对着同一个失败测试连夜空转了 40 遍，天亮时白白烧掉了一大笔预算。
+
 
 ## 3. 最佳实践
 
@@ -52,7 +123,11 @@ sequenceDiagram
     Note over Core,Agent: P3 会话外下一周期 · P4 不可变项与放宽须待下一次会话
 ```
 
-### 3.1 配置文件
+### 3.1 声明运行时控制权、高阶 Class 与席位 Blueprint（防止事故 1、事故 4、事故 5、事故 6）
+
+长达三天的迁移任务不可能靠一次启动就顺风顺水跑完。上个季度接连发生的四起事故，本质上都是把运行时干预交给了聊天窗口、命令行参数和 `Ctrl+C`：临时写在对话里的约束会在压缩时消失（**事故 1**），直接切高阶模型绕过了预算审批（**事故 4**），`Ctrl+C` 拦不住后台测试回传迟到结果（**事故 5**），宿主的 `--resume` 又丢掉了子任务状态并引发双 Main 冲突（**事故 6**）。
+
+因此在项目配置 `plugness.yaml` 里，智敏先把允许的运行时控制动作、高阶 Class、终止宽限期和审批通知渠道全部显式声明出来：
 
 ```yaml
 # plugness.yaml（节选）
@@ -69,6 +144,10 @@ spec:
     stop_grace: 30s
   approvals: {timeout: 2h, notify: webhook, notify_target: https://chat.internal.example/hooks/orders-lead}
 ```
+
+这里的每项配置都对应着一项线上干预机制。`control.allow` 开放了 `steer` 和 `change-class` 等控制命令，其中 `steer` 把追加指令存放在 Working Context 之外，上下文压缩后会自动重新注入（解决**事故 1**）；从 `worker` 升级到 `worker-strong` 属于需要审批的等级，会通过 `approvals` 队列等待预算负责人批准并在下一轮 turn（`P2`）生效（解决**事故 4**）；`stop_grace: 30s` 则为取消任务预留了 `cancelling` 过渡期，确保在取消请求后才跑完的测试结果被内核扣留，绝不会误合并给 Main（解决**事故 5**）。
+
+每个迁移实现者则有各自独立的 Blueprint、Handle 与 Workcell，关闭通用 Shell，只通过受控工具运行测试与预发迁移：
 
 ```yaml
 # .plugness/blueprints/migrator-01.yaml
@@ -91,7 +170,11 @@ spec:
   budget: migration-budget
 ```
 
-上述配置对应一个实现者席位。如需四个席位并行，应分别声明 Blueprint `migrator-01`~`migrator-04` 与 Handle `migrator-01@orders`~`migrator-04@orders`，并在 Main 的委派表中列出全部四个目标。Policy、Check、Budget 可以共用，但活跃 Handle 不能共用；待某个席位的任务结束后，该 Handle 才可复用。
+上述配置对应一个实现者席位。如需四个席位并行，应分别声明 Blueprint `migrator-01`~`migrator-04` 与 Handle `migrator-01@orders`~`migrator-04@orders`，并在 Main 的委派表中列出全部四个目标。Policy、Check、Budget 可以共用，但活跃 Handle 不能共用；待某个席位的任务结束后，该 Handle 才可复用。配合 Task Ledger、Session Volume 检查点与 Handle 的 compare-and-set 所有权机制，即便运行 Main 的虚拟机半夜重启，恢复后也能精确接续全部 40 个模块的真实进度并拒绝旧进程消息（解决**事故 6**）。
+
+### 3.2 用 Command Connector 替代通用 Shell 并配置收紧策略与无进展检测（防止事故 2、事故 3、事故 7）
+
+**事故 2** 里之所以一冻结预发迁移就得重启全部会话，是因为团队开放了通用 Shell，只能靠改配置文件加杀进程来止损；而**事故 3** 里同事随手把本地配置改回 `allow`，则是因为没有运行期权限边界与变更审计。Plugness 的做法是彻底关闭通用 Shell，用 Command Connector 把测试和预发迁移拆成两个独立工具：
 
 ```yaml
 # .plugness/connectors/devtools.yaml — 不开放 Shell，仅暴露必要命令
@@ -119,9 +202,11 @@ spec:
       write: true
 ```
 
-`devtools.run_tests` 和 `devtools.migrate_staging` 是 Blueprint 调用上述 Connector 工具时使用的名称。修改预发数据库的迁移操作从一开始就设为 `ask`，要求人工确认。
+`devtools.run_tests` 和 `devtools.migrate_staging` 是 Blueprint 调用上述 Connector 工具时使用的名称。`run_tests` 用正则把参数限定在 `tests/` 路径下并接受 `0`/`1` 两种测试退出码；而会修改预发数据库的 `migrate_staging` 则不接受任何自由参数，并标记 `write: true`。
 
 > **Command 工具的限制。** Command Connector 的工具没有 `idempotency` 和 `status` 字段，因此标记了 `write: true` 的 `migrate_staging` 会保留 `PLG-6014` 警告。该警告不会阻止生成快照，但意味着执行结果不明时缺少状态核对（reconcile）依据。因此如下方那样配置 `ask` 规则，由人工确认。本案例的配置在保留这一条警告的前提下通过校验。
+
+把两个命令拆开后，Policy 就可以对它们分别定级：读代码、打补丁和跑测试直接 `allow`，但 `devtools.migrate_staging` 从启动时就固定为 `ask`。
 
 ```yaml
 # .plugness/policies/migrator-policy.yaml
@@ -136,13 +221,15 @@ spec:
     - {id: staging-ask,  tool: devtools.migrate_staging, decide: ask, reason: 预发数据库变更需由负责人确认}
 ```
 
-`module-check` 配置了 `no_progress: {same_call: 3, idle_turns: 2}`。
+这个启动基线非常关键。遇到紧急冻结时，智敏可以通过 Live Config 把 `devtools.migrate_staging` 热收紧为 `deny`，双宿主都会在同一轮 turn 内的下一次工具判定（`P1`）立刻拦截，不需要重启任何正在迁移的会话（解决**事故 2**）。更进一步，Live Config 严格遵守单调收紧原则：运行中绝不允许把规则放宽到超出启动值（此处启动值为 `ask`，试图改成 `allow` 会直接报 `PLG-9045` 拒绝），且每次修改都会记入 `live history`（解决**事故 3**）。
 
-### 3.2 三天内发生的事情
+至于夜间无人值守时可能出现的死循环（**事故 7**），则由 `module-check` 中的 `no_progress: {same_call: 3, idle_turns: 2}` 兜底：只要连续 3 次重复相同调用或连续 2 轮 diff 毫无变化，内核就会自动叫停并退避重排，不等天亮就已经止住预算流失。
 
-以下日志为示例（会话 ID 已作简化）。
+### 3.3 三天内发生的事情
 
-#### Day 1 14:10 — 调整方向：Steering
+以下按时间顺序还原这三天里的六次真实干预与自动保护（会话 ID 已作简化）。
+
+#### Day 1 14:10：调整方向（Steering）
 
 结算负责人发来提醒：金额字段若改为 `float` 会引入舍入误差。智敏向 Main 和正在运行的三名实现者追加了同一条指令：
 
@@ -160,15 +247,13 @@ Day 2 09:42 [s-lead] context compacted (tokens 182k → 61k)
 Day 2 09:42 [core]   reinjected fixed block: brief, ledger summary, directive rev 12
 ```
 
-第二天上下文发生压缩后，这条指令依然被自动重新注入。此后 Main 创建的新实现者 Brief 中也一并带上了这一约束。
+注意看最后两行：第二天上下文从 182k 压缩到 61k 时，内核自动把 `directive rev 12` 与 Brief、Ledger 摘要一起重新注入了固定块，没有被摘要抹掉。此后 Main 创建的新实现者 Brief 中也一并带上了这一约束。
 
-#### Day 1 18:30 — 收紧权限：Live Config
+#### Day 1 18:30：收紧权限（Live Config）
 
 姜泰晤联系智敏：“另一个团队正在对预发数据库做数据迁移。从现在起到明天上午，绝对不要执行预发迁移。”
 
-智敏无需停止任何会话，直接收紧了策略。
-
-Live Config 的键采用 `<Kind>/<名称>:spec.<键路径>` 格式，值为 JSON。提交完整的策略规则列表，仅将预发迁移规则改为 `deny`：
+智敏无需停止任何会话，直接收紧了策略。Live Config 的键采用 `<Kind>/<名称>:spec.<键路径>` 格式，值为 JSON。提交完整的策略规则列表，仅将预发迁移规则改为 `deny`：
 
 ```powershell
 plugness live set "Policy/migrator-policy:spec.rules" `
@@ -186,6 +271,8 @@ plugness live set "Policy/migrator-policy:spec.rules" `
 [s-mig-08] devtools.migrate_staging  DENY  rule freeze-staging (live rev 13)   ← 就在同一轮 turn 内，自下次调用起生效
 ```
 
+这里最值得留意的是 `s-mig-08` 甚至没有中断当前 turn，就在下一次工具判定（`P1`）直接命中 `live rev 13` 并被 `DENY`，五个正在迁移的模块上下文完整保留。
+
 20 分钟后，文成民以“模块测试需要执行预发迁移”为由，试图把同一条规则改为 `allow`：
 
 ```text
@@ -194,9 +281,9 @@ PLG-9045 LIVE_RELAXATION_REJECTED
  requested: allow, start: ask, effective: deny}
 ```
 
-变更被直接拒绝，也不会写入新的 revision。因为启动时的值是 `ask`，通过 Live Config 能达到的最宽松状态也只能是 `ask`。文成民最多只能把规则回调回 `ask`，即便如此，每次调用依然要经过负责人审批。回调属于启动范围内的变更，因而被允许，但 `live history` 会清楚记录谁在何时做了修改。
+输出里的 `start: ask` 与 `requested: allow` 直接点明了被拒原因：启动基线是 `ask`，Live Config 允许的最宽松状态也只能回调回 `ask`，绝不能越界放宽成 `allow`。即便文成民回调回 `ask`，每次迁移依然要走负责人审批，而且 `live history` 会清楚留下修改人与时间戳。
 
-#### Day 2 10:30 — 扩大能力与预算：审批
+#### Day 2 10:30：扩大能力与预算（审批）
 
 结算模块 `settlement` 连续三次尝试仍未通过测试。智敏决定提升该实现者的 Class 并增加任务预算：
 
@@ -209,7 +296,7 @@ plugness control change-class s-mig-11 worker-strong
 [approval] apr-9031 queued (expires 2h)
 ```
 
-智敏无法独自拍板，需要由负责平台预算的团队负责人审批。团队负责人收到通知后予以批准：
+因为 `worker-strong` 提高了推理强度与费用，智敏无法独自拍板，请求自动进入了 2 小时有效的审批队列 `apr-9031`。负责平台预算的团队负责人收到通知后予以批准：
 
 ```sh
 plugness approve apr-9031 --reason "仅限 settlement 模块，批准提升至 effort high"
@@ -219,9 +306,9 @@ plugness approve apr-9031 --reason "仅限 settlement 模块，批准提升至 e
 [control]  change-class applied at next turn (P2): s-mig-11 resumed with effort=high
 ```
 
-上调预算上限同样需要走审批流程；在获批之前，模型选项与预算都不会发生变化。
+获批后，`s-mig-11` 在下一轮 turn（`P2`）直接以 `effort=high` 接续执行，审批记录也完整留存在 Action Trail 中。上调预算上限同样遵循这套审批流程，在获批前不会改变任何配额。
 
-#### Day 2 15:00 — 取消任务与迟到结果
+#### Day 2 15:00：取消任务与迟到结果
 
 团队决定下个季度直接废弃 `legacy-report` 模块，智敏随即取消了该任务：
 
@@ -235,11 +322,11 @@ plugness task cancel orm-mig.17
 [core]  orm-mig.17 cancelling → cancelled (session stop confirmed)
 ```
 
-在取消请求发出前就已启动的测试随后跑完并产出了结果，但该结果被扣留，不会自动集成到 Main。
+重点看中间一行：在取消请求发出前就已经启动的 `devtools.run_tests` 随后跑完了，但内核识别出它完成于 `cancelling` 阶段，直接把结果扣留（`result held`），没有交付给 Main，废弃模块的改动也就绝不会混入主线。
 
-#### Day 2 23:10 — Main 意外宕机
+#### Day 2 23:10：Main 意外宕机
 
-运行 Main 的虚拟机因例行补丁重启，智敏次日早晨才发现。
+运行 Main 的虚拟机因例行补丁重启，智敏次日早晨先用 `ledger show` 核对了整体进度：
 
 ```sh
 plugness ledger show orm-mig
@@ -249,6 +336,8 @@ plugness ledger show orm-mig
 task       orm-mig   lead@orders   running (owner session s-lead, last event Day 2 23:09)
 children   31 done · 3 running · 2 submitted (awaiting acceptance) · 1 cancelled · 3 queued
 ```
+
+40 个子模块的真实状态全都完好保存在 Task Ledger 里。接着发起恢复：
 
 ```ts
 // 对应的命令是 plugness run --resume s-lead
@@ -264,108 +353,31 @@ Plugness 会确认已断开的会话，将任务退回队列，并从保存的�
 [core]  message from stale process (s-lead, pid 4410) rejected: not the current owner of lead@orders
 ```
 
-#### Day 3 02:15 — 原地打转的实现者
+恢复日志里有两处关键保障：内核先与运行时对账，发现 `s-mig-12` 其实在宕机期间已经完成并自动更新为 `submitted`；随后通过 compare-and-set 把 `lead@orders` 切换到新会话 `s-lead'`，当旧进程（pid 4410）短暂复活发来消息时被直接拒绝，彻底消除了双 Main 冲突。
+
+#### Day 3 02:15：原地打转的实现者
+
+到了第三天凌晨，一名实现者在 `report_export` 测试上陷入了循环：
 
 ```text
 [s-mig-15] devtools.run_tests {path: tests/report_export}  (3rd identical call, diff unchanged for 2 turns)
 [core]     no_progress detected → stop, orm-mig.22 requeued (retry 1/2)
 ```
 
-这件事发生在智敏熟睡期间，系统在人介入之前就自动叫停了。
+`module-check` 的 `no_progress` 捕获到连续第 3 次相同调用且 2 轮无 diff 变化后，在智敏熟睡期间便自动叫停并重新入队，没有让它像上个季度那样连夜空转 40 遍。
 
-## 4. 深度拆解
+## 4. 事故与防护方案一览
 
-### 片段 1：保持 Brief 不变，用 Steering 调整方向
+| 事故 | 防护配置 | 效果 |
+| --- | --- | --- |
+| 事故 1（压缩抹掉追加约束） | `control steer` + Working Context 外固定块 | 下一轮 turn 注入，上下文压缩后自动重注 |
+| 事故 2（收紧权限须全员重启） | Live Config 收紧 + Command Connector | 同一轮 turn 内 `P1` 即时拦截，无需重启会话 |
+| 事故 3（权限被悄悄放宽无留痕） | Live Config 仅收紧分级 + `live history` | 超出启动值报 `PLG-9045` 拒绝，回调全留痕 |
+| 事故 4（切强模型绕过预算审批） | `change-class` 需审批分级 + Human Attach | 获批后于 `P2` 生效，审批人写入 Action Trail |
+| 事故 5（取消后迟到结果被集成） | `task cancel`（`cancelling` + `stop_grace: 30s`） | 扣留取消后才完成的工具输出，不交付 Main |
+| 事故 6（恢复丢进度且双 Main 冲突） | Task Ledger + Session Volume + Handle CAS | 接续检查点与任务状态，拒绝旧进程消息 |
+| 事故 7（夜间死循环空转烧钱） | `module-check` 的 `no_progress` 检测 | 连续重复无进展自动中止并退避重排 |
 
-```sh
-plugness control steer s-lead "金额列（amount、fee、vat）必须保持 Numeric/Decimal……"
-```
+---
 
-- **做了什么。** 通过 Steering 在运行中途追加指令。Steering 不会改写 Brief，而是以 `<plugness-directive rev="r">` 独立区块附加在下一轮输入之前。命令先记入 Action Trail 和 Live Config，随后在下一轮 turn 生效。
-- **为什么需要。** Brief 记录的是“这项任务最初以什么条件启动”。如果直接改动 Brief，事后就无法判断之前的产出是在什么条件下生成的。Steering 将原始契约与追加指令清晰分离；若任务目标本身已彻底改变，则应另起新会话而非使用 Steering。
-
-### 片段 2：压缩也不遗忘——把不可丢失的信息放在 Context 之外
-
-```text
-[core] reinjected fixed block: brief, ledger summary, directive rev 12
-```
-
-- **做了什么。** 每当宿主执行上下文压缩，Plugness 都会自动重新注入固定区块，内容包括 Boot Brief、Ledger 任务摘要以及当前生效的 Steering 指令。
-- **为什么需要。** **事故 1** 是因为关键约束只存在于对话历史里。上下文压缩具有概率性，无法保证留下什么；因此必须把绝不能丢的信息存放在 Working Context 之外（Brief 文件、Ledger、Live Config），在压缩后再重新注入。
-
-### 片段 3：收紧立即生效，放宽须待下一次会话
-
-```text
-启动   staging-ask:    ask
-rev 13 freeze-staging: deny    → 自下次调用起 DENY
-请求   freeze-staging: allow   → PLG-9045，比启动值（ask）更宽松，不生成 revision
-允许   freeze-staging: ask     → 在启动范围内回调，记入 history
-```
-
-- **做了什么。** 通过 Live Config 在运行中途收紧策略。所有配置项都划分了明确等级：
-
-  | 等级 | 含义 | 示例 |
-  |---|---|---|
-  | 不可变 | 会话期间禁止修改 | Blueprint、Brief、Workcell、工具列表 |
-  | 仅收紧 | 往更严格方向立即生效；允许回调至启动值，但比启动值更宽松须待下一次会话 | Action Policy、Egress 白名单、最大 turn 数 |
-  | 需审批 | 放宽或扩容需要审批记录 | 模型、reasoning effort、上调预算上限 |
-  | 自由 | 双向可调，与安全边界无关的值 | 路由表、告警阈值、缓存 TTL |
-
-- **如何强制执行。** Plugness 同时结合启动值与 Live 值进行合并：集合取交集，数值上限取最小值，下限取最大值，判定取两套策略中更严格的一方。比启动值更宽松的请求会被 `PLG-9045` 拒绝；启动范围内的回调虽被允许，但 `live history` 会记录操作人与时间。由此既杜绝了 **事故 3** 那种擅自突破启动权限的情况，又让每一次回调都有据可查。每次判定记录中都会附带当时使用的 revision。
-- **为什么需要。** **事故 2** 是因为改权限必须重启会话。收紧属于安全方向，可以立即生效；放宽则伴随风险，只能通过新会话和新的 Fingerprint 实现。
-
-### 片段 4：四种生效时机
-
-- **做了什么。** 每一类变更都有确定的生效时点：
-  - `P1` 下一次判定：从下一次工具调用判定起生效，即使在同一轮 turn 内也立即生效。策略收紧属于此类。
-  - `P2` 下一轮 turn：当前 turn 结束后生效。Steering、变更 Class、`pause` 属于此类。
-  - `P3` 下一个周期：分派器、Scaler 等会话外层级的下一次调度执行。
-  - `P4` 下一次会话：所有不可变配置项。
-- **宿主差异。** 生效时机相同。在 Claude Code 中由 hook、在 Codex 中由 Plugness 提供的工具，在每次调用时读取 Live Config。
-- **本案例的巧思。** 实现者运行在 Codex 上，但 3.2 节中对预发迁移的拦截却在**同一轮 turn 内**就生效了，原因在于智敏没有给实现者开放 Shell，而是把必需的命令封装进了 Command Connector（`devtools`）。即使开放了 Shell，每条命令同样会接受判定；但如果一个工具只对应一条命令，就能按名称准确指定要拦截的对象。
-
-### 片段 5：能力与费用扩容须经审批
-
-```sh
-plugness control change-class s-mig-11 worker-strong
-plugness approve apr-9031 --reason "..."
-```
-
-- **做了什么。** 变更 Class 属于“需审批”等级。请求会进入 Human Attach 审批队列，获批后于下一轮 turn 生效，审批人、理由及生效 revision 均记入 Trail。上调预算上限同属此等级。
-- **为什么需要。** **事故 4** 是因为会增加费用的变更在毫无记录的情况下就发生了。未经审批，选项不会改变；审批过期或被拒同样不会改变。由于 `control.issuers` 包含 `main_agent`，Main 也可以**发起**变更 Class 的请求，但最终审批权在人手中。
-
-### 片段 6：停止有轻重之分，终止请求不等于终止确认
-
-```text
-running → cancelling → cancelled
-devtools.run_tests finished after stop request → result held, not delivered
-```
-
-- **做了什么。** 不同控制命令语义分明：`pause` 是不再开启下一轮 turn；`stop` 是拒绝后续所有工具判定并中止执行；取消任务则先将状态置为 `cancelling`，确认会话真正停止后再转为 `cancelled`。
-- **为什么需要。** **事故 5** 是把发出取消请求当成了“已经彻底结束”。取消前已经启动的工具调用仍可能在稍后返回结果；对处于取消条件下产生的结果，系统不会自动集成。已经发生的外部变更不会因终止而自动回滚，如需恢复，应另建恢复任务。
-
-### 片段 7：宕机也能续跑——但协调者只能有一个
-
-```text
-resume orm-mig from ledger session s-lead (checkpoint …, commit 8a1f3c0)
-handle lead@orders → s-lead' (compare-and-set ok)
-message from stale process rejected: not the current owner
-```
-
-- **做了什么。** 恢复始终依据 Ledger 中记录的会话 ID 进行。Session Volume 会在每个阶段在 Workcell 中留下 git commit 检查点。恢复后的 Main 会把记录与实际运行时状态做一次核对；Handle 通过 compare-and-set 指向新会话，旧进程发来的消息会被直接拒绝。
-- **为什么需要。** **事故 6** 混杂着两个问题：其一，只恢复对话会丢失任务进度，而 Ledger 清楚记录着“31 个已完成、2 个待验收”，Main 因此能接着做判断；其二，如果一个任务同时存在两个 Main，执行顺序与验收标准就会打架。一个任务只能有一个活跃 Main，由 Handle 的所有权机制强制保证。
-
-### 片段 8：比人更早叫停原地打转
-
-```yaml
-no_progress: {same_call: 3, idle_turns: 2}   # module-check
-```
-
-- **做了什么。** 如果连续三次以相同参数调用同一工具，或连续两轮 turn 内 diff 没有任何变化，Output Check 会判定为无进展并中止当前会话，任务在重试限额内重新入队。
-- **为什么需要。** **事故 7** 是因为只能靠人肉眼盯着。重试上限与无进展阈值在运行期间**只能往收紧的方向调整**：夜间调得更保守是可以的，调宽松则要等到下一次会话。
-
-## 5. 本案例的边界
-
-- 决定“要改什么”的是智敏；Plugness 负责保证该变更在何时、按何种规则生效。
-- 取消或中止不会回滚已经发生的外部副作用；已应用到预发数据库的迁移需要另行处理回滚。
-- 恢复只能回到已保存的检查点；检查点之后 Agent 思考过但尚未落盘的内容无法找回。
+**下一案例**：[CS-F 多团队共享的 Agent 平台与合规审计](cs-f-shared-platform-audit.md)介绍 Agent Domain、`Project.limits`、Agent Link 与 Hub、Action Trail 及 Run Fingerprint。

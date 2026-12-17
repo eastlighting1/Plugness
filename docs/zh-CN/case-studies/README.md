@@ -21,31 +21,60 @@ A 是最小的起点。B 和 C 扩展了边界（数据、外部输入）。D �
 
 ## 每个案例的固定结构
 
-全部六个案例均按照相同的五个部分展开。首先，**1. 人物与场景**介绍主角是谁，以及当下正准备解决什么问题。接着，**2. 如果没有 Plugness**剖析在有替代方案时会遇到的麻烦，以及在没有替代方案时会发生的真实事故。**3. 最佳实践**给出实际可用的配置文件、命令与具有代表性的输出。**4. 深度拆解**按目的将配置拆成若干片段，逐一说明它做了什么以及为何必需。最后，**5. 本案例的边界**明确划出 Plugness 不会代劳的范围。
+全部六个案例均按照相同的五个部分展开。
+
+1. **人物与场景：** 介绍主角是谁，以及当下正准备解决什么问题。
+2. **如果没有 Plugness：** 剖析依靠手工脚本或替代方案时会发生的具体事故。
+3. **最佳实践：** 给出实际可用的配置文件、执行命令与具有代表性的输出。
+4. **这套配置如何防止上述事故：** 按编号提炼核心机制，直接对应每一场事故。
+5. **本案例的边界：** 明确划出 Plugness 不会代劳的范围。
 
 ## 功能编排原则
 
-每个案例只聚焦**一个核心问题**。功能分为在“深度拆解”中深入讲解的**主角**（每个案例 5~8 个）和一笔带过并链接到主角案例的**配角**。每个功能都有**且仅有一个作为主角的案例**，因此读完全部六篇，就能把所有功能系统、深入地理解一遍。
+每个案例只聚焦**一个核心问题**。功能分为在本案例中深入讲解的**主要功能**（每个案例 5~8 个）和一笔带过并链接到代表案例的**关联功能**。每个功能都有**且仅有一个主要讲解案例**，因此读完全部六篇，就能系统理解所有能力。
 
-同时，第 2 节中的每一场事故都在第 3 节中至少对应一个配置片段，没有对应场景的功能不会被强行塞入。如果面对“能否告诉这个团队关闭此功能？”可以回答“可以”，该功能也会被排除，以保证每篇内容都是贴合实战的最佳实践。
+同时，第 2 节中的每一场事故都在第 3 节中至少对应一个配置片段，没有对应场景的功能不会被强行塞入。
 
-## 各功能的主角案例索引
+## 各功能的主要案例索引
 
-下面按领域列出各功能担任主角的案例，括号内标注其作为配角出场的案例。
+下面按领域列出各功能的主要讲解案例，括号内标注可供参考的关联案例。
 
-**空间与关系**涵盖 Agent Domain（**F**）、Workcell（**A**，配角 E）、Tool Port（**A**）、Agent Handle（**D**，配角 E）、Dispatch Table（**A**）、Web Gate（**C**）、Egress Proxy（**C**，配角 F）、Private Connector（**B**）、Agent Link（**F**）以及 Agent Hub（**F**，配角 D）。**边界与权限**包括 Tool Fence（**A**，配角 E）、Action Policy（**B**，配角 E、F）、Input Shield（**C**，配角 B）、Output Shield（**B**，配角 A）和 Credential Broker（**B**，配角 F）。
-
-**执行**领域包含 Agent Blueprint（**A**）、Boot Brief（**A**，配角 E）、Agent Class（**C**，配角 E）、Agent Instance（**A**）、Intent Router（**D**）、Work Dispatcher（**D**）、Result Cache（**C**）、Agent Scaler（**D**）以及 Output Check（**A**，配角 C、E）。**信息**领域涵盖 Working Context（**E**）、Session Volume（**E**）、Shared Workspace（**C**）、Artifact Store（**A**，配角 F）、Task Ledger（**D**，配角 B、E）和 Knowledge Index（**C**）。**观测与干预**则覆盖 Agent Watch（**D**）、Action Trail（**F**，配角 B、E）、Agent Control（**E**）、Human Attach（**B**，配角 E）与 Budget Guard（**D**，配角 C、E）。
-
-**配置与原则**依次讲解 YAML 规则构建器与冲突诊断（**A**）、Reader（**A**，配角 F）、强制执行级别测量与 `doctor`（**C**，配角 A）、配置合并顺序（D8）与 `Project.limits`（**F**）、扩展代码（D9）（**F**，配角 B）、Backend 替换（D10）与库入口（**D**）、Live Config 分级与生效时机（**E**）、Run Fingerprint（**F**，配角 A）以及默认拒绝（D2）（**B**）。最后，**Ecosystem 概念**梳理角色·任务·实例·尝试（**A**）、提交与验收（**A**）、数据与指令的区分（**C**，配角 B）、无响应的外部写入（**B**）、并行化与单一作者（**C**）、失败原因区分（**D**）、终止请求与迟到结果（**E**）、Main 重启与所有权（**E**）以及 SDK 选择（**A**，配角 E）。
+- **空间与关系**
+  - Agent Domain（**F**）、Agent Link（**F**）、Agent Hub（**F**，关联 D）
+  - Workcell（**A**，关联 E）、Tool Port（**A**）、Dispatch Table（**A**）
+  - Private Connector（**B**）、Agent Handle（**D**，关联 E）
+  - Web Gate（**C**）、Egress Proxy（**C**，关联 F）
+- **边界与权限**
+  - Tool Fence（**A**，关联 E）、Action Policy（**B**，关联 E、F）
+  - Input Shield（**C**，关联 B）、Output Shield（**B**，关联 A）
+  - Credential Broker（**B**，关联 F）
+- **执行**
+  - Agent Blueprint（**A**）、Boot Brief（**A**，关联 E）、Agent Instance（**A**）、Output Check（**A**，关联 C、E）
+  - Agent Class（**C**，关联 E）、Result Cache（**C**）
+  - Intent Router（**D**）、Work Dispatcher（**D**）、Agent Scaler（**D**）
+- **信息**
+  - Artifact Store（**A**，关联 F）、Shared Workspace（**C**）、Knowledge Index（**C**）
+  - Task Ledger（**D**，关联 B、E）、Working Context（**E**）、Session Volume（**E**）
+- **观测与干预**
+  - Human Attach（**B**，关联 E）、Agent Watch（**D**）、Budget Guard（**D**，关联 C、E）
+  - Agent Control（**E**）、Action Trail（**F**，关联 B、E）
+- **配置与原则**
+  - YAML 规则构建器与冲突诊断（**A**）、Reader（**A**，关联 F）
+  - 默认拒绝（**B**）、强制执行级别测量与 `doctor`（**C**，关联 A）
+  - Backend 替换与库入口（**D**）、Live Config 分级与生效时机（**E**）
+  - 配置合并顺序与 `Project.limits`（**F**）、扩展代码（**F**，关联 B）、Run Fingerprint（**F**，关联 A）
+- **Ecosystem 概念**
+  - 角色·任务·实例·尝试（**A**）、提交与验收（**A**）、SDK 选择（**A**，关联 E）
+  - 无响应的外部写入（**B**）、数据与指令的区分（**C**，关联 B）、并行化与单一作者（**C**）
+  - 失败原因区分（**D**）、终止请求与迟到结果（**E**）、Main 重启与所有权（**E**）
 
 ## 关于配置与输出的约定
 
-- 配置文件遵循 `plugness/v1alpha1` schema（`spec/ir/*.schema.json`），不使用 schema 中不存在的字段。Blueprint 的 `tools` 中仅填写宿主内置工具和 `<connector>.<tool>`；`plugness_*` 工具由 Plugness 根据角色自动附加。
-- 命令使用当前 CLI（`plugness --help`）和 Node 绑定（`plugness` 包）的名称。`live set` 使用实际格式（`live set "<Kind>/<名称>:spec.<键路径>" <JSON 值>`）。自行指定负责角色时，在 `tasks.delegate` 中填写 Blueprint；由 Plugness 选择负责角色时，使用 `tasks.submit`。`read` 响应以及 Connector 路径、`argv` 中的 `{变量}` 替换均作简化展示以方便理解。
-- **输出均为示例。** 由于 Agent 具有非确定性，即使使用相同配置，措辞和顺序也会有所不同。示例用于展示“会产生何种形态的结果”。JSON 仅保留核心字段并作了精简。保持不变的是判定结果（允许、拒绝、请求审批）和状态流转。
-- 初始配置块已通过 2026-12-11 构建的 CLI（`dist/m7-windows-x64-validated`）执行 `validate` 校验。文档中省略的引用目标（部分 Policy、Check 等）已用临时文件补全。后续修改的 CS-A/C 也按同样方式重新校验。正文中的 digest 可能是配置变更前的示例。CS-E 中的 Command Connector 写入工具会保留 `PLG-6014` 警告（详见 CS-E 正文）。
-- 每个案例开头均标明验证状态。`实际运行` 表示用真实模型确认，`模拟模型运行` 表示用返回固定响应的测试模型服务器确认。2026-12-16，我们在 Codex 和 Claude Code 上用模拟模型运行了全部六个案例的流程。用真实模型确认的范围是 CS-A 的单一实现者流程（[运行记录](../../development/case-studies/codex-native-managed-run.md)）。
+- 配置文件遵循 `plugness/v1alpha1` schema（`spec/ir/*.schema.json`）。Blueprint 的 `tools` 中仅填写宿主内置工具和 `<connector>.<tool>`；`plugness_*` 工具由 Plugness 根据角色自动附加。
+- 命令使用当前 CLI（`plugness --help`）和 Node 绑定（`plugness` 包）的名称。自行指定负责角色时使用 `tasks.delegate`，由 Plugness 自动路由时使用 `tasks.submit`。
+- **输出均为示例。** 由于 Agent 具有非确定性，措辞和顺序会有所不同；保持不变的是判定结果（允许、拒绝、请求审批）和状态流转。
+- 初始配置块已通过 2026-12-11 构建的 CLI 执行 `validate` 校验。CS-E 中的 Command Connector 写入工具会保留 `PLG-6014` 警告（详见 CS-E 正文）。
+- 每个案例开头均标明验证状态。2026-12-16 我们在 Codex 和 Claude Code 上用模拟模型运行了全部六个流程，其中 CS-A 的单一实现者流程也已用真实模型验证（[运行记录](../../development/case-studies/codex-native-managed-run.md)）。
 - `plugness-core` 0.1.5 及更早的发布版不包含团队执行、`serve` 的自动分派、`run --resume` 和 Claude Code 执行。本系列以其后的版本为准。
 
 ## 与现有资料的关系

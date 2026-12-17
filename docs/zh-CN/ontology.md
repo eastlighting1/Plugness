@@ -2,7 +2,7 @@
 
 > 语言: [English](../en/ontology.md) | [한국어](../ko/ontology.md) | **简体中文**
 
-Ontology 前端（`plugness-onto`）将项目本地的 Turtle 文件解析为真实的 RDF 图，经由 SHACL 形状校验、固定有界推理与类级策略落地（grounding）生成统一的规范中间表示（IR），而非 YAML 的简单包装。编写层级 0–3 与安全强制级别 `L0`–`L3` 相互独立。
+`plugness-onto` 将项目本地的 Turtle 文件解析为真实的 RDF 图，执行 SHACL 形状校验、固定有界推理与类级策略落地，最终输出 Plugness 核心执行的统一规范 IR。它不是对 YAML 的简单包装。
 
 ```mermaid
 flowchart LR
@@ -12,22 +12,37 @@ flowchart LR
   G --> IR["规范 IR"]
 ```
 
-关于推理解释、SPARQL 审计查询与不变量，请参阅 [Ontology 推理、策略落地与审计查询](ontology-advanced.md)。前端专项说明见 [`plugness-onto/README.zh-CN.md`](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.zh-CN.md)。
+本指南按层级 0 至层级 3 循序介绍编写方式。编写层级 0–3 表示配置复杂度，与安全强制级别 L0–L3 相互独立。
 
 ## 准备工作
 
-请使用同一构建包中的 `plugness` 核心、`plugness-frontend-yaml`、`plugness-frontend-onto`、经过哈希校验的 `frontends.lock` 与宿主 manifest。入口文件为 `plugness.onto.ttl`，`.plugness/onto/` 下的其他 Turtle 文件会自动加载。编译期绝不发起远程 HTTP 拉取。
+本体项目以项目根目录的 `plugness.onto.ttl` 为入口，`.plugness/onto/` 下的其他 Turtle 文件会自动加载。编译期间绝不发起远程 HTTP 请求。
 
-在仓库根目录构建本地开发 bundle：
+安装核心与本体前端（如需与 YAML 双向转换，请安装完整包 `plugness`）：
 
-```powershell
-python assemble.py
-pwsh -File tools/release/build-m3-bundle.ps1 -Online -Out dist/my-current-bundle
+```sh
+# Python (uv)
+uv add "plugness-core[onto]"
+# 含双前端: uv add plugness
+
+# Node.js (npm)
+npm i plugness-core plugness-onto
+# 含双前端: npm i plugness
 ```
 
-## 层级 0：从两个文件或预设开始
+本地安装后请在下方命令前加上 `uv run` 或 `npx`。如需从源码构建，请参阅 [发布与验证流程](release.md)。
 
-`plugness.onto.ttl`：
+## 层级 0：从预设或两个文件开始
+
+最快的上手方式是从预设初始化项目骨架。以下命令会生成 `plugness.onto.ttl`、基础 Blueprint 与 Pack 锁文件。
+
+```sh
+plugness init --frontend onto --preset readonly
+plugness pack lock
+plugness validate
+```
+
+也可以手动创建两个文件。首先创建项目根目录的 `plugness.onto.ttl`：
 
 ```turtle
 @prefix plg: <https://plugness.dev/onto/core#> .
@@ -39,7 +54,7 @@ ex:guide a plg:Project ;
     plg:use ( <plugness:pack/starter@1> ) .
 ```
 
-`.plugness/onto/blueprints/worker.ttl`：
+接着在 `.plugness/onto/blueprints/worker.ttl` 中声明 Agent 角色：
 
 ```turtle
 @prefix plg: <https://plugness.dev/onto/core#> .
@@ -50,21 +65,33 @@ ex:worker a plg:Blueprint ;
     plg:instructions "Read the project and report findings." .
 ```
 
-也可以使用预设初始化，或从已有 YAML 项目转换：
+资源名称从 IRI 本地名自动提取（例如 `ex:worker` → `worker`），遵循与 YAML 相同的小写命名规则。标准宿主工具来自内置模块 `https://plugness.dev/onto/plg-tools`。
 
-```sh
-plugness init --frontend onto --preset readonly
-plugness pack lock
-plugness validate
+## 层级 1：显式属性、集合与列表及本地导入
+
+除了继承 Pack 默认值外，您可以在 Blueprint 中直接声明所需属性。
+
+### 区分无序集合与有序列表
+
+RDF 语法对无序**集合**和有序**列表**采用不同写法：
+
+- **集合**通过重复同一谓词表示。例如 Blueprint 的工具集合顺序无关，因此重复书写 `plg:uses`；空集合记为 `rdf:nil`。
+- **有序列表**使用括号包裹的 RDF 列表 `( ... )`。Pack 应用顺序（`plg:use`）与策略规则求值顺序（`plg:rulesOrdered`）必须使用有序列表；空列表记为 `( )`。
+
+```turtle
+ex:worker a plg:Blueprint ;
+    plg:class "standard" ;
+    plg:uses plg:Read ;
+    plg:uses plg:Grep ;
+    plg:fenceFs "read_only" ;
+    plg:fenceShell "off" .
 ```
 
-资源名称取自 IRI 本地名，遵循与 YAML 相同的小写 `Name` 规则。标准宿主工具从内置模块 `https://plugness.dev/onto/plg-tools` 导入。
+混用集合与列表，或对单值属性赋予冲突标量值，均会在编译阶段报错。
 
-## 层级 1：显式属性、集合与列表区分及本地导入
+### 离线复用团队本地词表
 
-在 Blueprint 上声明属性，例如 `plg:class "standard"`、`plg:uses plg:Read`、`plg:fenceFs "read_only"`、`plg:fenceShell "off"`。RDF 语法严格区分无序集合与有序列表：**集合（Set）**使用重复谓词（例如重复 `plg:uses`，空集合为 `rdf:nil`），**有序列表（List）**使用 RDF 列表 `( ... )`（空列表为 `( )`）。混用两种写法或对单值标量属性赋予冲突值都会导致编译失败。`plg:use` 同样是有序 Pack/Profile 列表，在项目声明之前应用。
-
-如需在离线环境下复用本地词表，请在 `.plugness/onto/catalog.xml` 中登记本地本体导入：
+Plugness 编译期绝不访问外部网络。如需在多个项目间离线共享词表文件，请在 `.plugness/onto/catalog.xml` 中建立虚拟 URI 与本地路径的映射：
 
 ```xml
 <catalog xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog">
@@ -72,19 +99,19 @@ plugness validate
 </catalog>
 ```
 
-目录目标必须位于项目根目录内。未映射导入、远程目标、XML 实体及 DOCTYPE 声明均会被拒绝。
+目录映射的目标文件必须位于项目根目录内。未映射导入、远程地址、XML 实体及 DOCTYPE 声明均会被拒绝。
 
-## 层级 2：工具类、类级 Policy 规则与不变量
+## 层级 2：策略规则与项目不变量
 
-可为工具个体赋予标准工具层级类型并声明类级规则。固定推理规则仅针对 Blueprint 实际使用的工具展开落地，并按优先级、严格度、特异性、规则 IRI 与工具名确定性排序。类级规则不会授予新工具。
-
-显式有序 Policy 示例：
+Policy 规则顺序敏感，因此需放入 `plg:rulesOrdered` 有序列表中。以下示例禁止通过 `Bash` 执行 `curl`：
 
 ```turtle
 @prefix plg: <https://plugness.dev/onto/core#> .
 @prefix ex: <https://example.org/project#> .
 
-ex:no-curl a plg:Policy ; plg:rulesOrdered ( ex:block-curl ) .
+ex:no-curl a plg:Policy ;
+    plg:rulesOrdered ( ex:block-curl ) .
+
 ex:block-curl a plg:Rule ;
     plg:ruleId "block-curl" ;
     plg:appliesTo plg:Bash ;
@@ -93,16 +120,29 @@ ex:block-curl a plg:Rule ;
     plg:reason "Network access is not part of this task." .
 ```
 
-通过 `plg:enableInvariant` 显式启用内置项目不变量（例如 `https://plugness.dev/onto/invariant/secret-no-web`）。不变量仅用于加强编译期诊断，不会放宽形状校验或授予额外权限。
+您也可以针对“网络工具”或“写入工具”等**工具类**统一声明规则。编译时固定推理规则仅针对各 Blueprint 实际使用的工具展开落地，绝不会额外授予新工具。
 
-## 层级 3：Connector、冻结与双向转换
+如需在项目级启用内置安全不变量，请在 Project 资源上声明 `plg:enableInvariant`。例如启用 `https://plugness.dev/onto/invariant/secret-no-web` 后，任何同时拥有密钥和外网访问权限的 Blueprint 都会在校验阶段被拦截。
 
-Connector 工具是类型为 `plg:ConnectorTool` 的 RDF 节点，通过 `plg:hasTool` 挂载并由 Blueprint 以 `plg:uses` 引用；投影到 IR 时名称为 `<connector>.<tool>`。
+## 层级 3：Connector、冻结与 YAML 转换
+
+私有 Connector 工具需声明为 `plg:ConnectorTool` 类型，通过 `plg:hasTool` 挂载并在 Blueprint 中以 `plg:uses` 引用；投影到规范 IR 时名称为 `<connector>.<tool>`。
+
+配置就绪后，可随时冻结为不可变 Golden Image 或转换为 YAML 项目：
 
 ```sh
+# 冻结并校验 Golden Image
 plugness freeze
 plugness golden verify <golden-id>
+
+# 将 Ontology 项目转换为 YAML 项目
 plugness convert --to yaml --out converted-yaml
 ```
 
-导出时，`export` 会将全部 15 种资源以展开后的具体形式输出（`tools.ttl`、`plugness.onto.ttl` 及各类型子目录），不反向猜测原始 Pack 或类抽象。双向转换始终经由规范 IR 并由目标前端重新编译校验一致后报告 `roundtrip_verified`。语法等价性说明请参阅 [等价性说明](https://github.com/eastlighting1/Plugness-Onto/blob/main/docs/zh-CN/parity.md)。
+`convert` 始终经由规范 IR 生成目标文件，并调用 YAML 前端重新编译，仅在快照 ID 完全一致时报告成功。
+
+## 下一步
+
+- 推导溯源、SPARQL 审计查询与不变量：[Ontology 推理、策略落地与审计查询](ontology-advanced.md)
+- 与 YAML 语法的等价性对比：[等价性说明](https://github.com/eastlighting1/Plugness-Onto/blob/main/docs/zh-CN/parity.md)
+- `plugness-onto` 完整文档：[Plugness-Onto README](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.zh-CN.md)

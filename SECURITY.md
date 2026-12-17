@@ -13,7 +13,7 @@ GitHub 저장소의 **Security → Report a vulnerability**(비공개 취약점 
 - 영향을 받는 버전(`plugness --version`)과 호스트(Claude Code·Codex 버전, OS)
 - 재현할 수 있는 최소 설정(`plugness.yaml`, Blueprint, Policy)과 단계
 - 기대한 판정과 실제 판정, 관련 `PLG-nnnn` 코드나 Action Trail 레코드
-- 영향 범위에 대한 생각 (예: 어떤 경계를 넘을 수 있는가)
+- 영향 범위에 대한 생각 (예 : 어떤 경계를 넘을 수 있는가)
 
 비밀값, 실제 고객 데이터, 운영 환경의 로그 원문은 보내지 마세요.
 

@@ -24,7 +24,7 @@ def validate(document):
     return cases
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--manifest',type=Path,default=Path(__file__).resolve().parents[2]/'tracking/fault-closure-executions.json')
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--manifest',required=True,type=Path)
     for name in ['campaign','session','library','core']:p.add_argument('--'+name,required=True,type=Path)
     p.add_argument('--fixture',action='append',type=Path,default=[],help='Additional native fixture binary to bind into the execution digest manifest');p.add_argument('--out',required=True,type=Path);args=p.parse_args()
     raw=args.manifest.read_bytes();cases=validate(json.loads(raw));args.out.mkdir(parents=True,exist_ok=False)

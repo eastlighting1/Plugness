@@ -25,6 +25,6 @@ for(const [name,dir] of [['plugness','.'],['fuzz','fuzz'],['fuzz/libfuzzer','fuz
  assert(xml.every(p=>p.version==='0.41.0'),'unexpected XML parser version');
  workspaces.push({workspace:name,sqlite:!!packageEntry,quick_xml:xml.map(p=>p.version),passed:true});
 }
-mkdirSync(resolve(root,'tracking'),{recursive:true});
-writeFileSync(resolve(root,'tracking/M7-security-patches.json'),JSON.stringify({schema:1,advisory:'RUSTSEC-2026-0459',source_hashes:expected,scope:'bundled ordinary SQLite; SQLCipher forbidden; cargo audit skips local path crates so this guard is mandatory',workspaces,passed:true},null,2));
+mkdirSync(resolve(root,'target'),{recursive:true});
+writeFileSync(resolve(root,'target/M7-security-patches.json'),JSON.stringify({schema:1,advisory:'RUSTSEC-2026-0459',source_hashes:expected,scope:'bundled ordinary SQLite; SQLCipher forbidden; cargo audit skips local path crates so this guard is mandatory',workspaces,passed:true},null,2));
 console.log('Security patch source hashes and all six resolved feature graphs verified.');

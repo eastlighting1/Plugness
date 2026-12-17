@@ -34,8 +34,8 @@ for(const [workspace,dir] of [['plugness','.'],['fuzz','fuzz'],['fuzz/libfuzzer'
 }
 const entries=[...packages.values()].sort((a,b)=>(a.name+'@'+a.version).localeCompare(b.name+'@'+b.version));
 const missing=entries.filter(p=>!p.texts.length).map(p=>p.name+'@'+p.version);
-mkdirSync(resolve(root,'tracking'),{recursive:true});
+mkdirSync(resolve(root,'target'),{recursive:true});
 const report=JSON.stringify({schema:1,scope:'locked build and test dependencies; includes platform-specific and development dependencies',missing,packages:entries},null,2);
-writeFileSync(resolve(root,'tracking/M7-license-notices.json'),report);
+writeFileSync(resolve(root,'target/M7-license-notices.json'),report);
 writeFileSync(resolve(root,'ci/notices/THIRD-PARTY-NOTICES.json'),report);
 console.log(JSON.stringify({packages:entries.length,missing}));process.exitCode=missing.length?1:0;

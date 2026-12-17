@@ -2,10 +2,11 @@
 
 > 语言: [English](../../en/case-studies/cs-f-shared-platform-audit.md) | [한국어](../../user/case-studies/cs-f-shared-platform-audit.md) | **简体中文**
 
-> **核心问题：** 如何用统一标准约束多个团队的 Agent，并在事后证明发生过什么？
-> **主角：** Agent Domain · 配置合并顺序与 `Project.limits` · 扩展规则 · Agent Link · Agent Hub · Action Trail · Run Fingerprint
-> **配角：** Reader（→ [CS-A](cs-a-first-agent-team.md)） · Credential Broker（→ [CS-B](cs-b-customer-data.md)） · Egress Proxy（→ [CS-C](cs-c-web-research.md)） · Live Config（→ [CS-E](cs-e-live-intervention.md)） · Artifact Store（→ [CS-A](cs-a-first-agent-team.md)）
-> **验证状态：** `模拟模型运行`。我们用本文的配置在 Codex 和 Claude Code 上运行了完整流程。模型响应和公司系统由测试服务器代替。
+**核心问题：** 如何用统一标准约束多个团队的 Agent，并在事后证明发生过什么？
+
+- **涉及功能：** Agent Domain · 配置合并顺序与 `Project.limits` · 扩展规则 · Agent Link · Agent Hub · Action Trail · Run Fingerprint
+- **关联案例：** Reader（[CS-A](cs-a-first-agent-team.md)） · Credential Broker（[CS-B](cs-b-customer-data.md)） · Egress Proxy（[CS-C](cs-c-web-research.md)） · Live Config（[CS-E](cs-e-live-intervention.md)） · Artifact Store（[CS-A](cs-a-first-agent-team.md)）
+- **验证状态：** 已用模拟模型在 Codex 和 Claude Code 上运行完整流程；模型响应和公司系统由测试服务器代替。
 
 ## 1. 人物与场景
 
@@ -18,15 +19,87 @@
 
 这个季度还突发了一起安全事件：安全运营中心（SOC）负责人**南宫善**发现合作支付网关（PG）的 API 密钥疑似泄露到了外部仓库。
 
-## 2. 如果没有 Plugness
+## 2. 没有 Plugness 时会发生的 7 起事故
 
-贤宇所在的公司最初也是由各团队各自运维 Agent，公司层面的管控则依赖现有基础设施。可当团队边界与审计要求叠加在一起，七处缺口接连暴露出来。
+起初各团队各自运维 Agent，公司层面的管控依赖现有基础设施；可当团队边界与审计要求叠加在一起，七处缺口接连暴露。
 
-首先是团队隔离与基线约束迅速失守。各团队自建 Harness 与配置后，两个团队的“禁用命令”清单各不相同，客户支持团队的 Agent 甚至直接拿着结算数据库的只读账号查库（**事故 1**）。下发公司统一配置模板也拦不住团队自行覆盖字段，有个团队直接把单任务预算改成了模板的四倍（**事故 2**）。API 网关与服务网格只能按服务粒度管控，看不到“哪个 Agent 以怎样的调用链调用了哪个 Agent”，汇率 Agent 反过来调用结算 Agent 形成环路，调用量瞬间暴涨（**事故 3**）。跨团队消息走公共 Slack 频道时，消息缺乏固定格式，出错的消息悄无声息地丢失，咨询石沉大海（**事故 4**）。
+### 事故 1：账号共享击穿团队边界
 
-事后审计与应急响应同样留下盲区。ELK、Splunk 等集中式日志采集系统虽然方便检索，但审计团队追问“如何证明这些日志没有被篡改过”时却无从作答（**事故 5**）。Git 提交历史也还原不出 12 月 3 日当天**实际生效**的配置，因为运行中修改过的值、宿主版本和扩展代码版本都不在其中（**事故 6**）。一旦发生密钥泄露，轮换密钥必须重启所有 Agent，导致商户咨询处理在重启期间全部中断（**事故 7**）。
+- **尝试**：为了让客服 Agent 快速回答结算问题，团队直接把结算库的只读连接串配进了客服服务的环境变量。
 
-每种工具在各自的层级上都足够好用，缺失的是**Agent 这一层**的边界管控与防篡改记录。
+  ```yaml
+  # support-bot/deploy.yaml
+  env:
+    - name: SETTLEMENT_DB_URL
+      valueFrom: { secretKeyRef: { name: settle-db-ro, key: dsn } }
+  ```
+
+- **结果**：各团队自建 Harness 的禁用清单本就不一致，共享账号更让客服团队直接跨界查库，业务边界彻底失效。
+
+### 事故 2：团队随意覆盖公司模板
+
+- **尝试**：平台团队在公共仓库提供了一份默认配置模板，希望各团队遵守单任务 5 美元的预算上限。
+
+  ```yaml
+  # teams/payments/agent-config.yaml
+  extends: ../../platform/default-template.yaml
+  budget:
+    task_usd: 20   # 直接覆盖公司模板上限，无人拦截
+  ```
+
+- **结果**：模板只是软性建议，结算团队把单任务预算改成四倍后直接上线，平台侧毫无察觉。
+
+### 事故 3：服务网格看不到 Agent 环路调用
+
+- **尝试**：结算 Agent 与汇率 Agent 各自通过内部 HTTP 接口互相调用，服务网格只看到合法的 200 响应。
+
+  ```text
+  settlement -> POST /fx/convert -> fx-rate -> POST /settle/status -> settlement (循环)
+  ```
+
+- **结果**：为了“顺手查一下结算状态”加的一条反向调用触发了 Agent 环路，调用量与模型费用瞬间暴涨。
+
+### 事故 4：跨团队咨询在公共频道丢失
+
+- **尝试**：客服 Agent 通过发 Slack 频道消息向结算团队的 Agent 发起跨团队问询。
+
+  ```python
+  slack.post("#team-handoff", f"@settlement-bot 商户 {mid} 为什么结算延迟？")
+  ```
+
+- **结果**：无固定 Schema 的消息一旦格式不对或对方短暂离线就直接石沉大海，商户咨询无人应答。
+
+### 事故 5：集中日志无法自证未被篡改
+
+- **尝试**：所有 Agent 日志统一推送到了公司的 ELK/Splunk 集群保存。
+
+  ```sh
+  # 审计抽查时只能检索日志，无法提供加密完整性证明
+  curl -s "https://elk.internal/logs/_search?q=merchant:M-20931"
+  ```
+
+- **结果**：内部审计追问“如何证明 12 月 3 日的日志事后没有被运维改过或删过”时，常规日志系统无法自证清白。
+
+### 事故 6：Git 历史还原不出当天实际生效的配置
+
+- **尝试**：为了回答审计抽查，工程师切回 12 月 3 日的 Git 提交查看配置。
+
+  ```sh
+  git checkout $(git rev-list -1 --before="2026-12-03" main)
+  ```
+
+- **结果**：运行中动态改过的值、当时宿主的二进制版本以及外部规则脚本的实际哈希都不在 Git 里，还原不出当天真正生效的规则。
+
+### 事故 7：轮换泄露密钥迫使全部服务重启
+
+- **尝试**：合作支付网关密钥疑似泄露后，运维只能轮换密钥并滚动重启全部 Agent 服务。
+
+  ```sh
+  kubectl rollout restart deploy/settlement-agent deploy/support-bot
+  ```
+
+- **结果**：所有在线会话被迫中断，高峰期商户咨询全面停摆。
+
 
 ## 3. 最佳实践
 
@@ -44,7 +117,11 @@ flowchart LR
     FP --> Audit
 ```
 
-### 3.1 配置文件
+### 3.1 固化公司底线（`Project.limits`）、防篡改 Trail 与 Vault 后端（防止事故 1、事故 2、事故 5、事故 6、事故 7）
+
+多团队共享平台最难平衡的是“团队自治”和“公司底线”。如果只发一份公共配置模板，结算团队随手就能把预算上限改大四倍（**事故 2**），客服团队也会为了图省事把结算库账号直接塞进环境变量（**事故 1**）；到了季度审计和密钥泄露时，普通 ELK 日志自证不了没被改过（**事故 5**），Git 历史还原不出当天生效的运行环境（**事故 6**），轮换密钥还得滚动重启全部在线服务（**事故 7**）。
+
+平台治理工程师贤宇把这五条底线全部收口在公司级的 `plugness.yaml` 里，同时允许两个团队在各自的 `teams/` 目录下独立维护 Blueprint：
 
 ```yaml
 # plugness.yaml — 由平台团队（贤宇）维护
@@ -77,6 +154,10 @@ spec:
     secret: {extension: vault-secrets}
 ```
 
+这份文件里有四层约束值得细看。第一，`domains` 把 `payments` 与 `support` 映射到各自目录，运行中一旦发生跨界工具调用，内核会直接以 `PLG-9009` 拦截（解决**事故 1**）。第二，`limits` 不是软性模板，而是 `validate` 阶段的硬性天花板：任何团队试图把 `task_usd` 改超 5 美元、放宽 `requires` 级别、超出 `net.allow` 范围，或是新建 Blueprint 时漏配预算，都会在构建快照前直接报错（解决**事故 2**），`deny_rules` 更是在全局层面封死了 `pg_dump`、`mysqldump` 这类原始导库命令。第三，`backends.trail` 接入了 WORM 哈希链存储并设置 5 年（1825 天）保留与脱敏存储，每次关键动作先落盘记账再执行，配合 Run Fingerprint 把快照 ID、宿主版本、扩展代码哈希与实测隔离级别一并固化（解决**事故 5**、**事故 6**）。第四，`backends.secret` 将密钥托管给 Vault，由 Credential Broker 在每次调用 Connector 前动态注入，轮换泄露密钥无需重启任何服务（解决**事故 7**）。
+
+对于跨团队共性的风控策略，例如“工作日非工作时间的结算写入必须人工审批”，平台侧可以挂接带 `code_sha256` 校验的扩展规则统一收紧：
+
 ```yaml
 # .plugness/extensions/after-hours-write.yaml — 公司通用扩展规则
 apiVersion: plugness/v1alpha1
@@ -89,6 +170,14 @@ spec:
   timeout: 1s
   code_sha256: "0000000000000000000000000000000000000000000000000000000000000000"   # 实际值：基于 plugness_ext/<名称>/ 内文件计算出的哈希。若不匹配则拒绝加载
 ```
+
+扩展规则只能收紧不能放宽，且每次运行的实际代码哈希都会写入 Run Fingerprint，审计时可以直接证明规则脚本从未被私自替换。
+
+### 3.2 在团队目录内声明单向 Agent Link 与独立 Egress（防止事故 3）
+
+在**事故 3**中，结算 Agent 与汇率 Agent 通过内部 HTTP 互相调用，服务网格只看到合法的 HTTP 200，完全察觉不到已经形成逻辑死循环。Plugness 在同一 Domain 内用显式的单向 `Agent Link` 和调用链深度检查取代自由互调。
+
+结算团队在 `teams/payments/agents/` 下自主维护 `settlement` 与 `fx-rate`。其中 `settlement` 只允许单向调用 `fx-rate`，且 `max_depth: 2` 受公司级 `limits.link_depth: 2` 约束：
 
 ```yaml
 # teams/payments/agents/settlement.yaml — 由结算团队维护
@@ -116,6 +205,8 @@ spec:
   shield: [payments-shield]
 ```
 
+而 `fx-rate` 根本不声明 `links` 字段，意味着它只能响应汇率查询，绝不能反过来调用 `settlement` 或任何其他 Agent：
+
 ```yaml
 # teams/payments/agents/fx-rate.yaml
 spec:
@@ -131,6 +222,10 @@ spec:
   # 无 links：fx-rate 不可调用任何其他 Agent
 ```
 
+内核在每次 Link 转发时还会携带完整调用链，即便将来有人在白名单里误加了反向路径，只要检测到调用链里已经出现过 `settlement@payments` 或超过最大深度，也会立刻熔断，从根本上杜绝环路风暴。
+
+同时，团队仍可在公司 `limits.net.allow` 的子集内为不同角色细分出口白名单，例如 `settle-net` 只放行结算内网与合作 PG 接口：
+
 ```yaml
 # teams/payments/agents/settle-net.yaml — fx-net 格式相同
 apiVersion: plugness/v1alpha1
@@ -141,6 +236,12 @@ spec:
   max_response_bytes: 1048576
   requires: L3
 ```
+
+这样既保留了业务团队按需拆分服务的敏捷度，又确保所有出口域名和 L3 隔离要求始终落在公司底线之内。
+
+### 3.3 用 Agent Hub 路由表规范跨 Domain 协作（防止事故 4）
+
+跨越团队边界的协作不能再靠往公共 Slack 频道发自然语言消息（**事故 4**）。缺少固定 Schema 和投递保障的聊天消息，只要格式稍有偏差或对方短暂离线就会石沉大海。Plugness 用 `Agent Hub` 把跨 Domain 通信收口到一张确定性路由表里：
 
 ```yaml
 # .plugness/routes/cross-team.yaml — 跨团队消息仅通过 Hub 路由表流转
@@ -158,9 +259,15 @@ spec:
          types: [submit], cross_domain: true}
 ```
 
-### 3.2 运行与结果
+Hub 路由完全不经过模型转发，只按声明的 `from`、`to`、`types` 和 `cross_domain: true` 严格匹配。任何未登记的路径或不在允许列表里的消息类型（例如随手发的 `urgent`）都不会静默丢失，而是落入死信队列并记录拒收原因。与此同时，`max_payload_bytes: 16384` 与 `queue_limit: 500` 为跨团队通道加上了背压保护，避免客服高峰期的异常大包或突发流量直接拖垮结算团队的 Agent 池。
 
-**① 结算团队试图调高预算。** 结算团队把 `payments-budget` 的 `task_usd` 改成了 `"20"`。
+### 3.4 运行与结果
+
+下面通过四个真实运营与合规场景，检验公司底线、跨团队路由、季度审计与应急轮换密钥的具体输出。
+
+#### 第 1 步：结算团队试图调高预算被校验拦截
+
+假设结算团队把 `payments-budget` 里的 `task_usd` 改成了 `"20"`，运行 `validate` 会立刻报错：
 
 ```sh
 plugness --root . validate
@@ -173,9 +280,7 @@ Budget/payments-budget spec.limits.task_usd = "20" exceeds limit spec.limits.bud
 hint: lower the value or raise the limit in Project.spec.limits
 ```
 
-结算团队必须找贤宇申请提高上限，或者把任务拆小；团队配置绝不可能悄悄覆盖公司上限。
-
-新加入的成员在新建 Blueprint 时若漏掉了 `budget` 和 `requires`，同样会在校验阶段被拦下：
+报错信息直接指出越界文件、冲突数值以及 `plugness.yaml` 中设定上限的精确位置。结算团队必须找贤宇申请提高上限或者拆分任务，不可能悄悄绕过公司红线。同样地，如果新成员编写 Blueprint 时漏掉了 `budget` 或把 `requires.egress` 降成了 `L1`，校验阶段也会直接拦截：
 
 ```text
 error  PLG-5102
@@ -184,7 +289,9 @@ error  PLG-5101
 Blueprint/refund-helper spec.requires.egress = "L1" exceeds limit spec.limits.requires.egress = "L3"
 ```
 
-**② 商户咨询跨越团队边界。** 12 月 3 日，R 商户询问：“这周的结算为什么还没到账？”可能产生的运行日志如下：
+#### 第 2 步：跨团队商户咨询与越界拦截
+
+12 月 3 日，R 商户询问：“这周的结算为什么还没到账？”完整的跨团队协作日志如下：
 
 ```text
 [support-bot@support] hub_send → settlement@payments  type question  route support-asks-settlement  ok
@@ -196,28 +303,32 @@ Blueprint/refund-helper spec.requires.egress = "L1" exceeds limit spec.limits.re
 [support-bot@support] draft: "因境外交易部分尚待汇率最终确认，结算已暂挂至 12 月 5 日。"
 ```
 
-同一天，如果客户支持团队的 Agent 试图直接读取结算数据库，Domain 检查会第一时间将其拦下：
+日志清晰展示了正常路径：客服通过 Hub 路由 `support-asks-settlement` 发起 `question`，结算 Agent 在自己的 Domain 内查询状态并通过 `depth 1` 的单向 Link 询问汇率，再以 `submit` 返回答复。
+
+同一天，三类异常尝试都在内核边界被第一时间拦下。首先是客服 Agent 试图跨 Domain 直接读取结算库：
 
 ```text
 [support-bot@support] settle.get_status  DENY  PLG-9009 domain_mismatch (support → payments)
 ```
 
-如果结算团队开发者为了给汇率 Agent 加上“顺便查一下结算状态”的功能，让 `fx-rate` 去调用 `settlement`，循环调用会被立即拒绝：
+其次是结算团队开发者试图让 `fx-rate` 反向调用 `settlement`：
 
 ```text
 [fx-rate@payments] link → settlement@payments  DENY  not in link allowlist (fx-rate has no links)
                    (即便在白名单中：chain already contains settlement@payments → cycle rejected)
 ```
 
-格式不合规的 Hub 消息会被送入死信队列（dead-letter queue）：
+最后是格式不合规的 Hub 消息被送入死信队列（dead-letter queue），保留完整编号便于排查：
 
 ```text
 [hub] message from support-bot@support type "urgent" → schema invalid (types) → dead-letter dl-0412
 ```
 
-**③ 2027 年 2 月，内部审计。** 面对尹佳蓝的问询，贤宇出示了三项证据。
+#### 第 3 步：内部审计核验哈希链、操作明细与运行指纹
 
-首先，证明记录未经篡改：
+2027 年 2 月，面对审计员尹佳蓝对 12 月 3 日答复的抽查，贤宇依次出示三项可加密验证的证据。
+
+首先，校验 `payments` Domain 的 WORM 哈希链完整性，证明记录从未被事后修改或删减：
 
 ```sh
 plugness trail verify --domain payments
@@ -228,7 +339,9 @@ trail payments: 1284551 records, seq 1..1284551, head sha256:c03e…71fa
 chain: ok
 ```
 
-其次，调出该任务当时实际发生的一切：
+`chain: ok` 配合连续序号 `1..1284551` 与头部哈希，直接回应了“如何证明日志没被运维动过”的质疑。
+
+其次，按任务 ID 调出当天实际发生的操作明细：
 
 ```sh
 plugness trail query --domain payments --task sup-77120 --limit 50
@@ -242,7 +355,9 @@ seq 902121  2026-12-03T05:12:58.402Z  message     submit                        
 seq 902122  2026-12-03T05:12:58.467Z  artifact    payments/sup-77120/workcell.diff  put  live_rev 41  sha256:e3b0c44298fc
 ```
 
-最后，还原当时的配置与运行环境：
+每一条记录都标注了精确时间戳、命中规则与当时生效的 `live_rev 41`，可以完整还原答复产生的每一步依据。
+
+最后，按快照 ID 还原当天真实生效的配置与运行指纹：
 
 ```sh
 plugness --json read run_config --snapshot sha256:aa19…3e07
@@ -263,9 +378,11 @@ plugness --json read effective_config --role settlement --snapshot sha256:aa19�
 }
 ```
 
-以上仅摘录 `fingerprint` 部分。尹佳蓝由此得到了依据：“这条答复正是在这套规则、这份代码和这份配置下产生的，且记录未经篡改。”
+以上仅摘录 `fingerprint` 部分。它把宿主二进制版本、扩展与 Connector 代码哈希、启动时的 Live revision 以及实测隔离级别（`FNC: L3`、`EGR: L3`、`POL: L2`）全部锁在了一起，尹佳蓝由此拿到了完整闭环的审计证据：“这条答复正是在这套规则、这份代码和这份配置下产生的，且记录未经篡改。”
 
-**④ 密钥泄露事故。** 南宫善通报合作 PG 密钥疑似泄露，贤宇在不中断任何 Agent 的情况下完成处置：
+#### 第 4 步：密钥泄露后的零停机应急处置
+
+季度末，南宫善通报合作 PG 密钥疑似泄露。贤宇在不中断任何在线 Agent 会话的前提下完成了应急处置：
 
 ```text
 [vault]  secret settle_db_ro, pg_partner rotated → v2
@@ -274,99 +391,20 @@ plugness --json read effective_config --role settlement --snapshot sha256:aa19�
 [proxy]  api.pg-partner.example  403 (live rev 52)
 ```
 
-## 4. 深度拆解
+在 Vault 完成密钥轮换后，Credential Broker 在下一次 Connector 调用（`P1`）便自动切到 `v2`；同时通过 Live Config 热收紧 Egress 白名单移除 `api.pg-partner.example`，代理层立刻返回 `403`。整个应急过程零重启、零中断，高峰期商户咨询照常运转。
 
-### 片段 1：每个团队一个 Domain——所有检查的第一关
+## 4. 事故与防护方案一览
 
-```yaml
-domains:
-  - {id: payments, paths: [teams/payments]}
-  - {id: support,  paths: [teams/support]}
-```
+| 事故 | 防护配置 | 效果 |
+| --- | --- | --- |
+| 事故 1（账号共享击穿团队边界） | `Agent Domain` 隔离（`payments` / `support`） | 越界调用第一时间以 `PLG-9009` 拦截 |
+| 事故 2（团队覆盖公司安全模板） | `Project.limits` 强校验上限 | 超限或漏配在 `validate` 阶段报 `PLG-5101`/`5102` |
+| 事故 3（Agent 间环路调用暴涨） | 单向 `Agent Link` + `link_depth: 2` | 校验调用链并拒绝循环与超深调用 |
+| 事故 4（跨团队咨询静默丢失） | `Agent Hub` 路由表 + 死信队列 | 确定性 Schema 路由，异常消息入死信可追溯 |
+| 事故 5（日志无法自证防篡改） | WORM 哈希链 `Action Trail` + `trail verify` | 先记账再执行，提供加密级完整性证明 |
+| 事故 6（Git 还原不出当天规则） | `Run Fingerprint` + `read --snapshot` | 精确还原当时快照、宿主、扩展哈希与实测级别 |
+| 事故 7（轮换密钥须全员重启） | `Credential Broker`（Vault）+ Live Config Egress | 新密钥与出口封禁于 `P1` 生效，零停机处置 |
 
-- **做了什么。** 为每个团队划分独立的 Agent Domain，启动会话时必须指定 Domain ID。Workcell、Trail 记录、Ledger 行、产物键等所有资源都会打上 Domain ID 标签；判定引擎永远最先检查“请求 Domain = 目标 Domain”。
-- **团队维护各自文件。** 各团队配置放在 `teams/<团队>/agents/` 下，由公司 `plugness.yaml` 通过 `include` 统一加载。团队只改自己的目录，公司上限与通用规则留在平台团队文件中，所有文件共同校验并打包为同一个快照。
-- **为什么需要。** **事故 1** 是因为共享账号击穿了团队边界。跨 Domain 无法直接访问对方的数据和 Agent，跨团队协作只能走片段 5 的 Hub。Domain 在会话期间不可更改。
+---
 
-### 片段 2：公司底线不可被团队配置突破
-
-```yaml
-limits:
-  budget: {task_usd: "5", day_usd: "400"}
-  requires: {fence: L3, egress: L3, policy: L2}
-  deny_rules: [...]
-```
-
-- **做了什么。** 配置合并顺序固定为：Plugness 默认值 → `plugness.yaml` → Blueprint → 运行参数，后者覆盖前者；但一旦超出 `Project.limits`，系统不会覆盖，而是直接报配置错误。`deny_rules` 会作为拒绝规则叠加在所有团队策略之上。
-- **为什么需要。** **事故 2** 是因为模板只是软性建议。在这里，越界配置连快照都生成不了（见 3.2 ①）。但在上限**之内**，团队享有充分自由，结算团队可以自主维护自己的策略与 Blueprint。
-- **遗漏声明同样报错。** 只要公司设置了预算上限，所有 Blueprint 都必须声明 `budget`（`PLG-5102`），要求的强制执行级别也必须达到或高于公司基线。未声明 `requires` 的 Blueprint 默认为 L1，弱于公司基准 L3，同样会被拒绝（`PLG-5101`），绝不给“不写就走默认值”留后门。
-
-### 片段 3：规则语言之外的公司政策用扩展规则实现——且只能更严格
-
-```yaml
-kind: Extension
-spec: {type: rule, run: [node, plugness_ext/after-hours-write/main.mjs], timeout: 1s}
-```
-
-- **做了什么。** 将“工作日 18 点后调用结算写入工具须经审批”这类时间条件封装为公司通用扩展规则。
-- **为什么需要。** 扩展代码只能让判定更严格，最终结果取规则判定与扩展判定中更严格的一方。因此即便公司叠加了扩展，也绝不会把团队策略未放行的操作意外放行。超时与异常一律按拒绝处理。扩展代码哈希写入 Fingerprint，审计时可精确回答“当时是哪一版代码做的判定”。金额条件示例详见 [CS-B](cs-b-customer-data.md)。
-
-### 片段 4：团队内部的直接调用限定方向与深度
-
-```yaml
-# settlement.yaml                         # fx-rate.yaml
-links:                                    # 无 links
-  allow: [{to: fx-rate}]
-  max_depth: 2
-```
-
-- **做了什么。** Agent Link 用于定义一名 Agent 像调用工具一样调用另一名 Agent 的关系。白名单按“调用方 → 被调用方”单向声明；调用链随消息传递，只要同一 Handle 再次出现在链中即拒绝调用；输入与输出均按 schema 校验。公司上限 `link_depth: 2` 锁定最大深度。
-- **为什么需要。** **事故 3** 的死循环正是因为服务网格不了解 Agent 调用链。Link 白名单和深度上限在运行期间只能往收紧的方向修改。
-
-### 片段 5：跨团队消息只走 Hub 路由表
-
-```yaml
-routes:
-  - {id: support-asks-settlement, from: support-bot@support, to: settlement@payments,
-     types: [question], cross_domain: true}
-```
-
-- **做了什么。** 跨 Domain 的消息由 Agent Hub 中转。Hub 不调用模型，只严格按照路由表转发。消息格式（`from`、`to`、`task_id`、`type`、`payload`、`chain`）随 Plugness 版本固定；未在表中登记的路径、未允许的消息类型或 schema 错误都不会被投递，而是进入死信队列。
-- **为什么需要。** **事故 4** 是因为无格式频道把失败静默吞掉了。进入死信队列的消息连同失败原因一起保留，便于事后复查。客户支持团队看不到结算数据，只能发送**问题**，由结算团队 Agent 返回**答案**。简言之，Link 负责团队内直连，Hub 负责团队间中转。
-- **变更特性。** 路由表属于会话外层级，可以自由修改并从下一条消息起生效；消息 schema 不可修改；队列存储可通过 Backend 替换（见 [CS-D](cs-d-resident-service.md)）。
-
-### 片段 6：不可抹除的记录——先记账，再执行
-
-```yaml
-retention: {trail: 1825d, payload: redacted}
-backends: {trail: {extension: worm-trail-store}}
-```
-
-- **做了什么。** Action Trail 仅支持追加，记录之间通过哈希链串联，且每条记录都写明该次判定使用的 Live Config revision。两个宿主都是先记录再放行。日志保留 5 年，载荷以脱敏形式存储，底层接入公司 WORM（一次写入多次读取）存储适配器。
-- **为什么需要。** `trail verify` 正面回答了 **事故 5** 的质询（“如何证明未被篡改”）：只要有一条记录被改动，哈希链就会断裂。因为遵循“先记录再执行”，绝不会存在没有留下记录的行为；若记录写入失败，动作本身就不会执行。
-
-### 片段 7：随时还原当天的真实配置
-
-```sh
-plugness read run_config --snapshot sha256:aa19…3e07
-plugness read effective_config --role settlement --snapshot sha256:aa19…3e07
-```
-
-- **做了什么。** 每次会话都会留下 Run Fingerprint，记录 Plugness/SDK/CLI 版本、Blueprint 哈希、合并后配置哈希、扩展代码与 Connector 代码哈希、启动时的 Live Config revision、单价表版本以及实测的强制执行级别。Reader 支持按**该次运行锁定的快照**（而非最新配置）回查。
-- **为什么需要。** **事故 6** 是因为 Git 只知道“声明过什么配置”，而 Fingerprint 与快照查询能还原“当时实际生效了什么配置”。Agent 的输出具有非确定性，不可能重新生成一字不差的答复，但可以证明“结果始终产生于同一边界之内”。
-
-### 片段 8：事故响应无需停机，朝收紧方向即时处置
-
-```text
-[broker] settle connector next call uses v2 (P1)
-[live]   egress allow -= api.pg-partner.example  (tighten, P1)
-```
-
-- **做了什么。** 密钥值本身可在运行期间自由轮换，因为 Connector 每次调用都会向 Credential Broker 获取最新值；Egress 白名单也可立即收紧。
-- **为什么需要。** **事故 7** 是因为密钥写死在进程里。在这里，密钥轮换从下一次调用起生效，风险目的地从下一次请求起拦截。但反之，Connector 与密钥之间的**绑定关系**不可在运行中更改；即便在事故期间，若要让“这个 Connector 改用另一把密钥”，仍必须启动新会话。运行中变更的完整规则详见 [CS-E](cs-e-live-intervention.md)。
-
-## 5. 本案例的边界
-
-- 每个团队用 Agent 做什么业务由团队自行决定，平台负责提供安全底线与审计记录。
-- Trail 记录的是 Agent 层的行为，不能替代数据库访问日志、网络日志等其他层级的审计记录。
-- WORM 存储、Vault 等基础设施由公司提供，Plugness 通过 Backend 接口调用它们。
+**下一步**：在 [Agent Ecosystem 使用指南](../ecosystem/README.md) 中查阅各功能的详细配置与行为，或返回 [案例研究目录](README.md)。

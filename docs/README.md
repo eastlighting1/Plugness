@@ -28,12 +28,10 @@ Documentation is organized by language for public entry guides (`en/`, `ko/`, `z
 | `reference/` | People looking up exact commands, fields, or codes | [CLI & Schema Reference](reference/cli-and-schema.md), [Agent Ecosystem Design Snapshot](reference/agent-ecosystem.md) ([snapshot notes](reference/README.md)) |
 | `operations/` | Operators running services and handling incidents | [Runtime Operations](operations/runtime-operations.md), [Handover & Recovery](operations/handover-and-recovery.md) |
 | `design/` | Architects and reviewers verifying normative behavior | [SRS](design/SRS.md), [SRS Annexes](design/SRS-Annexes/00-conventions.md), [Philosophy](design/Philosophy.md), [Glossary](design/Glossary.md), [RFCs](design/rfcs/README.md), [Implementation Contracts](design/contracts/README.md) |
-| `development/` | Contributors modifying Plugness | [Test Scenarios](development/testing/Test-Scenarios.md), [Test Cases](development/testing/Test-Cases.md), [Ecosystem Testing](development/testing/Ecosystem/Test-Scenarios.md), [Harness Verification Experiments](development/case-studies/README.md), [Traceability](development/traceability.md), [Test Gaps](development/test-gaps.md), [Inspections](development/inspections.md), [Repository Layout](development/repository-layout.md) |
-| `history/` | People needing historical milestone context | [WBS](history/WBS.md), [M2 Runtime](history/M2-runtime.md), [M3 Hosts](history/M3-hosts.md), [M4 Runtime](history/M4-runtime.md), [Verification Evidence 0.1.0](history/verification/0.1.0.md) |
+| `development/` | Contributors modifying Plugness | [Test Scenarios](development/testing/Test-Scenarios.md), [Test Cases](development/testing/Test-Cases.md), [Ecosystem Testing](development/testing/Ecosystem/Test-Scenarios.md), [Harness Verification Experiments](development/case-studies/README.md), [Repository Layout](development/repository-layout.md) |
 
 ## Machine-Readable Assets & Frontend Docs
 
 - Machine-readable JSON schemas, API definitions, and error catalogs live in [`spec/`](../spec/README.md).
 - Conformance vectors and shared scenarios live in [`conformance/`](../conformance/README.md).
-- Acceptance records and structural catalogs live in [`tracking/`](../tracking/README.md) (raw verification evidence is packaged as a release asset).
 - Frontend-specific documentation: [`plugness-iac/`](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.md) (YAML) and [`plugness-onto/`](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.md) (Ontology).

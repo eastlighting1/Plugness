@@ -4,17 +4,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DIRS = {'bindings','ci','conformance','crates','docs','eval','fuzz','hosts','plugness-iac','plugness-onto','spec','tools','vendor'}
 SKIP = {'node_modules','__pycache__','.git','.toolchains','.uv-cache','.runs','.pytest_cache','.mypy_cache','.ruff_cache','.venv'}
-# Handover/acceptance prose and structural catalogues travel with source, and .gitignore keeps the same set.
-# Runtime trees, logs and archive/build reports are verification evidence: see tools/release/evidence-bundle.py.
-TRACKING_CATALOGUES = {'baseline.json','compatibility-matrix.json','m0-requirement-coverage.json','M6-ONT-CATALOG.json','M7-COVERAGE.json','M7-COVERAGE-PHI-review.json','M7-COVERAGE-NFR-review.json','M7-COVERAGE-terminology.json'}
-def tracking_kept(path):
-    return path.parent == ROOT / 'tracking' and path.is_file() and (path.suffix == '.md' or path.name in TRACKING_CATALOGUES)
 def sources():
     for base in sorted(ROOT.iterdir()):
         if base.is_file() and (base.suffix == '.md' or base.name.startswith('LICENSE') or base.name in ('.gitignore', 'Cargo.toml', 'Cargo.lock')):
             yield base
-        elif base.is_dir() and base.name == 'tracking':
-            yield from sorted(p for p in base.iterdir() if tracking_kept(p))
         elif base.is_dir() and base.name in DIRS:
             for directory, dirs, files in os.walk(base, followlinks=False):
                 dirs[:] = sorted(d for d in dirs if d not in SKIP and not d.startswith('target') and (Path(directory)/d).relative_to(ROOT).as_posix() not in {'plugness-iac/evidence','eval/planned','eval/results'})

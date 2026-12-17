@@ -55,6 +55,6 @@ record writer must not discard that evidence when creating a baseline.
 
 The declared hierarchy follows the official [hooks reference](https://code.claude.com/docs/en/hooks#configuration)
 and [permissions reference](https://code.claude.com/docs/en/permissions), as
-recorded in `tracking/host-probes/host-json-format.md` (in the [verification evidence asset](../../history/verification/0.1.0.md)) on 2026-11-30. Those live
+recorded in `tracking/host-probes/host-json-format.md` (in the [verification evidence asset](https://github.com/eastlighting1/Plugness/blob/v0.1.6/docs/history/verification/0.1.0.md)) on 2026-11-30. Those live
 documents are not version-pinned to locally installed Claude Code 2.1.186.
 File comparison does not certify host parsing, precedence, execution or isolation.

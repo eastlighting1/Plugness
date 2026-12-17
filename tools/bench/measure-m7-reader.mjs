@@ -11,7 +11,8 @@ assert(process.argv[2],'bundle required');
 const executable=join(resolve(process.argv[2]),'plugness'+(process.platform==='win32'?'.exe':''));
 const full=process.argv.includes('--full');
 const counts=full?{first:100,repeated:10000,after:100,warmup:1000}:{first:3,repeated:10,after:3,warmup:1};
-const base=mkdtempSync(join(implement,'tracking','m7-reader-'));
+mkdirSync(join(implement,'target'),{recursive:true});
+const base=mkdtempSync(join(implement,'target','m7-reader-'));
 const rows=[];
 function save(){writeFileSync(join(base,'measurements.json'),JSON.stringify({protocol:'VT-PRF-09',full_budget:full,counts,scope:'actual IPC; first-load means fresh daemon, filesystem cache not cleared',file_reads:null,file_read_status:'not instrumented; production has no file-access counter',build_profile:process.argv.includes('--release')?'release':'development',rows},null,2));}
 function resource(root,folder,kind,name,spec){const p=join(root,'.plugness',folder,name+'.yaml');mkdirSync(dirname(p),{recursive:true});writeFileSync(p,JSON.stringify({apiVersion:'plugness/v1alpha1',kind,metadata:{name},spec}));return p;}

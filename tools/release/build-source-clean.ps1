@@ -17,5 +17,6 @@ $bundle=Join-Path $destination 'Implement/dist/cli'
 if(-not $?){throw 'Clean release build failed'}
 $artifacts=Get-ChildItem -LiteralPath $bundle -File|ForEach-Object {@{file=$_.Name;sha256=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant();bytes=$_.Length}}
 $record=@{schema=1;source_archive=$source;archive_sha256=(Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash.ToLowerInvariant();started=$started.ToString('o');elapsed_seconds=([DateTimeOffset]::UtcNow-$started).TotalSeconds;compiler=(& rustc -Vv|Out-String);cargo=(& cargo -V|Out-String);platform=[Runtime.InteropServices.RuntimeInformation]::OSDescription;bundle=$bundle;artifacts=$artifacts;passed=$true}
-$record|ConvertTo-Json -Depth 6|Set-Content -Encoding utf8 (Join-Path $root 'tracking/M7-windows-clean-build.json')
+New-Item -ItemType Directory -Force (Join-Path $root 'target')|Out-Null
+$record|ConvertTo-Json -Depth 6|Set-Content -Encoding utf8 (Join-Path $root 'target/M7-windows-clean-build.json')
 $record|ConvertTo-Json -Depth 6

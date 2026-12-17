@@ -1,10 +1,12 @@
 # 9. 부록
 
-> 언어: [English](../../en/ecosystem/09-appendix.md) | **한국어** | [简体中文](../../zh-CN/ecosystem/09-appendix.md)
+> 언어 : [English](../../en/ecosystem/09-appendix.md) | **한국어** | [简体中文](../../zh-CN/ecosystem/09-appendix.md)
 
 ## A. 실행 중 변경 전체표
 
-여기 없는 항목은 모두 **불변**입니다. 실행 중에 바꾸려 하면 PLG-9044가 발생하며 새 세션부터 반영됩니다(P4). 등급과 반영 시점의 뜻은 [7.2](07-intervene-live.md#72-변경-등급)와 [7.3](07-intervene-live.md#73-반영-시점)에 있습니다.
+여기 없는 항목은 모두 **불변**입니다. 실행 중에 바꾸려 하면 PLG-9044가 발생하며 새 세션부터 반영됩니다(P4).
+
+등급과 반영 시점의 뜻은 [7.2](07-intervene-live.md#72-변경-등급)와 [7.3](07-intervene-live.md#73-반영-시점)에 있습니다.
 
 이 표는 스키마의 `x-plugness-mutability`·`x-plugness-apply` 주석에서 뽑았습니다. 하위 필드가 상위 필드와 같은 등급이면 상위만 적었습니다.
 
@@ -37,7 +39,7 @@
 | (예약 키) | `control.pause`, `control.steer` | — | P2 |
 | (예약 키) | `control.class` | 승인(확대 시) | P2 |
 
-자주 오해하는 불변 항목: Blueprint의 `tools`·`fence`·`instructions`·`knowledge`·`shared`·`handle`·`domains`, Brief, Connector 스키마, Knowledge 소스, `dispatch.lease`·`heartbeat`, Budget 단가표, Watch 지표 목록, Hub 메시지 스키마, Workcell 방식, `retention`, Backend.
+자주 오해하는 불변 항목 : Blueprint의 `tools`·`fence`·`instructions`·`knowledge`·`shared`·`handle`·`domains`, Brief, Connector 스키마, Knowledge 소스, `dispatch.lease`·`heartbeat`, Budget 단가표, Watch 지표 목록, Hub 메시지 스키마, Workcell 방식, `retention`, Backend.
 
 ## 자주 보는 오류 코드
 
@@ -113,19 +115,19 @@
 | PLG-9037 | Trail 해시 체인 끊김 |
 | PLG-9038 / 9039 / 9040 | 알 수 없는 제어 명령 / 허용되지 않은 발행자 / 현재 상태에서 불가 |
 | PLG-9041 / 9042 / 9043 | 없는 승인 요청 / 이미 결정됨 / 승인 권한 없음 |
-| PLG-9044 / 9045 / 9046 | Live: 불변 항목 / 시작 값보다 완화 / 승인 ID 없음 |
+| PLG-9044 / 9045 / 9046 | Live : 불변 항목 / 시작 값보다 완화 / 승인 ID 없음 |
 | PLG-9047 / 9048 | Live 잠금 시간 초과 / 쓰기 실패 |
 | PLG-9049 | 운영자 토큰 없음 |
 | PLG-9050 | 끝난 세션 대상 |
 | PLG-9051 | 사용량 기록 실패 |
-| PLG-9053–9056 | Reader: 없음 / 설정 오류 / 권한 없음 / 내부 실패 |
+| PLG-9053–9056 | Reader : 없음 / 설정 오류 / 권한 없음 / 내부 실패 |
 | PLG-9058 | Ledger 전이 거부 |
 | PLG-9059 | 이전 Main Agent의 늦은 요청 |
 | PLG-9060 | Run Fingerprint 계산 실패 |
 | PLG-9061 | claim 실패 (동시 실행·예산 상한) |
 | PLG-9063 | 세션 종료 시 산출물 저장 실패, Workcell 유지 |
 | PLG-9065 | 데몬 시작 시 복구 실패 |
-| PLG-9066 / 9067 | 재개 거부: 세션 ID 없음 / Blueprint 해시 변경 |
+| PLG-9066 / 9067 | 재개 거부 : 세션 ID 없음 / Blueprint 해시 변경 |
 | PLG-9068 | Steering 상한 초과 |
 | PLG-9069 / 9070 / 9071 | Artifact 키 규칙 위반 / 체크섬 불일치 / 덮어쓰기 |
 | PLG-9072 | 세션이 고정한 Knowledge 버전 삭제 거부 |
@@ -147,7 +149,7 @@ Blueprint의 `tools`에 적지 않아도 조건에 따라 자동으로 붙습니
 | `plugness_control` | Main Agent | 하위 세션 정지·재개·지시. `control.issuers`에 `main_agent`가 있을 때만 받아들여집니다 |
 | `plugness_link` | `links.allow` 설정 | 다른 Agent를 불러 답을 받습니다 |
 
-Connector 도구의 이름은 `<connector>.<tool>`입니다(예: `orders.issue_refund`).
+Connector 도구의 이름은 `<connector>.<tool>`입니다(예 : `orders.issue_refund`).
 
 ## D. 파일 배치
 

@@ -11,14 +11,14 @@ class Distribution(unittest.TestCase):
   for asset in assets:self.assertIn(asset.relative_to(m.ROOT).as_posix(),selected)
  def test_authored_documentation_and_evaluation_inputs_included(self):
   selected={p.relative_to(m.ROOT).as_posix() for p in m.sources()}
-  for name in ['docs/development/traceability.md','docs/development/test-gaps.md','docs/development/inspections.md','eval/budget.json','eval/score.py','eval/tasks/EV-01/task.md']:self.assertIn(name,selected)
+  for name in ['eval/budget.json','eval/score.py','eval/tasks/EV-01/task.md']:self.assertIn(name,selected)
  def test_only_build_cache_directories_excluded(self):
   selected=[p.relative_to(m.ROOT).as_posix() for p in m.sources()]
   self.assertFalse(any('/target/' in p or '/target-linux/' in p or '__pycache__/' in p for p in selected))
   self.assertTrue(any('/.plugness/' in p for p in selected))
  def test_relocated_docs_and_packaging_entrypoints_included(self):
   selected={p.relative_to(m.ROOT).as_posix() for p in m.sources()}
-  for name in ['README.md','.gitignore','docs/README.md','docs/design/SRS.md','docs/history/WBS.md',
+  for name in ['README.md','.gitignore','docs/README.md','docs/design/SRS.md',
                'docs/design/SRS-Annexes/B-ir-and-resource-specification.md',
                'docs/design/contracts/frontend-lock.md','docs/reference/cli-and-schema.md','docs/design/rfcs/README.md',
                'docs/development/testing/Test-Cases.md','docs/development/testing/Ecosystem/Test-Cases.md',

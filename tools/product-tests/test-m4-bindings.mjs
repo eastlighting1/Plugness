@@ -4,7 +4,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Plugness} from '../../bindings/node/index.mjs';
 const implement=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
-const root=path.join(implement,'tracking','m4-bindings-project');await mkdir(root,{recursive:true});
+const root=path.join(implement,'target','m4-bindings-project');await mkdir(root,{recursive:true});
 const executable=path.join(implement,'plugness','target','m4-bindings',process.platform==='win32'?'plugness.exe':'plugness');
 const pg=await Plugness.open(root,{executable,domain:'d',timeoutMs:10000});
 try {

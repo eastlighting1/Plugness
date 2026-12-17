@@ -4,7 +4,7 @@ param(
 )
 $ErrorActionPreference='Stop'
 $implement=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-if(-not $EvidenceDirectory){$EvidenceDirectory=Join-Path $implement ('tracking/parity-network-linux-'+[guid]::NewGuid().ToString('N'))}
+if(-not $EvidenceDirectory){$EvidenceDirectory=Join-Path $implement ('target/parity-network-linux-'+[guid]::NewGuid().ToString('N'))}
 if(Test-Path -LiteralPath $EvidenceDirectory){throw 'Evidence directory must be new; preserve earlier results.'}
 $evidence=[IO.Path]::GetFullPath($EvidenceDirectory)
 if(-not $evidence.StartsWith($implement+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)){throw 'Evidence must stay under Implement.'}

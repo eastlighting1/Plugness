@@ -10,7 +10,7 @@ def main():
  assert a.samples>0 and a.warmup>0
  if not a.pilot:assert a.warmup>=max(100,a.samples//10)
  bundle=a.bundle.resolve();suffix=".exe" if os.name=="nt" else "";core=bundle/("plugness"+suffix)
- work=Path(tempfile.mkdtemp(prefix="m7-frontend-perf-",dir=BASE/"tracking"))
+ (BASE/"target").mkdir(exist_ok=True);work=Path(tempfile.mkdtemp(prefix="m7-frontend-perf-",dir=BASE/"target"))
  def run(exe,args,cwd,input=None):
   r=subprocess.run([str(exe),*args],cwd=cwd,input=input,capture_output=True,encoding="utf-8",timeout=90)
   if r.returncode:

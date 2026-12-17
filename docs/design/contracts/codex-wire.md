@@ -9,7 +9,7 @@ belongs to a separate connection state machine.
 
 The envelope shapes were checked against the stored Codex 0.118.0
 `schema/JSONRPCRequest.json`, `JSONRPCResponse.json`, `JSONRPCError.json` and
-`JSONRPCNotification.json` under `Implement/tracking/host-probes` (in the [verification evidence asset](../../history/verification/0.1.0.md)). These schemas
+`JSONRPCNotification.json` under `Implement/tracking/host-probes` (in the [verification evidence asset](https://github.com/eastlighting1/Plugness/blob/v0.1.6/docs/history/verification/0.1.0.md)). These schemas
 define RequestId as a string or signed int64, without a minimum: negative IDs
 are preserved, not incorrectly restricted to nonnegative integers. Null, float
 and out-of-i64 numeric IDs fail. Params are optional and arbitrary JSON. Result

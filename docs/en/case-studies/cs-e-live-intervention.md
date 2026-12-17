@@ -2,10 +2,11 @@
 
 > Languages: **English** | [한국어](../../user/case-studies/cs-e-live-intervention.md) | [简体中文](../../zh-CN/case-studies/cs-e-live-intervention.md)
 
-> **Core question:** Can you change a running Agent's direction and permissions without stopping it?
-> **Lead roles:** Agent Control · Live Config (tiers, reflection points, tightening composition) · Working Context · Session Volume · Stop Requests and Late Results · Main Restart and Ownership · The Same Reflection Points on Both Hosts
-> **Supporting roles:** Human Attach (→ [CS-B](cs-b-customer-data.md)) · Budget Guard (→ [CS-D](cs-d-resident-service.md)) · Agent Class (→ [CS-C](cs-c-web-research.md)) · Output Check no-progress detection (→ [CS-A](cs-a-first-agent-team.md)) · Agent Handle (→ [CS-D](cs-d-resident-service.md)) · Action Trail (→ [CS-F](cs-f-shared-platform-audit.md))
-> **Verification status:** `Mock-model run`. The whole flow was run on Codex and Claude Code with the configuration in this document. Model responses and company systems were replaced by test servers. The three days were shortened.
+**Core question:** Can you change a running Agent's direction and permissions without stopping it?
+
+- **Features covered:** Agent Control · Live Config (tiers, reflection points, tightening composition) · Working Context · Session Volume · Stop Requests and Late Results · Main Restart and Ownership · Consistent Reflection Points Across Hosts
+- **Related cases:** Human Attach ([CS-B](cs-b-customer-data.md)) · Budget Guard ([CS-D](cs-d-resident-service.md)) · Agent Class ([CS-C](cs-c-web-research.md)) · No-progress detection ([CS-A](cs-a-first-agent-team.md)) · Agent Handle ([CS-D](cs-d-resident-service.md)) · Action Trail ([CS-F](cs-f-shared-platform-audit.md))
+- **Verification status:** The full flow was run on both Codex and Claude Code with a mock model. Model responses and company systems were replaced by test servers, and the three-day timeline was compressed.
 
 ## 1. Characters and Situation
 
@@ -15,15 +16,84 @@ The setup: a Main Agent (Claude) sequences modules and delegates them; three or 
 
 This case follows three days in chronological order. Two colleagues appear alongside Jimin: **Kang Taeo** from Security reports a data migration in progress on the staging DB, and teammate **Moon Sungmin** accidentally tries to relax a permission.
 
-## 2. Without Plugness
+## 2. Seven Incidents Without Plugness
 
-Last quarter, Jimin ran a similar migration directly across a handful of Claude Code and Codex sessions. The work itself progressed, but trying to intervene mid-flight over three days exposed seven recurring failures.
+Last quarter, Jimin ran a similar migration across raw Claude Code and Codex sessions. Trying to intervene mid-flight over three days exposed seven recurring failures.
 
-First, mid-run steering and permission changes refused to stick safely. Sending follow-up instructions in chat worked until long-session context compacted, erasing the "keep monetary fields as Decimal" directive added two days earlier so three modules got converted to `float` (**Incident 1**). Honoring an urgent Security request meant editing config files and restarting every session, wiping out in-flight context across five modules (**Incident 2**). When a teammate re-opened a permission because "tests were blocked," nobody knew who loosened it or when (**Incident 3**). Switching a struggling session directly to a stronger model bypassed budget approval and left no record of which session ran on which model (**Incident 4**).
+### Incident 1: Context compaction erases critical instructions
 
-Cancellation, recovery, and monitoring broke down just as easily. Pressing Ctrl+C to drop a module did not stop a test that had already started from finishing and delivering its result to Main, which integrated the cancelled module anyway (**Incident 5**). Resuming a crashed session with `--resume` restored chat history but not "which modules are done and which await review," and the restarted Main collided with the old Main that was not actually dead (**Incident 6**). Finally, relying on occasional manual check-ins let one implementer run the same failing test 40 times overnight (**Incident 7**).
+- **Attempt**: Mid-migration, she typed an urgent rule into the active chat window.
 
-Hosts already provide individual primitives like resume, model switching, and interruption. What is missing are **the rules of change**: what can change when, who must approve it, and when each change takes effect.
+  ```text
+  User: From now on, keep monetary columns (amount, fee, vat) as Decimal.
+  Never convert them to float.
+  ```
+
+- **Result**: After context compaction trimmed older chat turns, the instruction disappeared and three modules were converted to `float`.
+
+### Incident 2: Permission changes force full restarts
+
+- **Attempt**: When Security froze the staging DB, she edited the local config and restarted the sessions.
+
+  ```sh
+  # Edit .claude/settings.json to deny alembic, then restart
+  pkill -f claude && claude --project orders
+  ```
+
+- **Result**: Restarting wiped out in-flight context across five modules that were mid-migration.
+
+### Incident 3: Silent permission relaxation leaves no trail
+
+- **Attempt**: A teammate loosened a local config file to unblock a failing test.
+
+  ```json
+  // .claude/settings.local.json
+  { "permissions": { "allow": ["Bash(alembic *)"] } }
+  ```
+
+- **Result**: Staging migration ran unapproved, and nobody knew who changed the rule or when.
+
+### Incident 4: Model upgrades bypass budget approval
+
+- **Attempt**: To unstick a hard module, an engineer switched a running session to a pricier model directly.
+
+  ```text
+  /model opus-high
+  ```
+
+- **Result**: Spend jumped without budget approval, and there was no audit record showing which session ran on which model.
+
+### Incident 5: Cancelled tasks deliver late results
+
+- **Attempt**: When a module was deprecated mid-run, she hit `Ctrl+C` in the terminal.
+
+  ```text
+  ^C
+  # Background pytest process still finishes and commits its result
+  ```
+
+- **Result**: An already-running command finished after the interrupt and delivered stale changes into Main.
+
+### Incident 6: Resuming loses task state and creates split-brain Mains
+
+- **Attempt**: After a VM reboot, she tried resuming the lead session from chat history.
+
+  ```sh
+  claude --resume s-lead
+  ```
+
+- **Result**: `--resume` restored chat logs without module completion state, and the restarted Main collided with the prior Main process that had not fully exited.
+
+### Incident 7: Overnight loops go uncaught
+
+- **Attempt**: She left the implementers running overnight with no automated stall detection.
+
+  ```text
+  pytest tests/report_export -q  # FAILED (attempt 1..40 overnight)
+  ```
+
+- **Result**: One implementer ran the exact same failing test 40 times overnight before anyone checked in the next morning.
+
 
 ## 3. Best Practice
 
@@ -52,7 +122,9 @@ sequenceDiagram
     Note over Core,Agent: P3 Out-of-session cycle · P4 Immutable and relaxations wait for next session
 ```
 
-### 3.1 Configuration Files
+### 3.1 Declare Control Verbs, Tiered Classes, and Worker Slots (Prevents Incidents 1, 4, 5 & 6)
+
+Over a three-day migration, ad-hoc interventions break down in four predictable ways: chat reminders vanish after context compaction (**Incident 1**), direct `/model` switches bypass budget approval (**Incident 4**), `Ctrl+C` leaves in-flight commands delivering stale results (**Incident 5**), and `--resume` loses task state or spawns split-brain Mains (**Incident 6**). Pinning live control verbs, upgrade Classes, and approval routing in `plugness.yaml` turns every intervention into a tracked, state-aware operation.
 
 ```yaml
 # plugness.yaml (excerpt)
@@ -69,6 +141,10 @@ spec:
     stop_grace: 30s
   approvals: {timeout: 2h, notify: webhook, notify_target: https://chat.internal.example/hooks/orders-lead}
 ```
+
+Three settings here work together. `control.allow` enables `steer` directives that are stored outside Working Context and reinjected automatically whenever a session compacts—so a Day 1 accounting rule survives Day 2 compaction (**Incident 1**). Defining `worker-strong` alongside `worker` and routing `change-class` through `approvals` (`timeout: 2h`) guarantees that upgrading a stuck module to `effort: high` requires budget-owner approval rather than happening silently (**Incident 4**). And `stop_grace: 30s` separates a stop request (`cancelling`) from confirmed termination (`cancelled`), holding back any tool output that finishes after cancellation instead of delivering stale changes to Main (**Incident 5**).
+
+Each migrator worker is bound to its own Blueprint, dedicated Handle, and isolated Workcell.
 
 ```yaml
 # .plugness/blueprints/migrator-01.yaml
@@ -91,7 +167,11 @@ spec:
   budget: migration-budget
 ```
 
-The file above defines one implementer slot. To run four slots in parallel, declare separate Blueprints `migrator-01`–`migrator-04` and Handles `migrator-01@orders`–`migrator-04@orders`, and list all four in Main's Dispatch Table. Policy, Check, and Budget may be shared, but an active Handle is never shared; once a slot finishes its task, that Handle can be reused.
+The file above defines one implementer slot. To run four slots in parallel, declare separate Blueprints `migrator-01`–`migrator-04` and Handles `migrator-01@orders`–`migrator-04@orders`, and list all four in Main's Dispatch Table. Policy, Check, and Budget may be shared, but an active Handle is never shared; once a slot finishes its task, that Handle can be reused. Combining dedicated Handles with Task Ledger compare-and-set ownership and Session Volume checkpoints means that if Main crashes, resuming restores exact module state and rejects messages from any lingering old Main process (**Incident 6**).
+
+### 3.2 Replace Raw Shell with Command Connector and Tighten-Only Policy (Prevents Incidents 2, 3 & 7)
+
+Giving migrators a raw shell makes live permission changes impossible without restarting sessions (**Incident 2**) and invites silent local overrides (**Incident 3**). Instead, `devtools.yaml` keeps `shell: off` and exposes only the two exact commands the migration needs through a Command Connector.
 
 ```yaml
 # .plugness/connectors/devtools.yaml — Expose only the needed commands instead of a shell
@@ -119,7 +199,7 @@ spec:
       write: true
 ```
 
-`devtools.run_tests` and `devtools.migrate_staging` are the names Blueprints use to invoke the Connector tools above. Staging DB migrations start as `ask` so a human confirms every run.
+`devtools.run_tests` locks arguments to `^tests/[a-z_/]+$` with `ok_exit: [0, 1]`, while `devtools.migrate_staging` takes no free-form arguments at all. Because these are discrete named tools rather than arbitrary shell strings, Action Policy can govern each one independently.
 
 > **Limit of Command tools.** Command Connector tools have no `idempotency` and `status` fields, so `migrate_staging` (`write: true`) keeps a `PLG-6014` warning. A warning does not block snapshot creation, but it means there is no basis to reconcile an uncertain outcome. That is why the `ask` rule below has a human confirm it. This case's configuration passes validation with only that warning.
 
@@ -136,13 +216,15 @@ spec:
     - {id: staging-ask,  tool: devtools.migrate_staging, decide: ask, reason: Lead must confirm staging DB changes}
 ```
 
-`module-check` includes `no_progress: {same_call: 3, idle_turns: 2}`.
+Starting `devtools.migrate_staging` at `ask` establishes the live-config envelope. Live Config divides every setting into four tiers: Immutable (Blueprint, Brief, tools), Tighten-only (Policy, Egress, `max_turns`), Approval (model, effort, budget increases), and Free (routing, alarms, cache TTL). When Security freezes the staging DB, Jimin can tighten `staging-ask` from `ask` to `deny` and have it take effect at `P1`—the very next tool call in the same turn—across both Codex and Claude Code with zero restarts (**Incident 2**). Conversely, if a teammate tries to loosen the rule to `allow` past its starting `ask` state, Plugness rejects the change with `PLG-9045`, while `live history` records every valid revision (**Incident 3**).
 
-### 3.2 What Happened Over Three Days
+Finally, `module-check` includes `no_progress: {same_call: 3, idle_turns: 2}`. If a migrator repeats the exact same failing test call three times without changing its diff across two turns, core stops and requeues the worker automatically while operators are asleep—preventing the 40-attempt overnight loop of **Incident 7**.
 
-The traces below are illustrative examples. Session IDs are shortened.
+### 3.3 What Happened Over Three Days
 
-#### Day 1 14:10 — Steering Direction
+The traces below are illustrative examples with shortened session IDs, walking through six live interventions across the three-day migration.
+
+#### Day 1 14:10: Steering Direction
 
 Accounting flags that converting monetary fields to `float` introduces rounding errors. Jimin attaches the same directive to Main and the three running implementers:
 
@@ -160,13 +242,11 @@ Day 2 09:42 [s-lead] context compacted (tokens 182k → 61k)
 Day 2 09:42 [core]   reinjected fixed block: brief, ledger summary, directive rev 12
 ```
 
-Even after context compacts the next day, the directive is reinjected automatically, and Main carries the requirement into new implementer Briefs.
+Notice the Day 2 `09:42` lines: even after context compacts from `182k` down to `61k` tokens, core automatically reinjects `directive rev 12` alongside the Brief and ledger summary, and Main carries that requirement into every new implementer Brief.
 
-#### Day 1 18:30 — Tightening Permissions: Live Config
+#### Day 1 18:30: Tightening Permissions via Live Config
 
-Kang Taeo messages Jimin: "Another team is running a data migration on the staging DB. Do not run any staging migrations from now until tomorrow morning."
-
-Jimin tightens the policy without stopping any session.
+Kang Taeo messages Jimin: "Another team is running a data migration on the staging DB. Do not run any staging migrations from now until tomorrow morning." Jimin tightens the policy without stopping any session.
 
 Live Config keys use `<Kind>/<name>:spec.<key-path>` with a JSON value. She sends the full policy rules array with the staging rule changed to `deny`:
 
@@ -186,6 +266,8 @@ plugness live set "Policy/migrator-policy:spec.rules" `
 [s-mig-08] devtools.migrate_staging  DENY  rule freeze-staging (live rev 13)   ← same turn, next call
 ```
 
+Watch the timing on `s-mig-08`: `live rev 13` takes effect at `P1` on the very next tool call in the same turn, blocking `migrate_staging` while keeping all five active migrations in memory.
+
 Twenty minutes later, Moon Sungmin tries to change the same rule to `allow` because "a module test needs staging migration":
 
 ```text
@@ -194,11 +276,11 @@ PLG-9045 LIVE_RELAXATION_REJECTED
  requested: allow, start: ask, effective: deny}
 ```
 
-The change is rejected and no revision is written. Because the starting value was `ask`, the loosest state reachable via Live Config is `ask`. The most Sungmin can do is revert the rule back to `ask`, which still requires lead approval per call. Reverting within the starting envelope is allowed, and `live history` records who changed it and when.
+Plugness rejects the request with `PLG-9045` and writes no revision. Because the starting value was `ask`, the loosest state reachable via Live Config is `ask` (reverting within the starting envelope is allowed and logged in `live history`, and still requires lead approval per call).
 
-#### Day 2 10:30 — Expanding Capability and Budget: Approval
+#### Day 2 10:30: Expanding Capability and Budget via Approval
 
-The `settlement` module fails tests on its third attempt. Jimin decides to upgrade this implementer's Class and raise its task budget:
+The `settlement` module fails tests on its third attempt. Jimin requests a Class upgrade for `s-mig-11`:
 
 ```sh
 plugness control change-class s-mig-11 worker-strong
@@ -209,7 +291,7 @@ plugness control change-class s-mig-11 worker-strong
 [approval] apr-9031 queued (expires 2h)
 ```
 
-Jimin cannot approve this alone; the team lead owning platform budget must approve. The lead receives the notification and approves:
+Because `change-class` sits in the Approval tier, Jimin cannot apply it unilaterally; the team lead owning platform budget reviews the notification and approves it:
 
 ```sh
 plugness approve apr-9031 --reason "Approved effort=high for settlement module only"
@@ -219,11 +301,11 @@ plugness approve apr-9031 --reason "Approved effort=high for settlement module o
 [control]  change-class applied at next turn (P2): s-mig-11 resumed with effort=high
 ```
 
-Raising a budget cap follows the same approval flow. Until approval arrives, neither options nor budget change.
+The upgrade applies cleanly at `P2` on `s-mig-11`'s next turn without losing its existing Workcell or conversation. Raising a budget cap follows the exact same approval flow; until approval arrives, neither options nor budget change.
 
-#### Day 2 15:00 — Cancellation and Late Results
+#### Day 2 15:00: Cancellation and Late Results
 
-Product decides `legacy-report` will be deprecated next quarter. Jimin cancels the task:
+Product decides `legacy-report` will be deprecated next quarter. Jimin cancels the task cleanly:
 
 ```sh
 plugness task cancel orm-mig.17
@@ -235,11 +317,11 @@ plugness task cancel orm-mig.17
 [core]  orm-mig.17 cancelling → cancelled (session stop confirmed)
 ```
 
-A test started before cancellation finishes and produces output, but it is held back rather than automatically integrated into Main.
+Even though `devtools.run_tests` had already started and finished during the 30-second grace window, core holds its output instead of delivering stale results into Main, then confirms `cancelled`.
 
-#### Day 2 23:10 — Main Crashes
+#### Day 2 23:10: Main Crashes and Recovers
 
-The VM running Main reboots for a scheduled OS patch. Jimin discovers this the next morning:
+The VM running Main reboots for a scheduled OS patch. The next morning, Jimin inspects the parent task state in the Ledger:
 
 ```sh
 plugness ledger show orm-mig
@@ -250,12 +332,14 @@ task       orm-mig   lead@orders   running (owner session s-lead, last event Day
 children   31 done · 3 running · 2 submitted (awaiting acceptance) · 1 cancelled · 3 queued
 ```
 
+Every child module's exact state (`31 done`, `3 running`, `2 submitted`, `1 cancelled`, `3 queued`) is preserved in the Ledger rather than trapped in chat history. Jimin resumes Main:
+
 ```ts
 // As a command: plugness run --resume s-lead
 const session = await plugness.resume({ task_id: "orm-mig" });
 ```
 
-Plugness finds the interrupted session, returns the task to the queue, and starts a new attempt from the saved conversation and Workcell. If you operate it as a resident service (`plugness serve`), it continues by itself without this command.
+Plugness finds the interrupted session, returns the task to the queue, and starts a new attempt from the saved conversation and Workcell (under `plugness serve`, this recovery happens automatically).
 
 ```text
 [core]  resume orm-mig from ledger session s-lead (checkpoint Day 2 23:02, commit 8a1f3c0)
@@ -264,108 +348,29 @@ Plugness finds the interrupted session, returns the task to the queue, and start
 [core]  message from stale process (s-lead, pid 4410) rejected: not the current owner of lead@orders
 ```
 
-#### Day 3 02:15 — Spinning Implementer
+Look at the last three lines: core reconciles live child workers (`s-mig-12` already finished and is marked `submitted`, while `s-mig-13` and `s-mig-14` stay alive), swaps `lead@orders` to `s-lead'` via compare-and-set, and immediately rejects a stray message from the old `pid 4410`—preventing split-brain Mains.
+
+#### Day 3 02:15: Stopping a Spinning Implementer Overnight
 
 ```text
 [s-mig-15] devtools.run_tests {path: tests/report_export}  (3rd identical call, diff unchanged for 2 turns)
 [core]     no_progress detected → stop, orm-mig.22 requeued (retry 1/2)
 ```
 
-This happens while Jimin is asleep; it is stopped automatically before a human ever checks in.
+On the third identical test call with no diff change across two turns, `no_progress` trips automatically while Jimin is asleep—stopping the loop and requeuing `orm-mig.22` within its retry cap instead of burning 40 turns overnight.
 
-## 4. Walkthrough
+## 4. Incident-to-Control Summary
 
-### Piece 1. Keep the Brief Intact; Steer Direction with Steering
+| Incident | Control | Effect |
+| --- | --- | --- |
+| Incident 1 (Compaction erases directives) | `control steer` + fixed-block reinjection | Keeps directives outside Working Context; reinjects on compaction |
+| Incident 2 (Policy changes force restarts) | Live Config tighten at `P1` + Command Connector | Applies `deny` on the very next call without stopping sessions |
+| Incident 3 (Silent permission relaxation) | Live Config Tighten-only tier (`PLG-9045`) | Blocks relaxation past startup; logs every revision in `live history` |
+| Incident 4 (Unapproved model upgrades) | `change-class` + Human Attach (`P2`) | Queues approval before changing model/effort or budget |
+| Incident 5 (Cancelled tasks deliver late) | `task cancel` (`cancelling` → `cancelled`) | Holds late tool output instead of delivering it to Main |
+| Incident 6 (Resume loses state / split-brain) | Task Ledger + Session Volume + Handle CAS | Restores checkpoint state and rejects stale Main processes |
+| Incident 7 (Overnight retry loops) | `no_progress: {same_call: 3, idle_turns: 2}` | Stops spinning workers automatically and requeues within limits |
 
-```sh
-plugness control steer s-lead "Keep monetary columns (amount, fee, vat) as ..."
-```
+---
 
-- **What was done.** Mid-run guidance was sent via Steering rather than editing the Brief. Steering injects a separate `<plugness-directive rev="r">` block ahead of the next input, recording the command in Action Trail and Live Config first and applying it on the next turn.
-- **Why it is needed.** The Brief records the contract under which the task started; editing it obscures which conditions produced earlier outputs. Steering separates the original contract from mid-run directives. If the goal itself changes, start a new session instead.
-
-### Piece 2. Keep Non-Negotiable Information Outside Context So Compaction Never Erases It
-
-```text
-[core] reinjected fixed block: brief, ledger summary, directive rev 12
-```
-
-- **What was done.** Whenever the host compacts context, Plugness reinjects a fixed block containing the Boot Brief, the Ledger task summary, and active Steering directives.
-- **Why it is needed.** **Incident 1** happened because critical instructions lived only inside chat history. Compaction is probabilistic and cannot guarantee what survives. Keeping essential state outside Working Context (Brief file, Ledger, Live Config) and reinjecting it after compaction prevents silent drift.
-
-### Piece 3. Tighten Immediately; Loosen Only in the Next Session
-
-```text
-start   staging-ask:    ask
-rev 13  freeze-staging: deny    → DENY on next call
-request freeze-staging: allow   → PLG-9045, looser than start (ask); no revision written
-allowed freeze-staging: ask     → revert within start envelope; recorded in history
-```
-
-- **What was done.** Policy was tightened live via Live Config. Every setting belongs to one of four tiers:
-
-  | Tier | Meaning | Examples |
-  |---|---|---|
-  | Immutable | Cannot change during a session | Blueprint, Brief, Workcell, tool list |
-  | Tighten-only | Tightening applies immediately; reverting up to the start value is allowed; relaxing beyond the start value waits for the next session | Action Policy, Egress allowlist, `max_turns` |
-  | Approval | Expansion requires an approval record | Model, reasoning effort, budget cap increase |
-  | Free | Bidirectional; unrelated to security boundaries | Routing tables, alarm thresholds, cache TTL |
-
-- **How it is enforced.** Plugness composes the start value and the Live value: sets take the intersection, upper bounds take the minimum, lower bounds take the maximum, and verdicts take the stricter policy. Requests looser than the start value fail with `PLG-9045`. Reverts within the start envelope succeed but record actor and timestamp in `live history`. Thus nobody can secretly relax permissions past startup (**Incident 3**), and even reverts remain auditable. Every verdict records the revision used.
-- **Why it is needed.** **Incident 2** happened because changing permissions required restarting sessions. Tightening is safe to apply immediately; loosening is risky and requires a new session with a new Fingerprint.
-
-### Piece 4. Four Reflection Points
-
-- **What was done.** Every change takes effect at a defined reflection point:
-  - `P1` Next decision: next tool-call evaluation, even within the same turn (policy tightening lives here).
-  - `P2` Next turn: after the current turn ends (Steering, Class changes, `pause`).
-  - `P3` Next cycle: next tick of out-of-session layers like Dispatcher or Scaler.
-  - `P4` Next session: all immutable items.
-- **Host differences.** The reflection points are the same. On Claude Code the hook reads Live Config on every call, and on Codex the tools that Plugness provides do.
-- **Choice in this case.** Even though implementers run on Codex, blocking staging took effect **in the same turn** in Section 3.2, because implementers had no shell and only called commands through a Command Connector (`devtools`). With a shell, each command would also be decided, but when one tool is one command, you can name exactly what to block.
-
-### Piece 5. Capability and Cost Expansion Requires Approval
-
-```sh
-plugness control change-class s-mig-11 worker-strong
-plugness approve apr-9031 --reason "..."
-```
-
-- **What was done.** `change-class` is an Approval-tier change: it enters Human Attach's approval queue and applies on the next turn once approved, recording approver, reason, and revision in the Trail. Budget cap increases follow the same tier.
-- **Why it is needed.** **Incident 4** happened because costly changes occurred with no record. Until approved (or if expired or denied), options do not change. Because `control.issuers` includes `main_agent`, Main can **request** a Class upgrade, but a human still approves it.
-
-### Piece 6. Stops Have Distinct Semantics—and a Stop Request Is Not Stop Confirmation
-
-```text
-running → cancelling → cancelled
-devtools.run_tests finished after stop request → result held, not delivered
-```
-
-- **What was done.** Each command has a clear meaning: `pause` stops starting new turns; `stop` denies all subsequent tool calls and halts execution; cancelling a task moves it to `cancelling` and only transitions to `cancelled` once session termination is confirmed.
-- **Why it is needed.** **Incident 5** happened because a cancel request was treated as "already finished." Tool calls already in flight may still produce late results, which are never auto-integrated under cancelled conditions. Stopping does not undo external writes already performed; rollbacks must be issued as separate tasks.
-
-### Piece 7. Recover Across Crashes—With Strictly One Coordinator
-
-```text
-resume orm-mig from ledger session s-lead (checkpoint …, commit 8a1f3c0)
-handle lead@orders → s-lead' (compare-and-set ok)
-message from stale process rejected: not the current owner
-```
-
-- **What was done.** Resume always reads the session ID from the Ledger. Session Volume records git commit checkpoints in the Workcell at each stage. The resumed Main reconciles Ledger records against live runtime state. The Handle switches to the new session via compare-and-set, rejecting messages from any stale process.
-- **Why it is needed.** **Incident 6** combined two failures: recovering only chat history loses task state (the Ledger knows "31 done, 2 awaiting acceptance"), and having two active Mains corrupts ordering and acceptance. A task must have strictly one active Main, enforced by Handle ownership.
-
-### Piece 8. Stop Spinning Workers Before Humans Notice
-
-```yaml
-no_progress: {same_call: 3, idle_turns: 2}   # module-check
-```
-
-- **What was done.** Repeating the same tool and arguments three times or leaving the diff unchanged for two turns triggers Output Check's no-progress stop, requeuing the task within retry limits.
-- **Why it is needed.** **Incident 7** happened because a human was the watchdog. Retry limits and no-progress thresholds can only be **tightened** at runtime: making them stricter overnight is immediate, while loosening waits for the next session.
-
-## 5. Boundaries of This Case
-
-- Jimin decides what to change. Plugness guarantees when and under what rules each change takes effect.
-- Cancelling or stopping never rolls back external changes that already occurred; reverting an applied staging DB migration is a separate task.
-- Resume recovers only up to the last saved checkpoint; unrecorded reasoning after that checkpoint is not restored.
+**Next case:** [CS-F A Shared Multi-Team Agent Platform and Audit](cs-f-shared-platform-audit.md) covers Agent Domain, `Project.limits`, Agent Link and Hub, Action Trail, and Run Fingerprint.

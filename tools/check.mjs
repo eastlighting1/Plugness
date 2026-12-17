@@ -15,14 +15,12 @@ function run(command, args, capture = false, extraEnv = {}) {
   if (result.status !== 0) { if (capture) console.error(result.stderr); process.exit(result.status ?? 1); }
   return result.stdout;
 }
-run(process.execPath, [join(root, 'tools/spec/baseline.mjs'), '--check']);
 run(process.execPath, [join(root, 'tools/spec/contracts.mjs'), '--check']);
 run(process.execPath, [join(root, 'tools/spec/parameters.mjs'), '--check']);
 run(process.execPath, [join(root, 'tools/compat/compatibility.mjs')]);
 run(process.execPath, [join(root, 'tools/audit/licenses.mjs')]);
 run(process.execPath, [join(root, 'tools/conformance/conformance-corpus.mjs'), '--check']);
 run(process.execPath, [join(root, 'tools/spec/operation-contract.mjs'), '--check']);
-run(process.execPath, [join(root, 'tools/spec/m0-coverage.mjs'), '--check']);
 const metadata = JSON.parse(run('cargo', ['metadata', '--manifest-path', manifest, '--offline', '--locked', '--format-version', '1'], true));
 // Deliberate direct-dependency allowlist. New dependencies need a purity review.
 const allowed = { 'plugness-types': [], 'plugness-ir': ['plugness-types', 'serde', 'serde_json', 'sha2', 'regex', 'regex-syntax', 'url'] };

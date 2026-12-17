@@ -2,7 +2,7 @@
 
 NFR-DC-07 requires core (IR crate) → frontends → core with `frontends.lock`.
 The executable row definition is `hosts/compat/matrix.yaml`; the
-contract summary is `tracking/compatibility-matrix.json`.
+contract summary is `tools/compat/compatibility-matrix.json`.
 `node Implement/tools/compat/compatibility.mjs` validates its version axes against the
 current Rust constants and workspace version. It checks prerequisites only.
 

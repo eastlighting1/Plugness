@@ -2,9 +2,9 @@
 
 > Languages: **English** | [한국어](../../user/ecosystem/08-audit-and-recover.md) | [简体中文](../../zh-CN/ecosystem/08-audit-and-recover.md)
 
-This chapter covers proving what happened, diagnosing why something failed, and resuming interrupted work.
+This chapter covers proving what happened, diagnosing why something failed, and safely resuming interrupted work.
 
-Six mechanisms answer the core audit and recovery questions. [Action Trail](#81-action-trail) proves who did what, when, what was decided, and whether records remain untampered, while [Run Fingerprint](#82-run-fingerprint) captures the exact configuration under which a run executed. [Querying Runtime Configuration](#83-querying-runtime-configuration) lets you inspect the settings and Live changes active at that time, and [Failure Investigation Order](#84-failure-investigation-order) separates configuration issues from Agent issues. Finally, [Retention Period](#85-retention-period) governs how long and in what form records are kept, and [Resuming After Interruption](#86-resuming-after-interruption) explains how to continue safely after a process dies.
+Action Trail and Run Fingerprint prove execution history and configuration integrity, while runtime snapshot queries and the failure investigation order isolate root causes quickly. Retention policies and crash recovery procedures support compliance and fault tolerance.
 
 ## 8.1 Action Trail
 
@@ -12,7 +12,12 @@ Six mechanisms answer the core audit and recovery questions. [Action Trail](#81-
 
 ### Recording Principles
 
-Action Trail follows four strict principles. First, **record before executing**: decisions and actions are written to Trail first and only then executed, so if writing to Trail fails, execution does not proceed (`PLG-9005`). Second, the log is **append-only**, meaning existing records cannot be modified or deleted. Third, records are **hash-chained**, with each record embedding the hash of the previous record so altering or removing an intermediate record breaks the chain. Finally, every record carries a Domain ID.
+Action Trail enforces four strict principles:
+
+1. **Record before executing.** Decisions and actions are written to Trail first; if writing fails, execution is refused (`PLG-9005`).
+2. **Append-only.** Existing records cannot be modified or deleted.
+3. **Hash-chained.** Each record embeds the previous record's hash, so altering or removing any record breaks the chain.
+4. **Domain-isolated.** Every record carries a Domain ID.
 
 ```mermaid
 flowchart LR
@@ -27,7 +32,14 @@ flowchart LR
 
 ### What Is Recorded
 
-Every significant event in a session is captured as a structured record. Decision records store the Domain, session, role, host, tool, input hash, snapshot ID, Live revision, matched rule, extension response, decision, and reason. Configuration changes and applications are captured as `config_change` (revision, scope, key, before/after hashes, approval ID) and `config_applied` (Live revision applied by a session). The Trail also logs `control` records (Agent Control command and issuer), approval records (request, decision, reason, approver), delegation records (delegation contract and Intent Router selection basis), `write_intent` and `write_result` records for Connector writes, and all allowed or denied outbound Egress requests. Raw input payloads are not stored by default; only hashes and redacted values are kept ([8.5](#85-retention-period)).
+Every significant event in a session is captured as a structured record (raw inputs are omitted by default, keeping only hashes and redacted values):
+
+- **Decisions and external I/O**
+  - Decision records: Domain, session, role, host, tool, input hash, snapshot ID, Live revision, matched rule, extension response, decision, and reason.
+  - Writes and network: `write_intent` and `write_result` for Connector writes, plus every allowed or denied outbound Egress request.
+- **Configuration, control, and collaboration**
+  - Config changes: `config_change` (revision, scope, key, before/after hashes, approval ID) and `config_applied` (Live revision applied by a session).
+  - Control, approvals, and delegation: `control` commands and issuers, approval requests/decisions/reasons/approvers, delegation contracts, and Intent Router selection bases.
 
 ### Integrity Verification
 
@@ -40,13 +52,13 @@ trail payments: 49 records, seq 1..49, head sha256:77eb6b67c0f3f56d992324c233f99
 chain: ok
 ```
 
-A broken chain reports `PLG-9037` (`TRAIL_CHAIN_BROKEN`). Because a hash chain alone cannot detect a full rewrite of the store, **compare against an externally stored head** by periodically recording the head hash in an external system (such as a ticket or audit platform) and verifying against it with `--head`:
+A broken chain reports `PLG-9037`. Because a hash chain alone cannot detect a full rewrite of the store, **compare against an externally stored head** periodically using `--head`:
 
 ```sh
 plugness trail verify --domain payments --head sha256:77eb6b67…8bd7
 ```
 
-Never edit corrupted records to make verification pass; preserve the original evidence first, then recover. If tamper-resistant (WORM) storage is required, attach an adapter to `Project.backends.trail`.
+Never edit corrupted records to pass verification; preserve the original evidence first, then recover. For tamper-resistant (WORM) storage, attach an adapter to `Project.backends.trail`.
 
 ### Querying
 
@@ -63,23 +75,26 @@ seq 16  2026-12-16T11:43:10.668Z  state_transition   running → waiting  live_r
 seq 17  2026-12-16T11:43:35.733Z  approval_decision  apr-15  timeout    live_rev 0  by plugness
 ```
 
-When querying, `--domain` is required to select the target Domain; you can narrow results with `--task` or `--session`, filter by record type with `--type`, and bound the range with `--from-seq` and `--limit`.
+Queries require `--domain` and can be narrowed with `--task`, `--session`, `--type`, `--from-seq`, and `--limit`.
 
-`trail replay` recomputes a session's decisions from the stored snapshot ID, Live revisions, and inputs, and compares them against the log. It reports the count recomputed, any mismatches, and completeness (`full` or `digest_only`). Full recomputation from raw inputs is available only when `retention.payload: full`; otherwise it checks only the consistency of rule IDs and input hashes, and marks each decision as `skipped` with a reason.
+`trail replay` recomputes a session's decisions from the stored snapshot ID, Live revisions, and inputs, comparing them against the log. Full recomputation (`full`) requires `retention.payload: full`; otherwise it verifies rule IDs and input hashes (`digest_only`) and marks each decision `skipped` with a reason.
 
 **Live mutability:** `immutable`.
 
 ## 8.2 Run Fingerprint
 
-**A Run Fingerprint is the fingerprint of all inputs needed to reproduce a session's setup.** It is computed and recorded whenever a session starts.
+**A Run Fingerprint is the fingerprint of all inputs needed to reproduce a session's setup.** It is computed and recorded at session start.
 
-The Fingerprint binds together every element that defines the run environment: the Plugness version (e.g., `0.1.0`), the host SDK/CLI version (e.g., `codex 0.175.2`), the Blueprint hash of the role definition, the merged configuration hash (combining defaults, Project, Blueprint, and run arguments), the `code_sha256` hashes of all used Extensions, and the starting Live Config revision. It also incorporates the Brief fingerprint, Workcell mode, index version, pricing table version, and external scanner version.
+The Fingerprint binds every element defining the run environment:
 
-If the Fingerprint cannot be computed, the session does not start and the task stays `queued` (`PLG-9060`). Matching Fingerprints mean "same boundaries and same inputs," not identical model output. Attempting to change a session's start values (Domain, Blueprint, Brief, Workcell path, base commit, index version, snapshot ID) mid-run is rejected (`PLG-9023`).
+- **Runtime and configuration**: Plugness version (e.g., `0.1.0`), host SDK/CLI version (e.g., `codex 0.175.2`), Blueprint hash, merged config hash, Extension `code_sha256` hashes, and starting Live Config revision.
+- **Task and dependencies**: Brief fingerprint, Workcell mode, Knowledge index version, Budget pricing table version, and external scanner version.
+
+If the Fingerprint cannot be computed, startup fails with `PLG-9060` and the task stays `queued`. Matching Fingerprints guarantee identical boundaries and inputs, not identical model output. Modifying start values (Domain, Blueprint, Brief, Workcell path, base commit, index version, snapshot ID) mid-run is rejected (`PLG-9023`).
 
 ## 8.3 Querying Runtime Configuration
 
-When an audit asks "what was this Agent allowed to do back then?", inspect **the snapshot from execution time, not the current config**.
+When an audit asks what an Agent was allowed to do at the time, inspect **the execution-time snapshot, not the current config**:
 
 ```sh
 plugness trail query --domain payments --type session_start     # find the session's snapshot ID
@@ -88,7 +103,7 @@ plugness read effective_config --role settlement --snapshot sha256:aa19…3e07
 plugness live history --scope domain --id payments
 ```
 
-`run_config` returns the list of sessions that ran with that snapshot (`runs`), plus the Fingerprint, starting Live revision, Workcell, and host of the most recent session. `effective_config --snapshot` returns the merged configuration for that snapshot, so later YAML edits never change its output. Use `live history` to inspect Live changes with revision, actor, before/after values, and approval ID, and use `explain` to inspect the rationale for a single decision:
+`run_config` returns sessions run under that snapshot (`runs`) plus the latest Fingerprint, starting Live revision, Workcell, and host. `effective_config --snapshot` shows the merged config for that snapshot regardless of later YAML edits. Inspect Live changes with `live history` and single-decision rationales with `explain`:
 
 ```sh
 plugness explain --rule refund-needs-human --session s-support-0412
@@ -96,28 +111,41 @@ plugness explain --rule refund-needs-human --session s-support-0412
 
 ## 8.4 Failure Investigation Order
 
-When a rule did not fire, the cause is one of three things: **different target**, **condition did not match**, or **feature unavailable**. Separating these tells you whether the bug is in YAML or in the Agent.
+When a rule did not fire, the cause is one of three things: **different target**, **condition did not match**, or **feature unavailable**. Follow these seven steps in order to separate YAML issues from Agent issues:
 
-| Step | Command | What to Check |
-|---|---|---|
-| 1 | `plugness ledger show TASK` | State, waiting reason, attempt history |
-| 2 | `plugness trail query --domain D --task TASK` | Sequence of decisions and actions, matched rules |
-| 3 | `plugness trail verify --domain D` | Whether records are intact |
-| 4 | `plugness explain --rule RULE --session S` | Why a rule did or did not match |
-| 5 | `plugness explain PLG-nnnn` | Cause and fix for an error code |
-| 6 | `plugness read run_config --snapshot ID` | Configuration and enforcement status at that time |
-| 7 | `plugness doctor --json` | Build, tools, host status, recent Trail write health |
+```sh
+# 1. Check task state, waiting reason, and attempt history
+plugness ledger show TASK
+
+# 2. Inspect sequence of decisions, actions, and matched rules
+plugness trail query --domain D --task TASK
+
+# 3. Verify Action Trail hash chain integrity
+plugness trail verify --domain D
+
+# 4. Explain why a specific rule did or did not match
+plugness explain --rule RULE --session S
+
+# 5. Look up the cause and fix for an error code
+plugness explain PLG-nnnn
+
+# 6. Inspect the snapshot configuration and enforcement status at run time
+plugness read run_config --snapshot ID
+
+# 7. Check build, tools, host status, and recent Trail write health
+plugness doctor --json
+```
 
 ### Common Situations
 
 | Situation | Action |
 |---|---|
-| `waiting(budget_exhausted)` | Raise the budget ceiling and approve it; the task then continues |
-| `queued` with `host_lost` or `lease_lost` | The process died or the computer slept for a long time. `serve` runs the task again, or continue it with `plugness run --resume SESSION` |
+| `waiting(budget_exhausted)` | Raise the budget ceiling and approve it to resume |
+| `queued` with `host_lost` or `lease_lost` | Process died or machine slept; `serve` restarts automatically, or run `plugness run --resume SESSION` |
 | `waiting(approval)` | Review request ID and reason, then `approve` or `deny` |
-| `reconcile` | Verify using the existing idempotency key and status endpoint; **never resend with a new key** |
-| Output Check failure | Inspect results and unchecked items; request changes within retry limit |
-| `on_unavailable` assignment rejection | Normal outcome; fix the control that failed measurement instead of lowering required levels |
+| `reconcile` | Verify via existing idempotency key and status endpoint (**never resend with a new key**) |
+| Output Check failure | Review results and unchecked items; request changes within retry limit |
+| `on_unavailable` assignment rejection | Normal outcome; fix the failing control instead of lowering required levels |
 | `measured` is `failed` or `unknown` | Fix the failing control rather than lowering required levels |
 | Repeated identical security failures | Retrying does not repair a broken dependency |
 
@@ -129,9 +157,9 @@ spec:
   retention: {trail: 1825d, ledger: 1825d, sessions: 90d, payload: redacted}
 ```
 
-Retention policy is configured under `spec.retention` with four fields: `trail` (Action Trail retention, default `365d`), `ledger` (Task Ledger retention, default `365d`), `sessions` (session log and working file retention, default `30d`), and `payload` (storage format for raw inputs/outputs: `full`, `redacted` by default, or `hash_only`).
+Retention policy is configured under `spec.retention` with four fields: `trail` (default `365d`), `ledger` (default `365d`), `sessions` (default `30d`), and `payload` (`redacted` by default, or `full`/`hash_only`).
 
-Match regulatory retention requirements where applicable. Because `payload: full` stores raw payloads that may contain PII or secrets, use it only when strictly necessary.
+Match regulatory requirements where applicable, and use `payload: full` only when strictly necessary because raw payloads may contain PII or secrets.
 
 ## 8.6 Resuming After Interruption
 
@@ -139,10 +167,10 @@ Match regulatory retention requirements where applicable. Because `payload: full
 
 ```sh
 plugness ledger show orm-mig.11      # check session ID and state
-plugness run --resume s-mig-11       # continues from the previous conversation and Workcell
+plugness run --resume s-mig-11       # continue from previous conversation and Workcell
 ```
 
-`plugness serve` runs interrupted tasks again by itself, so it does not need this command. Use it when a task started with `plugness run` was interrupted; you can set a time limit with `--timeout`.
+`plugness serve` restarts interrupted tasks automatically; use `--resume` (optionally with `--timeout`) when a `plugness run` task was interrupted.
 
 ```mermaid
 flowchart TD
@@ -159,14 +187,18 @@ flowchart TD
   Cont -->|"No"| Fresh["Start new conversation from Brief and Ledger summary"]
 ```
 
-When `run` starts, it finds the interrupted session, returns the task to the queue, and continues it; if the previous process is still alive, it refuses with `resume_not_queued`. Resume uses **only the session ID stored in the Ledger**: a `queued` task with no session ID cannot be resumed (`PLG-9066`), and if the recomputed Blueprint hash differs because the role definition changed, resume is rejected (`PLG-9067`) and you must start a new attempt.
+When `run` starts, it requeues the interrupted session and continues it (refusing with `resume_not_queued` if the previous process is still alive). Resume uses **only the session ID stored in the Ledger**: `queued` tasks without a session ID fail with `PLG-9066`, and changed Blueprint hashes fail with `PLG-9067` (start a new attempt instead).
 
-The new attempt continues the previous conversation in the same Workcell, or starts a new conversation from the Brief and Ledger summary if the host cannot continue it. On resume, the Handle mapping points to the new session via compare-and-set, failing if another process updated it first. If an in-flight external write has an uncertain outcome, the task enters `reconcile` and is resolved through the declared status lookup.
+The new attempt continues in the same Workcell (or starts a fresh conversation from the Brief and Ledger summary if the host cannot resume), updates Handle mappings via compare-and-set, and resolves uncertain external writes through `reconcile`.
 
 ### When the Main Agent Dies
 
-Subtask states live in the Ledger and are not lost; a resumed Main Agent sees its subtasks again via `plugness_status`. A task whose process died while waiting for human approval or for another Agent's answer becomes `failed(host_lost)`, because the waiting call cannot be brought back. Late requests from the previous Main Agent are rejected due to an epoch mismatch (`PLG-9059`), preventing two Main Agents from coordinating the same task concurrently.
+Subtask states live in the Ledger and survive; a resumed Main sees them via `plugness_status`. Tasks whose process died while waiting for approval or another Agent's answer become `failed(host_lost)`. Late requests from the previous Main are rejected on epoch mismatch (`PLG-9059`).
 
 ### Daemon and Storage
 
-On startup, the daemon runs recovery first, and if recovery fails, the daemon does not start (`PLG-9065`). Knowledge version pins left behind after a crash are preserved conservatively. Never manually delete active snapshots, Workcells, SQLite databases, or lock files; verify process exit and ownership and let retention policies clean them up. A Workcell is deleted only after its diff is saved to the Artifact Store, and if saving fails, the Workcell is preserved (`PLG-9063`).
+On startup, the daemon runs recovery first and refuses to start if recovery fails (`PLG-9065`). Knowledge version pins left after a crash are preserved conservatively. Never manually delete active snapshots, Workcells, SQLite databases, or lock files; let retention policies clean them up. A Workcell is deleted only after its diff is saved to the Artifact Store (`PLG-9063` preserves it on save failure).
+
+---
+
+**Previous Chapter:** [Chapter 7. Intervening Live](07-intervene-live.md) | **Next Chapter:** [Appendix](09-appendix.md) provides the complete live-mutability table, common error codes, Agent tool list, and file layout.

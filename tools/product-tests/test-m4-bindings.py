@@ -5,7 +5,7 @@ import sys
 root = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(root / 'bindings/python'))
 import plugness
-project=root/'tracking/m4-bindings-project'
+project=root/'target/m4-bindings-project'
 exe=root/'target/m4-bindings/plugness.exe'
 async def main():
     async with await plugness.open(str(project), executable=str(exe), domain='d') as pg:

@@ -2,32 +2,46 @@
 
 > Languages: **English** | [한국어](../ko/yaml.md) | [简体中文](../zh-CN/yaml.md)
 
-This guide covers authoring Plugness configurations with the YAML frontend (`plugness-iac`) and the `plugness` CLI. Authoring levels 0–3 describe configuration complexity and are separate from security enforcement levels `L0`–`L3`.
+`plugness-iac` parses project-local Strict YAML files, resolves pack and layer merges, and compiles them into the canonical IR executed by the Plugness core. This guide walks through authoring Levels 0 through 3.
 
 ```mermaid
 flowchart LR
   Y["YAML Files (plugness.yaml, .plugness/)"] --> P["Strict Parser"]
   P --> M["Pack & Layer Merge"]
-  M --> R["rules: Shorthand Expansion"]
+  M --> R["rules Shorthand Expansion"]
   R --> IR["Canonical IR"]
 ```
 
-For frontend-specific details, see [`plugness-iac/README.md`](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.md) and [Packs & Presets](https://github.com/eastlighting1/Plugness-IaC/blob/main/docs/en/packs-and-presets.md).
+Authoring levels 0–3 describe configuration complexity and are separate from security enforcement levels L0–L3. The runnable source compiled directly by automated tests lives in [docs/user/yaml.md](../user/yaml.md).
 
-## Prerequisites
+## Before You Start
 
-Install the `plugness` core executable, `plugness-frontend-yaml`, `plugness-frontend-onto`, a hash-verified `frontends.lock`, and the host manifest from the same bundle.
+Install the core and YAML frontend (or install `plugness` if you also plan to convert between YAML and Ontology):
 
-To build a local development bundle from the repository root:
+```sh
+# Python (uv)
+uv add "plugness-core[iac]"
+# With both frontends: uv add plugness
 
-```powershell
-python assemble.py
-pwsh -File tools/release/build-m3-bundle.ps1 -Online -Out dist/my-current-bundle
+# Node.js (npm)
+npm i plugness-core plugness-iac
+# With both frontends: npm i plugness
 ```
 
-## Level 0: Start with Two Files or a Preset
+For project-local installs, prefix the commands below with `uv run` or `npx`. Contributors building from source can follow [Release & Verification](release.md).
 
-Create `plugness.yaml`:
+## Level 0: Start with a Preset or Two Files
+
+The fastest way to begin is initializing a new directory from one of the seven built-in presets. The commands below generate `plugness.yaml`, a default Blueprint, and the pack lock file.
+
+```sh
+plugness init --frontend yaml --preset readonly
+plugness pack lock
+plugness validate
+plugness fmt --check
+```
+
+You can also start manually with two files. First, create `plugness.yaml` at the project root:
 
 ```yaml
 apiVersion: plugness/v1alpha1
@@ -38,7 +52,7 @@ spec:
   use: [plugness:pack/starter@1]
 ```
 
-Create `.plugness/blueprints/worker.yaml`:
+Next, declare an Agent role in `.plugness/blueprints/worker.yaml`:
 
 ```yaml
 apiVersion: plugness/v1alpha1
@@ -50,28 +64,31 @@ spec:
   instructions: Read the project and report findings.
 ```
 
-Or bootstrap a new directory from one of the seven presets (`starter`, `readonly`, `code-worker`, `reviewer`, `net-closed`, `shield-basic`, `multi-agent`):
-
-```sh
-plugness init --frontend yaml --preset readonly
-plugness pack lock
-plugness validate
-plugness fmt --check
-```
-
-`validate` verifies schema and core contracts; host installation and enforcement measurement are checked separately via `plan` and `doctor --probe`. The core owns `.plugness/packs.lock`, while frontends return file plans rather than writing directly.
+`validate` verifies schema and core contracts only. Check host installation and enforcement measurement separately with `plan` and `doctor --probe`. The core owns `.plugness/packs.lock`, while frontends return file plans without writing directly.
 
 ## Level 1: Override Only What You Need
 
-Specify fields on `Blueprint.spec` such as `class: standard`, `tools: [Read]`, and `fence: {fs: read_only, shell: "off"}`. Project values overlay pack values. Plain arrays replace earlier layers, while supported list fields also accept `$append` and `$prepend`. Policy rule order is significant: an earlier `deny` is not undone by a later rule.
+Instead of copying pack defaults, specify only the fields you want to override in `Blueprint.spec`. Project values overlay pack values, and plain arrays replace earlier layers.
 
-You can embed a project-local file into IR using `instructions: file://instructions.md` without environment interpolation or network fetching; if you need literal text starting with `file://`, wrap it in a literal block scalar (`|-`). For editor autocompletion, export self-contained JSON Schemas (with no remote `$ref`) to `.plugness/schema/` via `plugness schema export`. Any unknown field fails compilation with its source position, error code, and repair hint, and you can look up any code with `plugness explain PLG-3104`.
+- **Extending lists**: Supported list fields accept `$append` and `$prepend` to add items before or after inherited values.
+- **Rule order**: Policy rules evaluate in declared order, so an earlier `deny` cannot be undone by a later rule.
+- **Local instruction files**: Use `instructions: file://instructions.md` to embed a project-local file into IR without environment interpolation or network requests. If you need literal text starting with `file://`, wrap it in a literal block scalar (`|-`).
+
+Use the commands below for editor autocompletion and diagnostic lookups:
+
+```sh
+# Export self-contained JSON Schemas (no remote $ref) to .plugness/schema/
+plugness schema export
+
+# Inspect any error code with its repair hint
+plugness explain PLG-3104
+```
 
 ## Level 2: Policies, Operating Resources & `rules:` Shorthand
 
-Place `Policy`, `Shield`, `Check`, `Budget`, `Egress`, `Routes`, `Operations`, and `Watch` resources in their respective `.plugness/<kind>/` directories and reference them by `metadata.name`. Every resource requires `apiVersion`, `kind`, `metadata.name`, and `spec`.
+Place Policy, Shield, Check, Budget, Egress, Routes, Operations, and Watch resources under `.plugness/<kind>/` and reference them by `metadata.name`. Every resource file requires `apiVersion`, `kind`, `metadata.name`, and `spec`.
 
-Example `.plugness/policies/no-curl.yaml`:
+Below is `.plugness/policies/no-curl.yaml`, which blocks `curl` invocations through `Bash`:
 
 ```yaml
 apiVersion: plugness/v1alpha1
@@ -86,28 +103,48 @@ spec:
       reason: Network access is not part of this task.
 ```
 
-YAML `rules:` shorthand expands deterministically into ordinary IR resources (`Policy`, `Check`, `Brief`, `Shield`, `Watch`, and Blueprint fields). Inspect expanded output with `plugness explain --compile`. Note that explicit Policy `match` and `rules:` shorthand `when` use distinct syntaxes.
+YAML `rules:` shorthand expands deterministically into standard IR resources. Inspect the expanded result with `plugness explain --compile`. Keep in mind that explicit Policy `match` and `rules:` shorthand `when` use distinct syntaxes.
 
 ## Level 3: Format, Freeze, Verify & Convert
 
+Once your configuration stabilizes, use formatting, golden images, and format conversion to keep projects reproducible:
+
 ```sh
+# Normalize key order and indentation while preserving comments
 plugness fmt --check
 plugness fmt --yes
-plugness migrate --to plugness/v1alpha1
+
+# Freeze into a content-addressed Golden Image and check for drift
 plugness freeze
 plugness golden verify <golden-id>
 plugness diff <golden-id-a> <golden-id-b>
+
+# Convert the YAML project to an Ontology project
 plugness convert --to onto --out converted-onto
 ```
 
-`fmt` preserves comments while normalizing key order, quoting, and indentation; `fmt --yes` publishes reviewed changes through the core with backup.
+- **Formatting & migration**: `fmt --yes` writes reviewed changes through the core with backup. Use `plugness migrate --to plugness/v1alpha1` when upgrading schema versions.
+- **Golden Image verification**: `freeze` bundles resolved IR, pack contents, lock records, and host-manifest version. `golden verify` exits with `0` on match and `10` on source drift.
+- **Round-trip conversion**: `convert --to onto` emits concrete ontology files through canonical IR and recompiles them with the Ontology frontend before reporting `roundtrip_verified`.
 
-`freeze` creates a content-addressed golden image embedding resolved IR, used pack contents, lock records, and host-manifest version. `golden verify` returns `0` for equal resources and `10` for source drift.
+Always review the host plan and probe enforcement before applying changes:
 
-`convert --to onto` writes expanded concrete resources through the IR and recompiles with the Ontology frontend before reporting `roundtrip_verified`. Before applying to a host, review `plugness plan --host codex` (or `claude`), probe enforcement with `doctor --probe`, and apply explicitly with `apply --yes`.
+```sh
+plugness plan --host codex
+plugness doctor --probe --host codex
+plugness apply --host codex --yes
+```
 
 ## Strict YAML Constraints
 
-To guarantee deterministic parsing and bounded memory use, `plugness-iac` enforces hard size limits of 1 MiB per YAML file, 16 MiB across the entire project, at most 1,024 files, and 2,048 IR resources. Ambiguous or dynamic YAML constructs—specifically anchors (`&`), aliases (`*`), merge keys (`<<`), arbitrary tags, and duplicate keys—are unconditionally rejected.
+To guarantee deterministic parsing and bounded memory usage, `plugness-iac` enforces strict limits:
 
-Finally, omitting `Project.spec.default_domain` derives the single declared Domain automatically. If you want a project with no default Domain, set `default_domain: null` explicitly; this authoring-only marker is stripped before IR emission.
+- **Size and resource bounds**: 1 MiB per YAML file, 16 MiB across the project, at most 1,024 files, and 2,048 IR resources.
+- **Rejected constructs**: Anchors (`&`), aliases (`*`), merge keys (`<<`), arbitrary tags, and duplicate keys are always rejected.
+- **Default Domain**: Omitting `Project.spec.default_domain` derives the single declared Domain automatically. To leave the project with no default Domain, set `default_domain: null` explicitly.
+
+## Next Steps
+
+- Seven starter presets and Codex setup: [Presets & Examples](presets.md)
+- Detailed syntax and merge rules: [Syntax & Merge](https://github.com/eastlighting1/Plugness-IaC/blob/main/docs/en/syntax-and-merge.md)
+- Full `plugness-iac` documentation: [Plugness-IaC README](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.md)

@@ -1,14 +1,15 @@
 // VT-CNF-02: 50 independent documents, actual Rust/Node/Python/CLI/daemon paths.
 import {Plugness} from '../../bindings/node/index.mjs';
 import {spawnSync} from 'node:child_process';
-import {mkdtempSync,writeFileSync} from 'node:fs';
+import {mkdirSync,mkdtempSync,writeFileSync} from 'node:fs';
 import {resolve,join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 const base=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const [exeArg,rustArg,pythonArg]=process.argv.slice(2);assert(exeArg&&rustArg&&pythonArg,'core executable, Rust direct example, Python executable required');
 const exe=resolve(exeArg),rust=resolve(rustArg),python=resolve(pythonArg);
-const root=mkdtempSync(join(base,'tracking','closure-normalizers-'));
+mkdirSync(join(base,'target'),{recursive:true});
+const root=mkdtempSync(join(base,'target','closure-normalizers-'));
 const times=['time','ts','created','updated','started','ended','expires','lease_expires','not_before','now','duration_ms','elapsed_ms','latency_ms'];
 const rows=Array.from({length:50},(_,i)=>{
  const time=times[i%times.length];

@@ -15,7 +15,7 @@ if (-not $Ontology) { $Ontology = Join-Path $implement "target/debug/plugness-fr
 foreach ($file in @($Core, $Yaml, $Ontology)) {
     if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Build the actual product first: $file" }
 }
-$runRoot = Join-Path $implement ('tracking/m3-product-' + [guid]::NewGuid().ToString('N'))
+$runRoot = Join-Path $implement ('target/m3-product-' + [guid]::NewGuid().ToString('N'))
 $bundle = Join-Path $runRoot 'bundle'
 $project = Join-Path $runRoot 'yaml-project'
 New-Item -ItemType Directory -Path $bundle, $project | Out-Null

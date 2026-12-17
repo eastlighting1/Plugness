@@ -1625,6 +1625,8 @@ Parent: NFR-MNT-01, NFR-DC-07, NFR-SEC-10, NFR-PORT-01, FR-IR-12.
 
 ## 12 Traceability and Release Gate (TRC)
 
+Status: the repository no longer ships `tools/spec/trace-check`, `release-gate` or their generated records. They remain at tag [`v0.1.6`](https://github.com/eastlighting1/Plugness/blob/v0.1.6/tools/spec/trace-check). The rules below describe the intended gate, not a check that currently runs.
+
 ### 12.1 Rules
 
 | ID | Requirement | Parameters | Pass criterion | Src / basis | Parent | Pri | MS |

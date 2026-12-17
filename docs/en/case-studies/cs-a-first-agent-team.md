@@ -2,12 +2,12 @@
 
 > Languages: **English** | [한국어](../../user/case-studies/cs-a-first-agent-team.md) | [简体中文](../../zh-CN/case-studies/cs-a-first-agent-team.md)
 
-> **Core question:** What must be locked down before trusting an Agent team for the first time?
-> **Lead roles:** Agent Blueprint · Boot Brief · Workcell · Tool Port · Tool Fence · Dispatch Table · Output Check · Reader
-> **Supporting roles:** Artifact Store · Output Shield (→ [CS-B](cs-b-customer-data.md)) · `doctor` (→ [CS-C](cs-c-web-research.md)) · Run Fingerprint (→ [CS-F](cs-f-shared-platform-audit.md))
-> **Verification status:** `Mock-model run`. The whole flow was run on Codex and Claude Code with the configuration in this document. Model responses and company systems were replaced by test servers. The single-implementer flow was also run with a real model on Codex ([run record](../../development/case-studies/codex-native-managed-run.md), [example project](../../../examples/harness-code-project/README.md)).
+**Core question:** What must be locked down before trusting an Agent team with bug fixes for the first time?
 
-> **Execution prerequisites.** The configuration requires `fence: L3`, so a container image is needed ([Chapter 1](../ecosystem/01-getting-started.md#l3-isolation-in-a-container)). The host follows from the model of the Class: `gpt-…` is Codex and `claude-…` is Claude Code. To run on Claude Code, change the `model` of the three Classes to Claude models. The tool name `apply_patch` can stay as it is, and it is connected to Claude Code's edit tool.
+- **Features covered:** Blueprint · Boot Brief · Workcell · Tool Port · Tool Fence · Dispatch Table · Output Check · Reader
+- **Related cases:** Output Shield ([CS-B](cs-b-customer-data.md)) · `doctor` probing ([CS-C](cs-c-web-research.md)) · Run Fingerprint ([CS-F](cs-f-shared-platform-audit.md))
+- **Verification status:** The full flow was run on both Codex and Claude Code with a mock model, and the single-implementer flow was also verified with a real model on Codex ([run record](../../development/case-studies/codex-native-managed-run.md) · [example project](../../../examples/harness-code-project/README.md)).
+- **Prerequisites:** Requires L3 isolation, so a container image is needed ([Chapter 1](../ecosystem/01-getting-started.md#l3-isolation-in-a-container)). To run on Claude Code, simply swap the model names in `plugness.yaml` to Claude models.
 
 ## 1. Characters and Situation
 
@@ -19,15 +19,71 @@ This week, Seoyeon wants to take the next step: hand over a bug issue so a Main 
 
 Seoyeon does not just want this one bug fixed. She wants **a team that works by the same rules next week no matter who delegates which issue**.
 
-## 2. Without Plugness
+## 2. Five Incidents Without Plugness
 
-Seoyeon first tried using Claude Code and Codex as-is. You can get quite far that way, but cracks appear the moment you try to harden individual habits into "team rules."
+Seoyeon first tried combining Claude Code and Codex as-is. The setup looked reasonable on paper, but five incidents surfaced as soon as she tried to run it as a team workflow.
 
-The first wall was the gap between guidelines and actual enforcement. Writing team rules into `CLAUDE.md` and `AGENTS.md` is easy to share, yet guidelines are only requests. She explicitly told the reviewer "do not edit files," and the reviewer went ahead and fixed a typo anyway (**Incident 1**). Trying to lock down tools with per-developer `settings.json` files did not hold either: because settings split and merge across `~/.claude` and the project directory, effective permissions differed across developer laptops and produced different outcomes for the same issue (**Incident 2**). Claude Code's subagent definitions helped restrict tools per role inside Claude, but the moment she ran the implementer on Codex, she had to port the same rules separately into Codex config, and the two configurations steadily drifted apart.
+### Incident 1: Prompt bans are not enforcement
 
-Managing workspaces and completion criteria by hand broke down just as quickly. Creating and cleaning up `git worktree` directories manually meant one slip was enough: two implementers once ended up in the same directory and overwrote each other's edits (**Incident 3**). Hook scripts for running tests on completion varied from laptop to laptop; an implementer changed a test expectation to `3900` and reported "all tests pass," and the hook script let it through (**Incident 4**). On top of that, copy-pasting prompts to specify goals, base commits, and acceptance criteria for every issue meant a missing requirement went completely unnoticed (**Incident 5**).
+- **Attempt**: To stop the reviewer Agent from editing code directly, she added a rule to the project instruction file.
 
-In short, alternatives let you build **each piece** individually. Binding those pieces into team rules, and verifying that those rules were actually enforced, still fell on Seoyeon.
+  ```text
+  <!-- CLAUDE.md -->
+  ## Reviewer Rules
+  - Only read diffs and tests and leave review comments.
+  - Never edit source files directly.
+  ```
+
+- **Result**: Instructions are requests, not enforcement. When the reviewer spotted a minor typo in `src/totals.py`, it "helpfully" edited the file anyway.
+
+### Incident 2: Permissions drift across laptops
+
+- **Attempt**: To block write tools directly, she added a permission rule in the project settings file.
+
+  ```json
+  // .claude/settings.json
+  {
+    "permissions": {
+      "deny": ["Edit", "Write"]
+    }
+  }
+  ```
+
+- **Result**: Each developer's global `~/.claude/settings.json` merged with project settings, producing different effective permissions on every laptop—passing on one machine and failing on another for the same issue. Porting the implementer role to Codex also required maintaining a separate config format.
+
+### Incident 3: Manual `git worktree` directories collide
+
+- **Attempt**: To let multiple implementers run concurrently, developers created and removed `git worktree` directories by hand.
+
+  ```sh
+  git worktree add ../wt-bugfix-1 main
+  git worktree add ../wt-bugfix-2 main
+  ```
+
+- **Result**: One mistyped path sent two implementers into the same directory at the same time, and they overwrote each other's edits.
+
+### Incident 4: Test tampering slips past completion hooks
+
+- **Attempt**: She attached a post-run hook script to verify that tests pass before accepting an implementation.
+
+  ```sh
+  # post-run-check.sh
+  python -m unittest discover -s tests
+  ```
+
+- **Result**: Instead of fixing the bug, the implementer changed the expected value in `tests/test_totals.py` to `3900` and reported "all tests pass." Because the script only checked exit code `0`, it missed the tampering completely.
+
+### Incident 5: Task requirements get dropped across issues
+
+- **Attempt**: Whenever a new issue arrived, teammates copy-pasted a previous prompt and edited the description.
+
+  ```text
+  Fix the shipping fee bug. Ordering 3 items charges shipping 3 times.
+  Make tests pass and only touch src.
+  ```
+
+- **Result**: On some runs the base commit was omitted; on others the acceptance criteria disappeared. Nobody noticed until the Agent returned an off-target diff.
+
 
 ## 3. Best Practice
 
@@ -61,7 +117,9 @@ shop-backend/
 ├─ src/  tests/
 ```
 
-### 3.2 Configuration Files
+### 3.2 Pin Project-Wide Boundaries (Prevents Incidents 2 & 3)
+
+The root cause of **Incident 2**—permissions and outcomes drifting from one laptop to another—was that configuration lived in each developer's personal `~/.claude` or `~/.codex` directory. Plugness ignores user-global settings completely and anchors every run to a single committed `plugness.yaml` in the repository.
 
 ```yaml
 # plugness.yaml
@@ -82,6 +140,20 @@ spec:
     hosts:
       codex:  {min: 0.175.0}
 ```
+
+Three settings in this file do the heavy lifting.
+
+First, `classes` assigns different reasoning effort and turn budgets to each role. The `lead` role that splits work and decides final acceptance gets `effort: high` and 20 turns, while scoped `standard` implementation and `review` loops are capped at `effort: low` and 6–8 turns. Giving every role the highest tier would not only inflate cost, it would also give a stuck implementer plenty of room to wander into unrelated files and burn turns.
+
+Second, `workcell.mode: auto` eliminates the manual `git worktree` collisions of **Incident 3**. Each time a task starts, Plugness creates an isolated Git worktree (or a standalone copy outside Git) at `.workcells/shop/<task_id>` from `base_commit`, and removes that directory only **after** saving the resulting diff to the Artifact Store. Nobody has to type worktree paths by hand or risk deleting a directory before its patch is captured.
+
+Third, `requires` pins both `fence: L3` and the minimum host version (`codex: {min: 0.175.0}`). Once `validate` passes, the entire project configuration is frozen into an immutable snapshot and recorded alongside the host version range in the Run Fingerprint (see [CS-F](cs-f-shared-platform-audit.md)). Because personal global configs are never loaded, every developer runs inside the exact same boundaries on every machine.
+
+### 3.3 Separate Role Blueprints and Dispatch Table (Prevents Incident 1)
+
+A common mistake when splitting roles is giving Main, the implementer, and the reviewer the same tools and relying on prompt text to say "do not edit files." That is exactly what broke down in **Incident 1**. In Plugness, each role Blueprint declares its own `tools`, `fence`, and `delegate` rules so that an Agent has no execution path to violate its boundary even if it wants to be helpful.
+
+Main never edits code directly; it only breaks down the issue and decides whether to accept the result. Its `tools` list is limited to `Read` and its `fence.fs` is locked to `read_only`, while its `delegate` table explicitly bounds which roles, task types, and tool sets it may dispatch.
 
 ```yaml
 # .plugness/blueprints/main.yaml
@@ -106,6 +178,10 @@ spec:
     - {to: reviewer,    task_types: [review], tools: [Read]}
 ```
 
+The `delegate` table preserves Main's judgment while capping its reach. If Main decides on its own to hand a quick edit to the reviewer, core blocks the call with `delegate_denied` because that combination is not in the table. Meanwhile, sub-agents never receive `plugness_delegate` at all, so an implementer cannot quietly spawn another Agent behind Main's back.
+
+The implementer needs to edit source files, so it receives `apply_patch` and `fence.fs: workcell`. Everything else stays closed: `shell: off`, `net: off`, and `web: off`. Rather than letting the implementer run arbitrary shell commands to test its own work, test execution is handled by `code-check` under a fixed command.
+
 ```yaml
 # .plugness/blueprints/implementer.yaml
 apiVersion: plugness/v1alpha1
@@ -126,6 +202,8 @@ spec:
   shield: [code-shield]
   check: code-check
 ```
+
+The reviewer is locked down the tightest. Beyond restricting `tools` to `Read` and setting `fence.fs: read_only`, its Blueprint adds `requires: {fence: L3}` and `on_unavailable: reject_assignment`.
 
 ```yaml
 # .plugness/blueprints/reviewer.yaml
@@ -150,6 +228,12 @@ spec:
   on_unavailable: reject_assignment
 ```
 
+Those last two lines close an easy trap. Declaring `fs: read_only` alone cannot guarantee OS-level write blocking on a host without container isolation. Pairing `requires: {fence: L3}` with `on_unavailable: reject_assignment` forces Plugness to fail closed and refuse to open the session instead of silently falling back to prompt wording. At session startup, Plugness also reconciles the tools actually loaded in the host against the Blueprint's `tools` list, catching any stray personal MCP servers installed on a developer's laptop before a single turn runs.
+
+### 3.4 Lock Task Inputs with a Boot Brief Template (Prevents Incident 5)
+
+**Incident 5**—dropping base commits or acceptance criteria while copy-pasting prompts—happens when durable role rules and per-issue details live in the same text blob. Role Blueprints rarely change from week to week, whereas every new bug brings fresh inputs. Extracting task inputs into `.plugness/briefs/bugfix.yaml` separates the two and pins all five required fields up front.
+
 ```yaml
 # .plugness/briefs/bugfix.yaml
 apiVersion: plugness/v1alpha1
@@ -165,6 +249,10 @@ spec:
   types: {done_criteria: list}
 ```
 
+Making `base_commit` required guarantees there is never any ambiguity about which commit the Workcell branches from. Typing `done_criteria` as `list` forces callers to supply concrete, checkable items instead of a vague one-line sentence.
+
+When a new bug arrives, teammates leave every Blueprint untouched and create a small values file under `tasks/`.
+
 ```yaml
 # tasks/shipping-fee.yaml
 apiVersion: plugness/v1alpha1
@@ -179,6 +267,14 @@ spec:
     base_commit: 3f9c2e1
     done_criteria: [All regression tests pass, Only src files change]
 ```
+
+If anyone forgets `base_commit` or passes `done_criteria` in the wrong shape, Plugness rejects the run during pre-flight validation instead of letting the model guess and burn tokens on an off-target diff. Because a Brief is immutable for the life of a session, any accepted patch can later be traced by `task_id` (`shop-412`) back to the exact base commit and acceptance criteria it was judged against.
+
+### 3.5 Enforce Completion with Output Check, Output Shield, and Policy (Prevents Incident 4)
+
+The post-run hook in **Incident 4** failed because it checked only one signal: whether the test command exited with `0`. Running tests alone cannot catch an implementer that rewrites test expectations, while restricting file paths alone cannot prove the bug is actually fixed. Plugness layers four controls together: **regression tests (`code-check`)**, **structured review output (`review-check`)**, **allowed-path inspection (`code-shield`)**, and **default-deny tool policies (`Policy`)**.
+
+When the implementer calls `plugness_report_done`, core runs `code-check` directly.
 
 ```yaml
 # .plugness/checks/code-check.yaml
@@ -198,6 +294,10 @@ spec:
   auto_accept: false
 ```
 
+Because core executes `commands`, the implementer cannot alter the test command, skip tests, or extend the timeout. `no_progress` halts the session if the Agent repeats the same tool call 3 times or goes 2 turns without changing the diff, stopping runaway retries on an unsolvable bug. Setting `auto_accept: false` keeps passing checks separate from completion: passing tests moves the task to `checking`, where it waits for Main to review and accept.
+
+The reviewer's `review-check` requires `unchecked_items` alongside `verdict`, `findings`, and `evidence`. Left unconstrained, models tend to reply with a brief "looks good"; requiring an explicit list of what was not verified ensures Main sees blind spots before calling `plugness_accept`.
+
 ```yaml
 # .plugness/checks/review-check.yaml
 apiVersion: plugness/v1alpha1
@@ -216,6 +316,8 @@ spec:
   auto_accept: false
 ```
 
+`code-shield` closes the test-tampering loophole directly. Even if the implementer edits `tests/test_totals.py` inside its Workcell to force a green test run, Output Shield compares the changed file list against `src/**` right before delivery and blocks the submission if any test file was touched.
+
 ```yaml
 # .plugness/shields/code-shield.yaml
 apiVersion: plugness/v1alpha1
@@ -226,7 +328,7 @@ spec:
     allowed_paths: ['src/**']
 ```
 
-`code-policy` sets `Read` and `apply_patch` to `allow`, and `review-policy` allows only `Read`. Because Main's service tools are not allowed merely by being exposed, the following Policy declares them explicitly. Everything else has no matching rule and is denied.
+Finally, each role's Policy acts as an explicit allowlist under default-deny. `code-policy` allows `Read` and `apply_patch`, `review-policy` allows only `Read`, and `main-policy` explicitly declares Main's delegation, collection, and acceptance tools because service tools are not allowed merely by being exposed. Any tool call not matched by a rule is denied by default.
 
 ```yaml
 # .plugness/policies/main-policy.yaml
@@ -243,9 +345,13 @@ spec:
     - {id: request-changes, tool: plugness_request_changes, decide: allow}
 ```
 
-### 3.3 Execution and Results
+### 3.6 Execution and Results
 
-**1. Validate configuration.** Out of habit, Seoyeon initially included `apply_patch` in the reviewer Blueprint's `tools`.
+With the configuration in place, the team runs through five steps: **validate, inspect effective config, probe the host, run the team, and inspect the result**. Each step produces concrete evidence that the safeguards above are active.
+
+#### Step 1: Validate Configuration
+
+Suppose Seoyeon initially left `apply_patch` in the reviewer Blueprint's `tools` list out of habit. Running `validate` catches the contradiction before a single model call is made.
 
 ```sh
 plugness --root . validate
@@ -259,13 +365,17 @@ hint: remove "apply_patch" from tools, or set fence.fs to workcell
 more: plugness explain PLG-6001
 ```
 
-The conflict surfaces before execution. Seoyeon removes `apply_patch` and validates again. Passing validation produces an immutable snapshot.
+Notice that `PLG-6001` pinpoints the exact file and line where `fence.fs: read_only` conflicts with the write tool `apply_patch` and offers a concrete fix. After Seoyeon removes `apply_patch` and validates again, Plugness locks the entire configuration into an immutable snapshot.
 
 ```text
 Snapshot sha256:c5b8c31ef0abaf2f7207745fd456a61f6a92fc170a0dab8590201e3ca7cc46d9
 ```
 
-**2. Inspect what actually applies to the reviewer.**
+This snapshot hash becomes the baseline reference for every subsequent run and audit record.
+
+#### Step 2: Inspect Effective Configuration
+
+Rather than grepping across YAML files to verify what merged for the reviewer, Seoyeon queries the resolved configuration through Reader.
 
 ```sh
 plugness --root . --json read effective_config --role reviewer
@@ -287,7 +397,11 @@ plugness --root . --json read effective_config --role reviewer
 }
 ```
 
-**3. Verify enforcement level.**
+Two fields matter most in this response: `declared` confirms that only `Read` and `plugness_report_done` are attached under `fs: read_only`, while `"runtime_application": "not_checked"` is a reminder that Reader only reports declared settings—not whether the local host actually enforces L3 isolation.
+
+#### Step 3: Probe Actual Host Enforcement
+
+To verify that the host enforces what the snapshot declares, Seoyeon runs `doctor --probe` against Codex.
 
 ```sh
 plugness --root . doctor --host codex --probe --require L3
@@ -302,13 +416,17 @@ host codex 0.177.4 (allowed ≥0.175.0)
   config  sha256:c5b8…6d9
 ```
 
-**4. Team execution.** One command starts Main. The same command then starts each Sub-agent when Main delegates to it.
+Compare the `measured` and `required` columns first: `fence` is `measured L3 (container)`, satisfying `required L3` (`ok`), the host binary `0.177.4` satisfies `≥0.175.0`, and the `config` hash matches the Step 1 snapshot. Only after this probe succeeds is there measured proof that L3 read-only isolation is active.
+
+#### Step 4: Run the Team
+
+Seoyeon launches only Main; Plugness spawns the implementer and reviewer sessions automatically when Main delegates to them.
 
 ```sh
 plugness --root . run main --brief tasks/shipping-fee.yaml --host codex
 ```
 
-Below is a summary of what happens in one run. Order and wording vary from run to run.
+Walking through one illustrative run trace shows how the safeguards interlock in practice (exact order and wording vary per run):
 
 ```text
 [lead@shop]        task shop-412 started (snapshot c5b8…, fingerprint fp-2c80…)
@@ -328,7 +446,15 @@ Below is a summary of what happens in one run. Order and wording vary from run t
 [core]             workcell .workcells/shop/shop-412.1 removed
 ```
 
-**5. Inspect the result.**
+Three moments in this trace are worth watching closely:
+
+- **Test tampering caught at delivery:** Editing `tests/test_totals.py` is permitted inside the isolated Workcell, but the moment the implementer tries to submit, Output Shield rejects delivery with `path_not_allowed`. Only after reverting the test file and resubmitting `src/` changes alone does `code-check` run and pass (`regression exit 0`).
+- **Checks separated from acceptance:** Passing regression tests does not mark the task `done`; it stops at `checking (submitted, awaiting acceptance)`. The state moves to `done` only after Main inspects the reviewer's `approve` verdict, finding, and two `unchecked items` and calls `accept`.
+- **Safe cleanup order:** Core stores `shop/shop-412.1/workcell.diff` with its SHA-256 hash in the Artifact Store **before** removing `.workcells/shop/shop-412.1`.
+
+#### Step 5: Inspect the Result
+
+Once the run finishes, `ledger show` gives Seoyeon the patch location, attempt count, check verdict, and cost in one view.
 
 ```sh
 plugness --root . ledger show shop-412.1
@@ -344,118 +470,18 @@ artifacts  shop/shop-412.1/workcell.diff
 cost       $0.42
 ```
 
-See the reviewer's notes and the unchecked scope with `plugness task collect shop-412.2`.
+Running `plugness task collect shop-412.2` retrieves the reviewer's findings and unchecked scope. Instead of a bare "fixed it" message, Seoyeon gets a single task-linked package—verified diff, regression check pass, review evidence, and explicit blind spots—and makes the final call on merging into the main repository.
 
-What Seoyeon receives is not a bare "I fixed it." The patch, check results, review notes, and unchecked scope are linked by task IDs. Seoyeon decides whether to merge into the main repository.
+## 4. Incident-to-Control Summary
 
-## 4. Walkthrough
+| Incident | Control | Effect |
+| --- | --- | --- |
+| Incident 1 (Reviewer edits source) | `reviewer` `fs: read_only` + L3 Fence | Removes write tools and enforces read-only at OS level |
+| Incident 2 (Permissions drift by laptop) | `plugness.yaml` snapshot + host min version | Ignores global configs; applies identical rules team-wide |
+| Incident 3 (Manual worktree collisions) | Project `workcell: auto` lifecycle | Isolates each task's worktree; saves diff and cleans up |
+| Incident 4 (Test expectation tampering) | `code-shield` (`src/**`) + `code-check` | Blocks delivery outside `src/**` and verifies regression tests |
+| Incident 5 (Dropped prompt requirements) | `bugfix` Brief template (`required`) | Refuses to start when required task fields are missing |
 
-### Piece 1. Start with the Same Configuration Regardless of Whose Laptop Runs It
-
-```yaml
-# plugness.yaml
-requires:
-  hosts:
-    codex:  {min: 0.175.0}
-```
-
-- **What was done.** Configuration starts from the project file. Plugness merges settings in a fixed order (Plugness defaults → `plugness.yaml` → Blueprint → runtime arguments). User-global configs such as `~/.claude` and `~/.codex` are ignored. Allowed host version ranges are pinned as well.
-- **Why it is needed.** **Incident 2** happened because "which settings were in effect" varied by developer. The merged result is saved as a start snapshot, and versions and hashes are recorded in the Run Fingerprint. With the same snapshot, every teammate runs inside the same boundaries.
-- **See also.** Organizational limits and using Fingerprints in audits are covered in [CS-F](cs-f-shared-platform-audit.md).
-
-### Piece 2. Separate "Which Agent" from "What It Is Doing This Time"
-
-```yaml
-# blueprints/implementer.yaml        # tasks/shipping-fee.yaml
-handle: implementer@shop             from: bugfix
-class: standard                      values: {task_id: shop-412, goal: ..., base_commit: 3f9c2e1, ...}
-```
-
-- **What was done.** Roles are declared as Blueprints, and each assignment as a Boot Brief. A Brief is rendered from a template with values, and the session refuses to start if any `required` field is missing.
-- **Why it is needed.** Roles are reused while tasks are defined fresh each time. Without this split, rewriting instructions per issue leads to missed criteria (**Incident 5**). A Brief does not change during a session, so the acceptance criteria remain clear afterward. Changing direction mid-run is handled by Steering in [CS-E](cs-e-live-intervention.md).
-- **Ecosystem mapping.** Role (Blueprint), Task (`task_id` in the Brief), Instance (actual session), and Attempt (`attempts`) are recorded separately. Even if a task is retried, you can tell which attempt produced which result.
-
-### Piece 3. Give Each Implementer an Isolated Workspace
-
-```yaml
-workcell: {root: .workcells, mode: auto}     # plugness.yaml
-fence: {fs: workcell, ...}                   # implementer.yaml
-```
-
-- **What was done.** Each task gets a Workcell at `{root}/{domain}/{task_id}`. In a Git repo, Plugness creates a worktree at the Brief's `base_commit`; otherwise it creates a copy. The implementer's filesystem access is confined to its own Workcell.
-- **Why it is needed.** **Incident 3** happened because humans managed workspaces manually. The Runner creates Workcells and cleans them up in a fixed order: the diff is saved to the Artifact Store **before** the worktree is removed, so cleanup never loses results.
-- **When to choose isolation.** Isolation fits independent code changes. When multiple reviewers inspect one shared document, shared input with a single writer fits better (see [CS-C](cs-c-web-research.md)).
-
-### Piece 4. Only the Tools Placed in Its Hands Can Be Used
-
-```yaml
-tools: [Read, apply_patch]
-```
-
-- **What was done.** Tool Port is declared as an explicit array; wildcards are rejected. When a session starts, Plugness compares the **actually loaded tool list** against this declaration and refuses to start if they differ.
-- **Plugness tools are attached automatically.** List only host built-in tools and `<connector>.<tool>` in `tools`. Plugness adds its own tools according to role: every role receives `plugness_read`, `plugness_report_done`, `plugness_status`, and `plugness_hub_send`. A Main with `delegate` also receives `plugness_delegate`, `plugness_collect`, `plugness_accept`, `plugness_request_changes`, `plugness_cancel`, and `plugness_control`. Sub-agents do not receive delegation tools, so they cannot re-delegate.
-- **Why it is needed.** Declared tools and loaded tools drift easily, for example when an MCP server from a user's global config sneaks in. Without the startup comparison, teams mistake a declaration for enforcement.
-
-### Piece 5. The Reviewer Cannot Edit—By Enforcement, Not Suggestion
-
-```yaml
-fence: {fs: read_only, net: off, shell: off}
-requires: {fence: L3}
-on_unavailable: reject_assignment
-```
-
-- **What was done.** The reviewer's filesystem access is locked to `read_only`, requiring OS-level enforcement (L3). If L3 cannot be enforced, the assignment is rejected outright.
-- **Why it is needed.** **Incident 1** happened because "do not edit" was just a prompt instruction, which only conveys an expectation to the model. When measured enforcement falls below the required level, Plugness refuses to start the session instead of silently falling back to prompt wording. Running `doctor` in Section 3.3 surfaces that measurement beforehand.
-- **Host selection.** All three roles in this example are Codex. Give each role its own Class and change the model to mix hosts. Measure the isolation level of each host with `doctor`.
-
-### Piece 6. Fix Who Can Delegate What in a Table
-
-```yaml
-delegate:
-  - {to: implementer, task_types: [bugfix], tools: [Read, apply_patch]}
-  - {to: reviewer,    task_types: [review], tools: [Read]}
-```
-
-- **What was done.** The Dispatch Table pins which targets Main may delegate to, which task types are permitted, and which tools each child Agent gets. Any delegation outside the table is denied (`delegate_denied`).
-- **Why it is needed.** Even if Main decides "let's have the reviewer patch this too," the table disallows it. When the task type is clear, Plugness launches the sub-agent directly instead of letting the model improvise. Main keeps judgment, while the table bounds that judgment.
-
-### Piece 7. Checks—Not the Agent's Self-Report—Decide Completion
-
-```yaml
-commands:
-  - {id: regression, run: [python, -m, unittest, discover, -s, tests], ok_exit: [0]}
-no_progress: {same_call: 3, idle_turns: 2}
-auto_accept: false
 ---
-output:
-  allowed_paths: ['src/**']       # code-shield
-```
 
-- **What was done.** An Agent can only call `plugness_report_done`. Plugness performs the state transition based on the Output Check result. Structure is validated with JSON Schema, and behavior is judged by check command exit codes. Repeating the same call three times or leaving the diff unchanged for two turns triggers a no-progress stop. Before delivery, Output Shield checks every modified path in the diff against `src/**`.
-- **Why it is needed.** **Incident 4** happened because the check only looked at "did tests pass?" Output Shield blocks **delivery** of any result that modified tests. Because this Policy allows `apply_patch` itself, the edit is not blocked at write time inside the Workcell; preventing the edit itself would require an additional path-level Policy enforceable on that execution path. Check commands and completion criteria cannot be modified mid-session.
-
-### Piece 8. Submission and Acceptance Are Separate Acts
-
-```yaml
-auto_accept: false        # code-check
-delegate: [...]           # main — having a delegate table also attaches plugness_accept and plugness_request_changes
-```
-
-- **What was done.** Even a result that passes checks is not accepted automatically. Main inspects the review output as well and calls `plugness_accept` or `plugness_request_changes`.
-- **Why it is needed.** Even when individual tasks meet their own criteria, how outputs fit together still needs verification. Final acceptance responsibility stays with Main. The reviewer's `unchecked_items` field records what was not verified, keeping the acceptance decision honest.
-
-### Piece 9. Neither Agents Nor Humans Grep Configuration Files
-
-```sh
-plugness read effective_config --role reviewer
-```
-
-- **What was done.** Before running, Seoyeon queried the reviewer's effective configuration through the Reader. Agents run the same query mid-session using `plugness_read`.
-- **Why it is needed.** Finding `read_only` in a YAML file does not prove writes are blocked for the current role. Reader returns the value alongside its source file, key path, and snapshot ID. `runtime_application: not_checked` explicitly means "this is what is declared; runtime enforcement has not been verified yet." Runtime enforcement is confirmed by `doctor` and execution records. Keeping declaration, condition evaluation, and enforcement distinct is the core principle.
-- **One source of truth.** The `validate` error in Section 3.3 comes from the same configuration core. Because Reader and the rule builder share one model, "what you queried" and "what gets applied" never diverge.
-
-## 5. Boundaries of This Case
-
-- Plugness does not fix bugs; the implementer Agent does. Plugness pins the boundaries that Agent works in and how completion is judged.
-- Plugness does not judge whether your tests adequately catch the bug. Test quality belongs to the team.
-- Merging into the main repository is intentionally excluded from automatic delivery. Seoyeon inspects the patch and makes that call.
+**Next case:** [CS-B Customer Support Automation Handling Customer Data](cs-b-customer-data.md) covers Private Connectors, Credential Broker, Action Policy, Human Attach, and Output Shield.

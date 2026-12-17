@@ -9,7 +9,7 @@ cp target-linux/debug/fake-codex target/debug/fake-codex
 cp target-linux/debug/fake-claude target/debug/fake-claude
 cargo test --offline --locked --no-fail-fast --manifest-path crates/test-hosts/Cargo.toml -p plugness-test-hosts --target-dir target-linux
 export CARGO_TARGET_DIR=/work/target-linux
-cargo build --offline --locked --manifest-path Cargo.toml -p plugness-types -p plugness-ir -p plugness-core -p plugness-platform -p plugness-conformance --all-features --bins --message-format=json > /work/tracking/evidence/m2/linux-build-artifacts.jsonl
+cargo build --offline --locked --manifest-path Cargo.toml -p plugness-types -p plugness-ir -p plugness-core -p plugness-platform -p plugness-conformance --all-features --bins --message-format=json > /work/target-linux/linux-build-artifacts.jsonl
 export PLUGNESS_TEST_CODEX_EXE=/work/target-linux/debug/plugness-test-codex
 test -x "$PLUGNESS_TEST_CODEX_EXE"
 cargo test --offline --locked --no-fail-fast --manifest-path Cargo.toml -p plugness-types -p plugness-ir -p plugness-core -p plugness-platform -p plugness-conformance --all-features

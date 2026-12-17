@@ -2,10 +2,11 @@
 
 > Languages: **English** | [한국어](../../user/case-studies/cs-d-resident-service.md) | [简体中文](../../zh-CN/case-studies/cs-d-resident-service.md)
 
-> **Core question:** How do you operate an Agent service that nobody watches continuously?
-> **Lead roles:** Intent Router · Work Dispatcher · Agent Scaler · Task Ledger · Agent Handle · Budget Guard · Agent Watch · Backend Replacement and Library Entry Point
-> **Supporting roles:** Agent Hub (→ [CS-F](cs-f-shared-platform-audit.md)) · Output Check (→ [CS-A](cs-a-first-agent-team.md)) · Human Attach (→ [CS-B](cs-b-customer-data.md))
-> **Verification status:** `Mock-model run`. The whole flow was run on Codex and Claude Code with the configuration in this document. Model responses and company systems were replaced by test servers. The load of hundreds of requests was not reproduced.
+**Core question:** How do you operate an Agent service that nobody watches continuously?
+
+- **Features covered:** Intent Router · Work Dispatcher · Agent Scaler · Task Ledger · Agent Handle · Budget Guard · Agent Watch · Backend Replacement and Library Entry Point
+- **Related cases:** Agent Hub ([CS-F](cs-f-shared-platform-audit.md)) · Output Check ([CS-A](cs-a-first-agent-team.md)) · Human Attach ([CS-B](cs-b-customer-data.md))
+- **Verification status:** The full flow was run on both Codex and Claude Code with a mock model. Model responses and company systems were replaced by test servers; the load of hundreds of requests was not reproduced.
 
 ## 1. Characters and Situation
 
@@ -17,15 +18,73 @@
 
 Weekday volume is 300–500 requests per day, spiking on Monday mornings and right before releases. Junho's manager, platform team lead **Bae Sujin**, sets two conditions: "Start this service with a cumulative budget of \$6,000. And if something goes wrong, the system must know before a human does." If you need a monthly budget, separate period management is required; `domain_usd` below does not reset each month.
 
-## 2. Without Plugness
+## 2. Six Incidents Without Plugness
 
-Junho already has familiar internal tooling: webhooks, job queues, workers, and monitoring. Yet stitching them together directly to run an Agent service quickly triggered six operational incidents.
+Junho tried stitching together familiar internal tools—webhooks, job queues, workers, and monitoring—to run DevAssist, and six operational incidents followed immediately.
 
-First, routing and task ownership broke down. Wiring issue-tracker webhooks to label-based `if` branches meant issues with no label, or with two labels like `bug, question`, fell through the cracks and vanished (**Incident 1**). Putting Celery or SQS in front of workers did not solve ownership either: queues guarantee "message delivery," not "task state," so when the visibility timeout expired before a long Agent run finished, two workers ended up processing the same issue at once (**Incident 2**). Keeping a fixed worker pool behind cron health checks failed when a worker hung on a model call; its process stayed alive, passed every health check, and stalled 30 issues for half a day (**Incident 3**).
+### Incident 1: Unmatched issues silently vanish
 
-Cost control and observability showed the same blind spots. A cloud billing dashboard only aggregated spend the next day, so a single task stuck in a loop burned \$200 overnight (**Incident 4**). Using a single bot account to post comments lost continuity whenever a worker restarted and its session changed; a reviewer commenting "@devassist take another look" could not be tied back to the prior task (**Incident 5**). Even with centralized log dashboards, a drop in success rate went unnoticed for two days, and Agent-specific signals like policy allow/deny verdicts did not exist at all (**Incident 6**).
+- **Attempt**: He routed incoming issue webhooks using a simple label `if/else` chain.
 
-Each familiar tool works well on its own. The problem is that none of them know **Agent task state**. The queue knows messages, monitoring knows processes, and billing knows dollars. Nowhere knows "who is working on this issue right now, how much it has spent, and whether it is done."
+  ```ts
+  if (labels.includes("bug")) enqueue("bugfixer", issue);
+  else if (labels.includes("question")) enqueue("doc-answerer", issue);
+  else if (labels.includes("deps")) enqueue("dep-bumper", issue);
+  ```
+
+- **Result**: Issues without labels or with conflicting labels like `bug, question` fell through the branch and vanished silently with no fallback queue.
+
+### Incident 2: Two workers process the same issue concurrently
+
+- **Attempt**: He pushed issues into a standard message queue with a 5-minute visibility timeout.
+
+  ```json
+  { "queue": "devassist-jobs", "visibilityTimeoutSec": 300 }
+  ```
+
+- **Result**: Because the queue tracked message delivery rather than Agent task state, long bug fixes exceeded 5 minutes and the queue redelivered the same issue to a second worker.
+
+### Incident 3: Hung workers pass health checks
+
+- **Attempt**: He monitored worker health with a periodic process check.
+
+  ```sh
+  */5 * * * * pgrep -f devassist-worker || systemctl restart devassist-worker
+  ```
+
+- **Result**: A worker stuck waiting on an upstream model call kept its OS process alive, passed every health check, and stalled 30 queued issues for half a day.
+
+### Incident 4: Runaway spend surfaces a day too late
+
+- **Attempt**: He relied on the cloud provider's daily billing dashboard to track LLM spend.
+
+  ```sh
+  # Daily cost cron running at 08:00 next morning
+  aws ce get-cost-and-usage --granularity DAILY
+  ```
+
+- **Result**: Because billing aggregated the next day, a single looping bug-fix task burned \$200 overnight before anyone saw it.
+
+### Incident 5: Worker restarts break conversation continuity
+
+- **Attempt**: He stored each issue's thread mapping against the worker's ephemeral session ID.
+
+  ```ts
+  issueThreads.set(issue.id, worker.sessionId); // lost or invalidated on restart
+  ```
+
+- **Result**: Whenever a worker restarted, its session ID changed, so follow-up PR comments like "@devassist take another look" could not reconnect to the prior task.
+
+### Incident 6: Agent-native failures stay invisible
+
+- **Attempt**: He wired standard HTTP and application error logs into the team's generic log dashboard.
+
+  ```text
+  alert: http_5xx_rate > 1% for 5m
+  ```
+
+- **Result**: Because tool denials and failing checks still returned HTTP 200, a drop in Agent task success rate went unnoticed for two days, and policy deny bursts never triggered an alert.
+
 
 ## 3. Best Practice
 
@@ -43,7 +102,9 @@ flowchart TD
     Workers --> Watch["Agent Watch (OTLP export + alarms)"]
 ```
 
-### 3.1 Configuration Files
+### 3.1 Route Deterministically and Dispatch with Atomic Leases (Prevents Incidents 1, 2 & 3)
+
+**Incident 1** happened because a flat `if/else` chain had no fallback for unlabeled or ambiguous issues. Intent Router replaces that brittle branch with a three-stage pipeline—deterministic rules first, constrained classification last, and an explicit human fallback when nothing fits.
 
 ```yaml
 # .plugness/routes/devassist.yaml
@@ -62,6 +123,10 @@ spec:
       choices: [bugfixer, doc-answerer, dep-bumper]
     on_no_match: human_review
 ```
+
+Checking `task_types` and `keywords` before calling the `router` classifier keeps obvious traffic fast and deterministic, without paying model latency on every webhook. When an issue has no label and no matching keyword, `classify` can pick only from `choices`; anything outside those three roles—like an OKR question—falls into `on_no_match: human_review` so it queues for triage instead of silently vanishing.
+
+Once routed, Work Dispatcher and Agent Scaler replace both the 5-minute queue visibility timeout (**Incident 2**) and the `pgrep` process monitor (**Incident 3**).
 
 ```yaml
 # .plugness/operations/devassist.yaml
@@ -83,6 +148,12 @@ spec:
     retries: {max: 2, backoff_base: 1m, backoff_cap: 10m, jitter_permille: 200}
 ```
 
+Instead of redelivering messages after a short visibility window, Work Dispatcher claims tasks atomically on the Task Ledger with a `20m` lease renewed every `30s` by heartbeats, rejecting any competing claim (`already claimed`) while `keep-one-bugfixer` ensures bug fixes are never starved by doc questions (**Incident 2**). Agent Scaler computes the pool target deterministically (`min(max, ceil(queue_length / k))`) and watches Agent event streams rather than OS process liveness: if a worker emits no events for `idle_timeout: 10m`, the scaler stops it and requeues the task with jittered backoff (`max: 2`, `1m` to `10m`), clearing hung upstream calls automatically (**Incident 3**).
+
+### 3.2 Enforce Turn-by-Turn Spend Caps and Agent-Native Alarms (Prevents Incidents 4 & 6)
+
+Relying on a next-day billing dashboard failed in **Incident 4** because a single looping task could burn \$200 hours before the daily report ran. Budget Guard moves cost accounting into the turn loop itself.
+
 ```yaml
 # .plugness/budgets/devassist.yaml
 apiVersion: plugness/v1alpha1
@@ -102,6 +173,10 @@ spec:
   waiting_timeout: 12h
 ```
 
+After every turn, core prices token usage against the pinned `pricing` table (`version: "2026-12"`) and checks three nested ceilings: `task_usd: "4"` stops any single runaway issue, `day_usd: "250"` caps daily bursts, and `domain_usd: "6000"` holds Bae Sujin's cumulative service cap. The moment any ceiling is hit, `on_exhausted: waiting` pauses new turns and new claims instead of silently failing or continuing to burn spend (tightening caps takes effect immediately, while raising them requires approval as in [CS-E](cs-e-live-intervention.md)).
+
+To fix **Incident 6**, where HTTP 200 responses hid failing checks and policy denials for two days, Agent Watch exports Agent-native metrics over OTLP with explicit alarm thresholds.
+
 ```yaml
 # .plugness/watch/devassist.yaml
 apiVersion: plugness/v1alpha1
@@ -116,6 +191,12 @@ spec:
     otlp: {enabled: true, endpoint: https://otel.internal.example:4318, protocol: http_protobuf, interval: 30s}
 ```
 
+Alerting directly on `task_success_permille` (`< 850`), hourly `cost_micro_usd` (`> $40`), and `decisions_deny` (`> 50` in `15m`) catches broken Blueprints, runaway spend, and policy deny bursts within minutes—even when every upstream HTTP call returns `200`.
+
+### 3.3 Back Task State with Postgres, Stable Handles, and Library Submission (Prevents Incident 5)
+
+For a resident service handling hundreds of issues a day, Junho swaps the default SQLite storage for Postgres Ledger and Queue backends (`type: backend` Extensions, verified before deployment via `plugness backend test postgres-ledger`) and sets explicit retention windows.
+
 ```yaml
 # plugness.yaml (excerpt)
 spec:
@@ -128,6 +209,10 @@ spec:
   retention: {ledger: 180d, trail: 400d, payload: redacted}
 ```
 
+Storing task state in Postgres keeps explicit states—`waiting` (missing input), `failed` (check failure), and `reconcile` (uncertain external write, see [CS-B](cs-b-customer-data.md))—intact across crashes without triggering retry storms.
+
+To eliminate **Incident 5**, where worker restarts broke PR conversation threads, each Blueprint binds to a stable Agent Handle rather than an ephemeral session ID.
+
 ```yaml
 # .plugness/blueprints/bugfixer.yaml (excerpt) — doc-answerer and dep-bumper follow the same shape
 spec:
@@ -136,6 +221,10 @@ spec:
   budget: devassist-budget
   check: bugfix-check
 ```
+
+`bugfixer@devassist` maps to the active worker session via compare-and-set in the Task Ledger, so follow-up PR comments like `@devassist take another look` keep reaching the right logical worker even after process restarts (cross-Handle routing is covered in [CS-F](cs-f-shared-platform-audit.md)).
+
+Finally, instead of building a separate HTTP ingestion layer that can drift from CLI tooling, Junho embeds `Plugness.open` directly inside the existing webhook server and connects it to the resident `plugness serve` daemon.
 
 ```ts
 // services/devassist/webhook.ts — Embedded as a library inside the company's existing webhook server
@@ -156,17 +245,21 @@ export async function onIssueLabeled(issue: Issue) {
 }
 ```
 
-This call creates a `queued` task for the Blueprint that the Intent Router chose and returns right away. The resident process runs it.
+This call creates a `queued` task for the Blueprint that the Intent Router chose and returns immediately, while the resident process drives dispatching, scaling, and checks:
 
 ```sh
 plugness --root /srv/devassist serve
 ```
 
-### 3.2 Execution and Results
+Because `Plugness.open` uses the exact same core semantics as CLI commands like `ledger ls`, webhook ingestion and operations never drift apart.
 
-**Monday 09:00–09:40, traffic surges.** The trace below lists what happened then in chronological order. Task IDs are shortened for readability.
+### 3.4 Execution and Results
 
-**Concurrency prerequisite:** `bugfixer@devassist` is a single slot. A 12-slot pool declares separate Blueprints and Handles such as `bugfixer-01@devassist`, `bugfixer-02@devassist`, etc. If everything else is the same, the dispatcher picks an idle slot. A single Blueprint alone cannot run 12 concurrent sessions; names like `w-07` below represent those distinct slots.
+Before reading the Monday morning trace, note one concurrency prerequisite: `bugfixer@devassist` is a single slot. A 12-slot pool declares separate Blueprints and Handles (`bugfixer-01@devassist`, `bugfixer-02@devassist`, and so on) so the dispatcher can pick an idle slot; a single Blueprint alone cannot run 12 concurrent sessions, and names like `w-07` below represent those distinct slots.
+
+#### Step 1: Monday Morning Traffic Surge (09:00–09:40)
+
+The chronological trace below (with shortened task IDs) shows routing, scaling, atomic claims, stall recovery, and Agent-native alarms firing under load:
 
 ```text
 09:00:12 router   iss-4410  task_type=bugfix                  → bugfixer   (rule: task_type)
@@ -182,9 +275,17 @@ plugness --root /srv/devassist serve
 09:40:00 watch    alarm deny-burst: decisions_deny 63 > 50 in 15m (blueprint dep-bumper)
 ```
 
-Junho sees the `deny-burst` alarm and investigates: `dep-bumper` was repeatedly hitting an unapproved package registry. Policy was blocking it, so no damage occurred. Junho updates the Blueprint's instructions.
+Five safeguards are visible in this single 40-minute window:
 
-**Inspect task states:**
+- **Four-path routing:** `iss-4410` matches `task_type`, `iss-4411` matches `kw-deps`, `iss-4412` goes to `classify`, and the off-topic OKR issue `iss-4413` lands safely in `human_review`.
+- **Deterministic scaling and atomic claims:** At queue depth `37`, the scaler expands from `3` to `10` workers (`ceil(37/4)`), and when `w-07` and `w-09` race for `iss-4410`, the second claim is rejected immediately.
+- **Event-driven stall recovery:** When `w-04` emits no events for `10m` on `iss-4398`, the scaler stops it and requeues with a `1m` backoff instead of waiting on a dead OS check.
+- **Explicit failure vs. waiting states:** `iss-4401` transitions to `failed` after exhausting its regression check retry, while `iss-4405` pauses in `waiting` because reproduction steps are missing.
+- **Agent-native alerting:** `deny-burst` fires at `63 > 50` denials in `15m`, leading Junho straight to `dep-bumper` repeatedly hitting an unapproved package registry. Because Policy blocked every attempt, no damage occurred, and Junho fixes the Blueprint's instructions.
+
+#### Step 2: Inspect Task States in the Ledger
+
+Running `ledger ls` gives Junho a single view of active, failed, and waiting tasks with attempt counts and live spend:
 
 ```sh
 plugness --root /srv/devassist ledger ls
@@ -199,119 +300,30 @@ iss-4410  bugfix      bugfixer-07@devassist      running    1        $0.18
 …
 ```
 
-The unclassified `iss-4413` sits before Ledger entry, waiting in the approval queue (`plugness approve --list`) for owner selection. Once Junho picks a Blueprint, the task is created; if Junho rejects it, the request ends.
+Notice that `iss-4398` is on attempt `2` after its stall requeue, while the unclassified `iss-4413` does not appear here at all—it sits before Ledger entry in the approval queue (`plugness approve --list`). Once Junho picks a Blueprint, the task is created; if he rejects it, the request ends cleanly.
 
-**Thursday 16:00, daily budget exhausted:**
+#### Step 3: Thursday Daily Budget Exhaustion (16:00)
+
+Late Thursday afternoon, heavy traffic hits the daily ceiling:
 
 ```text
 16:05:41 budget   day_usd 250.00 reached → new claims paused, 9 tasks waiting (timeout 12h)
 16:05:41 scaler   target 0 new workers (budget exhausted)
 ```
 
-In-flight tasks stop without starting a new turn. The daily total rolls over to a new window at UTC 00:00 (09:00 KST). New claims resume only when task, session, and cumulative Domain caps also allow them. Tasks already in `waiting` follow their wait timeout and resume conditions, so a date rollover does not automatically complete or unconditionally resume them.
+Budget Guard halts new claims on the exact turn `day_usd 250.00` is crossed, and the scaler drops its target to `0` so idle workers do not spin up. In-flight tasks stop without starting a new turn. The daily total rolls over to a new window at UTC 00:00 (09:00 KST), and new claims resume only when task, session, and cumulative Domain caps also allow them. Tasks already in `waiting` follow their wait timeout (`12h`) and resume conditions, so a date rollover does not automatically complete or unconditionally resume them.
 
-## 4. Walkthrough
+## 4. Incident-to-Control Summary
 
-### Piece 1. Route Requests to Owners—Rules First, Model Last
+| Incident | Control | Effect |
+| --- | --- | --- |
+| Incident 1 (Unmatched issues vanish) | Intent Router (`on_no_match: human_review`) | Routes by rules then classifier; queues unmatched items |
+| Incident 2 (Duplicate worker processing) | Work Dispatcher (atomic `claim` + `20m` lease) | Rejects concurrent claims and requeues expired leases |
+| Incident 3 (Hung workers pass health checks) | Agent Scaler (`idle_timeout: 10m`) | Tracks Agent events, stops stalled workers, and requeues |
+| Incident 4 (Runaway spend spotted next day) | Budget Guard (`task`/`day`/`domain` caps) | Tallies spend per turn and pauses claims on exhaustion |
+| Incident 5 (Restarts break conversation links) | Agent Handle + Task Ledger CAS | Keeps external addressing stable across worker restarts |
+| Incident 6 (Agent-native failures invisible) | Agent Watch (OTLP + fixed alarms) | Alerts on success drop, cost spike, and `decisions_deny` |
 
-```yaml
-intent:
-  task_types: {bugfix: bugfixer, ...}
-  keywords:   [...]
-  classify:   {enabled: true, choices: [bugfixer, doc-answerer, dep-bumper]}
-  on_no_match: human_review
-```
+---
 
-- **What was done.** Intent Router selects a Blueprint in three stages: (1) explicit `task_type`, (2) keyword table, (3) model classification. Model classification is constrained to an enum of choices; anything outside goes to `human_review`. The decision and its rationale are recorded.
-- **Why it is needed.** **Incident 1** happened because unmatched requests were dropped. Here, even unmatched requests have a defined destination (`human_review`). Putting deterministic rules first routes most traffic without calling a model; the model only handles genuinely ambiguous requests.
-- **Changing rules.** Routing rules live outside sessions, so they can be changed freely and apply to the next request.
-
-### Piece 2. One Task, One Worker—Claim and Lease
-
-```yaml
-dispatch: {max_concurrent: 12, lease: 20m, heartbeat: 30s}
-```
-
-- **What was done.** Work Dispatcher does not inspect request contents; it atomically assigns (`claim`) an approved task to an idle Agent Instance with a lease. If the lease expires, the task returns to `queued`. A task's lease duration is pinned at claim time.
-- **Why it is needed.** **Incident 2** happened because the queue's visibility timeout did not understand Agent task duration. A claim is an atomic update on the Task Ledger, so a second claim is rejected (`claim by w-09 rejected` in Section 3.2).
-
-### Piece 3. Replace Stalled Workers and Fail Cleanly Past the Limit
-
-```yaml
-scale:
-  k: 4
-  max: 12
-  idle_timeout: 10m
-  retries: {max: 2, backoff_base: 1m, backoff_cap: 10m}
-```
-
-- **What was done.** Agent Scaler computes the target worker count as `min(max, ceil(queue_length / k))`. If no events arrive for 10 minutes after the last event, it stops the session and requeues the task. Once retries hit the limit, the task transitions to `failed`.
-- **Why it is needed.** **Incident 3** happened because "process is alive" was mistaken for "making progress." Scaler judges liveness by Agent events (tool calls, turn completions). Because the scaling formula is deterministic, you can always explain "why 10 workers right now?"
-
-### Piece 4. Single Source of Truth for Task State
-
-```text
-queued → claimed → running → checking → done | failed
-         + waiting · reconcile · cancelling · cancelled
-```
-
-- **What was done.** All task state lives in one Task Ledger. Transitions are transactional, and the state machine is fixed in the Plugness core; Agents cannot mutate state directly.
-- **Why it is needed.** Different failure causes transition to different states, implementing the Ecosystem's failure-cause classification:
-  - Missing input → `waiting`. Retrying `iss-4405` without reproduction steps is pointless; wait for the issue author.
-  - Tool/environment failure → requeue with backoff. Another worker picks up the stalled `iss-4398`.
-  - Quality check failure → `failed`. `iss-4401` ends with its check report attached.
-  - Uncertain external write → `reconcile`. Covered in [CS-B](cs-b-customer-data.md).
-
-### Piece 5. Sessions Change; the Name Stays
-
-```yaml
-handle: bugfixer@devassist
-```
-
-- **What was done.** Agent Handle is the stable address other Agents, humans, and external systems use to reach an Agent. It points to the currently active session, stored in the Ledger and updated via compare-and-set.
-- **Why it is needed.** **Incident 5** happened because external systems had to know raw session IDs. When a worker is replaced, only the Handle mapping updates; the issue tracker keeps sending messages to the same name. Multi-Handle message routing is covered under Agent Hub in [CS-F](cs-f-shared-platform-audit.md).
-
-### Piece 6. Spending Limits Are Enforced
-
-```yaml
-limits: {task_usd: "4", day_usd: "250", domain_usd: "6000"}
-pricing: {version: "2026-12", ...}
-on_exhausted: waiting
-```
-
-- **What was done.** At the end of every turn, Budget Guard computes cumulative spend from usage × price table. Once a limit is reached, the session starts no new turn and Scaler pauses new claims. Limits can be set per task, session, day, and Domain. The price table version is recorded in the Run Fingerprint.
-- **Why it is needed.** **Incident 4** happened because costs were tallied after the fact. `task_usd: "4"` prevents starting the next turn; because it does not pre-reserve the cost of an in-progress turn, the final turn can exceed the threshold. `day_usd` is the UTC daily total, and `domain_usd` is the cumulative Domain cap. Tasks in `waiting` follow approved budget, resume conditions, and wait timeout.
-- **Changing limits.** Tightening a cap takes effect immediately; raising it requires approval (see [CS-E](cs-e-live-intervention.md)).
-
-### Piece 7. The System Knows Before Humans Do
-
-```yaml
-alarms:
-  - {id: success-drop, metric: task_success_permille, op: lt, threshold: 850, window: 1h}
-  - {id: deny-burst,   metric: decisions_deny,        op: gt, threshold: 50,  window: 15m}
-```
-
-- **What was done.** Agent Watch collects metrics, exports them over OpenTelemetry, and evaluates fixed-threshold alarms. Metrics include Agent-native signals: policy decision latency, allow/ask/deny counts, tokens, spend, and task success rate.
-- **Why it is needed.** **Incident 6** happened because only generic infra metrics existed. A sudden spike in `decisions_deny` signals that policy is doing its job, but an Agent's instructions or environment are misconfigured. That is how Junho spotted the `dep-bumper` issue in Section 3.2. Metric names and units are pinned to the Plugness version so dashboards do not break.
-
-### Piece 8. Run on Top of Company Infrastructure
-
-```yaml
-backends:
-  ledger: {extension: postgres-ledger, ...}
-  queue:  {extension: postgres-queue, ...}
-```
-```ts
-const plugness = await Plugness.open("/srv/devassist", {
-  domain: "devassist", endpoint: process.env.PLUGNESS_ENDPOINT, tokenPath: process.env.PLUGNESS_TOKEN,
-});
-```
-
-- **What was done.** The default SQLite implementations for Ledger and Queue are swapped out for company Postgres adapters, declared as `type: backend` Extensions and loaded via `include`. The existing webhook server embeds Plugness as a library rather than shelling out to the CLI.
-- **Why it is needed.** Plugness stays agnostic to your infrastructure. External storage sits behind Backend interfaces, and `plugness backend test postgres-ledger` verifies adapter conformance. Because the library and CLI share the same core, they produce identical decisions: Junho uses the CLI (`ledger ls`) for live ops and the library for service integration.
-
-## 5. Boundaries of This Case
-
-- How well issues are fixed depends on each Blueprint and the quality of its check commands. Plugness ensures tasks are fairly dispatched, do not stall silently, and stay within budget.
-- Container orchestration and server deployment belong to Junho's infrastructure; `plugness serve` is a process running on top of it.
-- Responding to alarms remains human work. Plugness provides the alarm and the evidence (which Blueprint, which verdicts).
+**Next case:** [CS-E Intervening During a Three-Day Migration](cs-e-live-intervention.md) covers Steering, Live Config, approval-gated Class upgrades, cancellation, and recovery.

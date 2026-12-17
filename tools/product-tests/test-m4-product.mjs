@@ -1,6 +1,6 @@
 // Actual M4 product checks. Use a freshly built, immutable bundle.
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync,mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve, join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
@@ -8,7 +8,8 @@ const implement=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const bundle=resolve(process.argv[2]??'');
 assert(process.argv[2], 'bundle path required');
 const exe=join(bundle,process.platform==='win32'?'plugness.exe':'plugness');
-const root=mkdtempSync(join(implement,'tracking','m4-product-'));
+mkdirSync(join(implement,'target'),{recursive:true});
+const root=mkdtempSync(join(implement,'target','m4-product-'));
 const results=[];
 function call(args,code=0){
   const r=spawnSync(exe,['--root',root,'--domain','default','--json',...args],{encoding:'utf8',timeout:120000,windowsHide:true,maxBuffer:16*1024*1024});

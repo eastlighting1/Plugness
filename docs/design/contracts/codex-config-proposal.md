@@ -22,6 +22,6 @@ one static recipe cannot resolve different selected Blueprint fences.
 Session-specific configuration under a session record is a separate deliverable.
 
 Evidence: SRS Annex A2 DR-BPT-04; Annex C IF-HOST-28/30/38/40/46/47/54;
-Annex F VT-PRB-03; local `tracking/host-probes/README.md` (in the [verification evidence asset](../../history/verification/0.1.0.md)) and
+Annex F VT-PRB-03; local `tracking/host-probes/README.md` (in the [verification evidence asset](https://github.com/eastlighting1/Plugness/blob/v0.1.6/docs/history/verification/0.1.0.md)) and
 `tracking/host-probes/host-json-format.md`. Current documentation differs from
 installed help for some approval values, so no real-host gate is marked passed.

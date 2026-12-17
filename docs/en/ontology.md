@@ -2,7 +2,7 @@
 
 > Languages: **English** | [한국어](../ko/ontology.md) | [简体中文](../zh-CN/ontology.md)
 
-The Ontology frontend (`plugness-onto`) parses project-local Turtle into a real RDF graph, validates SHACL shapes, runs fixed bounded inference and class-level rule grounding, and emits the shared canonical IR. It is not a wrapper around YAML. Authoring levels 0–3 are separate from security enforcement levels `L0`–`L3`.
+`plugness-onto` parses project-local Turtle files into a real RDF graph, validates SHACL shapes, runs fixed bounded inference and class-level rule grounding, and emits the shared canonical IR executed by the Plugness core. It is not a wrapper around YAML.
 
 ```mermaid
 flowchart LR
@@ -12,22 +12,37 @@ flowchart LR
   G --> IR["Canonical IR"]
 ```
 
-For inference explanation, SPARQL audit queries, and invariants, see [Ontology Inference & Audit Queries](ontology-advanced.md). For frontend-specific references, see [`plugness-onto/README.md`](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.md).
+This guide walks through authoring Levels 0 through 3. Authoring levels 0–3 describe configuration complexity and are separate from security enforcement levels L0–L3.
 
-## Prerequisites
+## Before You Start
 
-Install the `plugness` core, `plugness-frontend-yaml`, `plugness-frontend-onto`, a hash-verified `frontends.lock`, and the host manifest from the same bundle. The entry file is `plugness.onto.ttl`; additional Turtle files under `.plugness/onto/` are loaded automatically. Remote HTTP fetching is never performed during compilation.
+An ontology project starts at `plugness.onto.ttl` in the project root, and additional Turtle files under `.plugness/onto/` are loaded automatically. Compilation never performs remote HTTP fetching.
 
-To build a local development bundle from the repository root:
+Install the core and ontology frontend (or install the `plugness` bundle if you also plan to convert between YAML and Ontology):
 
-```powershell
-python assemble.py
-pwsh -File tools/release/build-m3-bundle.ps1 -Online -Out dist/my-current-bundle
+```sh
+# Python (uv)
+uv add "plugness-core[onto]"
+# With both frontends: uv add plugness
+
+# Node.js (npm)
+npm i plugness-core plugness-onto
+# With both frontends: npm i plugness
 ```
 
-## Level 0: Start with Two Files or a Preset
+For project-local installs, prefix the commands below with `uv run` or `npx`. Contributors building from source can follow [Release & Verification](release.md).
 
-`plugness.onto.ttl`:
+## Level 0: Start with a Preset or Two Files
+
+The fastest way to begin is initializing a project skeleton from a preset. The commands below generate `plugness.onto.ttl`, a starter Blueprint, and the pack lock file.
+
+```sh
+plugness init --frontend onto --preset readonly
+plugness pack lock
+plugness validate
+```
+
+You can also start manually with two files. First, create `plugness.onto.ttl` at the project root:
 
 ```turtle
 @prefix plg: <https://plugness.dev/onto/core#> .
@@ -39,7 +54,7 @@ ex:guide a plg:Project ;
     plg:use ( <plugness:pack/starter@1> ) .
 ```
 
-`.plugness/onto/blueprints/worker.ttl`:
+Next, declare an Agent role in `.plugness/onto/blueprints/worker.ttl`:
 
 ```turtle
 @prefix plg: <https://plugness.dev/onto/core#> .
@@ -50,21 +65,33 @@ ex:worker a plg:Blueprint ;
     plg:instructions "Read the project and report findings." .
 ```
 
-Or initialize from a preset (or convert an existing YAML project):
+Resource names are derived from IRI local names (for example, `ex:worker` → `worker`) and follow the same lowercase naming rules as YAML. Standard host tools come from the embedded `https://plugness.dev/onto/plg-tools` module.
 
-```sh
-plugness init --frontend onto --preset readonly
-plugness pack lock
-plugness validate
+## Level 1: Properties, Sets vs. Lists & Local Imports
+
+Instead of relying solely on pack defaults, you can declare Blueprint properties directly.
+
+### Unordered Sets vs. Ordered Lists
+
+RDF represents unordered **sets** and ordered **lists** differently:
+
+- **Sets** repeat the same predicate. For example, a Blueprint's tool set repeats `plg:uses`; an empty set is written as `rdf:nil`.
+- **Ordered lists** use parenthesized RDF lists `( ... )`. Pack order (`plg:use`) and Policy rule evaluation order (`plg:rulesOrdered`) require ordered lists; an empty list is written as `( )`.
+
+```turtle
+ex:worker a plg:Blueprint ;
+    plg:class "standard" ;
+    plg:uses plg:Read ;
+    plg:uses plg:Grep ;
+    plg:fenceFs "read_only" ;
+    plg:fenceShell "off" .
 ```
 
-Resource names come from IRI local names and follow the same lowercase `Name` rules as YAML. Standard host tools are imported from the embedded module `https://plugness.dev/onto/plg-tools`.
+Mixing sets and lists, or assigning conflicting values to a single-valued property, fails compilation.
 
-## Level 1: Explicit Properties, Sets vs. Lists & Local Imports
+### Sharing Team Vocabularies Offline
 
-Declare Blueprint properties such as `plg:class "standard"`, `plg:uses plg:Read`, `plg:fenceFs "read_only"`, and `plg:fenceShell "off"`. The RDF surface distinguishes unordered sets from ordered lists: **sets** use repeated predicates (for example, repeated `plg:uses`, with `rdf:nil` representing an empty set), whereas **ordered collections** use RDF lists `( ... )` (with `( )` for an empty list). Mixing the two forms or assigning conflicting scalar values to a single-valued property fails compilation. Likewise, `plg:use` is an ordered pack and profile list evaluated before project assertions.
-
-To share team vocabularies locally without network access, register local ontology imports in `.plugness/onto/catalog.xml`:
+Plugness never fetches imports over the network during compilation. To share common vocabulary files across projects locally, map virtual URIs to local paths in `.plugness/onto/catalog.xml`:
 
 ```xml
 <catalog xmlns="urn:oasis:names:tc:entity:xmlns:xml:catalog">
@@ -72,19 +99,19 @@ To share team vocabularies locally without network access, register local ontolo
 </catalog>
 ```
 
-Catalog targets must remain inside the project root. Unmapped imports, remote targets, XML entities, and DOCTYPE declarations are rejected.
+Catalog targets must stay inside the project root. Unmapped imports, remote addresses, XML entities, and DOCTYPE declarations are rejected.
 
-## Level 2: Tool Classes, Class-Level Policy Rules & Invariants
+## Level 2: Policy Rules & Project Invariants
 
-Assign standard tool-hierarchy types to tool individuals and declare class-level rules. Bounded inference expands class-level rules over each Blueprint's actual tools and orders generated rules deterministically by priority, strictness, specificity, rule IRI, and tool name. Class rules never grant new tools.
-
-Explicit ordered Policy example:
+Policy rules evaluate in order, so list them inside `plg:rulesOrdered`. The example below blocks `curl` calls through `Bash`:
 
 ```turtle
 @prefix plg: <https://plugness.dev/onto/core#> .
 @prefix ex: <https://example.org/project#> .
 
-ex:no-curl a plg:Policy ; plg:rulesOrdered ( ex:block-curl ) .
+ex:no-curl a plg:Policy ;
+    plg:rulesOrdered ( ex:block-curl ) .
+
 ex:block-curl a plg:Rule ;
     plg:ruleId "block-curl" ;
     plg:appliesTo plg:Bash ;
@@ -93,16 +120,29 @@ ex:block-curl a plg:Rule ;
     plg:reason "Network access is not part of this task." .
 ```
 
-Enable shipped project invariants explicitly via `plg:enableInvariant` (e.g., `https://plugness.dev/onto/invariant/secret-no-web`). Invariants tighten validation diagnostics and never weaken shapes or grant permissions.
+You can also target **tool classes** (such as network tools or write tools) instead of individual tools. Fixed bounded inference expands class-level rules strictly over each Blueprint's actual tools and never grants new tools.
 
-## Level 3: Connectors, Freeze & Round-Trip Conversion
+To enforce project-wide security invariants, enable built-in invariants on the Project resource with `plg:enableInvariant`. For example, enabling `https://plugness.dev/onto/invariant/secret-no-web` rejects any Blueprint that combines secrets with web access at validation time.
 
-Connector tools are RDF nodes typed `plg:ConnectorTool`, attached with `plg:hasTool`, and referenced from a Blueprint via `plg:uses`. They project to `<connector>.<tool>` in IR.
+## Level 3: Connectors, Freeze & YAML Conversion
+
+Declare private Connector tools with type `plg:ConnectorTool` and attach them using `plg:hasTool`. Referencing them in a Blueprint via `plg:uses` projects to `<connector>.<tool>` in canonical IR.
+
+Once your configuration is ready, freeze it into an immutable Golden Image or convert it to YAML at any time:
 
 ```sh
+# Freeze and verify a Golden Image
 plugness freeze
 plugness golden verify <golden-id>
+
+# Convert an Ontology project to YAML
 plugness convert --to yaml --out converted-yaml
 ```
 
-When exporting, `export` writes expanded concrete resources across all 15 resource kinds (`tools.ttl`, `plugness.onto.ttl`, and per-kind folders) without guessing original packs or class abstractions. Round-trip conversion always passes through canonical IR and recompiles with the destination frontend before reporting `roundtrip_verified`. For notation equivalence details, see [Authoring Parity Notes](https://github.com/eastlighting1/Plugness-Onto/blob/main/docs/en/parity.md).
+`convert` generates target files through canonical IR and recompiles them with the YAML frontend, succeeding only when the resulting snapshot IDs match identically.
+
+## Next Steps
+
+- Inference explanation, SPARQL audit queries, and invariants: [Ontology Inference, Policy Grounding & Audit Queries](ontology-advanced.md)
+- Notation equivalence with YAML: [Authoring Parity Notes](https://github.com/eastlighting1/Plugness-Onto/blob/main/docs/en/parity.md)
+- Full `plugness-onto` documentation: [Plugness-Onto README](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.md)

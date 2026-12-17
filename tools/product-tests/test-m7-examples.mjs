@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 const implement=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 assert(process.argv[2],'bundle required');
 const bundle=resolve(process.argv[2]),suffix=process.platform==='win32'?'.exe':'';
-const root=mkdtempSync(join(implement,'tracking','m7-examples-'));
+mkdirSync(join(implement,'target'),{recursive:true});
+const root=mkdtempSync(join(implement,'target','m7-examples-'));
 function run(exe,args,input){const r=spawnSync(join(bundle,exe+suffix),args,{input,encoding:'utf8',windowsHide:true,timeout:30000,maxBuffer:16*1024*1024});assert.ifError(r.error);assert.equal(r.status,0,r.stdout+r.stderr);return r.stdout;}
 const results=[];
 // Independent authored contract: do not derive these expectations from either

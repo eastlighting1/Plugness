@@ -8,7 +8,8 @@ import {Plugness} from '../../bindings/node/index.mjs';
 const implement=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 assert(process.argv[2],'bundle required');
 const executable=join(resolve(process.argv[2]),process.platform==='win32'?'plugness.exe':'plugness');
-const root=mkdtempSync(join(implement,'tracking','m5-product-'));
+mkdirSync(join(implement,'target'),{recursive:true});
+const root=mkdtempSync(join(implement,'target','m5-product-'));
 const results=[];
 function call(args,code=0){
  const r=spawnSync(executable,['--root',root,'--domain','default','--json',...args],{encoding:'utf8',windowsHide:true,timeout:120000,maxBuffer:16*1024*1024});

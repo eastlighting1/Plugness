@@ -16,7 +16,7 @@ for(const [workspace,dir] of [['plugness','.'],['fuzz','fuzz'],['fuzz/libfuzzer'
   records.push({workspace,tool,exit:r.status,error:r.error?.message??null,stdout:r.stdout??'',stderr:r.stderr??'',passed:r.status===0});
  }
 }
-mkdirSync(resolve(root,'tracking'),{recursive:true});
-writeFileSync(resolve(root,'tracking/M7-dependency-audit.json'),JSON.stringify({schema:1,records,passed:records.every(r=>r.passed)},null,2));
+mkdirSync(resolve(root,'target'),{recursive:true});
+writeFileSync(resolve(root,'target/M7-dependency-audit.json'),JSON.stringify({schema:1,records,passed:records.every(r=>r.passed)},null,2));
 console.log(JSON.stringify(records.map(({workspace,tool,exit,passed})=>({workspace,tool,exit,passed})),null,2));
 process.exitCode=records.every(r=>r.passed)?0:1;

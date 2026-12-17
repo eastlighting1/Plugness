@@ -3,7 +3,7 @@
 The session-capable approval Owner keeps the same process, JSON-RPC connection,
 pending approval ledger and human-approval bindings for the connection lifetime.
 The protocol basis is the captured Codex 0.118.0 v2 schema under
-`tracking/host-probes/codex-0.118.0/schema/` (in the [verification evidence asset](../../history/verification/0.1.0.md)), not a claim about other releases or
+`tracking/host-probes/codex-0.118.0/schema/` (in the [verification evidence asset](https://github.com/eastlighting1/Plugness/blob/v0.1.6/docs/history/verification/0.1.0.md)), not a claim about other releases or
 actual host acceptance.
 
 Session initialization does not require a caller-invented turn ID. Typed thread

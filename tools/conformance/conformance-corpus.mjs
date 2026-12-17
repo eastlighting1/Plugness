@@ -4,8 +4,10 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 const root = new URL('../../', import.meta.url);
 const directory = new URL('conformance/core/m0/', root);
-const inventory = JSON.parse(readFileSync(new URL('tracking/baseline.json', root), 'utf8'));
-const known = new Set(inventory.requirements.map(item => item.id));
+const design = new URL('docs/design/', root);
+const specification = ['SRS.md', ...readdirSync(new URL('SRS-Annexes/', design)).filter(name => name.endsWith('.md')).map(name => `SRS-Annexes/${name}`)]
+  .map(name => readFileSync(new URL(name, design), 'utf8')).join('\n');
+const known = new Set(specification.match(/\b[A-Z]+(?:-[A-Z0-9]+)?-\d+\b/g));
 const ids = new Set();
 const files = readdirSync(directory).filter(name => name.endsWith('.json')).sort().map(name => {
   const bytes = readFileSync(new URL(name, directory));
