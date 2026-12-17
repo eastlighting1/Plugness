@@ -375,15 +375,26 @@ fn command_environment(system: &Path) -> Vec<(std::ffi::OsString, std::ffi::OsSt
         // Programs that the sandbox may read are found by name as usual.
         .chain([
             ("PATH".into(), std::env::var_os("PATH").unwrap_or_else(|| system.join("System32").into_os_string())),
+            ("PSModulePath".into(), system.join(r"System32\WindowsPowerShell\v1.0\Modules").into_os_string()),
             ("PATHEXT".into(), ".COM;.EXE;.BAT;.CMD".into()),
         ])
         .collect()
 }
-/// PowerShell looks at every parent of a directory before it enters it, and the
-/// sandbox hides the parents. A drive of its own starts at the Workcell.
+/// Runs before every PowerShell command. The sandbox can hide all drives, and
+/// PowerShell then finds no module by path. The assemblies of its basic commands
+/// load by name instead. PowerShell also looks at every parent of a directory
+/// before it enters it, so a drive of its own starts at the Workcell. The
+/// command does not run when any of this fails.
+#[cfg(windows)]
+const POWERSHELL_START: &str = "[Console]::OutputEncoding=[Text.Encoding]::UTF8;$ProgressPreference='SilentlyContinue';\
+try{\
+'Management','Utility'|ForEach-Object{Import-Module -Assembly ([Reflection.Assembly]::Load(\"Microsoft.PowerShell.Commands.$_, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35\")) -ErrorAction Stop};\
+$null=New-PSDrive -Name Workcell -PSProvider FileSystem -Scope Global -Root ([Environment]::CurrentDirectory) -ErrorAction Stop;\
+Set-Location Workcell:\\ -ErrorAction Stop\
+}catch{[Console]::Error.WriteLine(\"PowerShell could not start in the sandbox: $_\");exit 1}";
 #[cfg(windows)]
 fn powershell_arguments(command: &str) -> Vec<std::ffi::OsString> {
-    let script = format!("[Console]::OutputEncoding=[Text.Encoding]::UTF8;$ProgressPreference='SilentlyContinue';$null=New-PSDrive -Name Workcell -PSProvider FileSystem -Scope Global -Root ([Environment]::CurrentDirectory);Set-Location Workcell:\\\n{command}");
+    let script = format!("{POWERSHELL_START}\n{command}");
     ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command"].into_iter().map(Into::into).chain([script.into()]).collect()
 }
 #[cfg(windows)]
@@ -514,6 +525,9 @@ mod tests {
         assert_eq!(lines[..3], ["a.txt", "한글.txt", "hello"]);
         assert!(lines[3].ends_with(r"\cell"));
         assert_eq!(lines[4], "say \"hi  there\"");
+        // The basic commands do not depend on a module path that the sandbox may hide.
+        let (code, output, _) = shell(&[], "$PSModuleAutoLoadingPreference='None'; Get-Content a.txt | Select-String hell");
+        assert_eq!((code, output.trim()), (0, "hello"));
         assert!(!shell(&[], "'x' > c.txt; Test-Path c.txt").1.contains("True"));
         assert!(shell(&[".".parse().unwrap()], "'x' > c.txt; Test-Path c.txt").1.contains("True"));
         assert!(start(&[], "echo \"two  words\"").1.contains("two  words"));
