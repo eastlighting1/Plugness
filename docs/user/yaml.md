@@ -22,7 +22,7 @@ npm i plugness-core plugness-iac
 
 프로젝트 디렉터리에 다음 두 파일을 둡니다. 먼저 프로젝트 루트에 `plugness.yaml`을 만듭니다.
 
-<!-- runnable : plugness.yaml -->
+<!-- runnable: plugness.yaml -->
 ```yaml
 apiVersion: plugness/v1alpha1
 kind: Project
@@ -34,7 +34,7 @@ spec:
 
 다음으로 `.plugness/blueprints/worker.yaml`에 Agent 역할을 선언합니다.
 
-<!-- runnable : .plugness/blueprints/worker.yaml -->
+<!-- runnable: .plugness/blueprints/worker.yaml -->
 ```yaml
 apiVersion: plugness/v1alpha1
 kind: Blueprint

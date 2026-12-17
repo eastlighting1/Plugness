@@ -22,7 +22,7 @@ npm i plugness-core plugness-onto
 
 먼저 프로젝트 루트에 `plugness.onto.ttl`을 만듭니다.
 
-<!-- runnable : plugness.onto.ttl -->
+<!-- runnable: plugness.onto.ttl -->
 ```turtle
 @prefix plg: <https://plugness.dev/onto/core#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
@@ -35,7 +35,7 @@ ex:guide a plg:Project ;
 
 다음으로 `.plugness/onto/blueprints/worker.ttl`에 Agent 역할을 선언합니다.
 
-<!-- runnable : .plugness/onto/blueprints/worker.ttl -->
+<!-- runnable: .plugness/onto/blueprints/worker.ttl -->
 ```turtle
 @prefix plg: <https://plugness.dev/onto/core#> .
 @prefix ex: <https://example.org/guide#> .
