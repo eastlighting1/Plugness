@@ -4,7 +4,7 @@
 
 所有面向用户的诊断信息均使用定义在 [`spec/errors/error-catalog.json`](../../spec/errors/error-catalog.json) 中的稳定 `PLG-nnnn` 错误码（9 个阶段，共 221 个）。可在 CLI 中直接查询任意错误码：
 
-```powershell
+```sh
 plugness explain PLG-3104
 ```
 

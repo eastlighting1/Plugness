@@ -16,7 +16,7 @@ This chapter covers the workflow from creating a project and validating configur
 
 The four Plugness files come from the same bundle. See the [YAML Guide](../yaml.md#prerequisites) for how to build a bundle.
 
-To use Plugness as a library, use the Node package `plugness`. The CLI and library share the same core, so their policy decisions are identical.
+To use Plugness as a library, use the Node package `plugness` or the Python package `plugness` (`bindings/python`). The CLI and libraries share the same core, so their policy decisions are identical.
 
 ## 1.2 Project File Layout
 
@@ -71,11 +71,11 @@ spec: {...}                # kind-specific body
 
 ### Starting from a Preset
 
-```powershell
+```sh
 plugness --root my-project init --preset readonly
 ```
 
-There are seven presets: `starter`, `readonly`, `code-worker`, `reviewer`, `net-closed`, `shield-basic`, and `multi-agent`. See [Presets](../presets.md) for what each one includes. Generated files are only a starting point—open, read, and edit them.
+There are seven presets: `starter`, `readonly`, `code-worker`, `reviewer`, `net-closed`, `shield-basic`, and `multi-agent`. See [Presets](../presets.md) for what each one includes. Generated files are only a starting point; open, read, and edit them.
 
 ### Writing from Scratch
 
@@ -282,14 +282,14 @@ Plugness defaults → pack (use:) → plugness.yaml → Blueprint → run argume
 ```
 
 - Later layers override earlier layers.
-- However, a value that exceeds `Project.spec.limits` (company/project ceiling) is not silently clamped—it is a **configuration error** (`PLG-5101`).
+- However, a value that exceeds `Project.spec.limits` (company/project ceiling) is not silently clamped; it is a **configuration error** (`PLG-5101`).
 - Omitting a field that has a ceiling in `limits` is also an error (`PLG-5102`), so that "omit to get the default" cannot bypass limits.
 - User-global settings (`~/.claude`, `~/.codex`) are not read. Anyone running from the same repository gets the same configuration.
 - Unresolvable conflicts (such as read-only and write-required on the same target) are reported as errors rather than resolved by file order (`PLG-5003`, `PLG-6001`).
 
 Use `provenance` to see where a value came from:
 
-```powershell
+```sh
 plugness read provenance --key "Blueprint/reader:spec.fence.fs"
 ```
 

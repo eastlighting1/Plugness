@@ -2,14 +2,14 @@
 
 > 语言: [English](README.md) | [한국어](README.ko.md) | **简体中文**
 
-**Plugness** 是一个面向 AI Agent（Claude Code、Codex）的声明式、默认拒绝（fail-closed）运行框架（Harness），提供确定性策略裁决、隔离工作单元（Workcell）、运行时干预控制以及哈希链审计日志（Action Trail）。
+**Plugness** 是一个面向 Claude Code 和 Codex 等 AI Agent 的声明式运行框架（Harness）。它在一个统一的 Rust 核心中提供确定性策略裁决、隔离工作空间（Workcell）、运行时控制以及哈希链审计日志（Action Trail）。
 
-模型负责提出操作建议，Plugness 负责做出最终裁决。所有边界与策略均以可版本控制的配置编写——支持 **Strict YAML**（`plugness-iac`）或 **RDF/OWL 本体**（`plugness-onto`）两种前端——并编译为统一的规范中间表示（IR），由单一 Rust 核心一致执行。
+模型只负责提出操作建议，是否允许执行由模型外部的 Plugness 决定。所有规则都以可版本控制的配置编写，支持 **Strict YAML**（`plugness-iac`）或 **RDF/OWL 本体**（`plugness-onto`），并编译为相同的规范中间表示（IR）。
 
 ## 核心原则
 
-1. **模型提议，Plugness 裁决。** 每一次工具调用、输入、输出、任务委派与网络访问都由模型外部的策略核心裁定为 `allow` / `ask` / `deny`。提示词中的禁止语句不是安全控制。
-2. **默认拒绝（Fail Closed）。** 未匹配规则的请求、扫描器报错、缺失密钥或宿主无法满足所需强制级别时，一律拒绝执行，绝不静默降级。
+1. **模型提议，Plugness 裁决。** 每一次工具调用、输入、输出、任务委派与网络访问都由模型外部的策略核心裁定为 `allow`、`ask` 或 `deny`。提示词中的禁止语句不是安全控制。
+2. **默认拒绝（Fail Closed）。** 未匹配规则的请求、扫描器报错、密钥缺失或宿主无法满足所需强制级别时，一律拒绝执行，绝不静默降级。
 3. **先记录，后执行。** 所有裁决与操作必须先写入只追加的哈希链 Action Trail，写入失败则不予执行。
 
 ## 架构与组件
@@ -32,30 +32,30 @@
                    - 宿主驱动 (Claude Code / Codex) 与 Node/Python 绑定
 ```
 
-| 组件 | 路径 | 职责 | 文档 (EN / KO / ZH-CN) |
+| 组件 | 仓库 | 职责 | 文档 (EN / KO / ZH-CN) |
 | --- | --- | --- | --- |
-| **`plugness`**（核心） | `.`（`crates/plugness-*`、`bindings/`） | IR 规范、策略引擎、运行时、宿主驱动、CLI 及 Node/Python 绑定 | [EN](docs/en/README.md) · [KO](docs/ko/README.md) · [ZH-CN](docs/zh-CN/README.md) |
-| **`plugness-iac`** | [plugness-iac/](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.zh-CN.md) | Terraform 风格的 Strict YAML 配置前端、Pack 与预设 | [EN](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.md) · [KO](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.ko.md) · [ZH-CN](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.zh-CN.md) |
-| **`plugness-onto`** | [plugness-onto/](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.zh-CN.md) | 支持有界推理、不变量与 SPARQL 审计查询的 RDF/Turtle 本体前端 | [EN](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.md) · [KO](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.ko.md) · [ZH-CN](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.zh-CN.md) |
+| **`plugness`**（核心） | 当前仓库（`crates/plugness-*`、`bindings/`） | IR 规范、策略引擎、运行时、宿主驱动、CLI 及 Node/Python 绑定 | [EN](docs/en/README.md) · [KO](docs/ko/README.md) · [ZH-CN](docs/zh-CN/README.md) |
+| **`plugness-iac`** | [Plugness-IaC](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.zh-CN.md) | Terraform 风格的 Strict YAML 配置前端、Pack 与预设 | [EN](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.md) · [KO](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.ko.md) · [ZH-CN](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.zh-CN.md) |
+| **`plugness-onto`** | [Plugness-Onto](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.zh-CN.md) | 支持有界推理、不变量与 SPARQL 审计查询的 RDF/Turtle 本体前端 | [EN](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.md) · [KO](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.ko.md) · [ZH-CN](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.zh-CN.md) |
 
 两种前端面向相同的 15 种资源类型；语义等价的配置会生成完全相同的快照 ID，并可通过 `plugness convert` 经由 IR 双向转换。
 
 ## 快速开始
 
-Windows x64 需要 Python 3.11+ 或 Node.js 20+。请选择一种安装方式。
+支持 **Windows x64**，需要 **Python 3.11+** 或 **Node.js 20+**。请按所需输入格式选择安装方式：
 
 | 输入格式 | Python | Node.js |
 | --- | --- | --- |
 | JSON IR + YAML + Turtle | `uv add plugness` | `npm i plugness` |
-| JSON IR | `uv add plugness-core` | `npm i plugness-core` |
+| 仅 JSON IR | `uv add plugness-core` | `npm i plugness-core` |
 | JSON IR + YAML | `uv add "plugness-core[iac]"` | `npm i plugness-core plugness-iac` |
 | JSON IR + Turtle | `uv add "plugness-core[onto]"` | `npm i plugness-core plugness-onto` |
 
-[JSON IR](examples/direct-ir/README.md) · [PyPI](https://pypi.org/project/plugness/) · [npm](https://www.npmjs.com/package/plugness) · [ZIP](https://github.com/eastlighting1/Plugness/releases)
+相关链接：[Direct JSON IR 示例](examples/direct-ir/README.md) · [PyPI](https://pypi.org/project/plugness/) · [npm](https://www.npmjs.com/package/plugness) · [Windows ZIP](https://github.com/eastlighting1/Plugness/releases)
 
 本地安装后，请使用 `uv run plugness` 或 `npx plugness` 运行以下命令。
 
-```powershell
+```sh
 # 1. 使用预设初始化项目（YAML 或 Ontology）
 mkdir my-project
 plugness --root my-project init --frontend yaml --preset readonly
@@ -65,22 +65,19 @@ plugness --root my-project init --frontend yaml --preset readonly
 plugness --root my-project pack lock
 plugness --root my-project validate
 
-```
-
-使用 `plugness-core` 0.1.5 的 `readonly` 预设时，即使 `validate` 成功，`plan` 仍可能报告 `PLG-6013`。`limits/operator-deny-bash` 规则检查 Bash 未提供的 `argv`，因此无法通过该规则阻止 Bash 执行。后续版本已修复此问题。
-
-```powershell
 # 3. 查看宿主控制要求并实测强制执行级别
 plugness --root my-project plan --host codex
 plugness --root my-project doctor --probe --host codex
 ```
 
-从源码构建与测试（Rust 1.85+ / edition 2024）：
+从源码构建与测试需要 Rust 1.85+（edition 2024）：
 
 ```sh
 python assemble.py
 cargo test --locked --workspace --features plugness-core/test-fixtures,plugness-platform/test-fixtures
 ```
+
+> `assemble.py` 会在构建和测试前准备 Cargo workspace 所需配置。
 
 ## 文档导航
 
@@ -100,23 +97,23 @@ cargo test --locked --workspace --features plugness-core/test-fixtures,plugness-
 
 | 路径 | 内容 |
 | --- | --- |
-| [docs/](docs/README.md) | 多语言（`en/`、`ko/`、`zh-CN/`）与按读者分类的文档（`user/`、`reference/`、`operations/`、`design/`、`development/`、`history/`） |
-| `crates/` (`python assemble.py`) | 单一 Cargo workspace：核心（`plugness-*`）、YAML 前端（`iac-*`）、本体前端（`onto-*`、`plugness-frontend-onto`）、测试宿主（`test-hosts`） |
-| `bindings/` | [Node.js](bindings/node/README.zh-CN.md) 与 [Python](bindings/python/README.zh-CN.md) 绑定 |
-| [spec/](spec/README.md) | 机器可读契约：IR / YAML / Ontology Schema、API 与错误码目录 |
+| [docs/](docs/README.md) | 多语言指南（`en/`、`ko/`、`zh-CN/`）与按读者分类的文档（`user/`、`reference/`、`operations/`、`design/`、`development/`、`history/`） |
+| `crates/` | 核心 Cargo workspace：`plugness-types`、`plugness-ir`、`plugness-platform`、`plugness-core`、`plugness-conformance` 与 `test-hosts` |
+| `bindings/` | [Node.js](bindings/node/README.zh-CN.md) 与 [Python](bindings/python/README.zh-CN.md) IPC 绑定 |
+| [spec/](spec/README.md) | 机器可读契约：IR Schema、API 定义与错误码目录 |
 | [conformance/](conformance/README.md) | 与实现无关的一致性测试向量与共享场景 |
 | [hosts/](hosts/README.md) | 宿主（Claude Code、Codex）能力声明与兼容性矩阵（`compat/`） |
-| [plugness-iac/](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.zh-CN.md) | YAML 前端 Pack、预设、语法语料与专用工具 |
-| [plugness-onto/](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.zh-CN.md) | 本体前端查询、推理规则、不变量、语料与专用工具 |
 | `fuzz/`、`eval/`、`examples/` | Fuzz 测试套件（独立 Cargo 包）、模型评测任务与示例项目 |
 | [tools/](tools/README.md) | 规范生成、一致性、兼容性、发布、审计、基准与回归测试工具 |
 | `ci/`、`.github/` | CI 工作流、发布与兼容性模板、Issue/PR 模板、Dependabot |
 | `vendor/` | 离线锁定构建所需的 vendored 依赖 |
 | [tracking/](tracking/README.md) | 验收记录与结构目录（原始运行证据作为 Release 资产发布） |
 
+前端仓库独立维护：[Plugness-IaC](https://github.com/eastlighting1/Plugness-IaC)（YAML Pack、预设、解析器与专用工具）以及 [Plugness-Onto](https://github.com/eastlighting1/Plugness-Onto)（Turtle/SHACL、有界推理、不变量与 SPARQL 审计查询）。
+
 ## 打包边界
 
-本目录为源码根目录。各包构建入口分别为 [Cargo.toml](Cargo.toml)（Rust workspace）、[bindings/node/package.json](bindings/node/package.json)（Node.js）和 [bindings/python/plugness/pyproject.toml](bindings/python/plugness/pyproject.toml)（Python）。可使用 `python tools/release/source-distribution.py --out dist/source.tar` 生成确定性源码归档。
+本目录为核心仓库根目录。各包构建入口分别为 [Cargo.toml](Cargo.toml)（Rust workspace）、[bindings/node/package.json](bindings/node/package.json)（Node.js）和 [bindings/python/plugness/pyproject.toml](bindings/python/plugness/pyproject.toml)（Python）。发布打包说明见 [BUILD-PACKAGES.md](BUILD-PACKAGES.md)，也可使用 `python tools/release/source-distribution.py --out dist/source.tar` 生成确定性源码归档。
 
 ## 参与与治理
 
@@ -124,4 +121,4 @@ cargo test --locked --workspace --features plugness-core/test-fixtures,plugness-
 - [安全策略](SECURITY.md)（私密漏洞报告流程）
 - [行为准则](CODE_OF_CONDUCT.md)
 - [变更日志](CHANGELOG.md)
-- 许可证：[MIT](LICENSE-MIT) 或 [Apache-2.0](LICENSE-APACHE) 双许可（[LICENSE.md](LICENSE.md)）。
+- 许可证：[MIT](LICENSE-MIT) 或 [Apache-2.0](LICENSE-APACHE) 双许可（[LICENSE.md](LICENSE.md)）

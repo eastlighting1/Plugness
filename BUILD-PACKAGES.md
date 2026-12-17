@@ -1,41 +1,59 @@
-## Independent releases
+# Building and Releasing Packages
 
-Each repository owns its workspace, version and release tag. Use owner `eastlighting1`, workflow `release.yml`, and environment `pypi` in each repository. Configure [pending publishers](https://pypi.org/manage/account/publishing/) for new projects.
+This guide covers how the three Plugness repositories are versioned, built locally, and published to GitHub Releases, PyPI, and npm.
 
-| Repository | PyPI projects |
-| --- | --- |
-| Plugness | plugness, plugness-core |
-| Plugness-IaC | plugness-iac |
-| Plugness-Onto | plugness-onto |
+## Repository Ownership
 
-Python metadata lives in `bindings/python/plugness/pyproject.toml` and `bindings/python/plugness-core/pyproject.toml` here, and in `bindings/python/pyproject.toml` in each frontend repository. When changing versions, update the corresponding manifests and the metapackage pin for a Core release. The packaging scripts stage each manifest unchanged with the README and binary assets.
+Each repository owns its Cargo workspace, version number, and release tags. All three repositories use GitHub owner `eastlighting1`, workflow `release.yml`, and the `pypi` environment for PyPI trusted publishing (configure [pending publishers](https://pypi.org/manage/account/publishing/) for new projects).
 
-Each npm package uses its owning repository, release.yml and no environment. For new names use npm staged publishing to reserve the name, then configure GitHub trusted publishing with direct publish permission for release.yml. Do not promote the placeholder manually. Retry only failed npm jobs after linking the publishers. For the initial transition publish the frontend wheels (0.1.6) before Core (0.1.5). The Core workflow downloads compatible plugins for tests only. The plugins require Core to become installable.
+| Repository | PyPI Packages | npm Packages | Python Metadata |
+| --- | --- | --- | --- |
+| `Plugness` | `plugness`, `plugness-core` | `plugness`, `plugness-core` | `bindings/python/plugness/pyproject.toml`, `bindings/python/plugness-core/pyproject.toml` |
+| `Plugness-IaC` | `plugness-iac` | `plugness-iac` | `bindings/python/pyproject.toml` |
+| `Plugness-Onto` | `plugness-onto` | `plugness-onto` | `bindings/python/pyproject.toml` |
 
-For an IaC patch, update just Plugness-IaC's workspace version and Cargo.lock. Run `python assemble.py`, test, push main, and tag the tested commit. Onto follows the same process. Its pinned IaC libraries are build dependencies and change only when deliberately refreshed. Maintain IR and FEP compatibility within the 0.1 line.
+- Packaging scripts stage each `pyproject.toml` unchanged alongside its README and compiled binaries.
+- npm packages use `release.yml` with no GitHub Actions environment. For a new package name, reserve it via npm staged publishing, configure GitHub trusted publishing with direct publish permission for `release.yml`, and do not promote the placeholder manually.
+- Core owns the CLI and IPC module; the `plugness` metapackage pulls in both frontend plugins. Each plugin ships its own executable hash file, and the runtime verifies the binary against that file on startup.
 
-Core owns the CLI and IPC module. The metapackage installs both plugins. Each plugin owns its hash file. The runtime detects executable changes relative to that file. Trust in the installed package itself comes from the installer. Update a locked project with `uv lock --upgrade-package plugness-iac` and `uv sync`. For bundled 0.1.4, uninstall the old distribution first or use a fresh environment to avoid overlapping CLI paths.
+## Releasing a Frontend Patch (`Plugness-IaC` or `Plugness-Onto`)
 
-The ZIP is a snapshot built from pinned frontend sources. On npm the plugness metapackage requires both plugins, and plugness-core accepts optional peers. Update the npm versions in bindings/node/package.json and, for Core, bindings/node/core.json. A locked application can update just one plugin with `npm update plugness-iac`.
+1. Bump the repository's workspace version and `Cargo.lock` (keep IR and FEP compatibility within the `0.1.x` line).
+2. Run `python assemble.py` and verify the test suite passes.
+3. Push `main`, then push a release tag on the tested commit.
+4. For `Plugness-Onto`, pinned IaC build dependencies only change when deliberately refreshed.
 
-### First release and verification
+Users with locked environments can update a single plugin with:
 
-For a manual verification run, select main and an existing release tag with Publish unchecked. Stable Core tags publish automatically.
+```sh
+# Python (uv)
+uv lock --upgrade-package plugness-iac
+uv sync
 
-To retry PyPI alone after a GitHub release, run Release from main with the existing tag, check Publish and supply the SHA256 of the entire `SHA256SUMS.txt` file in `pypi_retry_sha256`. This skips the build, GitHub release creation and npm. Leave this field empty for normal runs.
+# Node.js (npm)
+npm update plugness-iac
+```
 
-### Subsequent Core versions
+## Releasing Core (`Plugness`)
 
-1. Update the Cargo workspace, lockfile, Python and Node versions together. Use a stable version such as `0.1.5`.
-2. Keep frontend source pins unchanged unless refreshing the bundled snapshot.
-3. Run `python tools/release/package-readme.py` after editing the main README. Release regenerates both registry descriptions. Push Core main and wait for CI to pass on that exact commit before pushing the Core tag. This triggers tests, the production build, checks of both installed CLIs against the example project and publication. A normal push to main runs CI only.
-4. Check the GitHub Release and both registry jobs. If a registry fails, fix authorization and use **Re-run failed jobs** on the original run while its artifact is available. Repeating the whole run for an existing release will fail at GitHub Release creation. Never replace an already published version with different bytes.
+1. Update the Cargo workspace version, `Cargo.lock`, Python manifests (including the metapackage pin), and Node manifests (`bindings/node/package.json` and `bindings/node/core.json`) together.
+2. Keep pinned frontend source revisions unchanged unless you are intentionally refreshing the bundled Windows ZIP snapshot.
+3. If you edited `README.md`, run `python tools/release/package-readme.py` so the registry package descriptions stay in sync.
+4. Push `main` and wait for CI to pass on that exact commit, then push the release tag.
+   - Pushing `main` runs CI only.
+   - Pushing a stable Core tag runs tests, builds release artifacts, verifies installed CLIs against the example project, creates the GitHub Release, and publishes to PyPI and npm.
+5. Verify the GitHub Release and both registry jobs. If a registry publish job fails due to authorization, fix the configuration and use **Re-run failed jobs** while the workflow artifact is still available. Never re-publish an existing version with different bytes.
 
-## Local build
+### Manual Verification and PyPI Retry
 
-Build with PowerShell 7 on Windows x64 after assembling the workspace. Use a fresh checkout.
+- **Dry-run verification**: Trigger `release.yml` manually from `main` with an existing tag and **Publish** unchecked.
+- **Retry PyPI only**: Trigger `release.yml` from `main` with the existing tag, check **Publish**, and paste the SHA-256 digest of the published `SHA256SUMS.txt` into `pypi_retry_sha256`. This skips the build, GitHub Release creation, and npm publish. Leave `pypi_retry_sha256` empty for normal runs.
 
-~~~powershell
+## Local Build (Windows x64)
+
+Run from a fresh checkout with **PowerShell 7** after running `python assemble.py`:
+
+```powershell
 ./tools/release/build-m3-bundle.ps1 -Release -Online -Out ./dist/win-x64
 python tools/release/package-readme.py
 python tools/release/node-packages.py dist/win-x64 dist
@@ -43,4 +61,4 @@ python tools/release/python-wheels.py dist/win-x64 dist
 python -m pip download --only-binary=:all: --no-deps -d dist "plugness-iac>=0.1.6,<0.2" "plugness-onto>=0.1.6,<0.2"
 python tools/release/test-python-wheels.py dist
 ./tools/release/check-node.ps1 -Packages dist -Plugins check-plugins
-~~~
+```

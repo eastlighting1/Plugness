@@ -41,7 +41,7 @@
 
 ### 完整性校验
 
-```powershell
+```sh
 plugness trail verify --domain payments
 ```
 
@@ -53,7 +53,7 @@ chain: ok
 - 检测到断链会报 PLG-9037（`TRAIL_CHAIN_BROKEN`）。
 - **与外部留存的 head 锚点比对。** 仅凭链条本身无法发现整库重写式篡改，因此应定期将 head 哈希同步到外部系统（工单、审计平台），校验时通过 `--head` 比对：
 
-  ```powershell
+  ```sh
   plugness trail verify --domain payments --head sha256:77eb6b67…8bd7
   ```
 
@@ -62,7 +62,7 @@ chain: ok
 
 ### 查询与回放
 
-```powershell
+```sh
 plugness trail query --domain payments --task sup-77120 --limit 50
 plugness trail query --domain payments --session s-settle-0921 --type control
 plugness trail replay s-settle-0921
@@ -108,7 +108,7 @@ seq 17  2026-12-16T11:43:35.733Z  approval_decision  apr-15  timeout    live_rev
 
 审计中若要回答“当时究竟允许这个 Agent 做什么？”，必须查看**运行当时绑定的快照**，而非当前仓库里的最新配置。
 
-```powershell
+```sh
 plugness trail query --domain payments --type session_start     # 查看会话的快照 ID
 plugness read run_config --snapshot sha256:aa19…3e07
 plugness read effective_config --role settlement --snapshot sha256:aa19…3e07
@@ -120,7 +120,7 @@ plugness live history --scope domain --id payments
 - Live 变更通过 `live history` 查看 revision、操作人、变更前后值与审批 ID。
 - 单条判定的命中原因可通过 `explain` 查询：
 
-  ```powershell
+  ```sh
   plugness explain --rule refund-needs-human --session s-support-0412
   ```
 
@@ -173,7 +173,7 @@ spec:
 
 ### 恢复会话
 
-```powershell
+```sh
 plugness ledger show orm-mig.11      # 查看会话 ID 与状态
 plugness run --resume s-mig-11       # 从之前的对话和 Workcell 继续
 ```

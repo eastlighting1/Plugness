@@ -28,18 +28,20 @@ pwsh -File tools/release/build-m3-bundle.ps1 -Online -Out dist/plugness-bundle
 
 ## 3. 源码归档与验证证据资产
 
-- **确定性源码归档**：
-  ```sh
-  python tools/release/source-distribution.py --out dist/plugness-source.tar
-  ```
-  生成包含 `SOURCE-INVENTORY.json` 的可复现 PAX tar 归档（自动排除 `target/`、缓存与原始运行日志）。
-- **验证证据发布资产**：
-  `tracking/` 下的原始运行输出、日志与测量数据不提交至 git，而是单独打包为确定性发布资产：
-  ```sh
-  python tools/release/evidence-bundle.py build --version <VERSION> --out dist/plugness-evidence-<VERSION>.tar.gz --summary docs/history/verification/<VERSION>.md
-  python tools/release/evidence-bundle.py verify dist/plugness-evidence-<VERSION>.tar.gz --summary docs/history/verification/<VERSION>.md
-  ```
-  本地用户名在计算哈希前会脱敏为 `user`，`EVIDENCE-INVENTORY.json` 锁定每个文件的 SHA-256。
+**确定性源码归档**：生成包含 `SOURCE-INVENTORY.json` 的可复现 PAX tar 归档（自动排除 `target/`、缓存与原始运行日志）。
+
+```sh
+python tools/release/source-distribution.py --out dist/plugness-source.tar
+```
+
+**验证证据发布资产**：`tracking/` 下的原始运行输出、日志与测量数据不提交至 git，而是单独打包为确定性发布资产。
+
+```sh
+python tools/release/evidence-bundle.py build --version <VERSION> --out dist/plugness-evidence-<VERSION>.tar.gz --summary docs/history/verification/<VERSION>.md
+python tools/release/evidence-bundle.py verify dist/plugness-evidence-<VERSION>.tar.gz --summary docs/history/verification/<VERSION>.md
+```
+
+本地用户名在计算哈希前会脱敏为 `user`，`EVIDENCE-INVENTORY.json` 锁定每个文件的 SHA-256。
 
 ## 4. 发布门禁与打包边界
 

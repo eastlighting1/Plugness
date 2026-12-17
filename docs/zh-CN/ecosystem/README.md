@@ -6,7 +6,7 @@
 
 - 设计的背景与原因见 [Agent Ecosystem 设计](../../reference/agent-ecosystem.md)。
 - 如需结合实际场景理解功能，请阅读 [案例研究](../case-studies/README.md)。
-- 所有 CLI 命令与 Schema 字段的完整机械清单见 [生成的参考文档](../../reference/cli-and-schema.md)。
+- 所有 CLI 命令与 Schema 字段的完整清单见 [生成的参考文档](../../reference/cli-and-schema.md)。
 - YAML 编写语法（`use`、`rules:` 简写、`$append`）见 [YAML 指南](../yaml.md)。
 
 ## 章节结构

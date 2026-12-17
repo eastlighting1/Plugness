@@ -17,7 +17,7 @@ python assemble.py
 pwsh -File tools/release/build-m3-bundle.ps1 -Online -Out dist/my-current-bundle
 ```
 
-## Level 0 — Start with Two Files or a Preset
+## Level 0: Start with Two Files or a Preset
 
 `plugness.onto.ttl`:
 
@@ -44,7 +44,7 @@ ex:worker a plg:Blueprint ;
 
 Or initialize from a preset (or convert an existing YAML project):
 
-```powershell
+```sh
 plugness init --frontend onto --preset readonly
 plugness pack lock
 plugness validate
@@ -52,9 +52,10 @@ plugness validate
 
 Resource names come from IRI local names and follow the same lowercase `Name` rules as YAML. Standard host tools are imported from the embedded module `https://plugness.dev/onto/plg-tools`.
 
-## Level 1 — Explicit Properties, Sets vs. Lists & Local Imports
+## Level 1: Explicit Properties, Sets vs. Lists & Local Imports
 
-- Declare Blueprint properties such as `plg:class "standard"`, `plg:uses plg:Read`, `plg:fenceFs "read_only"`, and `plg:fenceShell "off"`.
+Declare Blueprint properties such as `plg:class "standard"`, `plg:uses plg:Read`, `plg:fenceFs "read_only"`, and `plg:fenceShell "off"`.
+
 - **Sets** use repeated predicates (e.g., repeated `plg:uses`; empty set is `rdf:nil`). **Ordered collections** use RDF lists `( ... )` (empty list is `( )`). Mixing the two or assigning conflicting scalar values fails compilation.
 - `plg:use` is an ordered pack/profile list applied before project assertions.
 - Register local ontology imports in `.plugness/onto/catalog.xml`:
@@ -67,7 +68,7 @@ Resource names come from IRI local names and follow the same lowercase `Name` ru
 
 Catalog targets must remain inside the project root. Unmapped imports, remote targets, XML entities, and DOCTYPE declarations are rejected.
 
-## Level 2 — Tool Classes, Class-Level Policy Rules & Invariants
+## Level 2: Tool Classes, Class-Level Policy Rules & Invariants
 
 Assign standard tool-hierarchy types to tool individuals and declare class-level rules. Bounded inference expands class-level rules over each Blueprint's actual tools and orders generated rules deterministically by priority, strictness, specificity, rule IRI, and tool name. Class rules never grant new tools.
 
@@ -88,11 +89,11 @@ ex:block-curl a plg:Rule ;
 
 Enable shipped project invariants explicitly via `plg:enableInvariant` (e.g., `https://plugness.dev/onto/invariant/secret-no-web`). Invariants tighten validation diagnostics and never weaken shapes or grant permissions.
 
-## Level 3 — Connectors, Freeze & Round-Trip Conversion
+## Level 3: Connectors, Freeze & Round-Trip Conversion
 
-Connector tools are RDF nodes typed `plg:ConnectorTool` attached with `plg:hasTool` and referenced from a Blueprint via `plg:uses`; they project to `<connector>.<tool>` in IR.
+Connector tools are RDF nodes typed `plg:ConnectorTool`, attached with `plg:hasTool`, and referenced from a Blueprint via `plg:uses`. They project to `<connector>.<tool>` in IR.
 
-```powershell
+```sh
 plugness freeze
 plugness golden verify <golden-id>
 plugness convert --to yaml --out converted-yaml

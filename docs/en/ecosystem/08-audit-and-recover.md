@@ -9,7 +9,7 @@ This chapter covers proving what happened, diagnosing why something failed, and 
 | [Action Trail](#81-action-trail) | Who did what, when, and what was decided? Have records been tampered with? |
 | [Run Fingerprint](#82-run-fingerprint) | Under what exact configuration did that run execute? |
 | [Querying Runtime Configuration](#83-querying-runtime-configuration) | What settings and Live changes were active at that time? |
-| [Failure Investigation Order](#84-failure-investigation-order) | Why did it fail—config issue or Agent issue? |
+| [Failure Investigation Order](#84-failure-investigation-order) | Why did it fail: config issue or Agent issue? |
 | [Retention Period](#85-retention-period) | How long and in what form are records kept? |
 | [Resuming After Interruption](#86-resuming-after-interruption) | How do you continue after a process dies? |
 
@@ -37,11 +37,11 @@ This chapter covers proving what happened, diagnosing why something failed, and 
 | `write_intent` / `write_result` | Intent and outcome of Connector writes |
 | Egress request | Allowed and denied outbound requests |
 
-Raw input payloads are not stored by default—only hashes and redacted values ([8.5](#85-retention-period)).
+Raw input payloads are not stored by default; only hashes and redacted values are kept ([8.5](#85-retention-period)).
 
 ### Integrity Verification
 
-```powershell
+```sh
 plugness trail verify --domain payments
 ```
 
@@ -53,7 +53,7 @@ chain: ok
 - A broken chain reports `PLG-9037` (`TRAIL_CHAIN_BROKEN`).
 - **Compare against an externally stored head.** A hash chain alone cannot detect a full rewrite of the store. Periodically record the head hash externally (ticket, audit system) and verify against it with `--head`:
 
-  ```powershell
+  ```sh
   plugness trail verify --domain payments --head sha256:77eb6b67…8bd7
   ```
 
@@ -62,7 +62,7 @@ chain: ok
 
 ### Querying
 
-```powershell
+```sh
 plugness trail query --domain payments --task sup-77120 --limit 50
 plugness trail query --domain payments --session s-settle-0921 --type control
 plugness trail replay s-settle-0921
@@ -101,14 +101,14 @@ seq 17  2026-12-16T11:43:35.733Z  approval_decision  apr-15  timeout    live_rev
 | Other | Brief fingerprint, Workcell mode, index version, pricing table version, external scanner version |
 
 - If the Fingerprint cannot be computed, the session does not start and the task stays `queued` (`PLG-9060`).
-- Matching Fingerprints mean "same boundaries and same inputs"—not identical model output.
+- Matching Fingerprints mean "same boundaries and same inputs," not identical model output.
 - Attempting to change a session's start values (Domain, Blueprint, Brief, Workcell path, base commit, index version, snapshot ID) mid-run is rejected (`PLG-9023`).
 
 ## 8.3 Querying Runtime Configuration
 
-When an audit asks "what was this Agent allowed to do back then?", inspect **the snapshot from execution time—not the current config**.
+When an audit asks "what was this Agent allowed to do back then?", inspect **the snapshot from execution time, not the current config**.
 
-```powershell
+```sh
 plugness trail query --domain payments --type session_start     # find the session's snapshot ID
 plugness read run_config --snapshot sha256:aa19…3e07
 plugness read effective_config --role settlement --snapshot sha256:aa19…3e07
@@ -120,7 +120,7 @@ plugness live history --scope domain --id payments
 - `live history` shows Live changes with revision, actor, before/after values, and approval ID.
 - Inspect the rationale for a single decision with `explain`:
 
-  ```powershell
+  ```sh
   plugness explain --rule refund-needs-human --session s-support-0412
   ```
 
@@ -147,7 +147,7 @@ When a rule did not fire, the cause is one of three things: **different target**
 | `waiting(approval)` | Review request ID and reason, then `approve` or `deny` |
 | `reconcile` | Verify using the existing idempotency key and status endpoint; **never resend with a new key** |
 | Output Check failure | Inspect results and unchecked items; request changes within retry limit |
-| `on_unavailable` assignment rejection | Normal outcome; fix the control that failed measurement—do not lower required levels |
+| `on_unavailable` assignment rejection | Normal outcome; fix the control that failed measurement instead of lowering required levels |
 | `measured` is `failed` or `unknown` | Fix the failing control rather than lowering required levels |
 | Repeated identical security failures | Retrying does not repair a broken dependency |
 
@@ -173,7 +173,7 @@ spec:
 
 ### Resume
 
-```powershell
+```sh
 plugness ledger show orm-mig.11      # check session ID and state
 plugness run --resume s-mig-11       # continues from the previous conversation and Workcell
 ```

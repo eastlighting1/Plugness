@@ -2,11 +2,11 @@
 
 > Languages: **English** | [한국어](../ko/operations.md) | [简体中文](../zh-CN/operations.md) | Also see [Unified Operations Guide (EN)](../en/operations.md)
 
-Run commands from the project directory, or pass `--root`. Use `--domain` where the project has more than one Domain. `--json` returns the shared operation envelope used by IPC and the language bindings.
+Run commands from the project directory or pass `--root <dir>`. For multi-domain projects, include `--domain <id>`. Passing `--json` returns the same response envelope used by IPC and the Node.js/Python bindings.
 
-## Knowledge versions
+## Knowledge Versions
 
-Declare a `Knowledge` resource in `.plugness/knowledge/*.yaml`. Source patterns are relative to the project. For example:
+Declare `Knowledge` resources in `.plugness/knowledge/*.yaml` using paths relative to the project root:
 
 ```yaml
 apiVersion: plugness/v1alpha1
@@ -18,32 +18,30 @@ spec:
       paths: ["docs/**/*.md"]
 ```
 
-Build with `plugness knowledge build manuals`. Search with `plugness knowledge search "deployment" -k 5`. `--index-version VERSION` selects an existing version for an operator query. A running session retains its pinned version; rebuilding does not replace that session's index. A missing or failed index is an error, not an empty successful result. Retrieved data goes through the session's Input Shield before reaching an agent.
+- Build an index with `plugness knowledge build manuals` and query it with `plugness knowledge search "deployment" -k 5` (pass `--index-version VERSION` to target a specific snapshot).
+- Active sessions stay pinned to the index version they started with, so rebuilding never mutates a running session mid-flight.
+- A missing or failed index returns an error rather than an empty success result. All retrieved content passes through the session's Input Shield before reaching an agent.
 
-## Metrics and alarms
+## Metrics and Alarms
 
-`plugness watch --name plugness.queue.length --window 15m` reads metrics and alarm states. Repeat `--name` to select multiple metrics. The daemon runs Watch independently of request workers. OTLP is opt-in through a Watch resource; export failure retains buffered samples and does not change a security decision. Alarm configuration must use the metric names accepted by the frozen Watch schema; the runtime maps those aliases to the fixed metric catalog.
+- Query metrics and alarm states with `plugness watch --name plugness.queue.length --window 15m` (repeat `--name` for multiple metrics).
+- The daemon runs Watch independently of request workers. OTLP export is opt-in through a `Watch` resource; export failures buffer samples locally and never affect security decisions.
+- Alarm configurations must use metric names accepted by the frozen Watch schema, which the runtime maps to the fixed metric catalog.
+- Alarms and OTLP exports run only while `plugness serve` is active, using the configuration loaded at daemon startup. Without a running daemon, `plugness watch` reads previously stored observations.
 
-Alarms and export run while `plugness serve` is running, with the configuration that `serve` read when it started. Building a Knowledge index or reading configuration does not activate a Watch. Without a daemon, `watch` reads the stored observations.
+## Network and Connectors
 
-## Network and connectors
+- **Egress**: Reference an `Egress` resource from `Blueprint.spec.egress` and set `web: on`. Session startup creates a loopback proxy and passes proxy credentials only to the launched host environment. An HTTP proxy alone does not prove OS-level isolation; preventing direct bypass requires a measured host sandbox level.
+- **Connectors**: Declare connector tools in `Connector` resources and grant them explicitly in `Blueprint.spec.tools` using `<connector>.<tool>` (there is no `Blueprint.spec.connectors` field). The gateway validates the pinned input schema, enforces Policy and Live Config restrictions, runs the fixed template, and passes results through Input Shield. Never replace fixed endpoint or query templates with free-form URL or SQL inputs.
+- **Idempotency & Reconciliation**: Write calls use idempotency keys. When omitted, Plugness deterministically generates one from the Domain, task, tool, input digest, and call sequence so lost-response retries safely reuse the same allocation. If an execution outcome is uncertain, the task enters reconciliation—resolve it with the declared status query rather than retrying with a new key. An unresolved approval deadline ends the task as `failed(unreconciled)`.
 
-An Egress resource is referenced by `Blueprint.spec.egress`. Web access must also be enabled by `web: on`. Session startup owns the loopback proxy and gives its credentials only to the host launch environment. Direct native-host bypass resistance still requires the measured host sandbox level; an HTTP proxy alone is not evidence of OS isolation.
+## Credentials and Delivery
 
-Connector tools are declared in Connector resources and granted by their exact `Blueprint.spec.tools` names, `<connector>.<tool>`. There is no `Blueprint.spec.connectors` field. The gateway validates the pinned tool schema, applies Policy and current Live restrictions, executes the fixed template and filters the result before Input Shield delivery. Never replace fixed endpoint/query declarations with free URL or SQL input.
+- `Blueprint.spec.secrets` maps connector names to `secret://name` references. The Credential Broker resolves values only at call time and masks them in responses and audit records. Keep file-backed secret stores private and outside workcells or shared storage. Missing secrets fail closed without falling back to other sources.
+- Output Shield runs before artifact delivery. Scanner errors, detected secrets/PII, or disallowed path modifications block delivery even when the output matches its schema. Input classifier errors similarly fail closed.
 
-Write calls use idempotency keys. If omitted, the framework durably generates one from the Domain, task, tool, input digest and call sequence. An identical generated-key call reuses its allocation to protect a lost-response retry; an intentionally separate identical write needs a different explicit key. If execution may have happened but its result is uncertain, the task enters reconciliation. Do not issue another write with a new key merely to bypass reconciliation. A declared status query resolves the outcome; an unresolved approval deadline ends the task as `failed(unreconciled)` even without another client call.
+## Verification and Recovery
 
-## Credentials and delivery
-
-Blueprint `secrets` maps connector names to `secret://name` references. Secret values are resolved by the Broker for the call and masked in returned/audited data. File-backed secret storage must be private and outside agent workcells/shared storage. An unavailable secret fails the call; the Broker does not fall back to another source.
-
-Output Shield checks occur before artifact delivery. A scanner error, secret/PII finding or a disallowed changed path blocks delivery. A schema-valid output alone does not authorize delivery. Input classifier errors similarly block the input instead of granting access.
-
-## Verification and recovery
-
-Run `plugness backend test index`, `metrics`, `secret` and `scanner` to execute the shipped default adapter suites in isolated scratch storage. These tests exercise the adapters; they do not certify a vendor host's sandbox, hook-result replacement or MCP transport behavior.
-
-Use `plugness trail verify --domain DOMAIN` when investigating integrity, and preserve the original evidence before recovery. Follow the acceptance ledger for platform-specific test results and unresolved host measurements. Repeating a failed security operation cannot substitute for repairing the failed dependency.
-
-`doctor --json` reports whether the binary enables test support/failpoints and the last observed Trail write health. A successful past write is not a current disk-writability guarantee. Production bundles disable fault injection. In a test build only, a private `failpoints.json` in the selected runtime home arms a named fault; see the M5 boundary ledger for the implemented points and exact executed fault evidence.
+- Run `plugness backend test index`, `metrics`, `secret`, or `scanner` to verify default adapters in isolated scratch storage. Adapter tests validate the adapter contract only; they do not certify a vendor host's sandbox or transport behavior.
+- Use `plugness trail verify --domain DOMAIN` during integrity investigations, and preserve original evidence before attempting recovery. Never repair a failed security dependency by simply retrying the blocked operation.
+- `plugness doctor --json` reports whether test support or failpoints are enabled and shows the last observed Trail write health (past write success does not guarantee current disk writability). Production bundles disable fault injection; in test builds only, a private `failpoints.json` in the runtime home can arm named faults (see the M5 boundary ledger for implemented points).

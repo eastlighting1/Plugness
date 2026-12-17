@@ -1,27 +1,22 @@
-# Presets and examples
+# Presets and Examples
 
 > Languages: **English** ([docs/en](../en/presets.md)) | [한국어](../ko/presets.md) | [简体中文](../zh-CN/presets.md)
 
-Create a new directory and run `plugness --root DIRECTORY init --frontend yaml
---preset NAME` or select `--frontend onto`. Use the same directory basename when
-comparing notations: it becomes the Project name.
+Create a new directory and run `plugness --root DIRECTORY init --frontend yaml --preset NAME` (or `--frontend onto`). Use the same directory basename when comparing notations, since it becomes the Project name.
 
 | Preset | Starting role |
 | --- | --- |
-| starter | Minimal read-only assistant and common defaults |
-| readonly | Read-only role, write-denying Policy |
-| reviewer | Structured review and review Brief |
-| code-worker | Workcell-scoped code worker |
-| net-closed | Network-closed starting configuration |
-| shield-basic | Basic Input and Output Shield configuration |
-| multi-agent | Multiple roles and delegation declarations |
+| `starter` | Minimal read-only assistant and common defaults |
+| `readonly` | Read-only role, write-denying Policy |
+| `reviewer` | Structured review and review Brief |
+| `code-worker` | Workcell-scoped code worker |
+| `net-closed` | Network-closed starting configuration |
+| `shield-basic` | Basic Input and Output Shield configuration |
+| `multi-agent` | Multiple roles and delegation declarations |
 
-Generated files are editable authoring examples. `validate` checks declarations;
-`plan --host HOST` shows requirements before host measurement and apply. An
-example compiling successfully does not assert that a host meets its controls.
-Read the generated Blueprint and references before running it.
+Generated files are editable authoring examples. `validate` checks declarations, and `plan --host HOST` shows requirements before host measurement and `apply`. An example compiling successfully does not assert that a host meets its controls, so always read the generated Blueprint and references before running it.
 
-## Use a preset on Codex
+## Use a Preset on Codex
 
 `starter`, `readonly`, `reviewer`, and `shield-basic` pass `plan` on both hosts without a tool change. For a Codex run, set the Class models as shown under `classes` below.
 
@@ -58,9 +53,9 @@ spec:
   workcell: {mode: copy}
 ```
 
-- `policy` replaces the list of the pack. The pack Policy `code-worker-shell-ask` covers only `Bash`, so `validate` reports it as unused (`PLG-6009`, a warning).
-- `mode: copy` lets `git` work inside the Codex sandbox. With a git worktree, the repository data is outside the sandbox.
-- For `net-closed`, change `offline-worker.yaml`; for `multi-agent`, change the `worker` role in `agents.yaml`.
+- `policy` replaces the pack's list. The pack Policy `code-worker-shell-ask` covers only `Bash`, so `validate` reports it as unused (`PLG-6009`, a warning).
+- `mode: copy` lets `git` work inside the Codex sandbox; with a git worktree, the repository data is outside the sandbox.
+- For `net-closed`, update `offline-worker.yaml`; for `multi-agent`, update the `worker` role in `agents.yaml`.
 
 In ontology notation, replace `core#Bash` with `core#PowerShell` in the Blueprint and add the following. `PROJECT` is the Project name. Give the Class an IRI of its own, because the pack already uses `https://example.org/pack/class#standard`.
 
@@ -97,13 +92,8 @@ ex:ask-other a plg:Rule ;
     plg:model "gpt-6.2-sol" ; plg:effort "medium" ; plg:maxTurns 40 .
 ```
 
-## Check that both notations agree
+## Check That Both Notations Agree
 
-`node tools/product-tests/test-m7-examples.mjs BUNDLE` initializes all seven presets
-in both notations, compiles through the actual frontend processes and compares
-the complete resource arrays after removing provenance. Independent authored
-expectations also require each preset's Blueprint files, exact role names,
-tools, instructions and fences, plus the review Check and delegation links.
-Thus two frontends omitting the same assets cannot pass merely by agreeing.
-The test fails on a missing IR, missing preset content, diagnostics failure or difference. The original docs/guides provide
-[YAML levels 0–3](yaml.md) and [ontology levels 0–3](ontology.md).
+`node tools/product-tests/test-m7-examples.mjs BUNDLE` initializes all seven presets in both notations, compiles them through the actual frontend processes, and compares the complete resource arrays after removing provenance. Independent authored expectations also require each preset's Blueprint files, exact role names, tools, instructions, and fences, plus the review Check and delegation links, so two frontends omitting the same assets cannot pass merely by agreeing. The test fails on a missing IR, missing preset content, diagnostics failure, or difference.
+
+See [YAML levels 0–3](yaml.md) and [ontology levels 0–3](ontology.md) for the runnable authoring guides.

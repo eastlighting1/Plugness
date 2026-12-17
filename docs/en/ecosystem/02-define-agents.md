@@ -64,7 +64,7 @@ spec:
 
 **A Domain is the top-level boundary to which Agents, tools, data, and records belong.** Different Domains cannot access each other's data or Agents.
 
-**When to split Domains.** Split by any unit whose data must not mix—teams, customers, or products. For a small project used by one team, a single Domain is enough.
+**When to split Domains.** Split by any unit whose data must not mix, such as teams, customers, or products. For a small project used by one team, a single Domain is enough.
 
 ```yaml
 # plugness.yaml (excerpt)
@@ -188,7 +188,7 @@ spec:
     done_criteria: [All regression tests pass, Only src files change]
 ```
 
-```powershell
+```sh
 plugness run implementer --brief tasks/shipping-fee.yaml --host codex
 ```
 
@@ -225,7 +225,7 @@ spec:
 **Why bundle into Classes.**
 
 - Switching models does not require editing every Blueprint one by one.
-- Cost and capability tiers are visible by name—you can say "this task needs `strong`."
+- Cost and capability tiers are visible by name, so you can say "this task needs `strong`."
 - Mid-run upgrades to a higher tier can be gated behind an approval flow.
 
 **Behavior.**
@@ -246,7 +246,7 @@ spec:
 
 **How to start.**
 
-```powershell
+```sh
 plugness run implementer --brief tasks/shipping-fee.yaml --host codex
 ```
 
@@ -310,7 +310,7 @@ spec:
 | `read_only` | Cannot use write tools. Listing a write tool in `tools` is an error (`PLG-6001`) |
 | `paths` | Only paths listed in `fence.paths`. Paths outside the project root or shared path are an error (`PLG-6026`) |
 
-**Live mutability:** `immutable`—both the path and the base commit.
+**Live mutability:** `immutable`, including both the path and the base commit.
 
 > **Caution.** Do not manually delete active Workcells, SQLite databases, or lock files. For recovery after a crash, follow [8.6](08-audit-and-recover.md#86-resuming-after-interruption).
 

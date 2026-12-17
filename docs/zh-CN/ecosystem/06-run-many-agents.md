@@ -29,7 +29,7 @@ Agent ←── Agent Hub（按路由表中转，含跨 Domain）──→ Agent
 
 ## 6.0 启动常驻服务
 
-```powershell
+```sh
 plugness serve
 plugness serve --host claude     # 所有会话固定使用同一宿主
 ```
@@ -43,7 +43,7 @@ plugness serve --host claude     # 所有会话固定使用同一宿主
 
 任务从另一个终端或程序提交。
 
-```powershell
+```sh
 plugness task submit --text "运费被收取三次的 bug" --done "添加回归测试" --base-commit HEAD
 plugness task delegate --blueprint bugfixer --task-type bugfix --goal "修复运费重复收取" --done "添加回归测试" --base-commit HEAD
 ```
@@ -252,7 +252,7 @@ spec:
 - 投递给接收方 Agent 的消息会经过 Input Shield（`applies_to: agent_message`）。
 - 默认队列基于 SQLite，可通过 `Project.backends.queue` 替换。
 
-```powershell
+```sh
 plugness hub send --to settlement@payments --type question --payload '{"merchant":"M-2231","question":"结算挂起原因"}'
 ```
 
@@ -315,7 +315,7 @@ spec:
 | 下调上限 | 仅限收紧 | P2 |
 | 上调上限 | 需审批 | P2。命令会创建审批请求，批准后立即应用 |
 
-```powershell
+```sh
 plugness live set "Budget/devassist-budget:spec.limits.day_usd" '"300"' --scope domain --id devassist
 plugness approve apr-77     # 批准后应用该值，等待中的任务继续执行
 ```
@@ -351,7 +351,7 @@ spec:
 - Watch 故障（如导出失败）不会干扰安全判定，导出失败的样本会暂存于缓冲区。
 - 每个项目只能定义一个 Watch 资源（PLG-6022）。
 
-```powershell
+```sh
 plugness watch --name plugness.queue.length --window 15m
 ```
 
@@ -388,7 +388,7 @@ spec:
 - 适配器以 `type: backend` 的 Extension 实现，并通过 `include` 引入（见 [4.6](04-connect-outside.md#46-extension)）。
 - 正式接入前应先运行契约测试：
 
-```powershell
+```sh
 plugness backend test postgres-ledger
 plugness backend test vault-secrets
 ```

@@ -11,7 +11,7 @@ stable/MSRV and Linux full-baseline plus native-filesystem evidence are consolid
 Linux has1051 passing cases across baseline/rerun, one Git-version prerequisite
 and one intentional subprocess helper. The authoritative package ledger
 and requirement boundaries are [M2-ACCEPTANCE.md](M2-ACCEPTANCE.md), with callable
-entry points in [M2-runtime.md](../plugness/M2-runtime.md).
+entry points in [M2-runtime.md](../docs/history/M2-runtime.md).
 
 This increment closes full-history handoff receipts (old keys survive1005 later
 checks), actual committed checkpoint preservation, Agent-claim separation,

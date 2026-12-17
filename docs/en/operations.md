@@ -12,7 +12,7 @@ Before changing host configuration, run `plugness doctor --json` and save `plugn
 
 - **Required** is the minimum enforcement level declared in configuration; **Achievable** is what the selected host manifest can provide.
 - Declaration alone is not measured enforcement. Run `plugness doctor --probe --host HOST --require L2` to verify actual blocking for that host version and configuration, and preserve the resulting `measured` record with its binary, manifest, and configuration fingerprints.
-- If a probe returns `failed` or `unknown`, do not lower the required level to bypass it—follow the closure plan for the failing control.
+- If a probe returns `failed` or `unknown`, do not lower the required level to bypass it. Follow the closure plan for the failing control instead.
 - Apply only after `plan` and `probe` succeed (`plugness apply --host HOST --yes`), and monitor managed files with `plugness drift`.
 - A rejection under `on_unavailable: reject_assignment` is an expected fail-closed refusal, not a run success.
 
@@ -30,21 +30,22 @@ spec:
       paths: ["docs/**/*.md"]
 ```
 
-- Build with `plugness knowledge build manuals` and query with `plugness knowledge search "deployment" -k 5` (pass `--index-version VERSION` to target a specific version).
+Build with `plugness knowledge build manuals` and query with `plugness knowledge search "deployment" -k 5` (pass `--index-version VERSION` to target a specific version).
+
 - Running sessions retain their pinned index version; rebuilding does not mutate an active session's index.
-- Missing or failed indices fail closed (error rather than empty result). Retrieved content passes through the session's Input Shield before reaching an agent.
+- Missing or failed indices fail closed (returning an error rather than an empty result). Retrieved content passes through the session's Input Shield before reaching an agent.
 
 ## 3. Metrics & Alarms (Watch)
 
 - Query stored metrics and alarm states with `plugness watch --name plugness.queue.length --window 15m` (repeat `--name` for multiple metrics).
 - The daemon evaluates Watch independently of request workers. OTLP export is opt-in; export failures buffer samples and never alter security decisions.
-- Alarms and exports run while `plugness serve` is running, with the configuration that `serve` read when it started. Merely building an index or reading configuration does not activate Watch rules.
+- Alarms and exports run while `plugness serve` is running, using the configuration that `serve` read when it started. Merely building an index or reading configuration does not activate Watch rules.
 
 ## 4. Network, Egress & Private Connectors
 
 - Reference an `Egress` resource from `Blueprint.spec.egress` and enable `web: on`. Session startup owns the loopback proxy and passes proxy credentials only to the host launch environment. An HTTP proxy alone does not prove OS-level isolation; direct bypass resistance still requires the measured host sandbox level.
-- Declare Connector tools in `Connector` resources and grant them in `Blueprint.spec.tools` using their exact `<connector>.<tool>` names (there is no `Blueprint.spec.connectors` field). The gateway validates pinned schemas, applies Policy and Live Config restrictions, executes fixed templates, and filters output through Input Shield. Never replace fixed endpoint/query templates with arbitrary free-form URL or SQL input.
-- Write calls use idempotency keys (explicit or durably generated from Domain, task, tool, input digest, and sequence). If execution outcome is uncertain, the task enters reconciliation—resolve it via the declared status query rather than issuing a new write with a fresh key.
+- Declare Connector tools in `Connector` resources and grant them in `Blueprint.spec.tools` using their exact `<connector>.<tool>` names (there is no `Blueprint.spec.connectors` field). The gateway validates pinned schemas, applies Policy and Live Config restrictions, executes fixed templates, and filters output through Input Shield. Never replace fixed endpoint or query templates with arbitrary free-form URL or SQL input.
+- Write calls use idempotency keys (explicit or durably generated from Domain, task, tool, input digest, and sequence). If execution outcome is uncertain, the task enters reconciliation. Resolve it via the declared status query rather than issuing a new write with a fresh key.
 
 ## 5. Credentials & Output Delivery
 
@@ -61,11 +62,12 @@ Follow this sequence when investigating a failure:
 4. Narrow the rule or error cause: `plugness explain --rule RULE --session SESSION` and `plugness explain PLG-nnnn`
 
 Recovery principles:
-- **Never edit a corrupted Action Trail** to make verification pass; compare against the last trusted external head and preserve original evidence before recovery.
+
+- **Never edit a corrupted Action Trail** to make verification pass. Compare against the last trusted external head and preserve original evidence before recovery.
 - Preserve the session's snapshot, Run Fingerprint, host, and Brief digests to reconstruct the exact execution configuration.
 - Continue an interrupted session with `plugness run --resume SESSION`.
-- `waiting` is not a failure. The task resumes when you resolve the reason in parentheses (`approval`, `input`, `budget_exhausted`, `paused`). Budget waits resume after an approved budget update. Resolve approvals via `plugness approve` / `plugness deny` after verifying request ID and reason.
-- After an abrupt stop, remaining Knowledge pins are retained conservatively. Do not manually delete active snapshots, Workcells, SQLite databases, or lock files—verify process exit and ownership first, then apply retention/cleanup policies.
+- `waiting` is not a failure. The task resumes when you resolve the reason in parentheses (`approval`, `input`, `budget_exhausted`, `paused`). Budget waits resume after an approved budget update; resolve approvals via `plugness approve` or `plugness deny` after verifying the request ID and reason.
+- After an abrupt stop, remaining Knowledge pins are retained conservatively. Do not manually delete active snapshots, Workcells, SQLite databases, or lock files. Verify process exit and ownership first, then apply retention and cleanup policies.
 - Validate default backend adapters in isolated scratch storage with `plugness backend test index|metrics|secret|scanner`. Production bundles disable fault injection (`doctor --json` reports test/failpoint support and last Trail write health).
 
 ## 7. Reproducible Verification & Release Gates

@@ -30,7 +30,8 @@ spec:
       paths: ["docs/**/*.md"]
 ```
 
-- 使用 `plugness knowledge build manuals` 构建索引，使用 `plugness knowledge search "deployment" -k 5` 检索（可通过 `--index-version VERSION` 指定历史版本）。
+使用 `plugness knowledge build manuals` 构建索引，使用 `plugness knowledge search "deployment" -k 5` 检索（可通过 `--index-version VERSION` 指定历史版本）。
+
 - 运行中的会话保持其锁定的索引版本，重建索引不会替换活跃会话正在使用的版本。
 - 缺失或构建失败的索引会直接报错（默认拒绝），绝不返回空成功结果；检索内容进入 Agent 前必须经过会话的 Input Shield。
 
@@ -43,7 +44,7 @@ spec:
 ## 4. 网络、Egress 与私有 Connector
 
 - 通过 `Blueprint.spec.egress` 引用 Egress 资源并启用 `web: on`。会话启动时由框架托管回环代理，且仅将代理凭据注入宿主启动环境。仅凭 HTTP 代理不能证明操作系统级隔离，防直连绕过仍需实测宿主沙箱级别支撑。
-- Connector 工具在 `Connector` 资源中声明，并在 `Blueprint.spec.tools` 中以精确名称 `<connector>.<tool>` 授权（不存在 `Blueprint.spec.connectors` 字段）。网关负责校验固定 Schema、执行 Policy 与 Live Config 约束、运行固定模板并通过 Input Shield 过滤输出。切勿将固定端点/查询模板替换为任意自由 URL 或 SQL 输入。
+- Connector 工具在 `Connector` 资源中声明，并在 `Blueprint.spec.tools` 中以精确名称 `<connector>.<tool>` 授权（不存在 `Blueprint.spec.connectors` 字段）。网关负责校验固定 Schema、执行 Policy 与 Live Config 约束、运行固定模板并通过 Input Shield 过滤输出。切勿将固定端点或查询模板替换为任意自由 URL 或 SQL 输入。
 - 写操作使用幂等键（显式提供，或由 Domain、任务、工具、输入摘要与调用序号持久化生成）。若写操作结果不确定，任务进入对账（reconciliation）状态；应使用声明的状态查询来确认结果，切勿换新幂等键重复写入。
 
 ## 5. 凭据与输出交付
@@ -61,10 +62,11 @@ spec:
 4. 定位规则或错误原因：`plugness explain --rule RULE --session SESSION` 与 `plugness explain PLG-nnnn`
 
 恢复原则：
+
 - **严禁篡改受损的 Action Trail** 以强行通过校验；应与最后一个可信外部 head 对比，并在恢复前保留原始证据。
 - 保留会话的快照、Run Fingerprint、宿主与 Brief 摘要，即可准确重建当时的执行配置。
 - 使用 `plugness run --resume SESSION` 继续中断的会话。
-- `waiting` 不是失败。解决括号中的原因（`approval`、`input`、`budget_exhausted`、`paused`）后任务即会恢复。预算等待在审批调整预算后恢复；审批请求在核对请求 ID 与原因后通过 `plugness approve` / `plugness deny` 处理。
+- `waiting` 不是失败。解决括号中的原因（`approval`、`input`、`budget_exhausted`、`paused`）后任务即会恢复。预算等待在审批调整预算后恢复；审批请求在核对请求 ID 与原因后通过 `plugness approve` 或 `plugness deny` 处理。
 - 异常终止后，残留的 Knowledge pin 会被保守保留。切勿手动删除使用中的快照、Workcell、SQLite 数据库或锁文件，应先确认进程退出与归属，再按保留策略清理。
 - 可通过 `plugness backend test index|metrics|secret|scanner` 在隔离临时目录中验证内置后端适配器。生产构建包默认禁用故障注入（可通过 `doctor --json` 核查）。
 

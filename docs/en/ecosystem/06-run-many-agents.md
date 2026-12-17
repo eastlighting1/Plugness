@@ -30,7 +30,7 @@ Agent ←── Agent Hub (routed by table, incl. cross-Domain) ──→ Agent
 
 ## 6.0 Starting the Resident Service
 
-```powershell
+```sh
 plugness serve
 plugness serve --host claude     # pin every session to one host
 ```
@@ -44,7 +44,7 @@ A session whose assignment time (lease) passed while the computer was asleep als
 
 Submit tasks from another terminal or program.
 
-```powershell
+```sh
 plugness task submit --text "Bug: shipping fee is charged three times" --done "Regression test added" --base-commit HEAD
 plugness task delegate --blueprint bugfixer --task-type bugfix --goal "Fix the duplicate shipping fee" --done "Regression test added" --base-commit HEAD
 ```
@@ -163,7 +163,7 @@ spec:
 
 ### Behavior
 
-- Target Agent count = `min(max, ceil(queue_length / k))`—deterministic for a given queue length.
+- Target Agent count = `min(max, ceil(queue_length / k))`, which is deterministic for a given queue length.
 - If no event occurs for `idle_timeout` after the last event, the session is stopped and the task is returned to the queue. Time spent waiting for delegated subtasks, waiting for human approval, or in a Connector call within its own `timeout` is not counted.
 - The task of a session stopped for no progress because it only repeated the same call also returns to the queue, up to the retry limit.
 - A Blueprint with a `handle` has one slot. The next task for the same Handle waits until the previous one is accepted. Blueprints that differ only in Handle, such as `fixer`, `fixer-01`, and `fixer-02`, can stand in for each other.
@@ -174,7 +174,7 @@ spec:
 
 ## 6.4 Agent Link
 
-**Agent Link lets Agent A invoke Agent B directly like a tool.** Use it for lightweight queries—such as a settlement Agent asking an FX Agent for an exchange rate—rather than full delegation.
+**Agent Link lets Agent A invoke Agent B directly like a tool.** Use it for lightweight queries, such as a settlement Agent asking an FX Agent for an exchange rate, rather than full delegation.
 
 ```yaml
 # Settlement Agent (excerpt)
@@ -253,7 +253,7 @@ spec:
 - Messages delivered to a receiving Agent pass through Input Shield (`applies_to: agent_message`).
 - The default queue is SQLite; swap it via `Project.backends.queue`.
 
-```powershell
+```sh
 plugness hub send --to settlement@payments --type question --payload '{"merchant":"M-2231","question":"Reason for settlement hold"}'
 ```
 
@@ -316,7 +316,7 @@ spec:
 | Lowering ceiling | `tighten-only` | P2 |
 | Raising ceiling | `approval` | P2. The command creates an approval request, and the change applies as soon as it is approved |
 
-```powershell
+```sh
 plugness live set "Budget/devassist-budget:spec.limits.day_usd" '"300"' --scope domain --id devassist
 plugness approve apr-77     # when approved, the value applies and waiting tasks continue
 ```
@@ -352,7 +352,7 @@ spec:
 - Watch failures (such as export failures) never affect security decisions; failed exports buffer samples.
 - A project may have only one `Watch` resource (`PLG-6022`).
 
-```powershell
+```sh
 plugness watch --name plugness.queue.length --window 15m
 ```
 
@@ -389,7 +389,7 @@ spec:
 - Build adapters as `type: backend` Extensions and load them via `include` ([4.6](04-connect-outside.md#46-extension)).
 - Run the contract test before attaching an adapter:
 
-```powershell
+```sh
 plugness backend test postgres-ledger
 plugness backend test vault-secrets
 ```

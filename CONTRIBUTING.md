@@ -28,36 +28,38 @@ Plugness에 관심을 가져 주셔서 고맙습니다. 이 문서는 버그 신
 
 | 경로 | 내용 |
 |---|---|
-| `crates/` | 모든 Rust crate. core(`plugness-*`), YAML frontend(`iac-*`), Ontology frontend(`onto-*`, `plugness-frontend-onto`), 테스트 호스트(`test-hosts`) |
-| `bindings/` | Node·Python 바인딩 |
-| `spec/` | 도구와 구현이 읽는 계약: IR·frontend 스키마, API·오류 카탈로그. 쓰는 법은 [spec/README.md](spec/README.md) |
-| `conformance/` | 적합성 벡터(`core/`)와 시나리오(`scenarios/`, `yaml/`, `onto/`). [conformance/README.md](conformance/README.md) |
+| `crates/` | 코어 Rust crate: `plugness-types`, `plugness-ir`, `plugness-platform`, `plugness-core`, `plugness-conformance`, `test-hosts` |
+| `bindings/` | Node·Python IPC 바인딩 |
+| `spec/` | 도구와 구현이 읽는 계약: IR 스키마, API·오류 카탈로그. 사용법은 [spec/README.md](spec/README.md)를 참고하세요 |
+| `conformance/` | 적합성 벡터(`core/`)와 공유 시나리오(`scenarios/`). 자세한 내용은 [conformance/README.md](conformance/README.md)에 있습니다 |
 | `hosts/` | 호스트 선언과 호환성 표 |
-| `plugness-iac/`, `plugness-onto/` | 각 frontend의 preset·pack·질의·corpus와 전용 도구 |
-| `fuzz/`, `eval/` | fuzz harness(별도 Cargo 패키지), 모델 평가 |
+| `fuzz/`, `eval/`, `examples/` | fuzz harness(별도 Cargo 패키지), 모델 평가 과제, 예제 프로젝트 |
 | `docs/` | 사용 설명서, 명세, RFC, 테스트 설계 |
-| `tools/` | 개발·검사·릴리스 도구. 용도별 폴더와 쓰는 법은 [tools/README.md](tools/README.md) |
+| `tools/` | 개발·검사·릴리스 도구. 용도별 폴더와 사용법은 [tools/README.md](tools/README.md)에 있습니다 |
 | `ci/` | 릴리스·호환성 CI 템플릿 |
 
-Rust crate는 루트 `Cargo.toml` 하나의 workspace에 모여 있고 `Cargo.lock`과 `target/`도 하나입니다. `fuzz/`만 별도 Cargo 패키지입니다. 구조와 이동 기록은 [repository-layout.md](docs/development/repository-layout.md)에 있습니다.
+YAML 프런트엔드(`iac-*`, 팩, 프리셋)는 [Plugness-IaC](https://github.com/eastlighting1/Plugness-IaC)에서, 온톨로지 프런트엔드(`onto-*`, `plugness-frontend-onto`, 질의, 불변식)는 [Plugness-Onto](https://github.com/eastlighting1/Plugness-Onto)에서 각각 별도 저장소로 관리합니다.
+
+코어 Rust crate는 루트 `Cargo.toml` 하나의 workspace에 모여 있고 `Cargo.lock`과 `target/`도 하나입니다. `fuzz/`만 별도 Cargo 패키지입니다. 구조와 이동 기록은 [repository-layout.md](docs/development/repository-layout.md)에 있습니다.
 
 ## 빌드와 테스트
 
-저장소 루트에서 실행합니다.
+저장소 루트에서 먼저 `python assemble.py`로 워크스페이스를 준비한 뒤 실행합니다.
 
 ```sh
-# Core 테스트는 테스트용 Codex 실행 파일과 호스트 시뮬레이터가 먼저 필요하다
+# 0. 워크스페이스 준비
+python assemble.py
+
+# 1. Core 테스트용 Codex 실행 파일과 호스트 시뮬레이터 빌드
 cargo build --locked -p plugness-core --features test-fixtures --bin plugness-test-codex
 cargo build --locked -p plugness-test-hosts --bins
-# PLUGNESS_TEST_CODEX_EXE에 위 실행 파일 경로를 넣는다 (예: target/debug/plugness-test-codex[.exe])
+# PLUGNESS_TEST_CODEX_EXE에 위 실행 파일 경로를 지정합니다 (예: target/debug/plugness-test-codex[.exe])
 
-# 전체 workspace (CI와 같다)
+# 2. 전체 코어 workspace 테스트 (CI와 동일)
 cargo test --locked --workspace --features plugness-core/test-fixtures,plugness-platform/test-fixtures
 
-# 일부만: 제품별 crate를 -p로 고른다
+# 3. 코어 crate만 선택 테스트
 cargo test --locked -p plugness-core --features test-fixtures
-cargo test --locked -p iac-rules -p iac-protocol
-cargo test --locked -p plugness-frontend-onto
 ```
 
 ### 포맷과 lint
@@ -78,9 +80,9 @@ Claude Code나 Codex를 실제로 실행하는 테스트는 API 키와 호스트
 
 ## 코딩 규칙
 
-- **실패하면 거부한다(fail closed).** 판정, Shield, 기록, 비밀값 경로에서 오류가 나면 허용하지 않습니다. 새 코드 경로도 같은 원칙을 따릅니다.
-- **오류에는 코드를 붙인다.** 사용자에게 보이는 오류는 `spec/errors/error-catalog.json`의 `PLG-nnnn` 코드를 씁니다. 새 코드를 추가하면 카탈로그와 [사용 설명서 부록](docs/user/ecosystem/09-appendix.md)을 함께 갱신합니다.
-- **새 의존성은 신중하게.** 추가하면 라이선스(MIT/Apache-2.0 호환)와 MSRV를 확인합니다. `ci/deny.toml` 기준을 통과해야 합니다.
+- **실패하면 거부합니다(fail closed).** 판정, Shield, 기록, 비밀값 경로에서 오류가 나면 허용하지 않습니다. 새 코드 경로도 같은 원칙을 따릅니다.
+- **오류에는 코드를 붙입니다.** 사용자에게 보이는 오류는 `spec/errors/error-catalog.json`의 `PLG-nnnn` 코드를 씁니다. 새 코드를 추가하면 카탈로그와 [사용 설명서 부록](docs/user/ecosystem/09-appendix.md)을 함께 갱신합니다.
+- **새 의존성은 신중하게 추가합니다.** 라이선스(MIT/Apache-2.0 호환)와 MSRV를 확인하며 `ci/deny.toml` 기준을 통과해야 합니다.
 - **비밀값을 로그나 테스트 fixture에 넣지 않습니다.** 테스트 키도 `secret://` 참조로 씁니다.
 - 문서와 사용자 메시지에서 저장소 밖의 파일을 참조하지 않습니다.
 

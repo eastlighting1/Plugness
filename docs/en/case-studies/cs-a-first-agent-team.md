@@ -32,7 +32,7 @@ Seoyeon first tried using Claude Code and Codex as-is. You can get quite far tha
 | Hook scripts to run tests | Check on completion | Every teammate had a different script. An implementer changed a test expectation to `3900` and reported "all tests pass," and the hook script did not stop it (**Incident 4**) |
 | Copy-pasting prompts | Task instructions | Rewriting goals, base commits, and acceptance criteria for every issue. If a condition was missed, nobody noticed (**Incident 5**) |
 
-In short, alternatives let you build **each piece** individually. Binding those pieces into team rules—and verifying that those rules were actually enforced—still fell on Seoyeon.
+In short, alternatives let you build **each piece** individually. Binding those pieces into team rules, and verifying that those rules were actually enforced, still fell on Seoyeon.
 
 ## 3. Best Practice
 
@@ -237,7 +237,7 @@ spec:
 
 **1. Validate configuration.** Out of habit, Seoyeon initially included `apply_patch` in the reviewer Blueprint's `tools`.
 
-```powershell
+```sh
 plugness --root . validate
 ```
 
@@ -257,7 +257,7 @@ Snapshot sha256:c5b8c31ef0abaf2f7207745fd456a61f6a92fc170a0dab8590201e3ca7cc46d9
 
 **2. Inspect what actually applies to the reviewer.**
 
-```powershell
+```sh
 plugness --root . --json read effective_config --role reviewer
 ```
 
@@ -279,7 +279,7 @@ plugness --root . --json read effective_config --role reviewer
 
 **3. Verify enforcement level.**
 
-```powershell
+```sh
 plugness --root . doctor --host codex --probe --require L3
 ```
 
@@ -294,7 +294,7 @@ host codex 0.177.4 (allowed ≥0.175.0)
 
 **4. Team execution.** One command starts Main. The same command then starts each Sub-agent when Main delegates to it.
 
-```powershell
+```sh
 plugness --root . run main --brief tasks/shipping-fee.yaml --host codex
 ```
 
@@ -320,7 +320,7 @@ Below is a summary of what happens in one run. Order and wording vary from run t
 
 **5. Inspect the result.**
 
-```powershell
+```sh
 plugness --root . ledger show shop-412.1
 ```
 
@@ -374,7 +374,7 @@ fence: {fs: workcell, ...}                   # implementer.yaml
 
 - **What was done.** Each task gets a Workcell at `{root}/{domain}/{task_id}`. In a Git repo, Plugness creates a worktree at the Brief's `base_commit`; otherwise it creates a copy. The implementer's filesystem access is confined to its own Workcell.
 - **Why it is needed.** **Incident 3** happened because humans managed workspaces manually. The Runner creates Workcells and cleans them up in a fixed order: the diff is saved to the Artifact Store **before** the worktree is removed, so cleanup never loses results.
-- **When to choose isolation.** Isolation fits independent code changes. When multiple reviewers inspect one shared document, shared input with a single writer fits better—see [CS-C](cs-c-web-research.md).
+- **When to choose isolation.** Isolation fits independent code changes. When multiple reviewers inspect one shared document, shared input with a single writer fits better (see [CS-C](cs-c-web-research.md)).
 
 ### Piece 4. Only the Tools Placed in Its Hands Can Be Used
 
@@ -384,7 +384,7 @@ tools: [Read, apply_patch]
 
 - **What was done.** Tool Port is declared as an explicit array; wildcards are rejected. When a session starts, Plugness compares the **actually loaded tool list** against this declaration and refuses to start if they differ.
 - **Plugness tools are attached automatically.** List only host built-in tools and `<connector>.<tool>` in `tools`. Plugness adds its own tools according to role: every role receives `plugness_read`, `plugness_report_done`, `plugness_status`, and `plugness_hub_send`. A Main with `delegate` also receives `plugness_delegate`, `plugness_collect`, `plugness_accept`, `plugness_request_changes`, `plugness_cancel`, and `plugness_control`. Sub-agents do not receive delegation tools, so they cannot re-delegate.
-- **Why it is needed.** Declared tools and loaded tools drift easily—for example, when an MCP server from a user's global config sneaks in. Without the startup comparison, teams mistake a declaration for enforcement.
+- **Why it is needed.** Declared tools and loaded tools drift easily, for example when an MCP server from a user's global config sneaks in. Without the startup comparison, teams mistake a declaration for enforcement.
 
 ### Piece 5. The Reviewer Cannot Edit—By Enforcement, Not Suggestion
 
@@ -436,7 +436,7 @@ delegate: [...]           # main — having a delegate table also attaches plugn
 
 ### Piece 9. Neither Agents Nor Humans Grep Configuration Files
 
-```powershell
+```sh
 plugness read effective_config --role reviewer
 ```
 
@@ -446,6 +446,6 @@ plugness read effective_config --role reviewer
 
 ## 5. Boundaries of This Case
 
-- Plugness does not fix bugs—the implementer Agent does. Plugness pins the boundaries that Agent works in and how completion is judged.
+- Plugness does not fix bugs; the implementer Agent does. Plugness pins the boundaries that Agent works in and how completion is judged.
 - Plugness does not judge whether your tests adequately catch the bug. Test quality belongs to the team.
 - Merging into the main repository is intentionally excluded from automatic delivery. Seoyeon inspects the patch and makes that call.

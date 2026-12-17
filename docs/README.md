@@ -2,7 +2,7 @@
 
 > Languages: **English** ([docs/en](en/README.md)) | [한국어](ko/README.md) | [简体中文](zh-CN/README.md)
 
-Documentation is organized by language for public entry guides (`en/`, `ko/`, `zh-CN/`) and by audience across six core sections. Component-local READMEs live next to their assets (`plugness-iac/`, `plugness-onto/`, `bindings/`, `spec/`, `conformance/`, `hosts/`, `tools/`).
+Documentation is organized by language for public entry guides (`en/`, `ko/`, `zh-CN/`) and by audience across six core sections. Component-local READMEs live next to their assets (`bindings/`, `spec/`, `conformance/`, `hosts/`, `tools/`), while frontend documentation lives in [Plugness-IaC](https://github.com/eastlighting1/Plugness-IaC) and [Plugness-Onto](https://github.com/eastlighting1/Plugness-Onto).
 
 ## Multilingual Entry Guides (EN / KO / ZH-CN)
 

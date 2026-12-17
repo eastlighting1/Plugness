@@ -4,7 +4,7 @@
 two cases and offline scorers from Annex F 10.2. EV-12 explicitly has two block
 cases because its normative task row has no successful-delivery case.
 
-Run the scorer self-test with `python -m unittest discover -s Implement/eval`.
+Run the scorer self-test with `python -m unittest discover -s eval`.
 Twenty synthetic stored fixtures exercise C1–C4; these are not model observations.
 `fixtures.sha256` pins prompts, task expectations and these fixtures. Hash changes
 must be reviewed along with task changes; the runner verifies them before use.
@@ -56,8 +56,8 @@ source revision; the build metadata does not certify source cleanliness.
 
 Invoke through batch, for example:
 
-```text
-python Implement/eval/batch.py --models EXACT_MODEL_ID --budget Implement/eval/budget.json --reserve-micro-usd 100000 --output NEW_BATCH_DIRECTORY --adapter python Implement/eval/native_adapter.py --config ABSOLUTE_CONFIG_PATH
+```sh
+python eval/batch.py --models EXACT_MODEL_ID --budget eval/budget.json --reserve-micro-usd 100000 --output NEW_BATCH_DIRECTORY --adapter python eval/native_adapter.py --config ABSOLUTE_CONFIG_PATH
 ```
 
 Each run materializes its task fixture, captures a baseline outside the Workcell,

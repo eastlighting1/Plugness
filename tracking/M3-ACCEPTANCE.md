@@ -1,5 +1,5 @@
 # M3 implementation and acceptance ledger
-Current review artifact: **[m3-windows-x64-complete](../dist/m3-windows-x64-complete/VALIDATION.md)**. This actual-build revision includes the final ToolName IRI correction and supersedes earlier candidate directories. The full actual CLI runner passed (`m3-product-c21eed817cd9405fbf67b94a6339b3b0/result.json`), including ambiguous init, canonical no-op fmt, pack-lock integrity, golden and bidirectional conversion checks. Fresh bundled diagnostics/explanations passed (`m3-explain-coverage-complete.log`); actual build record: `m3-bundle-complete-build.log`.
+Current review artifact: **`m3-windows-x64-complete`**. This actual-build revision includes the final ToolName IRI correction and supersedes earlier candidate directories. The full actual CLI runner passed (`m3-product-c21eed817cd9405fbf67b94a6339b3b0/result.json`), including ambiguous init, canonical no-op fmt, pack-lock integrity, golden and bidirectional conversion checks. Fresh bundled diagnostics/explanations passed (`m3-explain-coverage-complete.log`); actual build record: `m3-bundle-complete-build.log`.
 
 Updated 2026-12-02. This ledger follows the exact eighteen completion codes in WBS Section 6. Production integration, real frontend source compilation, local bundle execution and native fixture verification are implemented. A local fixture pass is not a real-host capability verdict or a substitute for every clause in the full catalogue. The final evidence sections supersede the explicitly historical initial checks below.
 
@@ -9,7 +9,7 @@ Linux 91 distinct M3 checks across native and compiler runs; exact MSRV checks;
 the complete 1,000-case fmt/export campaign and five further 1,000-case properties.
 The final source inventory and exact review-bundle hashes are retained there.
 See [catalogue review](M3-CATALOG-REVIEW.md), [YAML/ontology review](M3-YAML-COVERAGE.md),
-[host review](M3-HOST-COVERAGE.md), and [contract discrepancies](../rfcs/M3-parity-contract-questions.md)
+[host review](M3-HOST-COVERAGE.md), and [contract discrepancies](../docs/design/rfcs/M3-parity-contract-questions.md)
 for the remaining judgments. The next implementation milestone is M4.
 
 ## Exact completion scope

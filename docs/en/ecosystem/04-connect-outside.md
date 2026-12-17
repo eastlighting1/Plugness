@@ -76,7 +76,7 @@ spec:
 ### Behavior
 
 - A local loopback proxy starts per session. The proxy address and credentials are passed only to the host execution environment.
-- Requests outside the allowlist receive 403. Every request—allowed or denied—is logged in Action Trail.
+- Requests outside the allowlist receive 403. Every request, whether allowed or denied, is logged in Action Trail.
 - **A proxy alone does not stop bypasses.** Proxy environment variables are respected only by cooperative programs (L2). To stop programs that ignore the proxy, you need sandbox network blocking or container policies (L3). With `requires: L3`, the level is measured when the session starts, and the session does not start if it is not L3. L3 needs a container image ([Chapter 1](01-getting-started.md#l3-isolation-in-a-container)). If no image is set, `doctor --probe` reports it like this.
 
 ```text
@@ -90,7 +90,7 @@ host claude 2.1.186 (supported version)
 
 **Live mutability:** Allowlists and size limits are `tighten-only`, P1. The proxy reads Live Config on every request; the effective allowlist is the intersection of the start value and the Live value.
 
-```powershell
+```sh
 plugness live set "Egress/research-net:spec.allow" '["dart.fss.or.kr"]' --scope domain --id strategy
 ```
 
@@ -255,7 +255,7 @@ spec:
 
 ### Usage
 
-```powershell
+```sh
 plugness knowledge build strategy-wiki
 plugness knowledge search "competitor pricing policy" -k 5
 plugness knowledge search "competitor pricing policy" --index-version 14
@@ -267,7 +267,7 @@ plugness knowledge search "competitor pricing policy" --index-version 14
 - Versions pinned by an active session cannot be deleted (`PLG-9072`).
 - Search parameters are fixed at the Blueprint level; Agents cannot alter them.
 - Search results pass through Input Shield (`applies_to: retrieval`). Text inside documents is treated as data, not instructions.
-- Missing indexes or build failures are errors—never silently treated as empty success.
+- Missing indexes or build failures are errors and are never silently treated as empty success.
 
 **Live mutability:** `immutable`.
 
@@ -309,7 +309,7 @@ spec:
 
 **Invalidation and mutability.**
 
-```powershell
+```sh
 plugness cache purge --blueprint scout
 plugness cache purge --older-than 3d
 ```

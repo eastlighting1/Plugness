@@ -38,14 +38,16 @@ Plugness separates **declarative authoring** from **runtime enforcement** throug
 4. **Fail-closed authority outside the model.** Tool calls, inputs, outputs, delegations, and egress requests are evaluated deterministically by the Rust core and appended to a hash-chained Action Trail before execution proceeds.
 5. **Single decision engine across all interfaces.** CLI, Node.js (`bindings/node`), Python (`bindings/python`), MCP, and daemon IPC all call the same Rust core and return the same operation envelope.
 
-## Workspace Crates (`crates/`)
+## Workspace Crates Across Repositories
 
-| Layer | Crates | Responsibility |
-| --- | --- | --- |
-| Core & Types | `plugness-types`, `plugness-ir`, `plugness-platform`, `plugness-core` | Identifiers, error catalog, canonical JSON/IR, OS primitives, policy/shield/ledger/trail/runtime, host drivers, CLI |
-| YAML Frontend | `iac-syntax`, `iac-loader`, `iac-model`, `iac-packs`, `iac-merge`, `iac-rules`, `iac-tools`, `iac-diagnostics`, `iac-protocol` | Strict YAML parser/CST, secure loader, packs/presets, layered merge, `rules:` shorthand, FEP executable |
-| Ontology Frontend | `onto-graph`, `onto-shacl`, `onto-infer`, `onto-ground`, `onto-project`, `onto-query`, `plugness-frontend-onto` | Turtle/RDF graph, SHACL validation, fixed inference, class-rule grounding, IR projection, bounded SPARQL, FEP executable |
-| Conformance & Test | `plugness-conformance`, `test-hosts` | Cross-surface conformance runner and deterministic host simulators |
+The Plugness core and the two frontends are maintained as three separate Rust workspace repositories:
+
+| Repository | Path | Layer | Crates | Responsibility |
+| --- | --- | --- | --- | --- |
+| `Plugness` | `crates/` | Core & Types | `plugness-types`, `plugness-ir`, `plugness-platform`, `plugness-core` | Identifiers, error catalog, canonical JSON/IR, OS primitives, policy/shield/ledger/trail/runtime, host drivers, CLI |
+| `Plugness` | `crates/` | Conformance & Test | `plugness-conformance`, `test-hosts` | Cross-surface conformance runner and deterministic host simulators |
+| [`Plugness-IaC`](https://github.com/eastlighting1/Plugness-IaC) | `crates/` | YAML Frontend | `iac-syntax`, `iac-loader`, `iac-model`, `iac-packs`, `iac-merge`, `iac-rules`, `iac-tools`, `iac-diagnostics`, `iac-protocol` | Strict YAML parser/CST, secure loader, packs/presets, layered merge, `rules:` shorthand, FEP executable |
+| [`Plugness-Onto`](https://github.com/eastlighting1/Plugness-Onto) | `crates/` | Ontology Frontend | `onto-graph`, `onto-shacl`, `onto-infer`, `onto-ground`, `onto-project`, `onto-query`, `plugness-frontend-onto` | Turtle/RDF graph, SHACL validation, fixed inference, class-rule grounding, IR projection, bounded SPARQL, FEP executable |
 
 ## Further Reading
 

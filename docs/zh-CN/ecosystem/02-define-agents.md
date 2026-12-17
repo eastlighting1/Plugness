@@ -188,7 +188,7 @@ spec:
     done_criteria: [All regression tests pass, Only src files change]
 ```
 
-```powershell
+```sh
 plugness run implementer --brief tasks/shipping-fee.yaml --host codex
 ```
 
@@ -246,7 +246,7 @@ spec:
 
 **启动方式。**
 
-```powershell
+```sh
 plugness run implementer --brief tasks/shipping-fee.yaml --host codex
 ```
 

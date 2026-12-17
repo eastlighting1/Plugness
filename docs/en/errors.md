@@ -4,7 +4,7 @@
 
 All user-facing diagnostics carry a stable `PLG-nnnn` code defined in [`spec/errors/error-catalog.json`](../../spec/errors/error-catalog.json) (221 codes across 9 stages). Look up any code from the CLI with:
 
-```powershell
+```sh
 plugness explain PLG-3104
 ```
 

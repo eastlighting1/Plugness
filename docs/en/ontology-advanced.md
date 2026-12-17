@@ -2,23 +2,24 @@
 
 > Languages: **English** | [한국어](../ko/ontology-advanced.md) | [简体中文](../zh-CN/ontology-advanced.md)
 
-Use the current core/frontend bundle with its matching `frontends.lock`. `plugness-onto` is a read-only inspection executable; `plugness-frontend-onto` also accepts the same inspection commands and continues to serve the Frontend Protocol (FEP) on stdin/stdout when invoked without arguments.
+Use the current core/frontend bundle with its matching `frontends.lock`. `plugness-onto` is a read-only inspection executable; `plugness-frontend-onto` accepts the same inspection commands and continues to serve the Frontend Protocol (FEP) on stdin/stdout when invoked without arguments.
 
 ## Explain Effective Values & Derivations
 
-```powershell
+```sh
 plugness-onto explain Blueprint/coder:fence.net --root PROJECT
 plugness-onto explain Blueprint/coder:fence.net --root PROJECT --json
 ```
 
-- Reports provenance origins and the full inference chain down to asserted triples with file/line evidence.
+`explain` reports provenance origins and the full inference chain down to asserted triples with file and line evidence.
+
 - Generated Policy rules expose their five deterministic ordering components. Explicit Policy lists preserve author order; class targets expand to concrete tools used by the Blueprint.
 - Semantically identical generated rules are deduplicated while retaining combined premise evidence. An inferred enforcement requirement strengthens an asserted requirement only when it is higher in `plg:levelBelow`.
 - Compilation writes one inference metrics line to stderr while keeping JSON protocol results clean on stdout. The fixed embedded inference rules cannot be modified by a project.
 
 ## Run Read-Only SPARQL Audit Queries
 
-```powershell
+```sh
 plugness-onto query --list
 plugness-onto query --root PROJECT --name reach-egress --json
 plugness-onto query --root PROJECT --sparql "PREFIX plg: <https://plugness.dev/onto/core#> SELECT ?b WHERE { ?b a plg:Blueprint }" --graph both --format csv
@@ -41,7 +42,7 @@ For all 12 built-in audit questions and their IR equivalents, see [`plugness-ont
 ```
 
 - Only invariants explicitly enabled on `Project` execute, running after source and inferred SHACL shape checks.
-- An error-level invariant stops compilation; warnings remain visible. Audit queries stop after shape checks so you can still inspect a graph that violates an enabled invariant.
+- An error-level invariant stops compilation, while warnings remain visible. Audit queries stop after shape checks so you can still inspect a graph that violates an enabled invariant.
 - Invariants never modify the graph or grant Policy authority.
 
 ## Explicit Command Grammars

@@ -2,7 +2,7 @@
 
 > Languages: **English** | [한국어](../../user/case-studies/README.md) | [简体中文](../../zh-CN/case-studies/README.md)
 
-This collection explains Plugness from the perspective of **someone adopting and operating Plugness**. Each case starts from a real day in one person's work—not from a feature list. The people delegating work (support agents, team leads, auditors) appear as characters inside each scenario.
+This collection explains Plugness from the perspective of **someone adopting and operating it**. Each case starts from a real day in one person's work, not from a feature list. The people delegating work (support agents, team leads, auditors) appear as characters inside each scenario.
 
 For design background, see [Agent Ecosystem Design](../../reference/agent-ecosystem.md). For per-feature configuration and behavior, see the [Agent Ecosystem User Guide](../ecosystem/README.md).
 
@@ -35,7 +35,7 @@ A is the smallest starting point. B and C expand the boundaries (data and extern
 - Features are divided into **lead roles** (covered in depth in the Walkthrough) and **supporting roles** (mentioned in one line with a link to their lead case). Each case has 5–8 lead features.
 - Every feature has **exactly one lead case**. Reading all six cases gives you one in-depth explanation of every feature.
 - Every incident in Section 2 maps to at least one configuration piece in Section 3. Features with no corresponding incident are left out of that case.
-- If the answer to "Could you tell this team it's fine to turn this feature off?" is "Yes," it is omitted—because these are best practices.
+- If the answer to "Could you tell this team it's fine to turn this feature off?" is "Yes," it is omitted, because these are best practices.
 
 ## Lead Case by Feature
 

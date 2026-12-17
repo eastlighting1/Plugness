@@ -4,15 +4,15 @@
 
 ## Getting Started & Authoring
 
-- [Presets & Examples](presets.md) — overview of the seven starter presets
-- [YAML Authoring Guide](yaml.md) — configuring Plugness with `plugness-iac` (Levels 0–3)
-- [Ontology Authoring Guide](ontology.md) — configuring Plugness with `plugness-onto` (Levels 0–3)
-- [Ontology Inference, Policy Grounding & Audit Queries](ontology-advanced.md) — `plugness-onto explain`, SPARQL audit queries, and invariants
+- [Presets & Examples](presets.md): overview of the seven starter presets and Codex setup examples
+- [YAML Authoring Guide](yaml.md): configuring Plugness with `plugness-iac` (Levels 0–3)
+- [Ontology Authoring Guide](ontology.md): configuring Plugness with `plugness-onto` (Levels 0–3)
+- [Ontology Inference, Policy Grounding & Audit Queries](ontology-advanced.md): `plugness-onto explain`, SPARQL audit queries, and invariants
 
 ## Operations
 
-- [Operations, Handover & Recovery Guide](operations.md) — Knowledge versions, Watch metrics/alarms, Egress & Connectors, Credential Broker, planning/probing, incident investigation, and release gates
-- [Release & Verification Process](release.md) — local/CI checks, verified bundles, source archive, and evidence release assets
+- [Operations, Handover & Recovery Guide](operations.md): Knowledge versions, Watch metrics and alarms, Egress and Connectors, Credential Broker, planning and probing, incident investigation, and release gates
+- [Release & Verification Process](release.md): local and CI checks, verified bundles, source archive, and evidence release assets
 
 ## Frontend Documentation
 

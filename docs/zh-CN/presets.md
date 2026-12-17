@@ -14,7 +14,7 @@
 | `shield-basic` | 基础 Input 与 Output Shield 配置 |
 | `multi-agent` | 多角色与任务委派声明配置 |
 
-生成的文件是可编辑的起点。`validate` 检查声明有效性，`plan --host HOST` 在宿主实测与 `apply` 之前展示所需控制要求。示例成功编译并不代表宿主已满足强制执行要求，运行前请务必审查生成的 Blueprint 及引用资源。
+生成的文件是可直接编辑的起点。`validate` 检查声明有效性，`plan --host HOST` 在宿主实测与 `apply` 之前展示所需控制要求。示例成功编译并不代表宿主已满足强制执行要求，运行前请务必审查生成的 Blueprint 及引用资源。
 
 ## 在 Codex 上使用预设
 
@@ -54,7 +54,7 @@ spec:
 ```
 
 - `policy` 会替换 Pack 中的列表。Pack 的 `code-worker-shell-ask` 只涉及 `Bash`，所以 `validate` 会提示该 Policy 未被使用（`PLG-6009`，警告）。
-- 使用 `mode: copy` 时，`git` 可以在 Codex sandbox 内运行。git worktree 的仓库数据位于 sandbox 之外。
+- 使用 `mode: copy` 时，`git` 可以在 Codex sandbox 内运行，而 git worktree 的仓库数据位于 sandbox 之外。
 - `net-closed` 修改 `offline-worker.yaml`，`multi-agent` 修改 `agents.yaml` 中的 `worker` 角色。
 
 使用 Ontology 表示法时，把 Blueprint 中的 `core#Bash` 改为 `core#PowerShell`，并添加以下内容。`PROJECT` 是 Project 名称。Pack 已经使用 `https://example.org/pack/class#standard`，因此请为 Class 指定单独的 IRI。

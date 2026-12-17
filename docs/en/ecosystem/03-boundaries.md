@@ -58,7 +58,7 @@ spec:
 
 ### Measurement
 
-```powershell
+```sh
 plugness doctor --host codex --probe --require L3
 ```
 
@@ -73,7 +73,7 @@ plugness doctor --host codex --probe --require L3
 
 Plugness cannot prevent a host from starting a session outside Plugness. In that case, hooks deny every call (`PLG-9008`, `PLG-9010`).
 
-> **Caution.** When measurement returns `failed` or `unknown`, do not lower the required level to work around it—fix the failing control. Roles that must remain read-only, such as reviewers, should require L3 with `reject_assignment`.
+> **Caution.** When measurement returns `failed` or `unknown`, do not lower the required level to work around it; fix the failing control. Roles that must remain read-only, such as reviewers, should require L3 with `reject_assignment`.
 
 ## 3.2 Tool Fence
 
@@ -157,7 +157,7 @@ There is no `default` key to change the fallback decision. Unmatched calls are a
 - `arg` supports only `equals`, `in`, `glob`, and `matches` (regex). **There is no numeric comparison.** Conditions like "100,000 KRW or more" are written as Extension rules ([4.6](04-connect-outside.md#46-extension)).
 - Regular expressions run on a non-backtracking engine and are limited to 1024 characters. Inline flags like `(?i)` are not supported; express case-insensitivity with character classes like `[Ii]gnore`.
 - Using `path` or `url` on a built-in tool requires the host manifest to define how to extract paths/URLs from that tool's input. Because `validate` cannot verify this, it ends with "Validation evidence incomplete" (deferred check `CHK-6013`), which is finalized in `plan --host`. If you know the input field name, using `arg` with a JSON pointer (e.g., `{pointer: /file_path, glob: "src/**"}`) validates immediately. `argv` is used only with shell tools and Connector tools.
-- Paths are normalized and compared segment by segment—not by string prefix—so `/work/x-evil` does not match `/work/x`. Comparisons are case-insensitive on Windows.
+- Paths are normalized and compared segment by segment rather than by string prefix, so `/work/x-evil` does not match `/work/x`. Comparisons are case-insensitive on Windows.
 
 ### Shell Commands
 
@@ -165,7 +165,7 @@ Shell commands are parsed into **tokens**, not matched as raw strings.
 
 - `*` matches one token, `**` matches zero or more remaining tokens, and `{any: [a, b]}` matches one of the listed values.
 - Commands chained with `;`, `&&`, `||`, or `|` are evaluated individually, and the strictest decision wins.
-- Syntax the parser cannot understand (variables, `$( )`, backticks, unquoted `*`, here-documents, redirections such as `>`) never matches any `argv` rule and results in `deny` or `ask`—**never `allow`**.
+- Syntax the parser cannot understand (variables, `$( )`, backticks, unquoted `*`, here-documents, redirections such as `>`) never matches any `argv` rule and results in `deny` or `ask`, **never `allow`**.
 - PowerShell commands are tokenized the same way. Windows PowerShell 5.1 has no `&&`, so join commands with `;`.
 - If the Workcell is a Git worktree, the repository data is outside the isolated area. So inside a container or in the Codex shell, `git` commands do not work even when they are allowed. If an Agent needs `git`, use `workcell.mode: copy` or expose the needed commands through a Command Connector ([4.3](04-connect-outside.md#43-private-connector)).
 
@@ -181,7 +181,7 @@ Shell commands are parsed into **tokens**, not matched as raw strings.
 
 A call that gets an `ask` decision does not run and waits for a human. The work status becomes `waiting(approval)`.
 
-```powershell
+```sh
 plugness approve --list
 plugness approve apr-28
 plugness deny apr-28 --reason "Do not touch production settings"
@@ -317,7 +317,7 @@ spec:
 - If a secret cannot be retrieved, the call fails (`PLG-9030`) without falling back to another source.
 - File-based secret stores must live in a private location outside Workcells and shared paths.
 
-**Live mutability:** The mapping between Connectors and secrets is `immutable`. The secret value itself (key rotation) is `free`, P1—the next call uses the new key.
+**Live mutability:** The mapping between Connectors and secrets is `immutable`. The secret value itself (key rotation) is `free`, P1; the next call uses the new key.
 
 ## 3.7 Project.limits: Organizational Baseline
 
@@ -352,7 +352,7 @@ spec:
 
 ### Behavior
 
-- Exceeding a limit is never clamped—it is a **configuration error** (`PLG-5101`). The error reports the value, the limit, and where the limit was defined:
+- Exceeding a limit is never clamped; it is a **configuration error** (`PLG-5101`). The error reports the value, the limit, and where the limit was defined:
 
   ```text
   teams/payments/agents/payments-budget.yaml:5:12  error  PLG-5101

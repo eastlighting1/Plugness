@@ -7,14 +7,14 @@ is separate. Functional local evidence does not establish published provenance.
 
 1. In each source build, package its product bundle, exact source archive,
    direct Rust conformance runner, vector validator and compiled ET-BPT/POL/TRL
-   test executables with `Implement/tools/compat/package-compatibility.py`. Its source
+   test executables with `tools/compat/package-compatibility.py`. Its source
    identity declaration must be bound to the actual CI build by candidate
    verification; packaging alone is not an attestation. Keep these test harnesses
    in this CI artifact, separately from the public product distribution.
 2. Supply every row's independently selected artifact root to
-   `compatibility-plan.py --matrix Implement/hosts/compat/matrix.yaml
+   `compatibility-plan.py --matrix hosts/compat/matrix.yaml
    --row latest-main=LATEST_ROOT --row pinned-0.1=PINNED_ROOT
-   --build-root Implement/dist/NEW_HARNESS_DIRECTORY --out PLAN.json`.
+   --build-root dist/NEW_HARNESS_DIRECTORY --out PLAN.json`.
    The resolver rejects missing rows, escaping paths and mismatched file hashes.
    It extracts each verified source archive and rebuilds native fixtures, Rust
    runners and exact smoke test targets there. Copied Cargo test executables

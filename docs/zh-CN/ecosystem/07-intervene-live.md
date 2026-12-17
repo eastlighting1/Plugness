@@ -18,7 +18,7 @@
 
 ### 命令
 
-```powershell
+```sh
 plugness live get --scope domain --id shop
 plugness live set "Egress/research-net:spec.allow" '["dart.fss.or.kr"]' --scope domain --id strategy
 plugness live set "Check/code-check:spec.retries" 0 --scope session --id s-impl-0412
@@ -144,7 +144,7 @@ Plugness 在每个 turn 按以下顺序执行：
 - 单条指令上限 4096 字节，单个会话最多保留 8 条生效指令，超出报 PLG-9068 拒绝。
 - 撤回指令时可在 `resume` 中指定指令 ID，下一条输入与下一次重注入区块将移除该指令；不存在的 ID 报 PLG-9040。
 
-```powershell
+```sh
 plugness control resume s-lead --clear-steer steer-3
 ```
 
@@ -204,7 +204,7 @@ await session.control.pause();
 
 ### 审批操作
 
-```powershell
+```sh
 plugness approve --list
 plugness approve apr-15 --reason "已核实错发照片，退款 39,000 韩元"
 plugness deny apr-16

@@ -2,7 +2,7 @@
 
 > Languages: **English** | [한국어](../ko/presets.md) | [简体中文](../zh-CN/presets.md)
 
-Create a new directory and run `plugness --root DIRECTORY init --frontend yaml --preset NAME` (or `--frontend onto`). Use the same directory basename when comparing notations, as it becomes the `Project` name.
+Create a new directory and run `plugness --root DIRECTORY init --frontend yaml --preset NAME` (or `--frontend onto`). Use the same directory basename when comparing notations, since it becomes the `Project` name.
 
 | Preset | Starting Role |
 | --- | --- |
@@ -14,9 +14,9 @@ Create a new directory and run `plugness --root DIRECTORY init --frontend yaml -
 | `shield-basic` | Basic Input and Output Shield configuration |
 | `multi-agent` | Multiple roles and delegation declarations |
 
-Generated files are editable starting points. `validate` checks declarations and `plan --host HOST` shows required controls before host measurement and `apply`. A preset compiling successfully does not assert that a host meets its enforcement requirements—always inspect the generated Blueprint and references before running.
+Generated files are editable starting points. `validate` checks declarations and `plan --host HOST` shows required controls before host measurement and `apply`. A preset compiling successfully does not assert that a host meets its enforcement requirements, so always inspect the generated Blueprint and references before running.
 
-## Use a preset on Codex
+## Use a Preset on Codex
 
 `starter`, `readonly`, `reviewer`, and `shield-basic` pass `plan` on both hosts without a tool change. For a Codex run, set the Class models as shown under `classes` below.
 
@@ -53,9 +53,9 @@ spec:
   workcell: {mode: copy}
 ```
 
-- `policy` replaces the list of the pack. The pack Policy `code-worker-shell-ask` covers only `Bash`, so `validate` reports it as unused (`PLG-6009`, a warning).
-- `mode: copy` lets `git` work inside the Codex sandbox. With a git worktree, the repository data is outside the sandbox.
-- For `net-closed`, change `offline-worker.yaml`; for `multi-agent`, change the `worker` role in `agents.yaml`.
+- `policy` replaces the pack's list. The pack Policy `code-worker-shell-ask` covers only `Bash`, so `validate` reports it as unused (`PLG-6009`, a warning).
+- `mode: copy` lets `git` work inside the Codex sandbox; with a git worktree, the repository data lives outside the sandbox.
+- For `net-closed`, update `offline-worker.yaml`; for `multi-agent`, update the `worker` role in `agents.yaml`.
 
 In ontology notation, replace `core#Bash` with `core#PowerShell` in the Blueprint and add the following. `PROJECT` is the Project name. Give the Class an IRI of its own, because the pack already uses `https://example.org/pack/class#standard`.
 

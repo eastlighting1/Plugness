@@ -58,7 +58,7 @@ spec:
 
 ### 实测
 
-```powershell
+```sh
 plugness doctor --host codex --probe --require L3
 ```
 
@@ -142,7 +142,7 @@ spec:
 | `match` | | 匹配条件；省略则对该工具的所有调用生效 |
 | `reason` | | 返回给宿主与人工审批者的说明 |
 
-不存在用于更改默认判定的 `default` 键——未命中规则永远拒绝。
+不存在用于更改默认判定的 `default` 键；未命中规则时一律拒绝。
 
 ### 匹配条件（`match`）
 
@@ -181,7 +181,7 @@ Shell 命令会先解析为 **token 序列**而非纯字符串进行比对：
 
 判定为 `ask` 的调用不会执行，而是等待人工处理。任务状态变为 `waiting(approval)`。
 
-```powershell
+```sh
 plugness approve --list
 plugness approve apr-28
 plugness deny apr-28 --reason "不要改动生产环境配置"

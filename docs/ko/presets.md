@@ -14,11 +14,11 @@
 | `shield-basic` | 기본 Input·Output Shield 구성 |
 | `multi-agent` | 다중 역할과 위임 선언 구성 |
 
-생성된 파일은 편집 가능한 출발점입니다. `validate`는 선언의 정합성을 확인하고, `plan --host HOST`는 호스트 실측과 `apply` 전에 필요한 통제 수준을 보여 줍니다. 예제가 정상 컴파일된다고 해서 실제 호스트가 해당 강제 수준을 충족한다는 뜻은 아니므로 실행 전에 생성된 Blueprint와 참조를 반드시 확인하세요.
+생성된 파일은 바로 편집할 수 있는 출발점입니다. `validate`는 선언의 정합성을 확인하고, `plan --host HOST`는 호스트 실측과 `apply` 전에 필요한 통제 수준을 보여 줍니다. 예제가 정상 컴파일된다고 해서 실제 호스트가 해당 강제 수준을 충족한다는 뜻은 아니므로 실행 전에 생성된 Blueprint와 참조를 반드시 확인하세요.
 
 ## Codex에서 프리셋 쓰기
 
-`starter`, `readonly`, `reviewer`, `shield-basic`은 도구를 바꾸지 않아도 두 호스트에서 `plan`을 통과합니다. Codex로 실행할 때는 아래 `classes`처럼 Class의 모델을 Codex 모델로 지정하세요.
+`starter`, `readonly`, `reviewer`, `shield-basic`은 도구를 바꾸지 않아도 두 호스트에서 `plan`을 통과합니다. Codex로 실행할 때는 아래 `classes` 예시처럼 Class의 모델을 Codex 모델로 지정하세요.
 
 `code-worker`, `net-closed`, `multi-agent`는 Agent에 `Bash` 도구를 줍니다. Codex에는 `Bash`가 없으므로 `plan --host codex`가 `PLG-4001`을 보고합니다. Windows에서는 `PowerShell`로 바꾸고 셸 규칙을 추가하세요.
 
@@ -54,10 +54,10 @@ spec:
 ```
 
 - `policy`는 팩의 목록을 대체합니다. 팩의 `code-worker-shell-ask`는 `Bash`만 다루므로 `validate`가 쓰이지 않는 Policy라고 알립니다(`PLG-6009`, 경고).
-- `mode: copy`를 쓰면 Codex sandbox 안에서도 `git`이 동작합니다. git worktree는 저장소 데이터가 sandbox 밖에 있습니다.
-- `net-closed`는 `offline-worker.yaml`을, `multi-agent`는 `agents.yaml`의 `worker` 역할을 바꿉니다.
+- `mode: copy`를 쓰면 Codex sandbox 안에서도 `git`이 동작합니다. git worktree는 저장소 데이터가 sandbox 밖에 있기 때문입니다.
+- `net-closed`는 `offline-worker.yaml`을, `multi-agent`는 `agents.yaml`의 `worker` 역할을 수정합니다.
 
-Ontology 표기에서는 Blueprint의 `core#Bash`를 `core#PowerShell`로 바꾸고 다음을 추가합니다. `PROJECT`는 Project 이름입니다. 팩이 이미 `https://example.org/pack/class#standard`를 쓰므로 Class에는 별도 IRI를 줍니다.
+Ontology 표기에서는 Blueprint의 `core#Bash`를 `core#PowerShell`로 바꾸고 다음을 추가합니다. `PROJECT`는 Project 이름입니다. 팩이 이미 `https://example.org/pack/class#standard`를 사용하므로 Class에는 별도 IRI를 지정하세요.
 
 ```turtle
 # .plugness/onto/policies/codex-shell.ttl

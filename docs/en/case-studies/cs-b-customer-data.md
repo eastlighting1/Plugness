@@ -218,7 +218,7 @@ An illustrative flow looks like this:
 
 Sua receives the alert and confirms:
 
-```powershell
+```sh
 plugness approve --list
 plugness approve apr-5521 --reason "Verified wrong-item photo, refund 39,000 KRW"
 ```

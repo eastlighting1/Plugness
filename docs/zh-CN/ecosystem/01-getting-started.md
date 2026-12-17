@@ -16,7 +16,7 @@
 
 上述四项 Plugness 文件来自同一个 bundle，构建方法见 [YAML 指南](../yaml.md#准备工作)。
 
-如需以库形式调用，可使用 Node 包 `plugness`。CLI 与库共用同一内核，因此判定结果完全一致。
+如需以库形式调用，可使用 Node 包 `plugness` 或 Python 包 `plugness`（`bindings/python`）。CLI 与库共用同一内核，因此判定结果完全一致。
 
 ## 1.2 项目文件布局
 
@@ -71,7 +71,7 @@ spec: {...}                # 各类型专属主体
 
 ### 使用 preset 起步
 
-```powershell
+```sh
 plugness --root my-project init --preset readonly
 ```
 
@@ -288,7 +288,7 @@ Plugness 默认值 → pack (use:) → plugness.yaml → Blueprint → 运行参
 
 可通过 `provenance` 追查任意配置值的来源：
 
-```powershell
+```sh
 plugness read provenance --key "Blueprint/reader:spec.fence.fs"
 ```
 

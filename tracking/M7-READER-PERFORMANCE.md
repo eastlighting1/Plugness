@@ -24,7 +24,7 @@ Reader path. First-load timing excludes daemon startup and does not flush OS cac
 | all-kinds | role | first-load-process | 3 | 2008.453 | 2082.718 | 2082.718 | 3827 |
 | all-kinds | role | pilot-repeated | 10 | 2110.499 | 2269.641 | 2269.641 | 3827 |
 
-Raw observations: [measurements.json](m7-reader-3X3slQ/measurements.json).
+Raw observations: `measurements.json`.
 All returned valid responses; the tool asserted Reader status `ok` for each.
 No file-access counter exists on this production path: `file_reads` is null,
 not zero. The requested 100 first-load / 10,000 repeated / 100 after-change
@@ -39,12 +39,12 @@ was then used for two queries on the same 500-role fixture. These are individual
 observations, without a repeated-sample distribution or an improvement claim.
 `role`: 1142.770 ms / 3827 returned bytes. `effective_config`: 1352.358 ms /
 13066 returned bytes. Both returned the same current snapshot.
-See [release probe](M7-reader-release-probe.json) for the executable SHA-256.
+See `release probe` for the executable SHA-256.
 
 Inspection explains why this path is costly: `service_reader::latest_checked`
 compiles and rechecks current source for each unpinned Reader query. The observed
 latencies merit optimization investigation; this report does not hide them behind
 a claim that a smaller in-memory projection represents product Reader latency.
 
-The generated [reference](../guides/reference.md) was regenerated against this
+The generated [reference](../docs/reference/cli-and-schema.md) was regenerated against this
 clean release executable, SHA-256 `8997e29850f72b833a4cb39ed69e184b6f5bf32a268a0e2c605b1b38fbd65c4a`.

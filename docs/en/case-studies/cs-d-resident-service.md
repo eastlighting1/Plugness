@@ -23,7 +23,7 @@ Junho already has familiar internal tooling: webhooks, job queues, workers, and 
 
 | Alternative | What It Can Do | Difficulties Junho Ran Into |
 |---|---|---|
-| Issue-tracker webhook + label `if` branches | Route requests to handler scripts | Issues with no label—or with two labels like `bug, question`—fell through the cracks and vanished (**Incident 1**) |
+| Issue-tracker webhook + label `if` branches | Route requests to handler scripts | Issues with no label, or with two labels like `bug, question`, fell through the cracks and vanished (**Incident 1**) |
 | Job queues like Celery or SQS + workers | Asynchronous processing and retries | Queues guarantee "message delivery," not "task state." The visibility timeout was shorter than a long Agent run, so two workers processed the same issue simultaneously (**Incident 2**) |
 | Fixed worker count + cron health checks | Basic operations | A worker stuck on a model call still had a live process and passed health checks. Thirty issues stalled for half a day (**Incident 3**) |
 | Cloud billing dashboard | Track spend | Costs were aggregated the next day. One task stuck in a loop burned \$200 overnight (**Incident 4**) |
@@ -149,7 +149,7 @@ export async function onIssueLabeled(issue: Issue) {
 
 This call creates a `queued` task for the Blueprint that the Intent Router chose and returns right away. The resident process runs it.
 
-```powershell
+```sh
 plugness --root /srv/devassist serve
 ```
 
@@ -177,7 +177,7 @@ Junho sees the `deny-burst` alarm and investigates: `dep-bumper` was repeatedly 
 
 **Inspect task states:**
 
-```powershell
+```sh
 plugness --root /srv/devassist ledger ls
 ```
 
@@ -246,7 +246,7 @@ queued → claimed → running → checking → done | failed
          + waiting · reconcile · cancelling · cancelled
 ```
 
-- **What was done.** All task state lives in one Task Ledger. Transitions are transactional, and the state machine is fixed in the Plugness core—Agents cannot mutate state directly.
+- **What was done.** All task state lives in one Task Ledger. Transitions are transactional, and the state machine is fixed in the Plugness core; Agents cannot mutate state directly.
 - **Why it is needed.** Different failure causes transition to different states, implementing the Ecosystem's failure-cause classification:
   - Missing input → `waiting`. Retrying `iss-4405` without reproduction steps is pointless; wait for the issue author.
   - Tool/environment failure → requeue with backoff. Another worker picks up the stalled `iss-4398`.
@@ -272,7 +272,7 @@ on_exhausted: waiting
 
 - **What was done.** At the end of every turn, Budget Guard computes cumulative spend from usage × price table. Once a limit is reached, the session starts no new turn and Scaler pauses new claims. Limits can be set per task, session, day, and Domain. The price table version is recorded in the Run Fingerprint.
 - **Why it is needed.** **Incident 4** happened because costs were tallied after the fact. `task_usd: "4"` prevents starting the next turn; because it does not pre-reserve the cost of an in-progress turn, the final turn can exceed the threshold. `day_usd` is the UTC daily total, and `domain_usd` is the cumulative Domain cap. Tasks in `waiting` follow approved budget, resume conditions, and wait timeout.
-- **Changing limits.** Tightening a cap takes effect immediately; raising it requires approval—see [CS-E](cs-e-live-intervention.md).
+- **Changing limits.** Tightening a cap takes effect immediately; raising it requires approval (see [CS-E](cs-e-live-intervention.md)).
 
 ### Piece 7. The System Knows Before Humans Do
 
@@ -283,7 +283,7 @@ alarms:
 ```
 
 - **What was done.** Agent Watch collects metrics, exports them over OpenTelemetry, and evaluates fixed-threshold alarms. Metrics include Agent-native signals: policy decision latency, allow/ask/deny counts, tokens, spend, and task success rate.
-- **Why it is needed.** **Incident 6** happened because only generic infra metrics existed. A sudden spike in `decisions_deny` signals that policy is doing its job, but an Agent's instructions or environment are misconfigured—that is how Junho spotted the `dep-bumper` issue in Section 3.2. Metric names and units are pinned to the Plugness version so dashboards do not break.
+- **Why it is needed.** **Incident 6** happened because only generic infra metrics existed. A sudden spike in `decisions_deny` signals that policy is doing its job, but an Agent's instructions or environment are misconfigured. That is how Junho spotted the `dep-bumper` issue in Section 3.2. Metric names and units are pinned to the Plugness version so dashboards do not break.
 
 ### Piece 8. Run on Top of Company Infrastructure
 

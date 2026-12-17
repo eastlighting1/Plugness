@@ -16,7 +16,7 @@ Live service on a fresh published snapshot and real SQLite/file stores.
 
 Current stored sets are cjson 40, Reader 60, fingerprint 34, CMP 50, Ledger 106,
 snapshot-ID 60, Live 70, diagnostic explanations 221, and the decision combine
-category 36, plus24 authored native hook vectors pending execution. A stored count does not establish acceptance: decision still needs
+category 36, plus 24 authored native hook vectors pending execution. A stored count does not establish acceptance: decision still needs
 the remaining pipeline categories, hook still needs its complete native execution and actual first-call host attachment, and cross-platform acceptance remains separately required. Reader is wired into
 the aggregate runner with `--reader-rust` and `--session-tests`; the runner checks
 that the 50 pinned and 10 admitted-session fixture IDs exactly cover the stored
@@ -35,7 +35,7 @@ inferred merely from changing the IR frontend metadata.
 ## Preserved M0 corpus
 
 `m0-manifest.json` lists each executable fixture, requirement IDs, operation and
-exact file SHA-256. Regenerate with `node Implement/tools/conformance/conformance-corpus.mjs`;
+exact file SHA-256. Regenerate with `node tools/conformance/conformance-corpus.mjs`;
 `--check` refuses drift. Expected values are written from the specification,
 not recorded from successful implementation outputs. Canonical digest provenance
 is in `tracking/M0-32-COVERAGE.md`.

@@ -9,7 +9,7 @@
 
 ## 1. 人物与场景
 
-**韩智敏**是一家在线支付服务商的支付平台技术负责人。她负责把订单服务的 40 个模块从自研 ORM 迁移到 SQLAlchemy 2.0——纯人工需要两周，交给 Agent 团队预计三天即可完成。
+**韩智敏**是一家在线支付服务商的支付平台技术负责人。她负责把订单服务的 40 个模块从自研 ORM 迁移到 SQLAlchemy 2.0：纯人工需要两周，交给 Agent 团队预计三天即可完成。
 
 团队配置如下：由 Main Agent（Claude）编排模块顺序并委派任务，三四名实现 Agent（Codex）各自认领一个模块进行改造并运行测试。智敏不可能三天三夜一直盯着屏幕，但必须能在**需要时随时介入**。
 
@@ -29,7 +29,7 @@
 | 使用 `--resume` 恢复会话 | 找回对话 | 对话虽然回来了，但“哪些模块已完成、哪些待审查”并不在对话里；重启后的新 Main 和以为已经死掉的旧 Main 同时下发了指令（**事故 6**） |
 | 靠人偶尔巡检 | 发现死循环 | 一名实现者把同一个测试连夜重复跑了 40 遍（**事故 7**） |
 
-恢复会话、切换模型、中断执行这些零散能力，宿主工具本身就已经提供；真正缺失的是**变更的规则**——什么能改、何时能改、谁来审批、以及变更在什么时点生效。
+恢复会话、切换模型、中断执行这些零散能力，宿主工具本身就已经提供；真正缺失的是**变更的规则**：什么能改、何时能改、谁来审批，以及变更在什么时点生效。
 
 ## 3. 最佳实践
 
@@ -127,7 +127,7 @@ spec:
 
 结算负责人发来提醒：金额字段若改为 `float` 会引入舍入误差。智敏向 Main 和正在运行的三名实现者追加了同一条指令：
 
-```powershell
+```sh
 plugness control steer s-lead "金额列（amount、fee、vat）必须保持 Numeric/Decimal，禁止改为 float。"
 plugness control steer s-mig-07 "金额列（amount、fee、vat）必须保持 Numeric/Decimal，禁止改为 float。"
 # s-mig-08、s-mig-09 执行相同命令
@@ -175,13 +175,13 @@ PLG-9045 LIVE_RELAXATION_REJECTED
  requested: allow, start: ask, effective: deny}
 ```
 
-变更被直接拒绝，也不会写入新的 revision。因为启动时的值是 `ask`，通过 Live Config 能达到的最宽松状态也只能是 `ask`。文成民最多只能把规则回调回 `ask`——即便如此，每次调用依然要经过负责人审批。回调属于启动范围内的变更，因而被允许，但 `live history` 会清楚记录谁在何时做了修改。
+变更被直接拒绝，也不会写入新的 revision。因为启动时的值是 `ask`，通过 Live Config 能达到的最宽松状态也只能是 `ask`。文成民最多只能把规则回调回 `ask`，即便如此，每次调用依然要经过负责人审批。回调属于启动范围内的变更，因而被允许，但 `live history` 会清楚记录谁在何时做了修改。
 
 #### Day 2 10:30 — 扩大能力与预算：审批
 
 结算模块 `settlement` 连续三次尝试仍未通过测试。智敏决定提升该实现者的 Class 并增加任务预算：
 
-```powershell
+```sh
 plugness control change-class s-mig-11 worker-strong
 ```
 
@@ -192,7 +192,7 @@ plugness control change-class s-mig-11 worker-strong
 
 智敏无法独自拍板，需要由负责平台预算的团队负责人审批。团队负责人收到通知后予以批准：
 
-```powershell
+```sh
 plugness approve apr-9031 --reason "仅限 settlement 模块，批准提升至 effort high"
 ```
 
@@ -206,7 +206,7 @@ plugness approve apr-9031 --reason "仅限 settlement 模块，批准提升至 e
 
 团队决定下个季度直接废弃 `legacy-report` 模块，智敏随即取消了该任务：
 
-```powershell
+```sh
 plugness task cancel orm-mig.17
 ```
 
@@ -222,7 +222,7 @@ plugness task cancel orm-mig.17
 
 运行 Main 的虚拟机因例行补丁重启，智敏次日早晨才发现。
 
-```powershell
+```sh
 plugness ledger show orm-mig
 ```
 
@@ -258,7 +258,7 @@ Plugness 会确认已断开的会话，将任务退回队列，并从保存的�
 
 ### 片段 1：保持 Brief 不变，用 Steering 调整方向
 
-```powershell
+```sh
 plugness control steer s-lead "金额列（amount、fee、vat）必须保持 Numeric/Decimal……"
 ```
 
@@ -303,11 +303,11 @@ rev 13 freeze-staging: deny    → 自下次调用起 DENY
   - `P3` 下一个周期：分派器、Scaler 等会话外层级的下一次调度执行。
   - `P4` 下一次会话：所有不可变配置项。
 - **宿主差异。** 生效时机相同。在 Claude Code 中由 hook、在 Codex 中由 Plugness 提供的工具，在每次调用时读取 Live Config。
-- **本案例的巧思。** 实现者运行在 Codex 上，但 3.2 节中对预发迁移的拦截却在**同一轮 turn 内**就生效了——原因在于智敏没有给实现者开放 Shell，而是把必需的命令封装进了 Command Connector（`devtools`）。即使开放了 Shell，每条命令同样会接受判定；但如果一个工具只对应一条命令，就能按名称准确指定要拦截的对象。
+- **本案例的巧思。** 实现者运行在 Codex 上，但 3.2 节中对预发迁移的拦截却在**同一轮 turn 内**就生效了，原因在于智敏没有给实现者开放 Shell，而是把必需的命令封装进了 Command Connector（`devtools`）。即使开放了 Shell，每条命令同样会接受判定；但如果一个工具只对应一条命令，就能按名称准确指定要拦截的对象。
 
 ### 片段 5：能力与费用扩容须经审批
 
-```powershell
+```sh
 plugness control change-class s-mig-11 worker-strong
 plugness approve apr-9031 --reason "..."
 ```
@@ -343,7 +343,7 @@ no_progress: {same_call: 3, idle_turns: 2}   # module-check
 ```
 
 - **做了什么。** 如果连续三次以相同参数调用同一工具，或连续两轮 turn 内 diff 没有任何变化，Output Check 会判定为无进展并中止当前会话，任务在重试限额内重新入队。
-- **为什么需要。** **事故 7** 是因为只能靠人肉眼盯着。重试上限与无进展阈值在运行期间**只能往收紧的方向调整**——夜间调得更保守是可以的，调宽松则要等到下一次会话。
+- **为什么需要。** **事故 7** 是因为只能靠人肉眼盯着。重试上限与无进展阈值在运行期间**只能往收紧的方向调整**：夜间调得更保守是可以的，调宽松则要等到下一次会话。
 
 ## 5. 本案例的边界
 

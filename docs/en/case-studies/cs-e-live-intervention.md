@@ -9,7 +9,7 @@
 
 ## 1. Characters and Situation
 
-**Han Jimin** is the tech lead on the payments platform team at an online payment gateway. She owns migrating 40 modules in the order service from an in-house ORM to SQLAlchemy 2.0—two weeks for humans, estimated three days for an Agent team.
+**Han Jimin** is the tech lead on the payments platform team at an online payment gateway. She owns migrating 40 modules in the order service from an in-house ORM to SQLAlchemy 2.0: two weeks of manual work, or an estimated three days for an Agent team.
 
 The setup: a Main Agent (Claude) sequences modules and delegates them; three or four implementer Agents (Codex) each migrate one module and run tests. Jimin cannot watch continuously for three days, so she needs to **intervene whenever necessary**.
 
@@ -22,7 +22,7 @@ Last quarter, Jimin ran a similar migration directly across a handful of Claude 
 | Alternative | What It Can Do | Difficulties Jimin Ran Into |
 |---|---|---|
 | Sending follow-up instructions in chat | Steer direction | When long-session context compacted, the instruction "keep monetary fields as Decimal" added two days earlier vanished. Three modules got converted to `float` (**Incident 1**) |
-| Editing config files and restarting sessions | Change permissions | To honor an urgent Security request, she restarted every session—losing in-flight context across five modules (**Incident 2**) |
+| Editing config files and restarting sessions | Change permissions | To honor an urgent Security request, she restarted every session, losing in-flight context across five modules (**Incident 2**) |
 | Teammates editing configs individually | Collaborate | A teammate re-opened a permission because "tests were blocked." Nobody knew who loosened it or when (**Incident 3**) |
 | Switching models directly in a session | Put a stronger model on hard modules | Switched without budget approval, and afterward nobody could trace which session ran on which model (**Incident 4**) |
 | Pressing Ctrl+C to abort work | Cancel a dropped module | A test started right before cancellation finished and sent its result to Main, which integrated the cancelled module anyway (**Incident 5**) |
@@ -127,7 +127,7 @@ The traces below are illustrative examples. Session IDs are shortened.
 
 Accounting flags that converting monetary fields to `float` introduces rounding errors. Jimin attaches the same directive to Main and the three running implementers:
 
-```powershell
+```sh
 plugness control steer s-lead "Keep monetary columns (amount, fee, vat) as Numeric/Decimal. Do not convert them to float."
 plugness control steer s-mig-07 "Keep monetary columns (amount, fee, vat) as Numeric/Decimal. Do not convert them to float."
 # Same command for s-mig-08 and s-mig-09
@@ -175,13 +175,13 @@ PLG-9045 LIVE_RELAXATION_REJECTED
  requested: allow, start: ask, effective: deny}
 ```
 
-The change is rejected and no revision is written. Because the starting value was `ask`, the loosest state reachable via Live Config is `ask`. The most Sungmin can do is revert the rule back to `ask`—which still requires lead approval per call. Reverting within the starting envelope is allowed, and `live history` records who changed it and when.
+The change is rejected and no revision is written. Because the starting value was `ask`, the loosest state reachable via Live Config is `ask`. The most Sungmin can do is revert the rule back to `ask`, which still requires lead approval per call. Reverting within the starting envelope is allowed, and `live history` records who changed it and when.
 
 #### Day 2 10:30 — Expanding Capability and Budget: Approval
 
 The `settlement` module fails tests on its third attempt. Jimin decides to upgrade this implementer's Class and raise its task budget:
 
-```powershell
+```sh
 plugness control change-class s-mig-11 worker-strong
 ```
 
@@ -192,7 +192,7 @@ plugness control change-class s-mig-11 worker-strong
 
 Jimin cannot approve this alone; the team lead owning platform budget must approve. The lead receives the notification and approves:
 
-```powershell
+```sh
 plugness approve apr-9031 --reason "Approved effort=high for settlement module only"
 ```
 
@@ -206,7 +206,7 @@ Raising a budget cap follows the same approval flow. Until approval arrives, nei
 
 Product decides `legacy-report` will be deprecated next quarter. Jimin cancels the task:
 
-```powershell
+```sh
 plugness task cancel orm-mig.17
 ```
 
@@ -222,7 +222,7 @@ A test started before cancellation finishes and produces output, but it is held 
 
 The VM running Main reboots for a scheduled OS patch. Jimin discovers this the next morning:
 
-```powershell
+```sh
 plugness ledger show orm-mig
 ```
 
@@ -252,13 +252,13 @@ Plugness finds the interrupted session, returns the task to the queue, and start
 [core]     no_progress detected → stop, orm-mig.22 requeued (retry 1/2)
 ```
 
-This happens while Jimin is asleep—stopped automatically before a human ever checks in.
+This happens while Jimin is asleep; it is stopped automatically before a human ever checks in.
 
 ## 4. Walkthrough
 
 ### Piece 1. Keep the Brief Intact; Steer Direction with Steering
 
-```powershell
+```sh
 plugness control steer s-lead "Keep monetary columns (amount, fee, vat) as ..."
 ```
 
@@ -303,17 +303,17 @@ allowed freeze-staging: ask     → revert within start envelope; recorded in hi
   - `P3` Next cycle: next tick of out-of-session layers like Dispatcher or Scaler.
   - `P4` Next session: all immutable items.
 - **Host differences.** The reflection points are the same. On Claude Code the hook reads Live Config on every call, and on Codex the tools that Plugness provides do.
-- **Choice in this case.** Even though implementers run on Codex, blocking staging took effect **in the same turn** in Section 3.2—because implementers had no shell and only called commands through a Command Connector (`devtools`). With a shell, each command would also be decided, but when one tool is one command, you can name exactly what to block.
+- **Choice in this case.** Even though implementers run on Codex, blocking staging took effect **in the same turn** in Section 3.2, because implementers had no shell and only called commands through a Command Connector (`devtools`). With a shell, each command would also be decided, but when one tool is one command, you can name exactly what to block.
 
 ### Piece 5. Capability and Cost Expansion Requires Approval
 
-```powershell
+```sh
 plugness control change-class s-mig-11 worker-strong
 plugness approve apr-9031 --reason "..."
 ```
 
 - **What was done.** `change-class` is an Approval-tier change: it enters Human Attach's approval queue and applies on the next turn once approved, recording approver, reason, and revision in the Trail. Budget cap increases follow the same tier.
-- **Why it is needed.** **Incident 4** happened because costly changes occurred with no record. Until approved—or if expired/denied—options do not change. Because `control.issuers` includes `main_agent`, Main can **request** a Class upgrade, but a human still approves it.
+- **Why it is needed.** **Incident 4** happened because costly changes occurred with no record. Until approved (or if expired or denied), options do not change. Because `control.issuers` includes `main_agent`, Main can **request** a Class upgrade, but a human still approves it.
 
 ### Piece 6. Stops Have Distinct Semantics—and a Stop Request Is Not Stop Confirmation
 
@@ -343,7 +343,7 @@ no_progress: {same_call: 3, idle_turns: 2}   # module-check
 ```
 
 - **What was done.** Repeating the same tool and arguments three times or leaving the diff unchanged for two turns triggers Output Check's no-progress stop, requeuing the task within retry limits.
-- **Why it is needed.** **Incident 7** happened because a human was the watchdog. Retry limits and no-progress thresholds can only be **tightened** at runtime—making them stricter overnight is immediate, while loosening waits for the next session.
+- **Why it is needed.** **Incident 7** happened because a human was the watchdog. Retry limits and no-progress thresholds can only be **tightened** at runtime: making them stricter overnight is immediate, while loosening waits for the next session.
 
 ## 5. Boundaries of This Case
 

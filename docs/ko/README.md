@@ -4,15 +4,15 @@
 
 ## 시작하기 및 설정 작성
 
-- [프리셋과 예제](presets.md) — 7개 기본 프리셋 요약과 비교
-- [YAML 사용자 가이드](yaml.md) — `plugness-iac`로 설정 작성하기 (수준 0–3)
-- [Ontology 사용자 가이드](ontology.md) — `plugness-onto`로 설정 작성하기 (수준 0–3)
-- [Ontology 추론·정책 grounding·감사 질의](ontology-advanced.md) — `plugness-onto explain`, SPARQL 감사 질의, 불변식 활성화
+- [프리셋과 예제](presets.md): 7개 기본 프리셋 요약과 Codex 적용 예시
+- [YAML 사용자 가이드](yaml.md): `plugness-iac`로 설정을 작성하는 방법 (수준 0–3)
+- [Ontology 사용자 가이드](ontology.md): `plugness-onto`로 설정을 작성하는 방법 (수준 0–3)
+- [Ontology 추론·정책 grounding·감사 질의](ontology-advanced.md): `plugness-onto explain`, SPARQL 감사 질의, 불변식 활성화
 
 ## 운영
 
-- [운영·인수인계·복구 통합 가이드](operations.md) — Knowledge 버전, 지표·알람, Egress·Connector, Credential Broker, 계획·측정 판독, 장애 조사와 복구, 릴리스 판단
-- [릴리스 및 검증 절차](release.md) — 로컬/CI 검사, 실행 bundle 빌드, 소스 아카이브, 검증 증거 자산
+- [운영·인수인계·복구 통합 가이드](operations.md): Knowledge 버전, 지표·알람, Egress·Connector, Credential Broker, 계획·측정 판독, 장애 조사와 복구, 릴리스 판단
+- [릴리스 및 검증 절차](release.md): 로컬·CI 검사, 실행 bundle 빌드, 소스 아카이브, 검증 증거 자산
 
 ## 프런트엔드별 문서
 

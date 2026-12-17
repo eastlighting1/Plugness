@@ -17,7 +17,7 @@ python assemble.py
 pwsh -File tools/release/build-m3-bundle.ps1 -Online -Out dist/my-current-bundle
 ```
 
-## 层级 0 — 从两个文件或预设开始
+## 层级 0：从两个文件或预设开始
 
 `plugness.onto.ttl`：
 
@@ -44,7 +44,7 @@ ex:worker a plg:Blueprint ;
 
 也可以使用预设初始化，或从已有 YAML 项目转换：
 
-```powershell
+```sh
 plugness init --frontend onto --preset readonly
 plugness pack lock
 plugness validate
@@ -52,9 +52,10 @@ plugness validate
 
 资源名称取自 IRI 本地名，遵循与 YAML 相同的小写 `Name` 规则。标准宿主工具从内置模块 `https://plugness.dev/onto/plg-tools` 导入。
 
-## 层级 1 — 显式属性、集合与列表区分及本地导入
+## 层级 1：显式属性、集合与列表区分及本地导入
 
-- 在 Blueprint 上声明属性，如 `plg:class "standard"`、`plg:uses plg:Read`、`plg:fenceFs "read_only"`、`plg:fenceShell "off"`。
+在 Blueprint 上声明属性，例如 `plg:class "standard"`、`plg:uses plg:Read`、`plg:fenceFs "read_only"`、`plg:fenceShell "off"`。
+
 - **集合（Set）**使用重复谓词（例如重复 `plg:uses`，空集合为 `rdf:nil`）；**有序列表（List）**使用 RDF 列表 `( ... )`（空列表为 `( )`）。混用两者或对同一标量属性赋予冲突值会导致编译失败。
 - `plg:use` 为有序 Pack/Profile 列表，在项目声明之前应用。
 - 本地本体导入需在 `.plugness/onto/catalog.xml` 中登记：
@@ -67,7 +68,7 @@ plugness validate
 
 目录目标必须位于项目根目录内。未映射导入、远程目标、XML 实体及 DOCTYPE 声明均会被拒绝。
 
-## 层级 2 — 工具类、类级 Policy 规则与不变量
+## 层级 2：工具类、类级 Policy 规则与不变量
 
 可为工具个体赋予标准工具层级类型并声明类级规则。固定推理规则仅针对 Blueprint 实际使用的工具展开落地，并按优先级、严格度、特异性、规则 IRI 与工具名确定性排序。类级规则不会授予新工具。
 
@@ -88,11 +89,11 @@ ex:block-curl a plg:Rule ;
 
 通过 `plg:enableInvariant` 显式启用内置项目不变量（例如 `https://plugness.dev/onto/invariant/secret-no-web`）。不变量仅用于加强编译期诊断，不会放宽形状校验或授予额外权限。
 
-## 层级 3 — Connector、冻结与双向转换
+## 层级 3：Connector、冻结与双向转换
 
-Connector 工具为类型为 `plg:ConnectorTool` 的 RDF 节点，通过 `plg:hasTool` 挂载并由 Blueprint 以 `plg:uses` 引用；投影到 IR 时名称为 `<connector>.<tool>`。
+Connector 工具是类型为 `plg:ConnectorTool` 的 RDF 节点，通过 `plg:hasTool` 挂载并由 Blueprint 以 `plg:uses` 引用；投影到 IR 时名称为 `<connector>.<tool>`。
 
-```powershell
+```sh
 plugness freeze
 plugness golden verify <golden-id>
 plugness convert --to yaml --out converted-yaml

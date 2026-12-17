@@ -38,14 +38,16 @@ Plugness 通过统一的规范中间表示（IR）与单一 Rust 核心，将**�
 4. **模型外部的默认拒绝（fail-closed）裁决。** 工具调用、输入输出、任务委派与网络出站均由 Rust 核心确定性裁决，并在执行前写入哈希链 Action Trail。
 5. **所有入口共享同一核心。** CLI、Node.js（`bindings/node`）、Python（`bindings/python`）、MCP 与守护进程 IPC 均调用同一 Rust 核心并返回统一响应信封。
 
-## Workspace Crates (`crates/`)
+## 各仓库 Workspace Crates 分布
 
-| 层级 | Crates | 职责 |
-| --- | --- | --- |
-| 核心与类型 | `plugness-types`、`plugness-ir`、`plugness-platform`、`plugness-core` | 标识符、错误码目录、规范 JSON/IR、OS 原语、策略/Shield/Ledger/Trail/运行时、宿主驱动、CLI |
-| YAML 前端 | `iac-syntax`、`iac-loader`、`iac-model`、`iac-packs`、`iac-merge`、`iac-rules`、`iac-tools`、`iac-diagnostics`、`iac-protocol` | Strict YAML 解析器/CST、安全加载器、Pack/预设、分层合并、`rules:` 简写、FEP 可执行文件 |
-| 本体前端 | `onto-graph`、`onto-shacl`、`onto-infer`、`onto-ground`、`onto-project`、`onto-query`、`plugness-frontend-onto` | Turtle/RDF 图、SHACL 校验、固定推理、类级规则落地、IR 投影、有界 SPARQL、FEP 可执行文件 |
-| 一致性与测试 | `plugness-conformance`、`test-hosts` | 跨入口一致性执行器与确定性宿主模拟器 |
+Plugness 核心与两个前端分别位于三个独立的 Rust workspace 仓库中：
+
+| 仓库 | 路径 | 层级 | Crates | 职责 |
+| --- | --- | --- | --- | --- |
+| `Plugness` | `crates/` | 核心与类型 | `plugness-types`、`plugness-ir`、`plugness-platform`、`plugness-core` | 标识符、错误码目录、规范 JSON/IR、OS 原语、策略/Shield/Ledger/Trail/运行时、宿主驱动、CLI |
+| `Plugness` | `crates/` | 一致性与测试 | `plugness-conformance`、`test-hosts` | 跨入口一致性执行器与确定性宿主模拟器 |
+| [`Plugness-IaC`](https://github.com/eastlighting1/Plugness-IaC) | `crates/` | YAML 前端 | `iac-syntax`、`iac-loader`、`iac-model`、`iac-packs`、`iac-merge`、`iac-rules`、`iac-tools`、`iac-diagnostics`、`iac-protocol` | Strict YAML 解析器/CST、安全加载器、Pack/预设、分层合并、`rules:` 简写、FEP 可执行文件 |
+| [`Plugness-Onto`](https://github.com/eastlighting1/Plugness-Onto) | `crates/` | 本体前端 | `onto-graph`、`onto-shacl`、`onto-infer`、`onto-ground`、`onto-project`、`onto-query`、`plugness-frontend-onto` | Turtle/RDF 图、SHACL 校验、固定推理、类级规则落地、IR 投影、有界 SPARQL、FEP 可执行文件 |
 
 ## 延伸阅读
 

@@ -2,9 +2,19 @@
 
 > Languages: **English** | [한국어](README.ko.md) | [简体中文](README.zh-CN.md)
 
-ESM + TypeScript binding (`Node.js >= 20`) for the `plugness` core. Calls the same Rust core over IPC so policy decisions, validation, snapshots, and audit trails match the CLI identically.
+ESM + TypeScript client (`Node.js >= 20`) for the `plugness` core. Every call runs through the same Rust core over IPC, so policy decisions, configuration validation, snapshots, and audit trails match the CLI.
 
-## Usage
+## Installation
+
+```sh
+# Core + YAML & Ontology frontends
+npm i plugness
+
+# Core only (Direct JSON IR)
+npm i plugness-core
+```
+
+## Quick Example
 
 ```js
 import { Plugness } from 'plugness';
@@ -21,14 +31,15 @@ try {
 }
 ```
 
-With `plugness-core` 0.1.5 and the `readonly` preset, `validate` can succeed while `plan` reports `PLG-6013`. The `limits/operator-deny-bash` rule checks `argv`, which Bash does not provide. Do not rely on this rule to block Bash. Later versions fix this.
+### Environment Variables
 
-`PLUGNESS_CHECK_EXECUTABLES`: absolute path of a `check-executables.lock`. Set it before `Plugness.open` or the CLI starts to use Output Check `commands`. Without it, such a check is refused.
+- `PLUGNESS_CHECK_EXECUTABLES`: Absolute path to `check-executables.lock`. Set this before calling `Plugness.open` (or running the CLI) if your project uses Output Check `commands`; otherwise those checks are rejected.
 
-## Available Namespaces
+## API Overview
 
 `Plugness.open(root, options)` returns a `Plugness` instance exposing:
-- Top-level methods: `validate`, `plan`, `apply`, `drift`, `run`, `resume`, `doctor`, `explain`, `diff`, `freeze`, `goldenVerify`, `convert`, `events`, `close`
-- Sub-APIs: `reader`, `ir`, `live`, `control`, `approvals`, `ledger`, `tasks`, `hub`, `knowledge`, `watch`, `trail`, `cache`, `hook`, `extensions`, `backends`, `conformance`
 
-Type definitions are exported from [`index.d.ts`](index.d.ts). See the [Plugness documentation](../../docs/en/README.md) for full operation semantics.
+- **Top-level methods**: `validate`, `plan`, `apply`, `drift`, `run`, `resume`, `doctor`, `explain`, `diff`, `freeze`, `goldenVerify`, `convert`, `events`, `close`
+- **Sub-APIs**: `reader`, `ir`, `live`, `control`, `approvals`, `ledger`, `tasks`, `hub`, `knowledge`, `watch`, `trail`, `cache`, `hook`, `extensions`, `backends`, `conformance`
+
+TypeScript declarations live in [`index.d.ts`](index.d.ts). For full operational semantics, see the [Plugness documentation](../../docs/en/README.md).

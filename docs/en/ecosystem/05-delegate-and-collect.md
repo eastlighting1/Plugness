@@ -85,7 +85,7 @@ A Main Agent's `plugness_delegate` call carries the delegation contract:
 
 A human can do the same via the CLI:
 
-```powershell
+```sh
 plugness task delegate --blueprint implementer --task-type bugfix --goal "Charge the shipping fee once per order." --done "All regression tests pass" --base-commit HEAD
 ```
 
@@ -95,7 +95,7 @@ plugness task delegate --blueprint implementer --task-type bugfix --goal "Charge
 
 ## 5.2 Task Ledger
 
-**The Ledger is the single source of truth for task state.** To see who is doing what, what is waiting, and how many attempts have occurred, check the Ledger—not the conversation.
+**The Ledger is the single source of truth for task state.** To see who is doing what, what is waiting, and how many attempts have occurred, check the Ledger, not the conversation.
 
 ### States
 
@@ -127,7 +127,7 @@ queued → claimed → running → checking → done
 
 ### Querying
 
-```powershell
+```sh
 plugness ledger ls --state waiting
 plugness ledger show shop-412
 ```
@@ -198,7 +198,7 @@ spec:
 
 ### Behavior
 
-- Check commands run inside the Agent's Workcell under fixed timeouts. Because Plugness—not the Agent—runs them, pass/fail is independent of the Agent claiming "tests passed."
+- Check commands run inside the Agent's Workcell under fixed timeouts. Because Plugness, not the Agent, runs them, pass/fail is independent of the Agent claiming "tests passed."
 - On failure, Plugness requests changes with the failure details. Exhausting `retries` transitions the task to `failed`.
 - **No-progress detection.** An Agent repeating identical calls or making no diff progress is aborted regardless of `retries`, preventing silent cost leaks.
 - Including an `unchecked_items` field in review schemas lets the Main Agent see the exact scope of what was and was not verified.
@@ -286,7 +286,7 @@ Via CLI, use `plugness task accept TASK --attempt ATTEMPT --rationale "..."`, `p
 - Host SDK session files are stored in a per-session directory designated by Plugness.
 - Resume rejection conditions: a `queued` task with no session ID (`PLG-9066`), or a changed Blueprint hash (`PLG-9067`).
 
-```powershell
+```sh
 plugness ledger show shop-412        # check stored session ID
 plugness run --resume s-impl-0412    # continues from the previous conversation and Workcell
 ```

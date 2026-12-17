@@ -4,15 +4,15 @@
 
 ## 快速入门与配置编写
 
-- [预设与示例](presets.md) — 7 种内置预设说明与对比
-- [YAML 用户指南](yaml.md) — 使用 `plugness-iac` 编写配置（层级 0–3）
-- [Ontology 用户指南](ontology.md) — 使用 `plugness-onto` 编写配置（层级 0–3）
-- [Ontology 推理、策略落地与审计查询](ontology-advanced.md) — `plugness-onto explain`、SPARQL 审计查询与不变量启用
+- [预设与示例](presets.md)：7 种内置预设说明与 Codex 配置示例
+- [YAML 用户指南](yaml.md)：使用 `plugness-iac` 编写配置（层级 0–3）
+- [Ontology 用户指南](ontology.md)：使用 `plugness-onto` 编写配置（层级 0–3）
+- [Ontology 推理、策略落地与审计查询](ontology-advanced.md)：`plugness-onto explain`、SPARQL 审计查询与不变量启用
 
 ## 运维与恢复
 
-- [运维、交接与恢复指南](operations.md) — Knowledge 版本、Watch 指标与告警、Egress 与 Connector、密钥代理、计划与实测判读、故障排查与发布门禁
-- [发布与验证流程](release.md) — 本地/CI 检查、可运行 bundle 构建、源码归档与验证证据资产
+- [运维、交接与恢复指南](operations.md)：Knowledge 版本、Watch 指标与告警、Egress 与 Connector、密钥代理、计划与实测判读、故障排查与发布门禁
+- [发布与验证流程](release.md)：本地与 CI 检查、可运行 bundle 构建、源码归档与验证证据资产
 
 ## 前端专项文档
 

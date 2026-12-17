@@ -2,14 +2,14 @@
 
 > Languages: **English** | [한국어](README.ko.md) | [简体中文](README.zh-CN.md)
 
-**Plugness** is a declarative, fail-closed harness for running AI agents (Claude Code, Codex) with deterministic policy enforcement, isolated workcells, live controls, and hash-chained audit trails.
+**Plugness** is a declarative, fail-closed harness for running AI agents (Claude Code, Codex) inside deterministic boundaries: policy enforcement, isolated workcells, live runtime controls, and hash-chained audit trails.
 
-Models propose actions; Plugness decides. Rules live in version-controlled configuration—written either in **Strict YAML** (`plugness-iac`) or **RDF/OWL Ontology** (`plugness-onto`)—and compile to the same canonical Intermediate Representation (IR) evaluated by a single Rust core.
+Models propose actions, and Plugness decides whether they run. Rules are stored as version-controlled configuration in **Strict YAML** (`plugness-iac`) or **RDF/OWL Ontology** (`plugness-onto`), compiled into one canonical Intermediate Representation (IR), and enforced by a single Rust core.
 
 ## Core Principles
 
-1. **Models propose; Plugness decides.** Every tool call, input, output, delegation, and network request is evaluated outside the model (`allow` / `ask` / `deny`). Prompt instructions are not security controls.
-2. **Fail closed by default.** Unmatched requests, scanner errors, missing secrets, or unavailable required enforcement levels are denied rather than silently weakened.
+1. **Models propose; Plugness decides.** Every tool call, input, output, delegation, and network request is evaluated outside the model as `allow`, `ask`, or `deny`. Prompt instructions are not security controls.
+2. **Fail closed by default.** Unmatched requests, scanner failures, missing secrets, or unavailable enforcement levels are denied instead of silently downgraded.
 3. **Record before executing.** Every decision and action is appended to a hash-chained Action Trail before execution proceeds.
 
 ## Architecture & Components
@@ -32,31 +32,31 @@ Models propose actions; Plugness decides. Rules live in version-controlled confi
                    - Host drivers (Claude Code, Codex) & Node/Python bindings
 ```
 
-| Component | Path | Role | Docs (EN / KO / ZH-CN) |
+| Component | Repository | Role | Docs (EN / KO / ZH-CN) |
 | --- | --- | --- | --- |
-| **`plugness`** (Core) | `.` (`crates/plugness-*`, `bindings/`) | IR schema, policy engine, runtime, host drivers, CLI, Node & Python bindings | [EN](docs/en/README.md) · [KO](docs/ko/README.md) · [ZH-CN](docs/zh-CN/README.md) |
-| **`plugness-iac`** | [plugness-iac/](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.md) | Terraform-style Strict YAML configuration frontend, packs, and presets | [EN](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.md) · [KO](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.ko.md) · [ZH-CN](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.zh-CN.md) |
-| **`plugness-onto`** | [plugness-onto/](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.md) | RDF/Turtle ontology frontend with bounded inference, invariants, and SPARQL audit queries | [EN](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.md) · [KO](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.ko.md) · [ZH-CN](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.zh-CN.md) |
+| **`plugness`** (Core) | This repo (`crates/plugness-*`, `bindings/`) | IR schema, policy engine, runtime, host drivers, CLI, Node & Python bindings | [EN](docs/en/README.md) · [KO](docs/ko/README.md) · [ZH-CN](docs/zh-CN/README.md) |
+| **`plugness-iac`** | [Plugness-IaC](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.md) | Terraform-style Strict YAML configuration frontend, packs, and presets | [EN](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.md) · [KO](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.ko.md) · [ZH-CN](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.zh-CN.md) |
+| **`plugness-onto`** | [Plugness-Onto](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.md) | RDF/Turtle ontology frontend with bounded inference, invariants, and SPARQL audit queries | [EN](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.md) · [KO](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.ko.md) · [ZH-CN](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.zh-CN.md) |
 
-Both configuration frontends compile to the same 15 resource kinds and the same snapshot ID for equivalent semantics, and projects can convert between YAML and Ontology via `plugness convert`.
+Both configuration frontends target the same 15 resource kinds and produce the same snapshot ID for equivalent semantics. You can convert projects between YAML and Ontology with `plugness convert`.
 
 ## Quick Start
 
-Windows x64 · Python 3.11+ or Node.js 20+. Choose one installation method.
+Supported platform: **Windows x64** with **Python 3.11+** or **Node.js 20+**. Pick the package that matches the input formats you need:
 
 | Input formats | Python | Node.js |
 | --- | --- | --- |
 | JSON IR + YAML + Turtle | `uv add plugness` | `npm i plugness` |
-| JSON IR | `uv add plugness-core` | `npm i plugness-core` |
+| JSON IR only | `uv add plugness-core` | `npm i plugness-core` |
 | JSON IR + YAML | `uv add "plugness-core[iac]"` | `npm i plugness-core plugness-iac` |
 | JSON IR + Turtle | `uv add "plugness-core[onto]"` | `npm i plugness-core plugness-onto` |
 
-[JSON IR](examples/direct-ir/README.md) · [PyPI](https://pypi.org/project/plugness/) · [npm](https://www.npmjs.com/package/plugness) · [ZIP](https://github.com/eastlighting1/Plugness/releases)
+Links: [Direct JSON IR example](examples/direct-ir/README.md) · [PyPI](https://pypi.org/project/plugness/) · [npm](https://www.npmjs.com/package/plugness) · [Windows ZIP](https://github.com/eastlighting1/Plugness/releases)
 
-Use `uv run plugness` or `npx plugness` for project-local installs.
+For project-local installs, prefix the commands below with `uv run` or `npx`.
 
-```powershell
-# 1. Initialize a project with a preset (YAML or Ontology)
+```sh
+# 1. Initialize a project from a preset (YAML or Ontology)
 mkdir my-project
 plugness --root my-project init --frontend yaml --preset readonly
 # or: plugness --root my-project init --frontend onto --preset readonly
@@ -65,22 +65,19 @@ plugness --root my-project init --frontend yaml --preset readonly
 plugness --root my-project pack lock
 plugness --root my-project validate
 
-```
-
-With `plugness-core` 0.1.5 and the `readonly` preset, `validate` can succeed while `plan` reports `PLG-6013`. The `limits/operator-deny-bash` rule checks `argv`, which Bash does not provide. Do not rely on this rule to block Bash. Later versions fix this.
-
-```powershell
 # 3. Inspect host requirements and probe measured enforcement
 plugness --root my-project plan --host codex
 plugness --root my-project doctor --probe --host codex
 ```
 
-To build from source (Rust 1.85+ / edition 2024):
+To build and test from source (Rust 1.85+ / edition 2024):
 
 ```sh
 python assemble.py
 cargo test --locked --workspace --features plugness-core/test-fixtures,plugness-platform/test-fixtures
 ```
+
+> `assemble.py` prepares the Cargo workspace dependencies before building or running tests.
 
 ## Documentation
 
@@ -91,7 +88,7 @@ cargo test --locked --workspace --features plugness-core/test-fixtures,plugness-
   - Ontology Inference & Audit Queries: [EN](docs/en/ontology-advanced.md) · [KO](docs/ko/ontology-advanced.md) · [ZH-CN](docs/zh-CN/ontology-advanced.md)
   - Presets: [EN](docs/en/presets.md) · [KO](docs/ko/presets.md) · [ZH-CN](docs/zh-CN/presets.md)
 - **Operations & Recovery**: [EN](docs/en/operations.md) · [KO](docs/ko/operations.md) · [ZH-CN](docs/zh-CN/operations.md)
-- **Agent Ecosystem Manual (01–09)**: [EN](docs/en/ecosystem/README.md) · [KO](docs/user/ecosystem/README.md) · [ZH-CN](docs/zh-CN/ecosystem/README.md)
+- **Agent Ecosystem Manual (Chapters 01–09)**: [EN](docs/en/ecosystem/README.md) · [KO](docs/user/ecosystem/README.md) · [ZH-CN](docs/zh-CN/ecosystem/README.md)
 - **Case Studies (CS-A–F)**: [EN](docs/en/case-studies/README.md) · [KO](docs/user/case-studies/README.md) · [ZH-CN](docs/zh-CN/case-studies/README.md)
 - **Reference & Specifications**: [CLI & Schema Reference](docs/reference/cli-and-schema.md) · [SRS](docs/design/SRS.md) · [Glossary](docs/design/Glossary.md) · [Philosophy](docs/design/Philosophy.md) · [Contracts Index](docs/design/contracts/README.md)
 - **Language Bindings**: [Node.js (`plugness`)](bindings/node/README.md) · [Python (`plugness`)](bindings/python/README.md)
@@ -100,23 +97,23 @@ cargo test --locked --workspace --features plugness-core/test-fixtures,plugness-
 
 | Path | Contents |
 | --- | --- |
-| [docs/](docs/README.md) | Audience-organized documentation (`en/`, `ko/`, `zh-CN/`, `user/`, `reference/`, `operations/`, `design/`, `development/`, `history/`) |
-| `crates/` (`python assemble.py`) | Single Cargo workspace: core (`plugness-*`), YAML frontend (`iac-*`), Ontology frontend (`onto-*`, `plugness-frontend-onto`), test hosts (`test-hosts`) |
-| `bindings/` | Thin [Node.js](bindings/node/README.md) and [Python](bindings/python/README.md) bindings |
-| [spec/](spec/README.md) | Machine-readable contracts: IR schemas, YAML/Ontology schemas, API & error catalogs |
+| [docs/](docs/README.md) | Multilingual guides (`en/`, `ko/`, `zh-CN/`) and audience-specific docs (`user/`, `reference/`, `operations/`, `design/`, `development/`, `history/`) |
+| `crates/` | Core Cargo workspace: `plugness-types`, `plugness-ir`, `plugness-platform`, `plugness-core`, `plugness-conformance`, and `test-hosts` |
+| `bindings/` | Thin [Node.js](bindings/node/README.md) and [Python](bindings/python/README.md) IPC bindings |
+| [spec/](spec/README.md) | Machine-readable contracts: IR schemas, API definitions, and error catalog |
 | [conformance/](conformance/README.md) | Implementation-independent conformance vectors and shared scenarios |
 | [hosts/](hosts/README.md) | Versioned host capability declarations (Claude Code, Codex) and compatibility matrix (`compat/`) |
-| [plugness-iac/](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.md) | YAML frontend packs, presets, syntax corpus, and frontend tools |
-| [plugness-onto/](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.md) | Ontology frontend queries, inference rules, invariants, corpus, and frontend tools |
-| `fuzz/`, `eval/`, `examples/` | Fuzz harnesses (separate Cargo package), evaluation tasks, and example project |
+| `fuzz/`, `eval/`, `examples/` | Fuzz harnesses (separate Cargo package), evaluation tasks, and example projects |
 | [tools/](tools/README.md) | Spec generation, conformance, compatibility, release, audit, benchmark, and product-test tools |
 | `ci/`, `.github/` | CI workflows, release/compatibility templates, issue/PR templates, Dependabot |
-| `vendor/` | Vendored dependencies required for offline locked builds |
+| `vendor/` | Vendored dependencies for offline locked builds |
 | [tracking/](tracking/README.md) | Acceptance records and structural catalogs (raw run evidence is published as a release asset) |
+
+Frontend repositories live separately at [Plugness-IaC](https://github.com/eastlighting1/Plugness-IaC) (YAML packs, presets, parser, and tools) and [Plugness-Onto](https://github.com/eastlighting1/Plugness-Onto) (Turtle/SHACL, bounded inference, invariants, and SPARQL queries).
 
 ## Packaging Boundaries
 
-This directory is the source root. Package entry points are [Cargo.toml](Cargo.toml) (Rust workspace), [bindings/node/package.json](bindings/node/package.json) (Node.js), and [bindings/python/plugness/pyproject.toml](bindings/python/plugness/pyproject.toml) (Python). A deterministic source archive can be built with `python tools/release/source-distribution.py --out dist/source.tar`.
+This repository is the core source root. Package entry points are [Cargo.toml](Cargo.toml) (Rust workspace), [bindings/node/package.json](bindings/node/package.json) (Node.js), and [bindings/python/plugness/pyproject.toml](bindings/python/plugness/pyproject.toml) (Python). See [BUILD-PACKAGES.md](BUILD-PACKAGES.md) for release packaging instructions, or run `python tools/release/source-distribution.py --out dist/source.tar` to create a deterministic source archive.
 
 ## Contributing & Governance
 

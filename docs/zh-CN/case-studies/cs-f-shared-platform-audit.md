@@ -29,7 +29,7 @@
 | API 网关与服务网格 | 管控服务间调用 | 只能按服务粒度管控，不知道“哪个 Agent 以怎样的调用链调用了哪个 Agent”。汇率 Agent 反过来调用结算 Agent 形成环路，调用量瞬间暴涨（**事故 3**） |
 | 用公共 Slack 频道传递跨团队消息 | Agent 间问答 | 消息没有固定格式，格式出错的消息悄无声息地丢了，咨询石沉大海（**事故 4**） |
 | 集中式日志采集（ELK、Splunk） | 事后检索 | 审计团队问：“你怎么证明这些日志没有被篡改过？”完全答不上来（**事故 5**） |
-| 靠 Git 提交历史追踪配置变更 | 追踪配置历史 | 12 月 3 日当天**实际生效**的配置到底是什么，Git 里根本没有——运行中修改过的值、宿主版本、扩展代码版本全都缺失（**事故 6**） |
+| 靠 Git 提交历史追踪配置变更 | 追踪配置历史 | 12 月 3 日当天**实际生效**的配置到底是什么，Git 里根本没有：运行中修改过的值、宿主版本、扩展代码版本全都缺失（**事故 6**） |
 | 轮换密钥后重启全部服务 | 事故响应 | 为了换密钥不得不重启所有 Agent，重启期间商户咨询处理全部中断（**事故 7**） |
 
 每种工具在各自的层级上都足够好用，缺失的是**Agent 这一层**的边界管控与防篡改记录。
@@ -154,7 +154,7 @@ spec:
 
 **① 结算团队试图调高预算。** 结算团队把 `payments-budget` 的 `task_usd` 改成了 `"20"`。
 
-```powershell
+```sh
 plugness --root . validate
 ```
 
@@ -211,7 +211,7 @@ Blueprint/refund-helper spec.requires.egress = "L1" exceeds limit spec.limits.re
 
 首先，证明记录未经篡改：
 
-```powershell
+```sh
 plugness trail verify --domain payments
 ```
 
@@ -222,7 +222,7 @@ chain: ok
 
 其次，调出该任务当时实际发生的一切：
 
-```powershell
+```sh
 plugness trail query --domain payments --task sup-77120 --limit 50
 ```
 
@@ -236,7 +236,7 @@ seq 902122  2026-12-03T05:12:58.467Z  artifact    payments/sup-77120/workcell.di
 
 最后，还原当时的配置与运行环境：
 
-```powershell
+```sh
 plugness --json read run_config --snapshot sha256:aa19…3e07
 plugness --json read effective_config --role settlement --snapshot sha256:aa19…3e07
 ```
@@ -290,7 +290,7 @@ limits:
 ```
 
 - **做了什么。** 配置合并顺序固定为：Plugness 默认值 → `plugness.yaml` → Blueprint → 运行参数，后者覆盖前者；但一旦超出 `Project.limits`，系统不会覆盖，而是直接报配置错误。`deny_rules` 会作为拒绝规则叠加在所有团队策略之上。
-- **为什么需要。** **事故 2** 是因为模板只是软性建议。在这里，越界配置连快照都生成不了（见 3.2 ①）。但在上限**之内**，团队享有充分自由——结算团队可以自主维护自己的策略与 Blueprint。
+- **为什么需要。** **事故 2** 是因为模板只是软性建议。在这里，越界配置连快照都生成不了（见 3.2 ①）。但在上限**之内**，团队享有充分自由，结算团队可以自主维护自己的策略与 Blueprint。
 - **遗漏声明同样报错。** 只要公司设置了预算上限，所有 Blueprint 都必须声明 `budget`（`PLG-5102`），要求的强制执行级别也必须达到或高于公司基线。未声明 `requires` 的 Blueprint 默认为 L1，弱于公司基准 L3，同样会被拒绝（`PLG-5101`），绝不给“不写就走默认值”留后门。
 
 ### 片段 3：规则语言之外的公司政策用扩展规则实现——且只能更严格
@@ -335,11 +335,11 @@ backends: {trail: {extension: worm-trail-store}}
 ```
 
 - **做了什么。** Action Trail 仅支持追加，记录之间通过哈希链串联，且每条记录都写明该次判定使用的 Live Config revision。两个宿主都是先记录再放行。日志保留 5 年，载荷以脱敏形式存储，底层接入公司 WORM（一次写入多次读取）存储适配器。
-- **为什么需要。** `trail verify` 正面回答了 **事故 5** 的质询（“如何证明未被篡改”）——只要有一条记录被改动，哈希链就会断裂。因为遵循“先记录再执行”，绝不会存在没有留下记录的行为；若记录写入失败，动作本身就不会执行。
+- **为什么需要。** `trail verify` 正面回答了 **事故 5** 的质询（“如何证明未被篡改”）：只要有一条记录被改动，哈希链就会断裂。因为遵循“先记录再执行”，绝不会存在没有留下记录的行为；若记录写入失败，动作本身就不会执行。
 
 ### 片段 7：随时还原当天的真实配置
 
-```powershell
+```sh
 plugness read run_config --snapshot sha256:aa19…3e07
 plugness read effective_config --role settlement --snapshot sha256:aa19…3e07
 ```
@@ -355,7 +355,7 @@ plugness read effective_config --role settlement --snapshot sha256:aa19…3e07
 ```
 
 - **做了什么。** 密钥值本身可在运行期间自由轮换，因为 Connector 每次调用都会向 Credential Broker 获取最新值；Egress 白名单也可立即收紧。
-- **为什么需要。** **事故 7** 是因为密钥写死在进程里。在这里，密钥轮换从下一次调用起生效，风险目的地从下一次请求起拦截。但反之，Connector 与密钥之间的**绑定关系**不可在运行中更改——即便在事故期间，若要让“这个 Connector 改用另一把密钥”，仍必须启动新会话。运行中变更的完整规则详见 [CS-E](cs-e-live-intervention.md)。
+- **为什么需要。** **事故 7** 是因为密钥写死在进程里。在这里，密钥轮换从下一次调用起生效，风险目的地从下一次请求起拦截。但反之，Connector 与密钥之间的**绑定关系**不可在运行中更改；即便在事故期间，若要让“这个 Connector 改用另一把密钥”，仍必须启动新会话。运行中变更的完整规则详见 [CS-E](cs-e-live-intervention.md)。
 
 ## 5. 本案例的边界
 

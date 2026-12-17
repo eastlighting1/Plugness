@@ -85,7 +85,7 @@ Main Agent 调用 `plugness_delegate` 时传入委派契约：
 
 人工也可以通过 CLI 执行相同操作：
 
-```powershell
+```sh
 plugness task delegate --blueprint implementer --task-type bugfix --goal "Charge the shipping fee once per order." --done "All regression tests pass" --base-commit HEAD
 ```
 
@@ -127,7 +127,7 @@ queued → claimed → running → checking → done
 
 ### 查询
 
-```powershell
+```sh
 plugness ledger ls --state waiting
 plugness ledger show shop-412
 ```
@@ -286,7 +286,7 @@ CLI 对应命令为：`plugness task accept TASK --attempt ATTEMPT --rationale "
 - 宿主 SDK 的会话文件存放在 Plugness 指定的会话专属目录中。
 - 拒绝恢复的条件：没有会话 ID 的 `queued` 任务（PLG-9066）、Blueprint 哈希已变化（PLG-9067）。
 
-```powershell
+```sh
 plugness ledger show shop-412        # 查看保存的会话 ID
 plugness run --resume s-impl-0412     # 从之前的对话和 Workcell 继续
 ```

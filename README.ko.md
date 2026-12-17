@@ -2,15 +2,15 @@
 
 > 언어: [English](README.md) | **한국어** | [简体中文](README.zh-CN.md)
 
-**Plugness**는 AI Agent(Claude Code, Codex)를 결정론적 정책 판정, 격리된 작업 공간(Workcell), 실행 중 제어, 해시 체인 감사 기록(Action Trail) 위에서 안전하게 운영하기 위한 선언형 하네스입니다.
+**Plugness**는 Claude Code나 Codex 같은 AI Agent를 정해진 규칙 안에서 안전하게 실행하는 선언형 하네스입니다. 정책 판정, 격리된 작업 공간(Workcell), 실행 중 제어, 해시 체인 감사 기록(Action Trail)을 하나의 Rust 코어에서 일관되게 처리합니다.
 
-모델은 행동을 제안하고, Plugness가 결정합니다. 모든 규칙은 버전 관리되는 선언형 설정—**Strict YAML**(`plugness-iac`) 또는 **RDF/OWL 온톨로지**(`plugness-onto`)—으로 작성되며, 공통 중간 표현(IR)으로 컴파일되어 하나의 Rust 코어가 일관되게 판정합니다.
+모델은 행동을 제안할 뿐이고, 실제 허용 여부는 모델 바깥의 Plugness가 결정합니다. 모든 규칙은 Git으로 관리할 수 있는 **Strict YAML**(`plugness-iac`) 또는 **RDF/OWL 온톨로지**(`plugness-onto`)로 작성하며, 두 형식 모두 공통 중간 표현(IR)으로 컴파일됩니다.
 
 ## 핵심 원칙
 
-1. **모델은 제안하고 Plugness가 결정한다.** 모든 도구 호출, 입출력, 위임, 네트워크 요청을 모델 바깥의 정책 코어가 `allow` / `ask` / `deny`로 판정합니다. 프롬프트의 금지 문장은 보안 통제가 아닙니다.
-2. **규칙이 없으면 거부한다(fail closed).** 일치하는 규칙이 없거나, 검사기 오류·비밀값 누락·필수 집행 수준 미달이 발생하면 자동으로 거부합니다.
-3. **기록한 다음 실행한다.** 모든 판정과 실행은 해시 체인으로 이어진 Action Trail에 먼저 기록된 뒤 진행됩니다.
+1. **모델은 제안하고 Plugness가 결정합니다.** 모든 도구 호출, 입출력, 위임, 네트워크 요청을 모델 바깥의 정책 코어가 `allow`, `ask`, `deny`로 판정합니다. 프롬프트에 적은 금지 문장은 보안 통제가 아닙니다.
+2. **규칙이 없으면 거부합니다(fail closed).** 일치하는 규칙이 없거나 검사기 오류, 비밀값 누락, 필수 집행 수준 미달이 발생하면 조용히 낮추지 않고 거부합니다.
+3. **기록한 다음 실행합니다.** 모든 판정과 실행은 해시 체인으로 이어진 Action Trail에 먼저 기록한 뒤 진행합니다.
 
 ## 아키텍처와 구성 요소
 
@@ -32,30 +32,30 @@
                    - 호스트 드라이버(Claude Code, Codex) · Node/Python 바인딩
 ```
 
-| 구성 요소 | 위치 | 역할 | 문서 (EN / KO / ZH-CN) |
+| 구성 요소 | 저장소 | 역할 | 문서 (EN / KO / ZH-CN) |
 | --- | --- | --- | --- |
-| **`plugness`** (코어) | `.` (`crates/plugness-*`, `bindings/`) | IR 스키마, 정책 엔진, 런타임, 호스트 드라이버, CLI, Node·Python 바인딩 | [EN](docs/en/README.md) · [KO](docs/ko/README.md) · [ZH-CN](docs/zh-CN/README.md) |
-| **`plugness-iac`** | [plugness-iac/](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.ko.md) | Terraform 스타일 Strict YAML 설정 프런트엔드, 팩, 프리셋 | [EN](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.md) · [KO](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.ko.md) · [ZH-CN](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.zh-CN.md) |
-| **`plugness-onto`** | [plugness-onto/](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.ko.md) | 제한 추론·불변식·SPARQL 감사 질의를 지원하는 RDF/Turtle 온톨로지 프런트엔드 | [EN](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.md) · [KO](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.ko.md) · [ZH-CN](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.zh-CN.md) |
+| **`plugness`** (코어) | 현재 저장소 (`crates/plugness-*`, `bindings/`) | IR 스키마, 정책 엔진, 런타임, 호스트 드라이버, CLI, Node·Python 바인딩 | [EN](docs/en/README.md) · [KO](docs/ko/README.md) · [ZH-CN](docs/zh-CN/README.md) |
+| **`plugness-iac`** | [Plugness-IaC](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.ko.md) | Terraform 스타일 Strict YAML 설정 프런트엔드, 팩, 프리셋 | [EN](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.md) · [KO](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.ko.md) · [ZH-CN](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.zh-CN.md) |
+| **`plugness-onto`** | [Plugness-Onto](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.ko.md) | 제한 추론, 불변식, SPARQL 감사 질의를 지원하는 RDF/Turtle 온톨로지 프런트엔드 | [EN](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.md) · [KO](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.ko.md) · [ZH-CN](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.zh-CN.md) |
 
-두 설정 프런트엔드는 동일한 15종 리소스를 다루며 의미가 같으면 동일한 스냅샷 ID를 생성합니다. `plugness convert`로 YAML과 온톨로지 프로젝트 간 상호 변환도 가능합니다.
+두 설정 프런트엔드는 같은 15종 리소스를 다루며 의미가 같으면 동일한 스냅샷 ID를 생성합니다. `plugness convert`로 YAML과 온톨로지 프로젝트 사이를 상호 변환할 수도 있습니다.
 
 ## 빠른 시작
 
-Windows x64에서 Python 3.11 이상 또는 Node.js 20 이상으로 설치하세요. 아래 방법 중 하나를 선택하세요.
+지원 환경은 **Windows x64**이며, **Python 3.11 이상** 또는 **Node.js 20 이상**이 필요합니다. 사용할 설정 형식에 맞는 패키지를 선택해 설치하세요.
 
 | 입력 형식 | Python | Node.js |
 | --- | --- | --- |
 | JSON IR + YAML + Turtle | `uv add plugness` | `npm i plugness` |
-| JSON IR | `uv add plugness-core` | `npm i plugness-core` |
+| JSON IR 전용 | `uv add plugness-core` | `npm i plugness-core` |
 | JSON IR + YAML | `uv add "plugness-core[iac]"` | `npm i plugness-core plugness-iac` |
 | JSON IR + Turtle | `uv add "plugness-core[onto]"` | `npm i plugness-core plugness-onto` |
 
-[JSON IR](examples/direct-ir/README.md) · [PyPI](https://pypi.org/project/plugness/) · [npm](https://www.npmjs.com/package/plugness) · [ZIP](https://github.com/eastlighting1/Plugness/releases)
+참고 링크: [Direct JSON IR 예제](examples/direct-ir/README.md) · [PyPI](https://pypi.org/project/plugness/) · [npm](https://www.npmjs.com/package/plugness) · [Windows ZIP](https://github.com/eastlighting1/Plugness/releases)
 
-프로젝트에 설치했다면 아래 `plugness` 대신 `uv run plugness` 또는 `npx plugness`를 사용하세요.
+프로젝트에 로컬로 설치했다면 아래 명령에서 `plugness` 대신 `uv run plugness` 또는 `npx plugness`를 사용하세요.
 
-```powershell
+```sh
 # 1. 프리셋으로 새 프로젝트 초기화 (YAML 또는 Ontology)
 mkdir my-project
 plugness --root my-project init --frontend yaml --preset readonly
@@ -65,22 +65,19 @@ plugness --root my-project init --frontend yaml --preset readonly
 plugness --root my-project pack lock
 plugness --root my-project validate
 
-```
-
-`plugness-core` 0.1.5의 `readonly` 프리셋에서는 `validate`가 성공해도 `plan`이 `PLG-6013`을 보고할 수 있습니다. `limits/operator-deny-bash` 규칙은 Bash가 제공하지 않는 `argv`를 검사하므로 이 규칙으로 Bash 실행을 차단할 수 없습니다. 이후 버전에서는 수정되었습니다.
-
-```powershell
 # 3. 호스트 요구 사항 확인 및 실측 집행 수준 점검
 plugness --root my-project plan --host codex
 plugness --root my-project doctor --probe --host codex
 ```
 
-소스에서 빌드·테스트(Rust 1.85+ / edition 2024):
+소스에서 직접 빌드하고 테스트하려면 Rust 1.85 이상(edition 2024)이 필요합니다.
 
 ```sh
 python assemble.py
 cargo test --locked --workspace --features plugness-core/test-fixtures,plugness-platform/test-fixtures
 ```
+
+> `assemble.py`는 빌드와 테스트에 필요한 Cargo workspace 구성을 준비합니다.
 
 ## 문서
 
@@ -100,23 +97,23 @@ cargo test --locked --workspace --features plugness-core/test-fixtures,plugness-
 
 | 경로 | 내용 |
 | --- | --- |
-| [docs/](docs/README.md) | 다국어(`en/`, `ko/`, `zh-CN/`) 및 독자별 문서(`user/`, `reference/`, `operations/`, `design/`, `development/`, `history/`) |
-| `crates/` (`python assemble.py`) | 단일 Cargo workspace: 코어(`plugness-*`), YAML 프런트엔드(`iac-*`), 온톨로지 프런트엔드(`onto-*`, `plugness-frontend-onto`), 테스트 호스트(`test-hosts`) |
-| `bindings/` | [Node.js](bindings/node/README.ko.md)·[Python](bindings/python/README.ko.md) 바인딩 |
-| [spec/](spec/README.md) | 기계 판독 계약: IR·YAML·Ontology 스키마, API·오류 카탈로그 |
+| [docs/](docs/README.md) | 다국어 안내서(`en/`, `ko/`, `zh-CN/`) 및 독자별 문서(`user/`, `reference/`, `operations/`, `design/`, `development/`, `history/`) |
+| `crates/` | 코어 Cargo workspace: `plugness-types`, `plugness-ir`, `plugness-platform`, `plugness-core`, `plugness-conformance`, `test-hosts` |
+| `bindings/` | [Node.js](bindings/node/README.ko.md)와 [Python](bindings/python/README.ko.md) IPC 바인딩 |
+| [spec/](spec/README.md) | 기계 판독 계약: IR 스키마, API 정의, 오류 카탈로그 |
 | [conformance/](conformance/README.md) | 구현 독립 적합성 벡터와 공유 시나리오 |
 | [hosts/](hosts/README.md) | 호스트(Claude Code, Codex) 능력 선언과 호환성 표(`compat/`) |
-| [plugness-iac/](https://github.com/eastlighting1/Plugness-IaC/blob/main/README.ko.md) | YAML 프런트엔드 팩, 프리셋, 문법 코퍼스 및 전용 도구 |
-| [plugness-onto/](https://github.com/eastlighting1/Plugness-Onto/blob/main/README.ko.md) | 온톨로지 프런트엔드 질의, 추론 규칙, 불변식, 코퍼스 및 전용 도구 |
 | `fuzz/`, `eval/`, `examples/` | fuzz harness(별도 Cargo 패키지), 모델 평가 과제, 예제 프로젝트 |
 | [tools/](tools/README.md) | 명세 생성, 적합성, 호환성, 릴리스, 감사, 벤치마크, 제품 회귀 도구 |
 | `ci/`, `.github/` | 기본 CI, 릴리스·호환성 템플릿, 이슈·PR 양식, Dependabot |
 | `vendor/` | 오프라인 잠금 빌드에 필요한 vendored 의존성 |
-| [tracking/](tracking/README.md) | 개발 인수 기록과 구조 카탈로그(실행 로그·증거 원본은 릴리스 자산으로 배포) |
+| [tracking/](tracking/README.md) | 개발 인수 기록과 구조 카탈로그(실행 로그와 증거 원본은 릴리스 자산으로 배포) |
+
+프런트엔드 저장소는 별도로 관리합니다: [Plugness-IaC](https://github.com/eastlighting1/Plugness-IaC)(YAML 팩, 프리셋, 파서, 도구)와 [Plugness-Onto](https://github.com/eastlighting1/Plugness-Onto)(Turtle/SHACL, 제한 추론, 불변식, SPARQL 질의).
 
 ## 패키징 경계
 
-이 디렉터리가 GitHub 소스 루트입니다. 패키지 진입점은 [Cargo.toml](Cargo.toml)(Rust workspace), [bindings/node/package.json](bindings/node/package.json)(Node.js), [bindings/python/plugness/pyproject.toml](bindings/python/plugness/pyproject.toml)(Python)입니다. 소스 아카이브는 `python tools/release/source-distribution.py --out dist/source.tar`로 생성합니다.
+이 디렉터리가 코어 저장소 루트입니다. 패키지 진입점은 [Cargo.toml](Cargo.toml)(Rust workspace), [bindings/node/package.json](bindings/node/package.json)(Node.js), [bindings/python/plugness/pyproject.toml](bindings/python/plugness/pyproject.toml)(Python)입니다. 릴리스 패키징 절차는 [BUILD-PACKAGES.md](BUILD-PACKAGES.md)에 있으며, 소스 아카이브는 `python tools/release/source-distribution.py --out dist/source.tar`로 생성합니다.
 
 ## 참여 및 정책
 
@@ -124,4 +121,4 @@ cargo test --locked --workspace --features plugness-core/test-fixtures,plugness-
 - [보안 정책](SECURITY.md) (비공개 취약점 신고)
 - [행동 강령](CODE_OF_CONDUCT.md)
 - [변경 기록](CHANGELOG.md)
-- 라이선스: [MIT](LICENSE-MIT) 또는 [Apache-2.0](LICENSE-APACHE) 이중 라이선스 ([LICENSE.md](LICENSE.md)).
+- 라이선스: [MIT](LICENSE-MIT) 또는 [Apache-2.0](LICENSE-APACHE) 이중 라이선스 ([LICENSE.md](LICENSE.md))

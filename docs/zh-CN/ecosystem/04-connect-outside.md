@@ -90,7 +90,7 @@ host claude 2.1.186 (supported version)
 
 **运行时变更。** 白名单与体积上限仅限收紧，P1 生效。代理每次收到请求都会读取 Live Config，最终生效的白名单为启动配置与 Live 配置的交集。
 
-```powershell
+```sh
 plugness live set "Egress/research-net:spec.allow" '["dart.fss.or.kr"]' --scope domain --id strategy
 ```
 
@@ -255,7 +255,7 @@ spec:
 
 ### 使用方式
 
-```powershell
+```sh
 plugness knowledge build strategy-wiki
 plugness knowledge search "竞品定价策略" -k 5
 plugness knowledge search "竞品定价策略" --index-version 14
@@ -309,7 +309,7 @@ spec:
 
 **失效与变更。**
 
-```powershell
+```sh
 plugness cache purge --blueprint scout
 plugness cache purge --older-than 3d
 ```

@@ -75,7 +75,7 @@ production managed Codex turns/resume, authenticated native IPC, daemon-first CL
 Node/Python Session/callback APIs, backend conformance admission and historical replay are integrated.
 Actual product verification also closed the YAML packs.eject FEP prerequisite.
 
-See [M4 acceptance](M4-ACCEPTANCE.md), [runtime guide](../plugness/M4-runtime.md), and the separate
+See [M4 acceptance](M4-ACCEPTANCE.md), [runtime guide](../docs/history/M4-runtime.md), and the separate
 [EXE](M4-EXE-COVERAGE.md), [INF](M4-INF-COVERAGE.md), [INT](M4-INT-COVERAGE.md) evidence maps.
 Windows full workspace: 1,179 passed; strict Clippy and exact Rust 1.85.0 all-target check passed.
 Catalogue mappings are not individual test PASS counts or unconditional acceptance verdicts.
@@ -99,7 +99,7 @@ for final run evidence and [catalogue boundaries](M3-CATALOG-REVIEW.md) for the
 distinction between catalogue inventories and executable test counts.
 
 Physical host measurement, later-runtime prerequisites and the recorded
-[contract discrepancies](../rfcs/M3-parity-contract-questions.md) remain separate
+[contract discrepancies](../docs/design/rfcs/M3-parity-contract-questions.md) remain separate
 acceptance judgments. A declaration-only bundled manifest is not runtime
 authorization. This is not an unconditional eighteen-package acceptance claim.
 
@@ -124,7 +124,7 @@ and junction3 cases passed; native symlink creation returned1314 (privilege gate
 M3 operator surfaces, M4 backend-test/admission/daemon and delegation/control,
 and M5 knowledge/secret/watch defaults are integrated in the later checkpoints above.
 They are not retrospectively treated as completed M2 features. API entry points are documented in
-[the M2 runtime guide](../plugness/M2-runtime.md).
+[the M2 runtime guide](../docs/history/M2-runtime.md).
 
 ## Foundation checkpoint checks
 

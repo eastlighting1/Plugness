@@ -29,7 +29,7 @@ At first, each team operated its own Agents, while company-wide controls relied 
 | API gateway and service mesh | Control service-to-service calls | Controls exist at the service layer, not the Agent call-chain layer. The FX Agent called the settlement Agent back in a loop, spiking calls (**Incident 3**) |
 | Cross-team messages over a shared Slack channel | Inter-Agent queries | Unstructured messages flew back and forth; malformed messages silently vanished, leaving queries unanswered (**Incident 4**) |
 | Central log aggregation (ELK, Splunk) | Post-hoc search | Audit asked: "How do you prove these logs were never altered?" Nobody could answer (**Incident 5**) |
-| Tracking config history in Git | Track config edits | Git did not know what was **actually in effect** on December 3—live overrides, host versions, and extension code versions were missing (**Incident 6**) |
+| Tracking config history in Git | Track config edits | Git did not know what was **actually in effect** on December 3: live overrides, host versions, and extension code versions were missing (**Incident 6**) |
 | Rotating keys and restarting all services | Incident response | Rotating a key required restarting every Agent, halting merchant inquiry handling during the restart (**Incident 7**) |
 
 Each tool is adequate in its own layer. What is missing are boundaries and tamper-evident records at the **Agent layer**.
@@ -154,7 +154,7 @@ spec:
 
 **1. Payments tries to raise its budget.** The Payments team raises `task_usd` in `payments-budget` to `"20"`:
 
-```powershell
+```sh
 plugness --root . validate
 ```
 
@@ -211,7 +211,7 @@ A malformed Hub message goes to the dead-letter queue:
 
 First, prove the records have not been tampered with:
 
-```powershell
+```sh
 plugness trail verify --domain payments
 ```
 
@@ -222,7 +222,7 @@ chain: ok
 
 Second, inspect what actually happened during that task:
 
-```powershell
+```sh
 plugness trail query --domain payments --task sup-77120 --limit 50
 ```
 
@@ -236,7 +236,7 @@ seq 902122  2026-12-03T05:12:58.467Z  artifact    payments/sup-77120/workcell.di
 
 Third, reconstruct the exact configuration and runtime environment in force at the time:
 
-```powershell
+```sh
 plugness --json read run_config --snapshot sha256:aa19…3e07
 plugness --json read effective_config --role settlement --snapshot sha256:aa19…3e07
 ```
@@ -276,7 +276,7 @@ domains:
   - {id: support,  paths: [teams/support]}
 ```
 
-- **What was done.** Each team has its own Agent Domain. Starting a session requires a Domain ID, and every resource—Workcells, Trail records, Ledger rows, artifact keys—is tagged with its Domain ID. The policy engine checks `request domain == target domain` first.
+- **What was done.** Each team has its own Agent Domain. Starting a session requires a Domain ID, and every resource (Workcells, Trail records, Ledger rows, and artifact keys) is tagged with its Domain ID. The policy engine checks `request domain == target domain` first.
 - **Teams own their own files.** Team configs live under `teams/<team>/agents/` and are loaded via `include` in the company `plugness.yaml`. Teams edit only their own folder, while company caps and shared rules stay in the platform file. Everything validates together into a single snapshot.
 - **Why it is needed.** **Incident 1** happened because account sharing eroded team boundaries. Different Domains cannot access each other's data or Agents; approved cross-team exchanges go strictly through the Hub (Piece 5). Domain is immutable mid-session.
 
@@ -289,9 +289,9 @@ limits:
   deny_rules: [...]
 ```
 
-- **What was done.** Configuration merge order is fixed: Plugness defaults → `plugness.yaml` → Blueprint → runtime arguments, with later layers overriding earlier ones—except any value exceeding `Project.limits` fails validation instead of overriding. `deny_rules` layer on top of every team's policies as hard denies.
-- **Why it is needed.** **Incident 2** happened because templates were merely recommendations. Here, a config that exceeds limits cannot even build a snapshot (Section 3.2 ①). Inside those bounds, teams remain autonomous—Payments manages its own policies and Blueprints.
-- **Omissions are errors too.** When the company sets a budget limit, every Blueprint must declare a `budget` (`PLG-5102`), and its required enforcement levels must meet or exceed the company floor—an omitted requirement defaults to `L1`, which is weaker than `L3` and fails (`PLG-5101`). Leaving a field blank never bypasses the baseline.
+- **What was done.** Configuration merge order is fixed: Plugness defaults → `plugness.yaml` → Blueprint → runtime arguments, with later layers overriding earlier ones, except that any value exceeding `Project.limits` fails validation instead of overriding. `deny_rules` layer on top of every team's policies as hard denies.
+- **Why it is needed.** **Incident 2** happened because templates were merely recommendations. Here, a config that exceeds limits cannot even build a snapshot (Section 3.2 ①). Inside those bounds, teams remain autonomous: Payments manages its own policies and Blueprints.
+- **Omissions are errors too.** When the company sets a budget limit, every Blueprint must declare a `budget` (`PLG-5102`), and its required enforcement levels must meet or exceed the company floor. An omitted requirement defaults to `L1`, which is weaker than `L3` and fails (`PLG-5101`). Leaving a field blank never bypasses the baseline.
 
 ### Piece 3. Company Policies Beyond the Rule Language—As Strictly Narrowing Extensions
 
@@ -323,8 +323,8 @@ routes:
      types: [question], cross_domain: true}
 ```
 
-- **What was done.** Cross-Domain messages are brokered by Agent Hub, which uses no model—only a routing table. The message envelope (`from`, `to`, `task_id`, `type`, `payload`, `chain`) is pinned to the Plugness version. Unlisted routes, disallowed types, and schema errors go to the dead-letter queue instead of being delivered.
-- **Why it is needed.** **Incident 4** happened because an unstructured channel swallowed failures. Dead-lettered messages remain inspectable with their failure reasons. Support never sees settlement data directly—it can only send a `question`, and Payments replies with a `submit`. Link is for direct calls within a team; Hub is for brokered communication across teams.
+- **What was done.** Cross-Domain messages are brokered by Agent Hub, which uses no model, only a routing table. The message envelope (`from`, `to`, `task_id`, `type`, `payload`, `chain`) is pinned to the Plugness version. Unlisted routes, disallowed types, and schema errors go to the dead-letter queue instead of being delivered.
+- **Why it is needed.** **Incident 4** happened because an unstructured channel swallowed failures. Dead-lettered messages remain inspectable with their failure reasons. Support never sees settlement data directly; it can only send a `question`, and Payments replies with a `submit`. Link is for direct calls within a team; Hub is for brokered communication across teams.
 - **Changes.** The routing table lives outside sessions, so it can be updated freely for the next message. The message schema is immutable. Queue storage can be swapped via a Backend ([CS-D](cs-d-resident-service.md)).
 
 ### Piece 6. Tamper-Evident Records—Log Before Execute
@@ -339,13 +339,13 @@ backends: {trail: {extension: worm-trail-store}}
 
 ### Piece 7. Retrieve the Exact Configuration From That Day
 
-```powershell
+```sh
 plugness read run_config --snapshot sha256:aa19…3e07
 plugness read effective_config --role settlement --snapshot sha256:aa19…3e07
 ```
 
 - **What was done.** Every session writes a Run Fingerprint capturing Plugness/SDK/CLI versions, Blueprint hash, merged config hash, Extension and Connector code hashes, starting Live Config revision, price table version, and measured enforcement levels. Reader can query **the snapshot pinned to that run**, not just the latest config.
-- **Why it is needed.** **Incident 6** happened because Git only knows declared config. Fingerprint + snapshot queries prove what was **actually applied**. Because Agent outputs are non-deterministic, you cannot replay the exact phrasing—but you can prove the result stayed strictly inside the same boundaries.
+- **Why it is needed.** **Incident 6** happened because Git only knows declared config. Fingerprint + snapshot queries prove what was **actually applied**. Because Agent outputs are non-deterministic, you cannot replay the exact phrasing, but you can prove the result stayed strictly inside the same boundaries.
 
 ### Piece 8. Respond to Incidents Without Stopping—Always Tightening
 
@@ -355,7 +355,7 @@ plugness read effective_config --role settlement --snapshot sha256:aa19…3e07
 ```
 
 - **What was done.** Secret values rotate freely at runtime because Connectors fetch them from Credential Broker on every call. Tightening the Egress allowlist applies immediately.
-- **Why it is needed.** **Incident 7** happened because keys were baked into running processes. Here, key rotation takes effect on the next call and compromised destinations are blocked on the next request. By contrast, the **binding** between a Connector and a secret reference is immutable—pointing a Connector at a different secret still requires a new session. Full live-change rules are covered in [CS-E](cs-e-live-intervention.md).
+- **Why it is needed.** **Incident 7** happened because keys were baked into running processes. Here, key rotation takes effect on the next call and compromised destinations are blocked on the next request. By contrast, the **binding** between a Connector and a secret reference is immutable; pointing a Connector at a different secret still requires a new session. Full live-change rules are covered in [CS-E](cs-e-live-intervention.md).
 
 ## 5. Boundaries of This Case
 

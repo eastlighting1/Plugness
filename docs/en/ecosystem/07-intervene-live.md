@@ -18,14 +18,14 @@ This chapter covers changing direction, permissions, and capabilities without st
 
 ### Commands
 
-```powershell
+```sh
 plugness live get --scope domain --id shop
 plugness live set "Egress/research-net:spec.allow" '["dart.fss.or.kr"]' --scope domain --id strategy
 plugness live set "Check/code-check:spec.retries" 0 --scope session --id s-impl-0412
 plugness live history --scope domain --id shop
 ```
 
-- **Keys** use the format `<Kind>/<name>:spec.<key path>`—for example, `Egress/research-net:spec.allow`, `Policy/migrator-policy:spec.rules`, or `Budget/devassist-budget:spec.limits.day_usd`. Reserved keys for Agent Control are `control.stop`, `control.pause`, `control.steer`, and `control.class`.
+- **Keys** use the format `<Kind>/<name>:spec.<key path>`, for example `Egress/research-net:spec.allow`, `Policy/migrator-policy:spec.rules`, or `Budget/devassist-budget:spec.limits.day_usd`. Reserved keys for Agent Control are `control.stop`, `control.pause`, `control.steer`, and `control.class`.
 - **Values** are JSON. Strings must include quotes, e.g., `'"300"'`.
 - **Scope** is `--scope domain --id <domain>` or `--scope session --id <session>`. When both exist for the same key, the session value takes precedence.
 - Expanding an `approval`-tier item creates an approval request and prints the request ID. When it is approved with `plugness approve <request ID>`, the value is applied. You do not need to run the command again.
@@ -91,7 +91,7 @@ For example, if the start policy sets staging migrations to `ask`, Live can tigh
 
 | Point | Meaning | Representative Items |
 |---|---|---|
-| **P1** Next decision | Applies on the next tool decision, proxy request, or check—even within an in-progress turn | Policy tightening, Egress tightening, Shield, Dispatch Table, Links, `control.stop`, approval timeout, secret values |
+| **P1** Next decision | Applies on the next tool decision, proxy request, or check, even within an in-progress turn | Policy tightening, Egress tightening, Shield, Dispatch Table, Links, `control.stop`, approval timeout, secret values |
 | **P2** Next turn | Applies after the current turn finishes, before the next input is sent | Steering, pause, Class change, `max_turns`, Budget ceilings |
 | **P3** Next cycle | Applies on the next tick of out-of-session layers (Dispatcher, Scaler, Hub, Watch) | Routing tables, dispatch/scaling params, alarm thresholds, cache TTL |
 | **P4** Next session | Applies starting from a new session | All `immutable` items, changes looser than the start value |
@@ -144,7 +144,7 @@ Plugness runs the following sequence on every turn:
 - Each directive is capped at 4096 bytes, with at most 8 active directives per session; exceeding either is rejected (`PLG-9068`).
 - To clear a directive, pass its ID to `resume`; it is omitted from the next input and next reinjection block. Unknown IDs fail with `PLG-9040`.
 
-```powershell
+```sh
 plugness control resume s-lead --clear-steer steer-3
 ```
 
@@ -204,7 +204,7 @@ await session.control.pause();
 
 ### Handling Approvals
 
-```powershell
+```sh
 plugness approve --list
 plugness approve apr-15 --reason "Verified misdelivery photo, refund 39,000 KRW"
 plugness deny apr-16

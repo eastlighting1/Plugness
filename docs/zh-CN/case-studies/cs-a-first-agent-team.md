@@ -237,7 +237,7 @@ spec:
 
 **① 配置校验。** 书妍一开始习惯性地在审查者 Blueprint 的 `tools` 中加入了 `apply_patch`。
 
-```powershell
+```sh
 plugness --root . validate
 ```
 
@@ -257,7 +257,7 @@ Snapshot sha256:c5b8c31ef0abaf2f7207745fd456a61f6a92fc170a0dab8590201e3ca7cc46d9
 
 **② 确认审查者实际生效的配置。**
 
-```powershell
+```sh
 plugness --root . --json read effective_config --role reviewer
 ```
 
@@ -279,7 +279,7 @@ plugness --root . --json read effective_config --role reviewer
 
 **③ 确认强制执行级别。**
 
-```powershell
+```sh
 plugness --root . doctor --host codex --probe --require L3
 ```
 
@@ -294,7 +294,7 @@ host codex 0.177.4 (allowed ≥0.175.0)
 
 **④ 团队执行。** 用一条命令启动 Main。Main 委派任务时，由同一条命令接着启动子 Agent。
 
-```powershell
+```sh
 plugness --root . run main --brief tasks/shipping-fee.yaml --host codex
 ```
 
@@ -320,7 +320,7 @@ plugness --root . run main --brief tasks/shipping-fee.yaml --host codex
 
 **⑤ 查看结果。**
 
-```powershell
+```sh
 plugness --root . ledger show shop-412.1
 ```
 
@@ -436,7 +436,7 @@ delegate: [...]           # main — 只要配置了委派表，就会自动附�
 
 ### 片段 9：无论是 Agent 还是人，都不要靠 grep 查配置
 
-```powershell
+```sh
 plugness read effective_config --role reviewer
 ```
 

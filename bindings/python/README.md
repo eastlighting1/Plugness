@@ -2,9 +2,20 @@
 
 > Languages: **English** | [한국어](README.ko.md) | [简体中文](README.zh-CN.md)
 
-Thin asynchronous (and synchronous wrapper) IPC client (`Python >= 3.11`) for the `plugness` core. All policy decisions, schema validation, snapshots, and audit recording run in the Rust core.
+Asynchronous (with a synchronous wrapper) IPC client (`Python >= 3.11`) for the `plugness` core. Policy evaluation, schema validation, snapshots, and audit recording all run in the same Rust core as the CLI.
 
-## Usage
+## Installation
+
+```sh
+# Core + YAML & Ontology frontends
+uv add plugness
+# or: pip install plugness
+
+# Core only (Direct JSON IR)
+uv add plugness-core
+```
+
+## Quick Example
 
 ```python
 import asyncio
@@ -21,11 +32,13 @@ async def main():
 asyncio.run(main())
 ```
 
-With `plugness-core` 0.1.5 and the `readonly` preset, `validate` can succeed while `plan` reports `PLG-6013`. The `limits/operator-deny-bash` rule checks `argv`, which Bash does not provide. Do not rely on this rule to block Bash. Later versions fix this.
+For synchronous scripts, use `plugness.open_sync("./my-project", domain="default")`.
 
-A synchronous entry point is also available via `plugness.open_sync(root, ...)`.
+### Environment Variables
 
-## Packaging & Docs
+- `PLUGNESS_CHECK_EXECUTABLES`: Absolute path to `check-executables.lock`. Set this before opening a client (or running the CLI) if your project uses Output Check `commands`; otherwise those checks are rejected.
 
-- Build entry point: [`pyproject.toml`](plugness/pyproject.toml) (`setuptools>=77`)
-- Full documentation: [Plugness Documentation (EN)](../../docs/en/README.md)
+## Packaging & Documentation
+
+- Build entry point: [`plugness/pyproject.toml`](plugness/pyproject.toml) (`setuptools>=77`)
+- Full documentation: [Plugness Documentation](../../docs/en/README.md)

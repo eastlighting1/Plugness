@@ -1,6 +1,14 @@
-# Direct JSON IR
+# Direct JSON IR Example
 
-Install `plugness-core` and run these commands in this directory. The sample uses a placeholder model named `m`. Choose an available model before running a host.
+This example shows how to run `plugness-core` directly against a compiled JSON IR file without installing either the YAML or Ontology frontend.
+
+## Prerequisites
+
+Install `plugness-core` (for example `uv add plugness-core` or `npm i plugness-core`). Before running a live host session, replace the placeholder model `m` in `config.json` with a model available in your account.
+
+## Commands
+
+Run from this directory (prefix with `uv run` or `npx` for project-local installs):
 
 ```sh
 plugness validate --ir config.json
@@ -9,8 +17,9 @@ plugness apply --host codex --ir config.json --dry-run
 plugness run worker --host codex --brief brief.json --ir config.json
 ```
 
-With uv, prefix each command with `uv run`. The current directory is the default project root for direct IR. Use `--root` to select another root. The JSON file must be inside that root. Core normalizes the frontend identity and computes the input digest. Neither frontend executable is required.
+## Notes
 
-A valid IR can still produce a pending plan (exit 4) when host measurements are missing. CLI apply inspects the plan and reports `written: false`. Writing managed files requires a measured plan and confirmation through the trusted runtime. A changed IR file invalidates the prepared plan.
-
-Run requires a compatible host CLI, credentials, a configured model and verified host controls. The brief supplies values to the IR template. A real run can issue model requests. Direct IR cannot be combined with frontend overrides, reproduction or a golden image.
+- **Project root**: Direct IR uses the current directory as the project root unless `--root` is passed, and the JSON file must reside inside that root.
+- **Plan and apply**: Even a valid IR returns a pending plan (exit code `4`) until the target host has been measured. Modifying `config.json` invalidates any previously prepared plan.
+- **Live execution**: `plugness run` requires a compatible host CLI, valid credentials, a configured model, and verified host controls, and may incur model API calls.
+- **Restrictions**: `--ir` cannot be combined with frontend `--set` overrides, `--reproduce`, or `--golden`.
