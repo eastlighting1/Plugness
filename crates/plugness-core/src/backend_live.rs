@@ -54,9 +54,38 @@ fn read(dir: &PrivateDirectory, name: &str, limit: usize) -> Result<Option<Vec<u
 // through the private-directory checks, never trust an existing path.
 fn private_directory(path: &Path) -> std::io::Result<PrivateDirectory> {
     match PrivateDirectory::create(path) {
-        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => PrivateDirectory::open(path),
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => PrivateDirectory::open(path)
+            .or_else(|_| {
+                restore_private(path)?;
+                PrivateDirectory::open(path)
+            }),
         result => result,
     }
+}
+/// Copying a project drops the protected permissions of its Live files and
+/// leaves inherited ones. Tighten them again, as `private_state` does for the
+/// state subtree. Links, hard links and objects of another owner are refused.
+/// Contents come first: tightening a directory makes loose children inherit
+/// owner-only access, which the private-file check does not accept. It also
+/// means that an interrupted pass is repeated next time.
+fn restore_private(path: &Path) -> std::io::Result<()> {
+    let binding = DirectoryBinding::open(path)?;
+    for entry in fs::read_dir(binding.path())? {
+        let entry = entry?;
+        let child = path.join(entry.file_name());
+        if entry.file_type()?.is_dir() {
+            if ["domain", "session"].iter().any(|name| entry.file_name() == *name) {
+                restore_private(&child)?;
+            }
+            continue;
+        }
+        match plugness_platform::restrict_owned_path(&child, false) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => (),
+            result => result?,
+        }
+    }
+    drop(binding);
+    plugness_platform::restrict_owned_path(path, true)
 }
 
 impl Files {
@@ -551,6 +580,56 @@ mod tests {
         fs::write(&file, b"keep").unwrap();
         assert!(private_directory(&file).is_err());
         assert_eq!(fs::read(file).unwrap(), b"keep");
+    }
+    /// What Explorer, Copy-Item or cp do: new objects with default permissions.
+    fn copy_tree(from: &Path, to: &Path) {
+        fs::create_dir(to).unwrap();
+        for entry in fs::read_dir(from).unwrap() {
+            let entry = entry.unwrap();
+            let target = to.join(entry.file_name());
+            if entry.file_type().unwrap().is_dir() {
+                copy_tree(&entry.path(), &target);
+            } else {
+                fs::write(target, fs::read(entry.path()).unwrap()).unwrap();
+            }
+        }
+    }
+    #[test]
+    fn copied_project_restores_private_live_files_and_keeps_revisions() {
+        let original = Fixture::new();
+        let mut store = Files::open(&original.0).unwrap();
+        call(&mut store, "alpha", "write", write_params("alpha", 1, 0)).unwrap();
+        drop(store);
+        let parent = Fixture::new();
+        let copy = parent.0.join("copy");
+        copy_tree(&original.0, &copy);
+        let live = original.0.join(".plugness/live");
+        assert!(PrivateDirectory::open(&crate::agent_auth::native_path(&live)).is_ok());
+        let live = copy.join(".plugness/live");
+        assert!(PrivateDirectory::open(&crate::agent_auth::native_path(&live)).is_err());
+
+        let mut store = Files::open(&copy).unwrap();
+        store.remove_stale_temps().unwrap();
+        let read = json!({"scope":"domain","id":"alpha"});
+        assert_eq!(
+            call(&mut store, "alpha", "read", read).unwrap()["revision"],
+            1
+        );
+        call(&mut store, "alpha", "write", write_params("alpha", 2, 1)).unwrap();
+        for path in [live.clone(), live.join("domain"), live.join("session")] {
+            assert!(PrivateDirectory::open(&crate::agent_auth::native_path(&path)).is_ok());
+        }
+    }
+    #[test]
+    fn copied_live_directory_with_a_linked_file_is_refused() {
+        let fixture = Fixture::new();
+        let live = fixture.0.join(".plugness/live");
+        fs::create_dir_all(&live).unwrap();
+        let outside = fixture.0.join("outside");
+        fs::write(&outside, b"keep").unwrap();
+        fs::hard_link(&outside, live.join("history.jsonl")).unwrap();
+        assert!(Files::open(&fixture.0).is_err());
+        assert_eq!(fs::read(outside).unwrap(), b"keep");
     }
 
     impl Drop for Fixture {

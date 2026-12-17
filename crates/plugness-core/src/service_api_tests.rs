@@ -446,7 +446,9 @@ fn authenticated_policy_denial_precedes_note_file_and_ledger_mutation() {
         )
         .unwrap_or_else(|e| panic!("{}", e.message));
     assert_eq!(response["data"]["reason"], "policy_denied", "{response}");
-    assert!(!f.0.join("shared").exists());
+    // The directories exist before the first call; no note was written.
+    let notes = f.0.join("shared/default/notes");
+    assert!(!notes.exists() || std::fs::read_dir(notes).unwrap().next().is_none());
     let count: u64 = service
         .store
         .connection

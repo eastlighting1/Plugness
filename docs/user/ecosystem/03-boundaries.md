@@ -49,7 +49,7 @@ spec:
 |---|---|
 | `requires.fence` | 파일 시스템·셸 경계([3.2](#32-tool-fence)) |
 | `requires.egress` | 외부 네트워크 경계([4.2](04-connect-outside.md#42-egress-proxy)) |
-| `requires.policy` | 호출 전 판정이 인자 단위로 이뤄지는 정도([3.3](#33-action-policy)) |
+| `requires.policy` | 호출 전 판정이 인자 단위로 이뤄지는 정도([3.3](#33-action-policy)). Plugness가 직접 판정하는 호출은 L2이고, 두 호스트 모두 L2까지 가능하다 |
 
 - Blueprint의 요구 수준이 Project의 요구 수준보다 낮으면 오류(PLG-6008)다.
 - `Project.requires.hosts`로 호스트 버전 범위를 정할 수 있다: `codex: {min: 0.175.0}`.
@@ -94,11 +94,11 @@ spec:
 | `shell` | `on` / `off` | `off` | 셸 도구 사용 여부. `off`인데 셸 도구를 쓰면 PLG-6012 |
 | `net` | `off` / `egress` | `off` | `egress`면 [Egress Proxy](04-connect-outside.md#42-egress-proxy)를 거쳐서만 나간다. Egress 참조가 없으면 PLG-6010 |
 
-**호스트별 적용.** Fence는 세션 시작 시 호스트 옵션으로 적용된다. Claude Code는 허용·금지 도구 목록과 sandbox 설정으로, Codex는 OS 커널 수준 sandbox 모드로 적용된다. Claude Code에서 더 강한 격리가 필요하면 Blueprint가 `requires.fence: L3`를 요구하고, 프로젝트가 컨테이너를 제공한다.
+**호스트별 적용.** Fence는 세션 시작 시 호스트 옵션으로 적용된다. 파일 도구의 경로는 두 호스트 모두 호출마다 검사한다(L1). Codex의 셸 명령은 추가로 OS sandbox 안에서 실행된다. 더 강한 격리가 필요하면 Blueprint에 `requires: {fence: L3}`를 적고 컨테이너 이미지를 지정한다([1장](01-getting-started.md#컨테이너로-l3-격리하기)). 그러면 호스트 전체가 컨테이너에서 실행된다.
 
 **위반.** Fence 밖의 호출은 PLG-9017로 거부된다.
 
-**실행 중 변경:** Fence 자체는 불변이다. 실행 중에 좁히려면 Action Policy를 좁힌다. Codex는 더 엄격한 sandbox 모드로 resume할 수 있다(P2).
+**실행 중 변경:** Fence 자체는 불변이다. 실행 중에 좁히려면 Action Policy를 좁힌다.
 
 ## 3.3 Action Policy
 
@@ -163,8 +163,9 @@ spec:
 
 - `*`는 토큰 하나, `**`는 남은 토큰 0개 이상, `{any: [a, b]}`는 나열한 값 중 하나다.
 - `;`, `&&`, `||`, `|`로 이어진 명령은 하나씩 판정하고 가장 엄격한 판정을 쓴다.
-- 파서가 이해하지 못하는 문법(`$( )`, 백틱, here-document, 경로가 아닌 리디렉션 등)은 어떤 `argv` 규칙에도 일치하지 않고, 결과는 `deny`나 `ask`가 된다. **절대 `allow`가 되지 않는다.**
-- PowerShell 명령도 같은 방식으로 토큰화한다.
+- 파서가 이해하지 못하는 문법(변수, `$( )`, 백틱, 따옴표 없는 `*`, here-document, `>` 같은 리디렉션)은 어떤 `argv` 규칙에도 일치하지 않고, 결과는 `deny`나 `ask`가 된다. **절대 `allow`가 되지 않는다.**
+- PowerShell 명령도 같은 방식으로 토큰화한다. Windows PowerShell 5.1에는 `&&`가 없으므로 `;`로 잇는다.
+- Workcell이 Git worktree면 저장소 데이터가 격리 영역 밖에 있다. 그래서 컨테이너 안이나 Codex의 셸에서는 `git` 명령을 허용해도 동작하지 않는다. Agent가 `git`을 써야 하면 `workcell.mode: copy`를 쓰거나 필요한 명령을 Command Connector로 노출한다([4.3](04-connect-outside.md#43-private-connector)).
 
 ### 경고
 
@@ -174,17 +175,27 @@ spec:
 | PLG-6004 | 셸 도구를 조건 없이, 또는 `**`만으로 허용한 규칙 |
 | PLG-6013 | 도구에 없는 입력을 조건으로 쓴 규칙 (절대 일치하지 않음) |
 
-### Codex에서 인자 단위로 통제하려면
+### 사람 승인(`ask`)
 
-이 절의 “내장 도구”는 일반 Codex SDK가 직접 실행하는 도구를 뜻한다. 최신 Plugness Native 관리 경로는 `Read`·`apply_patch`를 Core 인증 dynamic tool adapter로 전달하며 Policy·Fence·감사를 호출마다 통과시킨다([실행 기록](../../development/case-studies/codex-native-managed-run.md)). 같은 도구 이름이어도 경로가 다르므로, 이 관리 adapter의 동작을 일반 SDK 내장 도구의 기능으로 확대하지 않는다.
+`ask` 판정을 받은 호출은 실행되지 않고 사람을 기다린다. 작업 상태는 `waiting(approval)`이 된다.
 
-Codex 내장 도구는 호출 단위로 가로챌 수 없다. 인자 단위 통제가 필요하면 셸을 끄고(`fence.shell: off`), 필요한 명령만 Command Connector로 노출한다. Connector 호출은 Codex 프로세스 밖에서 판정되므로 인자 단위·실행 중 통제가 모두 된다. `plan`이 이 전환을 제안한다.
+```powershell
+plugness approve --list
+plugness approve apr-28
+plugness deny apr-28 --reason "프로덕션 설정은 건드리지 않는다"
+```
+
+두 호스트의 내장 도구, Connector, Plugness 도구가 모두 같은 방식으로 기다린다. 승인하면 그 호출 하나만 실행되고, 거부하거나 `approvals.timeout`이 지나면 모델은 거부 결과를 받는다([7장](07-intervene-live.md)).
+
+### Codex 도구의 판정
+
+Plugness가 시작한 Codex 세션에서는 `Read`, `apply_patch`, `PowerShell` 같은 도구도 Codex가 아니라 Plugness가 실행한다. 그래서 Claude Code와 똑같이 호출마다 인자를 보고 판정한다. 셸 전체를 열기 부담스러우면 셸을 끄고(`fence.shell: off`) 필요한 명령만 Command Connector로 노출한다. Plugness를 거치지 않고 직접 시작한 Codex 세션은 이 판정을 받지 않는다.
 
 ### 실행 중 변경
 
 | 변경 | 등급 | 시점 |
 |---|---|---|
-| 규칙 추가·좁히기 | 축소만 | Claude Code P1, Codex 내장 도구 P2, Connector P1 |
+| 규칙 추가·좁히기 | 축소만 | P1(다음 도구 호출). 두 호스트 모두 같다 |
 | 시작 정책보다 느슨하게 | — | 다음 세션(P4) |
 
 판정은 시작 정책과 Live 정책을 모두 평가해 더 엄격한 쪽을 쓴다. 그래서 Live Config에 `allow`를 써도 시작 정책보다 느슨해지지 않는다([7.2](07-intervene-live.md#72-변경-등급)).
@@ -231,11 +242,11 @@ spec:
 
 - 외부 데이터는 고정 구분자로 감싸고 출처 태그를 붙인다. 모델이 "이 부분은 데이터"임을 구분할 수 있게 한다.
 - 분류기는 점수만 낸다. 판정은 고정 임계값으로 한다. **분류기 오류·타임아웃은 차단**이다(PLG-9032). 분류기를 쓰려면 `Project.backends.classifier`가 필요하다(PLG-6025).
-- Codex의 사용자 입력은 실행 전에, 도구 결과는 Connector 프레임워크에서 검사한다.
+- 사용자 입력은 모델에 보내기 전에, 도구 결과는 모델에 돌려주기 전에 검사한다. 두 호스트 모두 같다.
 
 > **다층 방어.** 패턴은 알려진 문구만 잡는다. 표시를 통과한 주입이 있어도 피해가 나지 않도록 행동 단계(Policy의 `ask`, Extension 규칙)와 출력 단계(Output Shield)에서 함께 막는다.
 
-**실행 중 변경:** 패턴 추가, 임계값 강화, `on_flag` 강화는 축소만, P1. Codex 사용자 입력 검사는 P2.
+**실행 중 변경:** 패턴 추가, 임계값 강화, `on_flag` 강화는 축소만, P1.
 
 ## 3.5 Output Shield
 
@@ -264,7 +275,7 @@ spec:
 
 - 내장 검사는 두 가지다. Credential Broker가 가진 **비밀값 원문 대조**와 **개인정보 정규식**이다.
 - Workcell diff의 파일 목록을 `allowed_paths`와 비교한다. 예: 구현자가 테스트 파일을 고치면 막힌다.
-- 외부 스캐너의 오류·타임아웃·형식 오류는 위반으로 처리된다(PLG-9034). 스캐너 버전은 Run Fingerprint에 기록된다.
+- 외부 스캐너는 최종 답변과 바뀐 파일의 새 내용을 받는다. 스캐너의 오류·타임아웃·형식 오류는 위반으로 처리된다(PLG-9034). 스캐너 버전은 Run Fingerprint에 기록된다.
 - 재시도 상한까지 위반이 남으면 전달이 최종 차단된다(PLG-9035). 검사 후 내용이 계속 바뀌면 PLG-9036이다.
 - **스키마를 통과했다고 전달이 허락되는 것이 아니다.** Output Check(형식·기능)와 Output Shield(안전)는 따로 통과해야 한다.
 

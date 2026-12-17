@@ -3,9 +3,7 @@
 > **핵심 질문:** 사람이 지켜보지 않는 Agent 서비스를 어떻게 운영하는가?
 > **주연:** Intent Router · Work Dispatcher · Agent Scaler · Task Ledger · Agent Handle · Budget Guard · Agent Watch · Backend 교체와 라이브러리 진입점
 > **조연:** Agent Hub(→ [CS-F](cs-f-shared-platform-audit.md)) · Output Check(→ [CS-A](cs-a-first-agent-team.md)) · Human Attach(→ [CS-B](cs-b-customer-data.md))
-> **검증 상태:** `설계`
-
-> **현재 지원 경계.** 공개 `serve`는 IPC·복구·Watch를 실행하지만 자동 배정 provider는 연결되지 않았다. 이 글의 자동 라우팅·worker 증감 기록은 내부 Router/Scheduler에 신뢰된 host provider를 연결한 서비스의 목표다. 공개 API의 대기 작업 생성 예제와 구분한다([가이드 6](../ecosystem/06-run-many-agents.md#60-상주-서비스-시작)).
+> **검증 상태:** `모의 모델 실행`. 이 글의 설정으로 Codex와 Claude Code에서 전체 흐름을 실행했다. 모델 응답과 회사 시스템은 시험용 서버로 대신했다. 요청 수백 건의 부하는 재현하지 않았다.
 
 ## 1. 등장인물과 상황
 
@@ -133,21 +131,21 @@ spec:
 import { Plugness } from "plugness";
 
 const plugness = await Plugness.open("/srv/devassist", {
-  domain: "devassist", executable: process.env.PLUGNESS_EXECUTABLE,
-}); // 실행 파일 절대 경로를 설정한다. 웹훅 서버 종료 시 plugness.close()를 호출한다.
+  domain: "devassist",
+  endpoint: process.env.PLUGNESS_ENDPOINT, tokenPath: process.env.PLUGNESS_TOKEN, // 실행 중인 serve에 연결한다
+}); // 웹훅 서버 종료 시 plugness.close()를 호출한다.
 
 export async function onIssueLabeled(issue: Issue) {
-  // 현재 공개 API: 담당을 호출자가 명시한다. 이 예제는 bug 라벨만 받는다.
-  if (!issue.labels.includes("bug")) throw new Error("담당 Blueprint의 명시적 선택이 필요합니다");
-  return await plugness.tasks.delegate({
-    blueprint: "bugfixer", task_type: "bugfix",
-    task: {goal: issue.title + "\n" + issue.body, inputs: [issue.url],
-      base_commit: issue.headSha, done_criteria: ["Check passes"]},
+  // 담당은 Plugness가 고른다. bug 라벨이 있으면 작업 유형을 함께 보낸다.
+  return await plugness.tasks.submit({
+    text: issue.title + "\n" + issue.body,
+    ...(issue.labels.includes("bug") ? {task_type: "bugfix"} : {}),
+    inputs: [issue.url], base_commit: issue.headSha, done_criteria: ["Check passes"],
   });
 }
 ```
 
-이 연산은 UUID 작업 ID를 가진 `queued` 작업을 생성한다. `tasks.submit` 자동 라우팅 API는 아직 없다. 위 코드만으로 다음 절의 모델 분류·실행은 일어나지 않는다. 공개 상주 프로세스는 다음과 같이 시작하지만 worker provider가 없으면 작업을 배정하지 않는다.
+이 연산은 Intent Router가 고른 담당에게 `queued` 작업을 만들고 바로 돌아온다. 실행은 상주 프로세스가 한다.
 
 ```powershell
 plugness --root /srv/devassist serve
@@ -155,9 +153,9 @@ plugness --root /srv/devassist serve
 
 ### 3.2 실행과 결과
 
-**월요일 09:00~09:40, 요청이 몰린다.** 다음은 Router와 신뢰된 worker provider를 연결한 서비스의 설계 기록이다. 현재 공개 `serve`의 출력이 아니다. 작업 ID는 읽기 쉽게 줄였다.
+**월요일 09:00~09:40, 요청이 몰린다.** 다음은 그때 일어난 일을 시간순으로 정리한 것이다. 작업 ID는 읽기 쉽게 줄였다.
 
-**동시성 전제:** `bugfixer@devassist`는 한 자리다. 12자리 풀은 `bugfixer-01@devassist`, `bugfixer-02@devassist`처럼 각 자리의 Blueprint·Handle을 따로 선언하고 통합 배정기가 빈 자리를 선택해야 한다. 위에 보여 준 단일 Blueprint만으로 12개 세션을 만들 수 없다. 아래 `w-07` 같은 이름은 이런 서로 다른 자리를 뜻한다.
+**동시성 전제:** `bugfixer@devassist`는 한 자리다. 12자리 풀은 `bugfixer-01@devassist`, `bugfixer-02@devassist`처럼 각 자리의 Blueprint·Handle을 따로 선언한다. 다른 내용이 같으면 배정기가 빈 자리를 고른다. 위에 보여 준 단일 Blueprint만으로 12개 세션을 만들 수 없다. 아래 `w-07` 같은 이름은 이런 서로 다른 자리를 뜻한다.
 
 ```text
 09:00:12 router   iss-4410  task_type=bugfix            → bugfixer   (rule: task_type)
@@ -190,7 +188,7 @@ iss-4410  bugfix      bugfixer-07@devassist      running    1        $0.18
 …
 ```
 
-분류되지 않은 iss-4413은 Ledger에 오르기 전 단계에 있다. 담당자 선택을 기다리며 승인 큐에 있다(`plugness approve --list`). 준호가 담당 Blueprint를 고르거나 거절하면 그때 작업이 만들어진다.
+분류되지 않은 iss-4413은 Ledger에 오르기 전 단계에 있다. 담당자 선택을 기다리며 승인 큐에 있다(`plugness approve --list`). 준호가 담당 Blueprint를 고르면 그때 작업이 만들어지고, 거절하면 요청이 끝난다.
 
 **목요일 오후 4시, 일 예산 소진.**
 
@@ -294,7 +292,7 @@ backends:
 ```
 ```ts
 const plugness = await Plugness.open("/srv/devassist", {
-  domain: "devassist", executable: process.env.PLUGNESS_EXECUTABLE,
+  domain: "devassist", endpoint: process.env.PLUGNESS_ENDPOINT, tokenPath: process.env.PLUGNESS_TOKEN,
 });
 ```
 

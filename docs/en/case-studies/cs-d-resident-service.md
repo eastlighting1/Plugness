@@ -5,9 +5,7 @@
 > **Core question:** How do you operate an Agent service that nobody watches continuously?
 > **Lead roles:** Intent Router · Work Dispatcher · Agent Scaler · Task Ledger · Agent Handle · Budget Guard · Agent Watch · Backend Replacement and Library Entry Point
 > **Supporting roles:** Agent Hub (→ [CS-F](cs-f-shared-platform-audit.md)) · Output Check (→ [CS-A](cs-a-first-agent-team.md)) · Human Attach (→ [CS-B](cs-b-customer-data.md))
-> **Verification status:** `Design`
-
-> **Current support boundary.** Public `serve` runs IPC, recovery, and Watch, but no automatic dispatch provider is wired yet. The auto-routing and worker-scaling traces in this case represent the target for a service whose internal Router/Scheduler is wired to a trusted host provider—distinct from the public API's queued task creation example ([Guide 6](../ecosystem/06-run-many-agents.md)).
+> **Verification status:** `Mock-model run`. The whole flow was run on Codex and Claude Code with the configuration in this document. Model responses and company systems were replaced by test servers. The load of hundreds of requests was not reproduced.
 
 ## 1. Characters and Situation
 
@@ -135,21 +133,21 @@ spec:
 import { Plugness } from "plugness";
 
 const plugness = await Plugness.open("/srv/devassist", {
-  domain: "devassist", executable: process.env.PLUGNESS_EXECUTABLE,
-}); // Set the absolute path to the executable. Call plugness.close() on webhook server shutdown.
+  domain: "devassist",
+  endpoint: process.env.PLUGNESS_ENDPOINT, tokenPath: process.env.PLUGNESS_TOKEN, // connects to the running serve
+}); // Call plugness.close() on webhook server shutdown.
 
 export async function onIssueLabeled(issue: Issue) {
-  // Current public API: the caller specifies the target Blueprint explicitly. This example accepts only the bug label.
-  if (!issue.labels.includes("bug")) throw new Error("An explicit target Blueprint selection is required");
-  return await plugness.tasks.delegate({
-    blueprint: "bugfixer", task_type: "bugfix",
-    task: {goal: issue.title + "\n" + issue.body, inputs: [issue.url],
-      base_commit: issue.headSha, done_criteria: ["Check passes"]},
+  // Plugness chooses who handles the issue. If there is a bug label, the task type is sent too.
+  return await plugness.tasks.submit({
+    text: issue.title + "\n" + issue.body,
+    ...(issue.labels.includes("bug") ? {task_type: "bugfix"} : {}),
+    inputs: [issue.url], base_commit: issue.headSha, done_criteria: ["Check passes"],
   });
 }
 ```
 
-This call creates a `queued` task with a UUID task ID. There is no `tasks.submit` auto-routing API yet, so this code alone does not trigger the model classification or execution shown in the next section. The public resident process starts as follows, though it does not dispatch tasks without a worker provider:
+This call creates a `queued` task for the Blueprint that the Intent Router chose and returns right away. The resident process runs it.
 
 ```powershell
 plugness --root /srv/devassist serve
@@ -157,15 +155,15 @@ plugness --root /srv/devassist serve
 
 ### 3.2 Execution and Results
 
-**Monday 09:00–09:40, traffic surges.** The trace below is the design target for a service wired with a Router and trusted worker provider—not output from the current public `serve`. Task IDs are shortened for readability.
+**Monday 09:00–09:40, traffic surges.** The trace below lists what happened then in chronological order. Task IDs are shortened for readability.
 
-**Concurrency prerequisite:** `bugfixer@devassist` is a single slot. A 12-slot pool declares separate Blueprints and Handles such as `bugfixer-01@devassist`, `bugfixer-02@devassist`, etc., and an integrated dispatcher picks an idle slot. A single Blueprint alone cannot run 12 concurrent sessions; names like `w-07` below represent those distinct slots.
+**Concurrency prerequisite:** `bugfixer@devassist` is a single slot. A 12-slot pool declares separate Blueprints and Handles such as `bugfixer-01@devassist`, `bugfixer-02@devassist`, etc. If everything else is the same, the dispatcher picks an idle slot. A single Blueprint alone cannot run 12 concurrent sessions; names like `w-07` below represent those distinct slots.
 
 ```text
 09:00:12 router   iss-4410  task_type=bugfix                  → bugfixer   (rule: task_type)
 09:00:13 router   iss-4411  no label, "CVE-2026-1182 fix"     → dep-bumper (rule: kw-deps)
 09:00:15 router   iss-4412  no label, "Where is onboarding?"  → doc-answerer (rule: classify)
-09:00:16 router   iss-4413  no label, "Q2 OKR summary"        → human_review (classify: out of choices)
+09:00:16 router   iss-4413  no label, "This quarter's OKRs"   → human_review (classify: out of choices)
 09:00:30 scaler   queue 37 → target min(12, ceil(37/4)) = 10 workers (was 3)
 09:00:31 dispatch iss-4410 queued → claimed by w-07 (lease 20m)
 09:00:31 dispatch iss-4410 claim by w-09 rejected (already claimed)
@@ -192,7 +190,7 @@ iss-4410  bugfix      bugfixer-07@devassist      running    1        $0.18
 …
 ```
 
-The unclassified `iss-4413` sits before Ledger entry, waiting in the approval queue (`plugness approve --list`) for owner selection. Once Junho picks a Blueprint or rejects it, the task is created (or closed).
+The unclassified `iss-4413` sits before Ledger entry, waiting in the approval queue (`plugness approve --list`) for owner selection. Once Junho picks a Blueprint, the task is created; if Junho rejects it, the request ends.
 
 **Thursday 16:00, daily budget exhausted:**
 
@@ -273,7 +271,7 @@ on_exhausted: waiting
 ```
 
 - **What was done.** At the end of every turn, Budget Guard computes cumulative spend from usage × price table. Once a limit is reached, the session starts no new turn and Scaler pauses new claims. Limits can be set per task, session, day, and Domain. The price table version is recorded in the Run Fingerprint.
-- **Why it is needed.** **Incident 4** happened because costs were tallied after the fact. `task_usd: "4"` prevents starting the next turn; because it does not pre-reserve the cost of an in-progress turn, the final turn can exceed the threshold slightly. `day_usd` is the UTC daily total, and `domain_usd` is the cumulative Domain cap. Tasks in `waiting` follow approved budget, resume conditions, and wait timeout.
+- **Why it is needed.** **Incident 4** happened because costs were tallied after the fact. `task_usd: "4"` prevents starting the next turn; because it does not pre-reserve the cost of an in-progress turn, the final turn can exceed the threshold. `day_usd` is the UTC daily total, and `domain_usd` is the cumulative Domain cap. Tasks in `waiting` follow approved budget, resume conditions, and wait timeout.
 - **Changing limits.** Tightening a cap takes effect immediately; raising it requires approval—see [CS-E](cs-e-live-intervention.md).
 
 ### Piece 7. The System Knows Before Humans Do
@@ -296,7 +294,7 @@ backends:
 ```
 ```ts
 const plugness = await Plugness.open("/srv/devassist", {
-  domain: "devassist", executable: process.env.PLUGNESS_EXECUTABLE,
+  domain: "devassist", endpoint: process.env.PLUGNESS_ENDPOINT, tokenPath: process.env.PLUGNESS_TOKEN,
 });
 ```
 

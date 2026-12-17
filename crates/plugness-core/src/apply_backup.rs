@@ -182,9 +182,22 @@ impl Prepared {
             }
         }
         let parent = parents(&self.root, ".plugness/state/backups", true)?;
-        let destination = parent.join(directory);
+        let mut destination = parent.join(directory);
         // Exclusive directory claim means an old backup can never be merged.
-        fs::create_dir(&destination)?;
+        // Its name counts seconds, and two Agents may start within one.
+        let mut attempts = 0;
+        while let Err(error) = fs::create_dir(&destination) {
+            attempts += 1;
+            if error.kind() != io::ErrorKind::AlreadyExists || attempts > 5 {
+                return Err(error.into());
+            }
+            std::thread::sleep(std::time::Duration::from_secs(1));
+            let now = crate::ipc_runtime::unix_millis()
+                .map_err(|_| Error::Invalid("backup_clock"))?;
+            let name = backup_record::directory(&crate::native_builtin::timestamp(now), snapshot)
+                .map_err(Error::Invalid)?;
+            destination = parent.join(name);
+        }
         for saved in &self.changed {
             if let Some(bytes) = &saved.bytes {
                 if let Some((parent, _)) = saved.path.as_str().rsplit_once('/') {
@@ -266,6 +279,21 @@ mod tests {
         assert_eq!(fs::read(root.0.join("b")).unwrap(), b"second");
         assert!(!root.0.join(".plugness/state/applied.json").exists());
     }
+    #[test]
+    fn two_applies_within_one_second_keep_two_backups() {
+        let root = Root::new();
+        fs::write(root.0.join("a"), b"first").unwrap();
+        let store = || {
+            prepare(&root.0, &[change("a", Some(b"first"), b"new")], 1024)
+                .unwrap()
+                .store("20261130T010203Z", &"a".repeat(64).parse().unwrap(), "claude")
+                .unwrap()
+                .unwrap()
+        };
+        let (one, two) = (store(), store());
+        assert_ne!(one, two);
+        assert_eq!(fs::read(one.join("a")).unwrap(), fs::read(two.join("a")).unwrap());
+    }
     #[cfg(unix)]
     #[test]
     fn linked_backup_ancestor_is_rejected_without_outside_writes() {
@@ -346,7 +374,7 @@ mod tests {
         };
         let path = write().unwrap().unwrap();
         let original = fs::read(path.join("backup.json")).unwrap();
-        assert!(write().is_err());
+        assert_ne!(write().unwrap().unwrap(), path);
         assert_eq!(fs::read(path.join("backup.json")).unwrap(), original);
         let unsafe_root = Root::new();
         fs::write(unsafe_root.0.join(".plugness"), b"canary").unwrap();

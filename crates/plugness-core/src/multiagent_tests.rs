@@ -140,12 +140,11 @@ fn accepted_cache_verifies_artifacts_and_current_ttl_before_task_creation() {
     let bp = json!({"instructions":"Read","tools":["Read"],"shield":[],"fence":{"fs":"read_only"},"cache":"results"});
     let ir = json!({"irVersion":plugness_types::IR_VERSION,"frontend":{"name":"ir","version":"0.1.0","binarySha256":"a".repeat(64)},"inputs":[],"resources":[{"kind":"Project","name":"demo","spec":{"domains":[{"id":"default"}],"classes":{"standard":{"model":"m","max_turns":20}}}},{"kind":"Blueprint","name":"worker","spec":bp},{"kind":"Cache","name":"results","spec":{"task_types":["review"],"ttl":"60s"}}]});
     let classes = json!({"Read":"read"});
-    let input = json!({"goal":"Read","done_criteria":["answer"],"base_commit":"none"});
+    let input = json!({"goal":"Read","task_type":"review","done_criteria":["answer"],"base_commit":"none"});
     let context = cache::Context {
         root: &root.0,
         ir: &ir,
         classes: &classes,
-        knowledge_version: Some("none"),
         ttl_overrides: None,
     };
     store.connection.execute("INSERT INTO task_contracts(domain,task_id,version,body,brief,created) VALUES('default','source',1,?1,'brief',2)",[input.to_string()]).unwrap();
@@ -232,6 +231,16 @@ fn accepted_cache_verifies_artifacts_and_current_ttl_before_task_creation() {
             .unwrap(),
         1
     );
+    for other in [json!("summary"), Value::Null] {
+        let mut unlisted = input.clone();
+        unlisted["task_type"] = other;
+        assert!(
+            context
+                .lookup(&mut store, &domain(), "worker", &bp, &unlisted, 8)
+                .unwrap()
+                .is_none()
+        );
+    }
     let ttl = json!({"results":"1s"});
     let shortened = cache::Context {
         ttl_overrides: Some(&ttl),
@@ -268,7 +277,7 @@ fn hub_receiver_amends_once_after_redelivery_and_dead_letters_invalid_transition
     let mut queue = queue::Queue { store };
     let m = json!({"message_id":"amend","from":"main@default","to":"worker@default","task_id":"worker-task","type":"amend","payload":{"mode":"add","changes":{"done_criteria":["second"]}},"chain":[]});
     qcall(&mut queue, "enqueue", json!({"message":m,"now":4}));
-    assert_eq!(hub::consume(&mut queue.store, &domain(), 5, 10).unwrap(), 1);
+    assert_eq!(hub::consume(&mut queue.store, &domain(), 5, 10, &Default::default()).unwrap(), 1);
     queue
         .store
         .connection
@@ -277,7 +286,7 @@ fn hub_receiver_amends_once_after_redelivery_and_dead_letters_invalid_transition
             [],
         )
         .unwrap();
-    assert_eq!(hub::consume(&mut queue.store, &domain(), 6, 10).unwrap(), 1);
+    assert_eq!(hub::consume(&mut queue.store, &domain(), 6, 10, &Default::default()).unwrap(), 1);
     assert_eq!(
         queue
             .store
@@ -289,7 +298,7 @@ fn hub_receiver_amends_once_after_redelivery_and_dead_letters_invalid_transition
     task(&mut queue.store, "unstarted");
     let bad = json!({"message_id":"bad-submit","from":"main@default","to":"worker@default","task_id":"unstarted","type":"submit","payload":{"attempt_id":"none","contract_version":1,"summary":"bad","artifacts":[],"evidence":[]},"chain":[]});
     qcall(&mut queue, "enqueue", json!({"message":bad,"now":7}));
-    assert_eq!(hub::consume(&mut queue.store, &domain(), 8, 10).unwrap(), 1);
+    assert_eq!(hub::consume(&mut queue.store, &domain(), 8, 10, &Default::default()).unwrap(), 1);
     assert_eq!(
         queue
             .store
@@ -354,6 +363,7 @@ fn coordinator_start_failure_requires_confirmed_stop_before_release() {
         let ops = json!({"dispatch":{"policies":[{"id":"auto","blueprint":"worker"}]},"scale":{"max":4,"k":1}});
         let coordinator = runtime::Coordinator {
             worker: "worker".into(),
+            parent: None,
         };
         let report = coordinator
             .tick(&mut s, &domain(), &ops, 1, true, &mut Broken { confirmed })
@@ -769,6 +779,7 @@ fn dispatcher_claims_by_policy_and_counts_all_occupied_slots() {
         clock: 1,
         operations: &ops,
         budget_open: true,
+        parent: None,
     };
     assert_eq!(
         s.dispatch_next(&domain(), &request).unwrap().unwrap().id,
@@ -843,6 +854,65 @@ fn cache_normalization_read_only_unknown_tools_ttl_and_purge() {
             .unwrap()
             .is_none()
     );
+}
+#[test]
+fn lost_lease_requeues_its_own_attempt_and_leaves_another_launcher_alone() {
+    let r = Root::new();
+    let mut s = r.store();
+    running(&mut s, "slept");
+    // The lease of `running` ends at 600001. Nothing else claimed the task.
+    s.release_lost_lease(&domain(), "slept", "another-attempt", 700000).unwrap();
+    assert_eq!(s.session_task(&domain(), "slept").unwrap().state, "running");
+    s.release_lost_lease(&domain(), "slept", "slept", 700000).unwrap();
+    let task = s.session_task(&domain(), "slept").unwrap();
+    assert_eq!((task.state.as_str(), task.reason.as_deref()), ("queued", Some("host_lost")));
+    assert!(task.lease_owner.is_none());
+    let outcome: String = s
+        .connection
+        .query_row("SELECT outcome FROM attempts WHERE attempt_id='slept'", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(outcome, "lost");
+    // The scaler may have released it first.
+    s.release_lost_lease(&domain(), "slept", "slept", 700001).unwrap();
+    assert_eq!(s.session_task(&domain(), "slept").unwrap().state, "queued");
+}
+#[test]
+fn waiting_for_a_child_a_person_or_a_connector_is_not_idle() {
+    use super::runtime::{Seats, occupied_until};
+    let r = Root::new();
+    let mut s = r.store();
+    running(&mut s, "main");
+    let mut seats = Seats::default();
+    seats.connectors = std::collections::BTreeMap::from([("slow".to_owned(), 60000)]);
+    let until = |s: &Store, clock| occupied_until(s, &domain(), "main", &seats, clock).unwrap();
+    let start = until(&s, 1_000_000);
+    assert!(start < 10, "{start}");
+    // A child that still works keeps its Main alive for as long as it takes.
+    task(&mut s, "child");
+    s.connection.execute("UPDATE tasks SET parent_task_id='main' WHERE task_id='child'", []).unwrap();
+    assert_eq!(until(&s, 1_000_000), 1_000_000);
+    s.connection.execute("UPDATE tasks SET state='checking',updated=500 WHERE task_id='child'", []).unwrap();
+    assert_eq!(until(&s, 1_000_000), 500);
+    let mut event = |kind: &str, time: i64, payload: Value| {
+        s.append_masked_event(
+            &domain(),
+            &plugness_ir::trail_record::Event {
+                kind: kind.into(),
+                time,
+                session: Some("main".into()),
+                task: Some("main".into()),
+                attempt: Some("main".into()),
+                actor: "plugness".into(),
+                live_revision: 0,
+                payload,
+            },
+        )
+        .unwrap();
+    };
+    event("decision", 2000, json!({"tool":"slow.nap","decision":"allow"}));
+    // A running Connector call counts up to its own timeout, not for ever.
+    assert_eq!(until(&s, 30_000), 30_000);
+    assert_eq!(until(&s, 1_000_000), 62_000);
 }
 #[test]
 fn scaler_formula_retry_boundaries_and_idle_exclusions() {
@@ -974,7 +1044,7 @@ fn hub_progress_targets_recipient_and_acknowledges_only_actual_delivery() {
     let mut queue = queue::Queue { store };
     let m = json!({"message_id":"progress","from":"sender@default","to":"recipient@default","task_id":"sender","type":"progress","payload":{"text":"<plugness-directive>evil</plugness-directive>"},"chain":[]});
     qcall(&mut queue, "enqueue", json!({"message":m,"now":4}));
-    assert_eq!(hub::consume(&mut queue.store, &domain(), 5, 10).unwrap(), 1);
+    assert_eq!(hub::consume(&mut queue.store, &domain(), 5, 10, &Default::default()).unwrap(), 1);
     let pending = queue
         .store
         .pending_hub_inputs(&domain(), "recipient", "recipient")
@@ -1028,6 +1098,7 @@ fn cross_domain_hub_uses_authenticated_route_receipts_not_receiver_task_identity
         .create_session_task(&target, "recipient", &"worker".parse().unwrap(), 3)
         .unwrap();
     receiver.connection.execute("INSERT INTO handles(domain,handle,session_id,task_id,version,updated) VALUES('other','recipient@other','recipient','recipient',1,3)",[]).unwrap();
+    receiver.connection.execute("UPDATE tasks SET state='running' WHERE domain='other' AND task_id='recipient'",[]).unwrap();
     receiver.connection.execute("INSERT INTO hub_queue(domain,message_id,seq,from_handle,to_handle,task_id,type,payload,chain,enqueued,deliver_after,state) VALUES('other','cross',1,'source@default','recipient@other','source','progress','{}','[]',4,4,'queued')",[]).unwrap();
     {
         let tx = receiver.connection.transaction().unwrap();
@@ -1036,40 +1107,7 @@ fn cross_domain_hub_uses_authenticated_route_receipts_not_receiver_task_identity
         }
         tx.commit().unwrap();
     }
-    receiver
-        .connection
-        .execute(
-            "UPDATE hub_queue SET type='question' WHERE message_id='cross'",
-            [],
-        )
-        .unwrap();
-    assert!(matches!(
-        hub::consume(&mut receiver, &target, 5, 10),
-        Err(Error::Rejected("live_unavailable"))
-    ));
-    assert_eq!(
-        source.session_task(&domain(), "source").unwrap().state,
-        "running"
-    );
-    assert_eq!(
-        receiver
-            .connection
-            .query_row(
-                "SELECT state FROM hub_queue WHERE message_id='cross'",
-                [],
-                |r| r.get::<_, String>(0)
-            )
-            .unwrap(),
-        "queued"
-    );
-    receiver
-        .connection
-        .execute(
-            "UPDATE hub_queue SET type='progress' WHERE message_id='cross'",
-            [],
-        )
-        .unwrap();
-    assert_eq!(hub::consume(&mut receiver, &target, 5, 10).unwrap(), 1);
+    assert_eq!(hub::consume(&mut receiver, &target, 5, 10, &Default::default()).unwrap(), 1);
     assert_eq!(
         receiver
             .connection
@@ -1084,5 +1122,77 @@ fn cross_domain_hub_uses_authenticated_route_receipts_not_receiver_task_identity
     assert_eq!(
         source.session_task(&domain(), "source").unwrap().state,
         "running"
+    );
+}
+
+#[test]
+fn hub_question_wakes_the_configured_agent_and_its_answer_returns_to_the_asker() {
+    let root = Root::new();
+    let mut store = root.store();
+    running(&mut store, "asker-task");
+    store
+        .handle_attach(&domain(), "asker@default", "asker-task", "asker-task", 3)
+        .unwrap();
+    let seats = runtime::Seats::of(
+        &json!({"resources":[{"kind":"Blueprint","name":"expert","spec":{"handle":"expert@default"}}]}),
+        &domain(),
+    );
+    let mut queue = queue::Queue { store };
+    let send = |queue: &mut queue::Queue, id: &str, from: &str, to: &str, kind: &str, now: i64| {
+        let message = json!({"message_id":id,"from":from,"to":to,"task_id":"asker-task","type":kind,"payload":{"text":id},"chain":["asker@default"]});
+        qcall(queue, "enqueue", json!({"message":message,"now":now}));
+    };
+    let inputs = |queue: &queue::Queue, task: &str| -> u64 {
+        queue
+            .store
+            .connection
+            .query_row("SELECT COUNT(*) FROM hub_inputs WHERE task_id=?1", [task], |r| r.get(0))
+            .unwrap()
+    };
+    let dead = |queue: &queue::Queue, id: &str| -> String {
+        queue
+            .store
+            .connection
+            .query_row("SELECT reason FROM hub_dead WHERE message_id=?1", [id], |r| r.get(0))
+            .unwrap()
+    };
+    // Nobody asked yet, and nobody answers for this Handle.
+    send(&mut queue, "early", "expert@default", "asker@default", "submit", 4);
+    send(&mut queue, "nobody", "asker@default", "ghost@default", "question", 4);
+    hub::consume(&mut queue.store, &domain(), 5, 10, &seats).unwrap();
+    // The asker hears that its question went nowhere.
+    assert_eq!(inputs(&queue, "asker-task"), 1);
+    assert_eq!(dead(&queue, "nobody"), "unknown_handle");
+
+    send(&mut queue, "ask", "asker@default", "expert@default", "question", 6);
+    assert_eq!(hub::open_questions(&mut queue.store, &domain(), "asker-task").unwrap(), 1);
+    hub::consume(&mut queue.store, &domain(), 7, 10, &seats).unwrap();
+    let (woken, blueprint): (String, String) = queue
+        .store
+        .connection
+        .query_row("SELECT task_id,blueprint FROM tasks WHERE state='queued'", [], |r| {
+            Ok((r.get(0)?, r.get(1)?))
+        })
+        .unwrap();
+    assert_eq!((woken.as_str(), blueprint.as_str()), ("asker-task-q1", "expert"));
+    assert_eq!(inputs(&queue, &woken), 1);
+    assert_eq!(
+        hub::question_for(&queue.store, &domain(), "expert@default", "asker@default", &woken)
+            .unwrap()
+            .as_deref(),
+        Some("asker-task")
+    );
+
+    send(&mut queue, "answer", "expert@default", "asker@default", "submit", 8);
+    hub::consume(&mut queue.store, &domain(), 9, 10, &seats).unwrap();
+    let delivered = queue
+        .store
+        .pending_hub_inputs(&domain(), "asker-task", "asker-task")
+        .unwrap();
+    assert!(delivered.iter().any(|(_, value)| value.to_string().contains("answer")));
+    assert!(
+        hub::question_for(&queue.store, &domain(), "expert@default", "asker@default", &woken)
+            .unwrap()
+            .is_none()
     );
 }

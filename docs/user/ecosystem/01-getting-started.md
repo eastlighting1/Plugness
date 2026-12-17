@@ -128,7 +128,7 @@ spec: {}
 
 - `Project.spec.domains`와 `classes`는 필수다. Agent는 반드시 하나 이상의 Domain에 속하고, 모델은 Class를 통해서만 고른다.
 - Blueprint의 `shield`를 생략하면 기본값 `[shield-basic]`이 들어간다. 이 이름은 `shield-basic` pack을 쓸 때만 존재한다. pack을 쓰지 않으면 Shield를 직접 만들고 명시한다. 그렇지 않으면 PLG-4001이 난다.
-- `tools`에는 호스트 내장 도구 이름을 쓴다. 호스트마다 목록이 다르다(Claude Code: `Read`, `Write`, `Edit`, `MultiEdit`, `Grep`, `Glob`, `Bash`, `WebFetch`, `NotebookEdit` / Codex: `Read`, `apply_patch`, `PowerShell`, `cmd`). `validate`는 모든 호스트의 합집합으로 검사하고, `plan`·`apply`는 고른 호스트의 목록으로 다시 검사한다. 두 호스트에서 모두 쓰려면 공통 도구(`Read`)나 Connector 도구만 쓴다.
+- `tools`에는 호스트 내장 도구 이름을 쓴다. 호스트마다 목록이 다르다(Claude Code: `Read`, `Write`, `Edit`, `MultiEdit`, `Grep`, `Glob`, `Bash`, `WebFetch`, `NotebookEdit` / Codex: `Read`, `Write`, `Edit`, `apply_patch`, `Grep`, `Glob`, `PowerShell`, `cmd`, `WebFetch`). `validate`는 모든 호스트의 합집합으로 검사하고, `plan`·`apply`는 고른 호스트의 목록으로 다시 검사한다. 두 호스트에서 모두 쓰려면 공통 도구(`Read`, `Write`, `Edit`, `apply_patch`, `Grep`, `Glob`, `WebFetch`)와 Connector 도구를 쓴다. 같은 이름의 도구라도 입력 필드는 다르다. 파일 경로는 Claude에서 `file_path`, Codex에서 `path`이고 `apply_patch`는 양쪽 모두 `path`다.
 - Policy 규칙에 없는 도구 호출은 거부된다(기본 거부). `tools`에 넣은 도구라도 허용 규칙이 없으면 쓸 수 없다.
 
 ## 1.4 검증에서 실행까지
@@ -143,8 +143,26 @@ validate ─→ plan ─→ doctor --probe ─→ apply ─→ run
 | 검증 | `plugness validate` | 스키마, 참조, 충돌, 상한 초과. 통과하면 스냅샷 ID 출력 | 호스트가 실제로 통제를 집행하는지 |
 | 계획 | `plugness plan --host codex` | Blueprint가 요구하는 집행 수준(Required)과 호스트 계약상 가능한 수준(Achievable) | 실측 결과 |
 | 실측 | `plugness doctor --host codex --probe --require L3` | 이 호스트 버전과 설정에서 차단이 실제로 일어나는지 | 다른 호스트·버전 |
-| 적용 | `plugness apply --host codex` | 호스트용 설정 파일을 생성하고 관리 | — |
+| 적용 | `plugness apply --host codex` | 바뀔 파일을 보여주고 확인을 받은 뒤 쓴다. `--dry-run`은 보여주기만 하고, `--yes`는 묻지 않는다 | — |
 | 실행 | `plugness run reader --brief tasks/summary.yaml --host codex` | 세션 시작 | — |
+
+`plan`은 Blueprint마다 요구 수준과 가능한 수준을 비교하고, `apply`가 쓸 파일을 보여준다.
+
+```text
+reviewer
+  fence   required L3    achievable L3 (container)  ok
+  egress  required L1    achievable L3 (container)  ok
+  policy  required none  achievable L2 (decided by Plugness)  ok
+
+Files that apply writes:
+  create     .plugness/generated/bin/codex.exe
+  create     .plugness/generated/bin/codex.launcher.json
+  create     .plugness/generated/codex/config.toml
+  create     AGENTS.md
+Result: OK. Measure this host with: plugness doctor --host codex --probe
+```
+
+요구 수준에 닿지 못하는 Blueprint가 있으면 종료 코드 4와 `PLG-7001`로 끝난다. `apply`를 다시 실행하면 바뀐 파일만 쓴다. 쓴 뒤에 손으로 고친 파일은 `plugness drift --host codex`가 찾는다. 터미널이 아닌 곳에서 `--yes` 없이 `apply`를 실행하면 아무것도 쓰지 않고 종료 코드 2로 끝난다.
 
 `validate`의 출력은 둘 중 하나다.
 
@@ -164,9 +182,93 @@ more: plugness explain PLG-6001
 
 > **경고는 스냅샷을 막지 않는다.** 경고(예: PLG-6014 쓰기 도구의 상태 조회 누락, PLG-6021 확장 코드 미고정)가 있어도 스냅샷은 만들어진다. 하지만 경고는 대부분 운영 중 사고로 이어지는 빈틈이므로 고친다.
 
-> **진단 없는 실패.** 현재 빌드에서 Extension의 `code_sha256`이 실제 코드와 다르면 `Configuration validation failed`만 출력하고 진단을 보여주지 않는다. 오류 목록 없이 실패하면 먼저 확장 해시를 의심한다([4.6](04-connect-outside.md#46-extension)).
+> **읽지 않는 파일.** YAML 파일은 종류별 폴더(`.plugness/blueprints/` 등)에 있거나 `spec.include`에 적혀야 읽힌다. 다른 곳에 둔 파일은 경고 없이 무시된다.
 
 > **선언은 집행이 아니다.** `validate`가 통과했다고 호스트가 쓰기를 막는다는 뜻은 아니다. 실제 차단은 `doctor --probe`가 측정한다. 측정 수준이 Blueprint의 요구 수준보다 낮으면 세션이 시작되지 않는다([3장](03-boundaries.md#31-집행-수준-l0l3)).
+
+### 호스트 고르기
+
+`--host`를 생략하면 Blueprint의 Class가 가리키는 모델의 회사로 호스트를 정한다. Claude 모델이면 Claude Code, GPT 모델이면 Codex다. 위임된 작업과 `serve`가 시작하는 세션도 같은 규칙을 쓴다. `--host`를 주면 같은 회사의 모델을 쓰는 하위 Agent까지 그 호스트에서 실행된다.
+
+npm 패키지는 실행 파일을 사용자별 캐시 폴더에 둔다(Windows `%LOCALAPPDATA%\plugness\runtime`, 그 밖에는 `~/.cache/plugness/runtime`). `apply`가 쓴 설정이 이 파일을 가리키므로 사용 중에는 지우지 않는다. 지웠으면 `apply`를 다시 실행한다.
+
+### Codex에서 실행하기
+
+`plugness run BLUEPRINT --brief FILE --host codex`는 설치된 Codex CLI를 시작한다. 먼저 `codex login`으로 ChatGPT 계정에 로그인한다. API 키 로그인은 지원하지 않는다. 모든 도구는 Codex 밖에서 Plugness가 판정하고 직접 실행한다.
+
+- 파일 도구는 프로젝트 기준 상대 경로를 받는다. `apply_patch`에는 방금 `Read`가 돌려준 `sha256`을 `expected_sha256`으로 넣는다. 그사이 파일이 바뀌었으면 거부된다.
+- 셸 도구는 `PowerShell`과 `cmd`이고 Codex의 OS sandbox 안에서 실행된다. Windows PowerShell 5.1에는 `&&`가 없다.
+- Blueprint가 `fence`나 `egress`에 L1보다 높은 수준을 요구하면 Codex를 Linux 컨테이너에서 실행한다. Codex CLI가 든 이미지를 만들어 `PLUGNESS_CODEX_IMAGE`로 지정한다. 이미지 조건은 [Claude용 이미지](#컨테이너로-l3-격리하기)와 같고, `claude` 대신 `codex`가 `PATH`에 있어야 한다.
+- 같은 컴퓨터의 게이트웨이를 거치려면 `PLUGNESS_CODEX_UPSTREAM`에 루프백 주소(예: `http://127.0.0.1:8080`)를 지정한다. 계정 토큰이 밖으로 나가지 않도록 다른 주소는 받지 않는다.
+
+### Claude Code에서 실행하기
+
+`plugness run BLUEPRINT --brief FILE --host claude`는 Claude Code 2.1.186 이상을 시작한다. 먼저 환경 변수로 자격 증명 하나를 지정한다. Plugness는 저장된 Claude 로그인을 읽지 않는다.
+
+| 변수 | 용도 |
+|---|---|
+| `ANTHROPIC_API_KEY` | API 키 |
+| `CLAUDE_CODE_OAUTH_TOKEN` | `claude setup-token`으로 받은 구독 토큰 |
+| `ANTHROPIC_AUTH_TOKEN`, `ANTHROPIC_BASE_URL` | 게이트웨이 토큰과 주소(HTTPS 또는 루프백만) |
+
+실행할 때마다 먼저 설치된 Claude를 로컬의 정해진 응답 서버에 연결해 검사한다. 이 검사는 모델과 계정을 쓰지 않는다. Blueprint의 모든 도구로 금지된 호출을 시도하고, 전부 효과 없이 거부될 때만 세션을 시작한다. 사용자·프로젝트·로컬 Claude 설정은 불러오지 않는다.
+
+- Class의 `model`에는 `haiku`, `sonnet`, `opus` 또는 전체 모델 ID를 쓴다. 별칭은 설치된 Claude가 보고한 ID로 고정된다.
+- Claude가 effort 설정이 없다고 보고한 모델(예: Haiku 4.5)에는 Class의 `effort`를 보내지 않는다. `doctor --probe`에는 `effort_supported: false`로 표시된다.
+- 모든 도구 호출이 Policy와 Fence를 거친다.
+- `apply_patch`와 Connector 도구(`<connector>.<tool>`)는 Core가 Claude에 제공하고 직접 실행한다. 같은 Blueprint를 Codex용과 Claude용으로 따로 쓰지 않아도 된다. 단, Class의 `model`은 Claude 모델이어야 한다.
+- `ask` 판정을 받은 호출은 도구 종류와 관계없이 `plugness approve`를 기다린다. 기다리는 동안 작업 상태는 `waiting(approval)`이고, 시한이 지나면 거부된다.
+- `change-class`로 모델과 effort를 바꾸면 다음 턴부터 적용된다. Plugness는 Claude가 보고한 값을 확인한 뒤에만 다음 입력을 보낸다.
+- `Bash`는 컨테이너에서만 쓸 수 있다([아래](#컨테이너로-l3-격리하기)). 컨테이너가 없으면 `Bash` 호출은 모두 `PLG-9017`로 거부된다.
+- `WebFetch`는 Claude가 아니라 Plugness가 실행하며 Egress가 허용한 호스트에만 연결된다.
+- Blueprint의 `secrets`에 적은 값이 환경 변수에 없으면 `secret_missing`으로 시작 전에 끝난다.
+- npm 패키지에서 Output Check의 `commands`를 쓰려면 실행 파일을 고정한 `check-executables.lock`의 절대 경로를 환경 변수 `PLUGNESS_CHECK_EXECUTABLES`로 지정한다. Windows용 Python은 저장소의 `tools/dev/prepare-check-python.py`로 준비한다.
+- Claude Code 2.1.186에는 `MultiEdit`이 없으므로 이 도구를 적은 Blueprint는 시작되지 않는다.
+- 컨테이너가 없으면 `fence`와 `egress`는 L1이고, 컨테이너에서는 L3다. `policy`는 판정을 Plugness가 하므로 양쪽 모두 L2다. 더 높은 수준을 요구하는 Blueprint는 시작되지 않는다.
+
+#### 컨테이너로 L3 격리하기
+
+Blueprint가 `fence`나 `egress`에 L1보다 높은 수준을 요구하거나 `fence.net`이 `off`가 아니면 Plugness는 Claude를 Linux 컨테이너에서 실행한다. `Bash`가 있는 Blueprint도 이미지를 지정했으면 컨테이너를 쓴다. Docker(Windows에서는 Docker Desktop)와 Claude Code가 든 이미지가 필요하다.
+
+```dockerfile
+FROM node:22-slim
+RUN npm install --global @anthropic-ai/claude-code@2.1.186
+```
+
+```powershell
+docker build -t plugness-claude .
+$env:PLUGNESS_CLAUDE_IMAGE = docker image inspect --format '{{.Id}}' plugness-claude
+plugness run scout-a --brief task.yaml --host claude
+```
+
+- 이미지의 Claude Code 버전은 이 컴퓨터에서 `claude --version`이 출력하는 버전과 같아야 한다. 컴퓨터에도 Claude Code가 설치되어 있어야 한다.
+- 이미지는 Linux용이어야 하고, `node`, `sh`, `claude`가 `PATH`에 있어야 하며, `VOLUME`이 없어야 한다. `git`이나 `python`처럼 `Bash`에서 쓸 도구도 이미지에 넣는다.
+- `PLUGNESS_CLAUDE_IMAGE`에는 `sha256:<16진수 64자리>`나 `이름@sha256:<16진수 64자리>`만 쓸 수 있다. Plugness는 이미지를 내려받지 않는다.
+- `docker` 실행 파일이 기본 위치에 없으면 `PLUGNESS_DOCKER_EXECUTABLE`로 지정한다. Docker 엔진은 같은 컴퓨터에 있어야 한다.
+
+컨테이너에는 네트워크가 없고 루트 파일 시스템은 읽기 전용이다. 보이는 것은 `/work`에 연결된 Workcell과 이 세션의 상태 폴더뿐이다. `fs: paths`에서는 Workcell의 나머지가 읽기 전용이며, 적은 폴더가 미리 있어야 한다. 모델 요청은 Plugness를 거쳐 나간다. 컨테이너에는 Claude 자격 증명 대신 대체 값이 들어가고, Connector의 비밀값은 들어가지 않는다.
+
+실행할 때마다 컨테이너 안에서 금지된 쓰기와 연결을 시도하고, 모두 실패할 때만 세션을 시작한다. `doctor --host claude --probe`는 측정한 수준을 Blueprint마다 보여준다.
+
+```text
+host claude 2.1.186 (supported version)
+  main
+    egress  measured L3 (container)   required L1     ok
+    fence   measured L3 (container)   required none   ok
+    policy  measured L2 (decided by Plugness)   required none   ok
+  config  sha256:69df0fac3f3dbaae7601e83a641253f565c8bc44b5faf7827365714ea80cc4a7
+frontends ok
+trail last_write_succeeded
+```
+
+요구한 수준에 닿지 못하면 종료 코드가 0이 아니다. `--json`에는 같은 값이 `native_inventory.blueprints[].measured_levels`로 들어간다.
+
+컨테이너는 세션이 끝나면 삭제된다. Plugness가 강제로 종료되어도 컨테이너는 스스로 멈춘다.
+
+- `;`, `&&`, `||`, `|`로 이은 명령은 하나씩 판정한다([3.3](03-boundaries.md#셸-명령)). 리디렉션(`>`), 변수(`$`), 와일드카드(`*`)가 든 명령은 해석할 수 없으므로 `Bash`를 허용해도 거부된다. 그런 작업은 Workcell의 스크립트 파일에 적어 실행한다.
+- Windows에서는 프로젝트 폴더가 드라이브 아래 11단계(`C:\1\2\…\11`)를 넘지 않아야 한다. Docker Desktop이 더 깊은 폴더를 공유하지 못하기 때문이다. `fence.paths`에 적은 폴더는 그 깊이만큼 더해진다. 넘으면 `container_mount_unreadable`로 끝난다.
+- Workcell이 Git worktree이면 저장소 데이터가 컨테이너 밖에 있어서 컨테이너 안의 `git` 명령은 동작하지 않는다.
+- Windows의 Docker Desktop에서만 시험했다.
 
 ## 1.5 설정 병합
 
@@ -238,8 +340,11 @@ plugness init --preset NAME             프로젝트 초기 파일 생성
 plugness validate                       설정 검증, 스냅샷 ID 출력
 plugness plan --host claude|codex       요구·가능 집행 수준 확인
 plugness doctor --host H --probe --require L3   호스트 실측
-plugness apply --host claude|codex      호스트 설정 적용
-plugness run BLUEPRINT --brief FILE --host H    세션 시작
+plugness apply --host claude|codex      호스트 설정 적용 (--dry-run, --yes)
+plugness drift --host claude|codex      적용한 뒤 바뀐 파일 찾기
+plugness run BLUEPRINT --brief FILE [--host H]  세션 시작
+plugness run --resume SESSION           중단된 세션 이어가기
+plugness approve --list                 사람의 승인을 기다리는 호출 보기
 plugness read OPERATION [--role R] [--snapshot ID]   설정 조회
 plugness explain PLG-nnnn               오류 코드 설명
 ```

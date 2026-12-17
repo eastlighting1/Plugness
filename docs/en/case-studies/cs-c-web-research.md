@@ -5,7 +5,7 @@
 > **Core question:** How do you let Agents read the open internet while preventing contamination and runaway cost?
 > **Lead roles:** Web Gate · Egress Proxy · Enforcement Level Measurement (`doctor`) · Input Shield · Knowledge Index · Result Cache · Shared Workspace · Agent Class
 > **Supporting roles:** Output Check (→ [CS-A](cs-a-first-agent-team.md)) · Budget Guard (→ [CS-D](cs-d-resident-service.md)) · Artifact Store (→ [CS-A](cs-a-first-agent-team.md))
-> **Verification status:** `Design`
+> **Verification status:** `Mock-model run`. The whole flow was run on Codex and Claude Code with the configuration in this document. Model responses and company systems were replaced by test servers.
 
 ## 1. Characters and Situation
 
@@ -131,6 +131,8 @@ metadata: {name: scout-policy}
 spec:
   rules:
     - {id: fetch-research, tool: WebFetch, decide: allow}
+    - {id: search-wiki, tool: plugness_knowledge_search, decide: allow}
+    - {id: append-note, tool: plugness_note_append, decide: allow}
 ```
 
 ```yaml
@@ -142,6 +144,7 @@ spec:
   rules:
     - {id: writer-read, tool: Read, decide: allow}
     - {id: writer-write, tool: Write, decide: allow}
+    - {id: writer-wiki, tool: plugness_knowledge_search, decide: allow}
 ```
 
 Web access is allowed only for requests that pass Egress inspection, and file writes are allowed only inside the writer's Workcell Fence. Listing tools without a Policy falls back to default deny.
@@ -204,17 +207,20 @@ plugness --root . doctor --host claude --probe --require L3
 ```
 
 ```text
-egress  measured L2 (proxy environment variables only)   required L3   FAIL
-        hint: run inside a container whose network policy only allows the egress proxy
-fence   measured L3   ok
+  scout-a
+    egress  measured L1 (permission callback only)   required L3     FAIL
+    fence   measured L1 (permission callback only)   required none     ok
+            hint: This Blueprint requires operating-system isolation (L2 or L3) … Build an image that contains Claude Code and set PLUGNESS_CLAUDE_IMAGE to its sha256 ID.
 ```
 
 ```text
 plugness run scout-a ...
-error PLG-9008 enforcement_below_required: egress L2 < L3 — session not started
+PLG-9008 enforcement_below_required: egress L1 < L3 — session not started
 ```
 
-Haeun runs it again inside a container on the team's shared runner server. `doctor` reports `egress measured L3`.
+Haeun sets a container image that contains Claude Code and runs it again. `doctor` reports `egress  measured L3 (container network policy)`.
+
+> You do not start the container yourself. Set `PLUGNESS_CLAUDE_IMAGE` (`PLUGNESS_CODEX_IMAGE` for Codex), and Plugness runs the host in a container for each session ([Chapter 1](../ecosystem/01-getting-started.md#l3-isolation-in-a-container)).
 
 **2. Friday afternoon run.** First, build the internal wiki index:
 
@@ -233,10 +239,10 @@ Three scout Agents and one writer Agent run. An illustrative trace looks like th
 [scout-a@strategy] WebFetch https://ir.rival-a.example/news/1204     allow (egress)
 [scout-a@strategy] input  tool_result flagged embedded-instruction → wrapped [source=ir.rival-a.example]
 [scout-b@strategy] WebFetch https://rumor-board.example/thread/88    403 egress: host not in allowlist
-[scout-b@strategy] source-digest dart.fss.or.kr/…/20261209       cache HIT (age 2d)
-[scout-c@strategy] note_append (own rival-c shared notes)            ok
-[core]                   wiki updated to index v15 (new sessions only)
+[core]             source-digest dart.fss.or.kr/…/20261209       cache HIT (age 2d) → done, no Agent run
+[scout-c@strategy] note_append (shared notes/log.md)                 ok
 [writer@strategy]        knowledge index pinned v14
+[core]                   wiki updated to index v15 (new sessions only)
 [writer@strategy]        report_done → check report-check: 27 claims, 27 sources   ok
 ```
 
@@ -269,7 +275,7 @@ spec:
 
 - **What was done.** All web requests pass through the Egress Proxy. Domains not on the allowlist receive HTTP 403. Response sizes are capped, and every request is logged in the Action Trail.
 - **Why it is needed.** The source problems in **Incidents 1 and 2** happened because destinations were not controlled. Yet as **Incident 3** showed, proxy settings alone do not stop uncooperative programs.
-- **Enforcement levels.** Plugness measures enforcement across four levels: L0 (no enforcement), L1 (URL checks in hooks), L2 (proxy environment variables), and L3 (network-level enforcement). Because the Blueprint required L3, the session refused to start in the L2 environment (Section 3.2 ①). Execution starts on a **measured** guarantee, not an assumption.
+- **Enforcement levels.** Plugness measures enforcement across four levels: L0 (no enforcement), L1 (URL checks in hooks), L2 (proxy environment variables), and L3 (network-level enforcement). Because the Blueprint required L3, the session refused to start in an environment without a container (Section 3.2 ①). Execution starts on a **measured** guarantee, not an assumption.
 
 ### Piece 3. Everything Read Is Data
 
@@ -303,7 +309,7 @@ spec:
   ttl: 6d
 ```
 
-- **What was done.** Per-source summaries (`source-digest`) are stored in Result Cache. The cache key hashes the Blueprint hash, normalized input, data version, and Plugness version.
+- **What was done.** Per-source summaries (`source-digest`) are stored in Result Cache. Delegate a summary with its task type, as in `plugness task delegate --blueprint scout-a --task-type source-digest --goal "…" --done "…"`. The result is stored when it is accepted, and delegating the same task again ends right away without running an Agent. The cache key hashes the Blueprint hash, normalized input, data version, and Plugness version.
 - **Why it is needed.** Recurring jobs repeat identical work (**Incident 5**). Caching applies **only to read-only tasks**, because caching a task with writes would skip side effects. That is why scouts have `fence.fs: read_only` and no file-write tools—their notes go only through `plugness_note_append`. If a Blueprint using a cache is not read-only, `validate` rejects it (`PLG-6020`). Changing the Blueprint changes its hash, so stale results never mix in.
 - **Operations.** If a competitor issues a correction to a press release, run `plugness cache purge --blueprint scout-a` so the next lookup fetches fresh content.
 
@@ -315,7 +321,7 @@ shared: {path: shared/weekly, write_subdir: rival-a, ...}       shared: {path: s
                                                               tools: [Read, Write]
 ```
 
-- **What was done.** Each scout writes only into its own subdirectory of the Shared Workspace. Declaring `shared` attaches `plugness_note_append`, and shared notes are append-only. The writer only reads the shared area and drafts the report alone inside its own Workcell.
+- **What was done.** Each scout only appends notes to the Shared Workspace. The notes collect in `shared/weekly/strategy/notes/log.md`. Declaring `shared` attaches `plugness_note_append`, and shared notes are append-only. The writer reads the notes in the shared area and drafts the report alone inside its own Workcell.
 - **Why it is needed.** **Incident 6** happened because three writers edited one file at once. Following the Ecosystem design principle, independent research runs in parallel while a single owner writes the unified document. Because notes cannot be deleted or overwritten, every claim in the report traces back to its source note.
 - **The cost of parallelization.** Competitor-by-competitor research is independent, so parallelizing pays off. Splitting the report writing itself incurs coordination overhead on tone and conclusions that outweighs the speedup.
 
@@ -346,4 +352,4 @@ claims:
 
 - Plugness does not verify factual truth. Even an allowlisted site can publish inaccurate information.
 - Embedded-instruction detection has the inherent limits of patterns and classifiers. That is why closing the web for the writer and keeping action permissions narrow are needed alongside it.
-- The network-isolated container is provided by your infrastructure. Plugness measures whether that isolation is present and refuses to start if it is not.
+- The project prepares the container image. Plugness measures whether that isolation is present and refuses to start if it is not.

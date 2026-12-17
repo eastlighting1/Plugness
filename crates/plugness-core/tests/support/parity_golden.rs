@@ -86,6 +86,7 @@ fn supplied_golden_image_executes_source_free() {
             workcell_root: &path,
             handoff: &handoff,
             artifacts: &[],
+            work: None,
         },
         &mut store,
         &mut driver,

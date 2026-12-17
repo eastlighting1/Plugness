@@ -255,7 +255,7 @@ impl Local {
             return Err(Error::InvalidName);
         }
         store.check_domain(domain).map_err(|_| Error::Domain)?;
-        if !valid_name(request.name) || request.task_id.parse::<plugness_types::Name>().is_err() {
+        if !valid_name(request.name) || !crate::brief_runtime::valid_task_id(request.task_id) {
             return Err(Error::InvalidName);
         }
         let base = format!("{}/{}/{}", domain.as_str(), request.task_id, request.name);
@@ -320,6 +320,21 @@ impl Local {
             if latest != previous {
                 return Err(Error::AlreadyExists);
             }
+            // The configured store has the complete object before the key exists.
+            if let Some(document) = crate::external_backend::active(&self.root)
+                .filter(|d| crate::external_backend::configured(d, "artifact").is_some())
+            {
+                crate::external_backend::put_artifact(
+                    &self.root,
+                    &document,
+                    domain,
+                    &artifact.key,
+                    request.bytes,
+                    media_type,
+                    request.clock,
+                )
+                .map_err(|reason| Error::Io(std::io::Error::other(reason)))?;
+            }
             let parent = artifact
                 .location
                 .rsplit_once('/')
@@ -383,7 +398,24 @@ impl Local {
         let observed =
             crate::apply_backup::observe(&self.root, &path, artifact.size.saturating_add(1));
         if matches!(observed, Ok(None)) {
-            return Err(Error::NotFound);
+            // The local copy may be gone; the configured store still has it.
+            let document = crate::external_backend::active(&self.root).ok_or(Error::NotFound)?;
+            let answer = crate::external_backend::call(
+                &self.root,
+                &document,
+                "artifact",
+                "get",
+                domain,
+                &json!({"key":artifact.key}),
+            )
+            .map_err(|_| Error::NotFound)?;
+            let bytes = crate::external_backend::content(&answer).ok_or(Error::ChecksumMismatch)?;
+            let sum = format!("sha256:{}", plugness_ir::canonical::sha256_hex(&bytes));
+            return if sum == artifact.checksum {
+                Ok(bytes)
+            } else {
+                Err(Error::ChecksumMismatch)
+            };
         }
         let unreadable = observed.is_err();
         let bytes = observed.ok().flatten().unwrap_or_default();

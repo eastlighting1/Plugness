@@ -177,6 +177,7 @@ impl Store {
         secrets: &[Secret],
     ) -> Result<BeginBudgetTurn, Error> {
         self.check_domain(domain).map_err(Error::Store)?;
+        self.settle_ended_turns(domain, start.task_id, start.clock);
         if gate.task_id != start.task_id
             || gate.attempt_id != start.attempt_id
             || gate.expected_session_id != start.expected_session_id
@@ -199,6 +200,32 @@ impl Store {
         let pending = start_in(&tx, database, domain, start, secrets)?;
         tx.commit()?;
         Ok(BeginBudgetTurn::Started(Box::new(pending)))
+    }
+    /// A killed process leaves its turn open. Such a turn gets the conservative
+    /// estimate, or no later turn of the domain could pass its budget gate.
+    /// A turn of another task keeps a minute, because its process may still be
+    /// about to report it. A row without intact evidence stays as it is, and the
+    /// totals refuse it.
+    pub(crate) fn settle_ended_turns(&mut self, domain: &DomainId, task: &str, now: i64) {
+        let rows = (|| -> rusqlite::Result<Vec<(String, String, String, u64)>> {
+            let mut statement = self.connection.prepare("SELECT u.task_id,u.attempt_id,u.session_id,u.turn_no FROM usage u JOIN attempts a ON a.domain=u.domain AND a.attempt_id=u.attempt_id WHERE u.domain=?1 AND u.ended IS NULL AND a.ended IS NOT NULL AND (u.task_id=?2 OR a.ended<=?3-60000) LIMIT 256")?;
+            statement
+                .query_map(params![domain.as_str(), task, now], |r| {
+                    Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))
+                })?
+                .collect()
+        })();
+        for (task, attempt, session, turn_no) in rows.unwrap_or_default() {
+            let request = RecoverUsage {
+                task_id: &task,
+                attempt_id: &attempt,
+                expected_session_id: &session,
+                turn_no,
+            };
+            if let Ok(pending) = self.recover_usage(domain, &request) {
+                let _ = self.finish_usage(domain, &pending, None, now, &[]);
+            }
+        }
     }
     /// Recovers only incomplete rows with one intact, verified start record.
     /// This validates individual Trail hashes, not an external chain anchor.

@@ -153,7 +153,12 @@ impl Prepared {
         mut commit: impl FnMut(&Path, &[u8]) -> std::io::Result<()>,
         check: impl Fn() -> Result<(), Error>,
     ) -> Result<Report, Error> {
-        let _guard = crate::apply_lock::acquire(&self.root).map_err(Error::Lock)?;
+        let _guard = crate::apply_lock::wait(
+            &self.root,
+            crate::apply_lock::PATH,
+            std::time::Duration::from_secs(2),
+        )
+        .map_err(Error::Lock)?;
         check()?;
         let path: ProjectPath = RECORD.parse().unwrap();
         if apply_backup::observe(&self.root, &path, applied_record::MAX_BYTES as u64)?

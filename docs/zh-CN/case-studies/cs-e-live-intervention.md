@@ -3,11 +3,9 @@
 > 语言: [English](../../en/case-studies/cs-e-live-intervention.md) | [한국어](../../user/case-studies/cs-e-live-intervention.md) | **简体中文**
 
 > **核心问题：** 能否在不停止运行中 Agent 的情况下，调整其方向与权限？
-> **主角：** Agent Control · Live Config（分级、生效时机、收紧合并） · Working Context · Session Volume · 终止请求与迟到结果 · Main 重启与所有权 · 不同 SDK 的生效差异
+> **主角：** Agent Control · Live Config（分级、生效时机、收紧合并） · Working Context · Session Volume · 终止请求与迟到结果 · Main 重启与所有权 · 两种宿主一致的生效时机
 > **配角：** Human Attach（→ [CS-B](cs-b-customer-data.md)） · Budget Guard（→ [CS-D](cs-d-resident-service.md)） · Agent Class（→ [CS-C](cs-c-web-research.md)） · Output Check 的无进展检测（→ [CS-A](cs-a-first-agent-team.md)） · Agent Handle（→ [CS-D](cs-d-resident-service.md)） · Action Trail（→ [CS-F](cs-f-shared-platform-audit.md)）
-> **验证状态：** `设计`
-
-> **当前支持边界。** 公开恢复 API 尚未接入宿主恢复 provider。Day 2 的 Main 恢复记录代表接入内部 lifecycle 后的集成目标，并非当前 `plugness.resume` 的成功案例。请注意区分运行中会话的取消暂停（`control resume`）与进程中断后的恢复。
+> **验证状态：** `模拟模型运行`。我们用本文的配置在 Codex 和 Claude Code 上运行了完整流程。模型响应和公司系统由测试服务器代替。三天的时间已压缩。
 
 ## 1. 人物与场景
 
@@ -15,7 +13,7 @@
 
 团队配置如下：由 Main Agent（Claude）编排模块顺序并委派任务，三四名实现 Agent（Codex）各自认领一个模块进行改造并运行测试。智敏不可能三天三夜一直盯着屏幕，但必须能在**需要时随时介入**。
 
-本案例按时间顺序记录这三天里发生的事情。除智敏外还有两位同事出场：安全团队的**姜泰晤**发来预发数据库变更通知，同组开发者**文成民**则险些误把权限放宽回去。
+本案例按时间顺序记录这三天里发生的事情。除智敏外还有两位同事出场：安全团队的**姜泰晤**通报预发数据库上正在进行的数据迁移，同组开发者**文成民**则险些误把权限放宽回去。
 
 ## 2. 如果没有 Plugness
 
@@ -104,7 +102,7 @@ spec:
 
 `devtools.run_tests` 和 `devtools.migrate_staging` 是 Blueprint 调用上述 Connector 工具时使用的名称。修改预发数据库的迁移操作从一开始就设为 `ask`，要求人工确认。
 
-> **当前构建的限制。** Command Connector 的工具 schema 暂不包含 `idempotency` 和 `status` 字段，因此标记了 `write: true` 的 `migrate_staging` 会保留 `PLG-6014` 警告。该警告不会阻止生成快照，但意味着执行结果不明时缺少状态核对（reconcile）依据。尽管警告提示“在 Policy 中以 `ask` 起步”，在当前构建中即便如下方那样配置了 `ask` 规则，该警告也不会消失。本案例的配置在保留这一条警告的前提下通过校验。
+> **Command 工具的限制。** Command Connector 的工具没有 `idempotency` 和 `status` 字段，因此标记了 `write: true` 的 `migrate_staging` 会保留 `PLG-6014` 警告。该警告不会阻止生成快照，但意味着执行结果不明时缺少状态核对（reconcile）依据。因此如下方那样配置 `ask` 规则，由人工确认。本案例的配置在保留这一条警告的前提下通过校验。
 
 ```yaml
 # .plugness/policies/migrator-policy.yaml
@@ -189,13 +187,13 @@ plugness control change-class s-mig-11 worker-strong
 
 ```text
 [control]  change-class s-mig-11 worker → worker-strong  requires approval (model/effort: approval)
-[approval] A-9031 queued (expires 2h)
+[approval] apr-9031 queued (expires 2h)
 ```
 
 智敏无法独自拍板，需要由负责平台预算的团队负责人审批。团队负责人收到通知后予以批准：
 
 ```powershell
-plugness approve A-9031 --reason "仅限 settlement 模块，批准提升至 effort high"
+plugness approve apr-9031 --reason "仅限 settlement 模块，批准提升至 effort high"
 ```
 
 ```text
@@ -234,13 +232,11 @@ children   31 done · 3 running · 2 submitted (awaiting acceptance) · 1 cancel
 ```
 
 ```ts
-// 确认公开 API 的当前行为：以下并非成功恢复的示例。
-// 恢复前若仍为 running 则报 resume_not_queued；
-// 即使恢复后在 queued 状态成功选中目标，仍会报 trusted_host_measurement_required。
+// 对应的命令是 plugness run --resume s-lead
 const session = await plugness.resume({ task_id: "orm-mig" });
 ```
 
-下方日志代表接入受信任 host provider 后的内部恢复 lifecycle 目标。不存在“跳过运行前测量或手动修改数据库状态来绕过公开 API 检查”的流程：
+Plugness 会确认已断开的会话，将任务退回队列，并从保存的对话和 Workcell 启动新的尝试。如果以常驻服务（`plugness serve`）方式运维，则无需此命令，系统会自行接续。
 
 ```text
 [core]  resume orm-mig from ledger session s-lead (checkpoint Day 2 23:02, commit 8a1f3c0)
@@ -306,14 +302,14 @@ rev 13 freeze-staging: deny    → 自下次调用起 DENY
   - `P2` 下一轮 turn：当前 turn 结束后生效。Steering、变更 Class、`pause` 属于此类。
   - `P3` 下一个周期：分派器、Scaler 等会话外层级的下一次调度执行。
   - `P4` 下一次会话：所有不可变配置项。
-- **SDK 差异。** 普通 Claude SDK 的 hook 路径会在每次判定时读取 Live Config；普通 Codex SDK 的内置工具不按单次调用拦截，而是采用下一轮 turn 刷新选项的方式（P2）。最新 Plugness Native 路径中的 `Read`、`apply_patch` 经由 Core 托管 adapter，与普通 SDK 内置工具有所不同。需注意，本表所列的设计契约并不代表长期运行与公开 resume 已完成实测验证。
-- **本案例的巧思。** 实现者运行在 Codex 上，但 3.2 节中对预发迁移的拦截却在**同一轮 turn 内**就生效了——原因在于智敏没有给实现者开放 Shell，而是把必需的命令封装进了 Command Connector（`devtools`）。Connector 调用在 Codex 进程外部接受判定，因而适用 P1。用 Connector 替代 Shell 收窄权限，在 Codex 上也能获得更强的运行中控制力。
+- **宿主差异。** 生效时机相同。在 Claude Code 中由 hook、在 Codex 中由 Plugness 提供的工具，在每次调用时读取 Live Config。
+- **本案例的巧思。** 实现者运行在 Codex 上，但 3.2 节中对预发迁移的拦截却在**同一轮 turn 内**就生效了——原因在于智敏没有给实现者开放 Shell，而是把必需的命令封装进了 Command Connector（`devtools`）。即使开放了 Shell，每条命令同样会接受判定；但如果一个工具只对应一条命令，就能按名称准确指定要拦截的对象。
 
 ### 片段 5：能力与费用扩容须经审批
 
 ```powershell
 plugness control change-class s-mig-11 worker-strong
-plugness approve A-9031 --reason "..."
+plugness approve apr-9031 --reason "..."
 ```
 
 - **做了什么。** 变更 Class 属于“需审批”等级。请求会进入 Human Attach 审批队列，获批后于下一轮 turn 生效，审批人、理由及生效 revision 均记入 Trail。上调预算上限同属此等级。

@@ -24,8 +24,11 @@ fn validate(v: &Value, domain: &DomainId, session: &Name) -> Result<(), Error> {
     {
         return Err(Error::Invalid);
     }
-    for key in ["blueprint", "task_id", "attempt_id", "host"] {
+    for key in ["blueprint", "attempt_id", "host"] {
         text(v, key)?.parse::<Name>().map_err(|_| Error::Invalid)?;
+    }
+    if !crate::brief_runtime::valid_task_id(text(v, "task_id")?) {
+        return Err(Error::Invalid);
     }
     for key in ["snapshot_id", "fingerprint_sha256", "brief_sha256"] {
         text(v, key)?

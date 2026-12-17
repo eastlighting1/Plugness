@@ -51,7 +51,7 @@ spec:
 |---|---|
 | `requires.fence` | Filesystem and shell boundaries ([3.2](#32-tool-fence)) |
 | `requires.egress` | External network boundary ([4.2](04-connect-outside.md#42-egress-proxy)) |
-| `requires.policy` | Degree to which pre-call decisions happen per argument ([3.3](#33-action-policy)) |
+| `requires.policy` | Degree to which pre-call decisions happen per argument ([3.3](#33-action-policy)). Calls that Plugness decides itself are L2, and both hosts can reach L2 |
 
 - A Blueprint requiring a lower level than Project is an error (`PLG-6008`).
 - You can specify host version ranges in `Project.requires.hosts`, e.g., `codex: {min: 0.175.0}`.
@@ -96,11 +96,11 @@ spec:
 | `shell` | `on` / `off` | `off` | Whether shell tools are enabled. Listing a shell tool while `off` produces `PLG-6012` |
 | `net` | `off` / `egress` | `off` | When `egress`, outbound traffic goes only through [Egress Proxy](04-connect-outside.md#42-egress-proxy). Missing an Egress reference produces `PLG-6010` |
 
-**Per-host application.** Fence is applied via host options at session start. On Claude Code, it applies through allowed/disallowed tool lists and sandbox settings; on Codex, through OS kernel-level sandbox modes. If stronger isolation is needed on Claude Code, have the Blueprint require `requires.fence: L3` and have the project supply a container.
+**Per-host application.** Fence is applied via host options at session start. On both hosts, the paths of file tools are checked on every call (L1). Shell commands on Codex also run inside the OS sandbox. If you need stronger isolation, write `requires: {fence: L3}` in the Blueprint and set a container image ([Chapter 1](01-getting-started.md#l3-isolation-in-a-container)). The whole host then runs in a container.
 
 **Violations.** Calls outside the Fence are denied with `PLG-9017`.
 
-**Live mutability:** Fence itself is `immutable`. To narrow access mid-run, tighten Action Policy. On Codex, a thread can resume with a stricter sandbox mode (P2).
+**Live mutability:** Fence itself is `immutable`. To narrow access mid-run, tighten Action Policy.
 
 ## 3.3 Action Policy
 
@@ -165,8 +165,9 @@ Shell commands are parsed into **tokens**, not matched as raw strings.
 
 - `*` matches one token, `**` matches zero or more remaining tokens, and `{any: [a, b]}` matches one of the listed values.
 - Commands chained with `;`, `&&`, `||`, or `|` are evaluated individually, and the strictest decision wins.
-- Syntax the parser cannot understand (`$( )`, backticks, here-documents, non-path redirections, etc.) never matches any `argv` rule and results in `deny` or `ask`—**never `allow`**.
-- PowerShell commands are tokenized the same way.
+- Syntax the parser cannot understand (variables, `$( )`, backticks, unquoted `*`, here-documents, redirections such as `>`) never matches any `argv` rule and results in `deny` or `ask`—**never `allow`**.
+- PowerShell commands are tokenized the same way. Windows PowerShell 5.1 has no `&&`, so join commands with `;`.
+- If the Workcell is a Git worktree, the repository data is outside the isolated area. So inside a container or in the Codex shell, `git` commands do not work even when they are allowed. If an Agent needs `git`, use `workcell.mode: copy` or expose the needed commands through a Command Connector ([4.3](04-connect-outside.md#43-private-connector)).
 
 ### Warnings
 
@@ -176,17 +177,27 @@ Shell commands are parsed into **tokens**, not matched as raw strings.
 | `PLG-6004` | Rule allowing a shell tool unconditionally or with only `**` |
 | `PLG-6013` | Rule conditioning on an input field the tool does not have (never matches) |
 
-### Per-Argument Control in Codex
+### Human Approval (`ask`)
 
-In this section, "built-in tools" refers to tools executed directly by the standard Codex SDK. The latest Plugness Native managed path routes `Read` and `apply_patch` through a Core-authenticated dynamic tool adapter that passes every call through Policy, Fence, and audit ([run record](../../development/case-studies/codex-native-managed-run.md)). Because the execution path differs even for the same tool name, do not extrapolate this managed adapter's behavior to standard SDK built-in tools.
+A call that gets an `ask` decision does not run and waits for a human. The work status becomes `waiting(approval)`.
 
-Standard Codex built-in tools cannot be intercepted per call. When you need per-argument control, disable the shell (`fence.shell: off`) and expose only the needed commands via a Command Connector. Connector calls are evaluated outside the Codex process, enabling both per-argument and live control. `plan` suggests this conversion.
+```powershell
+plugness approve --list
+plugness approve apr-28
+plugness deny apr-28 --reason "Do not touch production settings"
+```
+
+Built-in tools of both hosts, Connectors, and Plugness tools all wait in the same way. If you approve, only that one call runs. If you deny it or `approvals.timeout` passes, the model receives a denial ([Chapter 7](07-intervene-live.md)).
+
+### Decisions on Codex Tools
+
+In a Codex session started by Plugness, tools such as `Read`, `apply_patch`, and `PowerShell` are also run by Plugness, not by Codex. So every call is decided by its arguments, exactly as on Claude Code. If opening the whole shell is too much, turn the shell off (`fence.shell: off`) and expose only the needed commands through a Command Connector. A Codex session started directly, without Plugness, does not get these decisions.
 
 ### Live Mutability
 
 | Change | Tier | Reflection |
 |---|---|---|
-| Adding or tightening rules | `tighten-only` | Claude Code P1, Codex built-in tools P2, Connector P1 |
+| Adding or tightening rules | `tighten-only` | P1 (next tool call). Same on both hosts |
 | Loosening beyond start policy | — | Next session (P4) |
 
 Evaluation runs both the start policy and Live policy and takes the stricter decision. Thus writing `allow` in Live Config can never loosen beyond the start policy ([7.2](07-intervene-live.md#72-change-tiers)).
@@ -233,11 +244,11 @@ A pattern with `action: block` blocks the input regardless of `on_flag`. If user
 
 - External data is wrapped in fixed delimiters with a provenance tag so the model can distinguish "this part is data."
 - A classifier outputs only a score; the decision uses fixed thresholds. **Classifier errors or timeouts block** (`PLG-9032`). Using a classifier requires `Project.backends.classifier` (`PLG-6025`).
-- On Codex, user input is inspected before execution and tool results are inspected in the Connector framework.
+- User input is inspected before it is sent to the model, and tool results before they are returned to the model. This is the same on both hosts.
 
 > **Defense in depth.** Patterns catch only known phrasing. Combine Input Shield with action-stage controls (Policy `ask`, Extension rules) and output-stage controls (Output Shield) so that an injection slipping past marking still cannot cause harm.
 
-**Live mutability:** Adding patterns, tightening thresholds, and tightening `on_flag` are `tighten-only`, P1. Codex user-input inspection is P2.
+**Live mutability:** Adding patterns, tightening thresholds, and tightening `on_flag` are `tighten-only`, P1.
 
 ## 3.5 Output Shield
 
@@ -266,7 +277,7 @@ spec:
 
 - Built-in checks cover two areas: **raw secret value matching** against secrets held by Credential Broker, and **PII regexes**.
 - The file list of the Workcell diff is checked against `allowed_paths`. For example, if an implementer edits test files, delivery is blocked.
-- External scanner errors, timeouts, or malformed responses count as violations (`PLG-9034`). The scanner version is recorded in the Run Fingerprint.
+- The external scanner receives the final answer and the new contents of changed files. Scanner errors, timeouts, or malformed responses count as violations (`PLG-9034`). The scanner version is recorded in the Run Fingerprint.
 - If violations remain after exhausting retries, delivery is permanently blocked (`PLG-9035`). If content keeps changing after inspection, `PLG-9036` is raised.
 - **Passing schema validation does not permit delivery.** Output Check (format/functionality) and Output Shield (safety) must both pass independently.
 

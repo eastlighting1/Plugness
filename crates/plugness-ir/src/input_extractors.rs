@@ -64,6 +64,8 @@ pub struct Table {
 #[derive(Debug, PartialEq, Eq)]
 pub enum Extracted {
     Argv(Vec<String>),
+    /// A shell line of several simple commands, each decided on its own.
+    Commands(Vec<Vec<String>>),
     Path(String),
     Paths(Vec<String>),
     Url(String),
@@ -155,6 +157,24 @@ impl Table {
         Ok(table)
     }
 
+    /// Support on at least one of two hosts. Use it only to ask whether a tool
+    /// has an input at all: the pointers of both hosts may differ.
+    pub fn or(mut self, other: Self) -> Self {
+        for (tool, bindings) in other.bindings {
+            let own = self.bindings.entry(tool.clone()).or_default();
+            for (matcher, pointer) in bindings {
+                if own.contains_key(&matcher) {
+                    continue;
+                }
+                own.insert(matcher, pointer);
+                if let Some(format) = other.formats.get(&(tool.clone(), matcher)) {
+                    self.formats.insert((tool.clone(), matcher), *format);
+                }
+            }
+        }
+        self
+    }
+
     /// Inventory of actual configured implementations, not a guessed default
     /// table or evidence that the host really emits the configured fields.
     pub fn inventory(&self) -> ExtractorTable {
@@ -210,12 +230,19 @@ impl Table {
                     return Extraction::Unknown(UnknownReason::WrongType);
                 };
                 let parsed = match format {
-                    Format::PowerShellCommand => crate::shell_command::parse_powershell(command),
-                    Format::CmdCommand => crate::shell_command::parse_cmd(command),
-                    _ => crate::shell_command::parse(command),
+                    Format::PowerShellCommand => {
+                        crate::shell_command::parse_powershell_list(command)
+                    }
+                    Format::CmdCommand => {
+                        crate::shell_command::parse_cmd(command).map(|tokens| vec![tokens])
+                    }
+                    _ => crate::shell_command::parse_list(command),
                 };
                 return match parsed {
-                    Ok(tokens) => Extraction::Known(Extracted::Argv(tokens)),
+                    Ok(mut commands) if commands.len() == 1 => {
+                        Extraction::Known(Extracted::Argv(commands.remove(0)))
+                    }
+                    Ok(commands) => Extraction::Known(Extracted::Commands(commands)),
                     Err(error) => Extraction::UnsupportedCommand(error.construct),
                 };
             }
@@ -381,10 +408,21 @@ mod tests {
             table.extract(
                 "Shell",
                 Matcher::Argv,
-                &json!({"command":"git status | cat"})
+                &json!({"command":"git status $(cat)"})
             ),
             Extraction::UnsupportedCommand(_)
         ));
+        assert_eq!(
+            table.extract(
+                "Shell",
+                Matcher::Argv,
+                &json!({"command":"git status | cat"})
+            ),
+            Extraction::Known(Extracted::Commands(vec![
+                vec!["git".into(), "status".into()],
+                vec!["cat".into()]
+            ]))
+        );
         assert_eq!(
             table.extract("Shell", Matcher::Argv, &json!({"command":["git","status"]})),
             Extraction::Unknown(UnknownReason::WrongType)

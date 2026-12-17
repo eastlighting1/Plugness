@@ -155,6 +155,7 @@ fn main() {
                         cwd: &root,
                         workcell: &root,
                         shared: None,
+                        own: None,
                     },
                     web: config.web(),
                     on_flag: config.on_flag(),

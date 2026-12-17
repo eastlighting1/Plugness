@@ -10,6 +10,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
+#[derive(Clone, Copy)]
 pub struct Request<'a> {
     pub project_root: &'a Path,
     pub direct_ir: Option<&'a plugness_types::ProjectPath>,
@@ -44,7 +45,7 @@ fn mapped(error: crate::config_publish::Error) -> Output {
         text: error.reason.into(),
     }
 }
-fn manifest_error(error: manifest_load::Error, host: &str) -> Output {
+pub(crate) fn manifest_error(error: manifest_load::Error, host: &str) -> Output {
     if matches!(&error, manifest_load::Error::Source(crate::source_reader::Error::Io(error)) if error.kind()==io::ErrorKind::NotFound)
     {
         let diagnostic =
@@ -276,7 +277,9 @@ fn project(
                     })),
                 Err(_) => pending.push(json!({"reason":"mcp_file_proposal_unavailable"})),
             }
-            if let Some(hooks) = hooks {
+            if let (Some([]), Some([])) = (hooks, permissions) {
+                // Closed empty recipes leave the project's settings untouched.
+            } else if let Some(hooks) = hooks {
                 match crate::claude_settings_file::prepare_with_permissions(
                     root,
                     hooks,

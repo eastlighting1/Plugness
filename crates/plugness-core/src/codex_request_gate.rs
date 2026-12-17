@@ -46,6 +46,9 @@ impl Gate {
         Ok(())
     }
 
+    pub fn expect_model(&mut self, model: &str) {
+        if let Some(guard) = &mut self.guard { guard.expect_model(model); }
+    }
     /// Execute the transport callback only after checking the same bytes.
     /// Failures close the gate. The callback owns origin, TLS, credential, and
     /// response limits; this boundary never rewrites or logs request contents.

@@ -8,6 +8,7 @@ fn main() {
     let mode = &args[3];
     let mut trace = Vec::new();
     let mut model = "model".to_string();
+    let mut effort = Value::Null;
     let send = |value: Value| {
         println!("{value}");
         std::io::stdout().flush().unwrap();
@@ -37,6 +38,18 @@ fn main() {
                         json!({"type":"control_response","response":{"subtype":if mode=="reject"{"error"}else{"success"},"request_id":id}}),
                     );
                 }
+                Some("apply_flag_settings") => {
+                    // `ignored-effort` acknowledges the setting but keeps its value.
+                    if mode != "ignored-effort" {
+                        effort = value["request"]["settings"]["effortLevel"].clone();
+                    }
+                    send(
+                        json!({"type":"control_response","response":{"subtype":if mode=="reject-effort"{"error"}else{"success"},"request_id":value["request_id"]}}),
+                    );
+                }
+                Some("get_settings") => send(
+                    json!({"type":"control_response","response":{"subtype":"success","request_id":value["request_id"],"response":{"applied":{"model":model,"effort":effort}}}}),
+                ),
                 _ => panic!("unknown request"),
             },
             Some("user") => {

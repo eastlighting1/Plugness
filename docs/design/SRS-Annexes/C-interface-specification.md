@@ -600,6 +600,9 @@ Columns "Library" and "CLI" follow the common operation list (Library names foll
 | `task.accept` | `pg.tasks.accept()` | `plugness task accept` | `plugness_accept` | ag (main) and op | delegation |
 | `task.request_changes` | `pg.tasks.requestChanges()` | `plugness task changes` | `plugness_request_changes` | ag (main) | delegation |
 | `task.cancel` | `pg.tasks.cancel()` | `plugness task cancel` | `plugness_cancel` | ag (main) and op | delegation |
+| `task.control` | (internal; operators use `control.send`) | (none) | `plugness_control` | ag (main) | delegation |
+| `task.submit` | `pg.tasks.submit()` | `plugness task submit` | | op | delegation |
+| `link.call` | (internal) | (none) | `plugness_link` | ag | delegation |
 | `task.report_done` | (internal) | (none) | `plugness_report_done` | ag (sub) | delegation |
 | `hub.send` | `pg.hub.send()` | `plugness hub send` | `plugness_hub_send` | ag | hub |
 | `note.append` | (internal) | (none) | `plugness_note_append` | ag | notes; ADR-023 |
@@ -702,7 +705,7 @@ Data: `nodes` (array of `{kind, name}`), `edges` (array of `{from, to, via}`), `
 | Method | Params | Data |
 | --- | --- | --- |
 | `session.run` | `blueprint`: string, Y; `domain`: DomainId, Y (AC-DOM-1); `brief`: `{from: string, values: object}`, Y (or `brief_file`: path); `host`: enum(claude,codex), N (default: from Blueprint/Project); `golden`: string, N; `set`: array<string>, N; `epoch`: int, N (reserved for Main Agent sessions) | `session_id`: SessionId; `task_id`: TaskId; `attempt_id`: AttemptId; `fingerprint`: Hash; `state`: TaskState; `enforcement`: `{required: Level\|null, measured: Level}` |
-| `session.resume` | `session_id`: SessionId, N; `task_id`: TaskId, N (exactly one) | same as `session.run` |
+| `session.resume` | `session_id`: SessionId, N; `task_id`: TaskId, N (exactly one) | same as `session.run`. Both return when the session has started; a task that waits for acceptance ends the run with the state `awaiting_acceptance` |
 | `session.result` | `session_id`: SessionId, Y; `wait`: bool, N, default `true`; `timeout_ms`: int, N | `final`: bool; `status`: enum(done,failed,cancelled,waiting,checking,running); `reason`: string\|null; `evidence`: array; `artifacts`: array<string> (artifact keys) |
 
 `hook.decide`:
@@ -741,6 +744,9 @@ Note on `steer`: a steering block is lifted by the Control command `resume` with
 | `task.accept` | `task_id`, `attempt_id`, `rationale`, `epoch` (agent caller) | `state`, `rejected_reason` |
 | `task.request_changes` | `task_id`, `changes`, `mode`, `epoch` (agent caller) | `contract_version` |
 | `task.cancel` | `task_id`, `epoch` (agent caller) | `state` |
+| `task.control` | `task_id`, `command`: enum(stop,pause,resume,steer,change-class), `text`, `class`, `clear_steer`, `epoch` (agent caller) | as `control.send` |
+| `task.submit` | `text`: string, Y; `task_type`: string, N; `inputs`, `done_criteria`, `scope`, `base_commit`, N | as `task.delegate`, or the approval request of the human review when no Blueprint was chosen |
+| `link.call` | `to`: Blueprint name or Handle, Y; `input`: object, Y | the checked answer of the called Agent |
 | `task.report_done` | `task_id`, `summary`, `artifacts`, `evidence`, plus optional `uncertain`, `next_step` | `state` |
 | `hub.send` | `to`: Handle, Y; `type`: enum(assign,amend,question,progress,submit,cancel), Y; `payload`: object, Y; `task_id`: TaskId, N (default: the connection's task) | `message_id`: MessageId; `queued`: bool |
 | `note.append` | `name`: string, Y; `text`: string, Y (as MCP `plugness_note_append`, IF-MCP-28) | `index`: int; `entry_hash`: string; `bytes`: int |
@@ -893,18 +899,17 @@ Common conventions in the tables: "JSON `data`" refers to the operation result i
 Example (non-normative):
 
 ```text
-Snapshot  sha256:3f9c…a1  (schema v1alpha1, resolver 0.1.0)
-Host      claude 2.x  (capability manifest 2026-10-01)
+reviewer
+  fence   required L3    achievable L3 (container)  ok
+  egress  required L1    achievable L3 (container)  ok
+  policy  required none  achievable L2 (decided by Plugness)  ok
 
-Component          Required   Achievable   Mode
-Action Policy      L2         L2           hook (PreToolUse)
-Tool Fence         L2         L2           host permissions
-Plugness tools  plugness_read, plugness_status, plugness_hub_send
-Files to write (apply):
-  .claude/settings.json        hooks: 4 entries (managed)
-  .mcp.json                    server: plugness
-  CLAUDE.md                    managed block (38 lines)
-Result: OK   (0 errors, 1 warning)
+Files that apply writes:
+  create     .mcp.json
+  create     .plugness/generated/bin/claude.exe
+  create     .plugness/generated/bin/claude.launcher.json
+  create     CLAUDE.md
+Result: OK. Measure this host with: plugness doctor --host claude --probe
 ```
 
 ##### `plugness apply` (IF-CLI-16)
@@ -1126,7 +1131,7 @@ Result: OK   (0 errors, 1 warning)
 | Item | Specification |
 | --- | --- |
 | Requirement | The command shall perform the delegation operations on behalf of the operator. |
-| Synopsis | `plugness task delegate --blueprint <name> --goal <text> [--input <ref>]... --done <criterion>... [--scope <json>] [--budget <json>] [--base-commit <ref>]` \| `plugness task collect <task-id>` \| `plugness task accept <task-id> --attempt <attempt-id> --rationale <text>` \| `plugness task changes <task-id> --mode <add\|replace> --changes <json-or-@file>` \| `plugness task cancel <task-id>` |
+| Synopsis | `plugness task submit --text <text> [--task-type <type>] [--input <ref>]... [--done <criterion>]... [--base-commit <ref>]` \| `plugness task delegate --blueprint <name> --goal <text> [--input <ref>]... --done <criterion>... [--scope <json>] [--budget <json>] [--base-commit <ref>]` \| `plugness task collect <task-id>` \| `plugness task accept <task-id> --attempt <attempt-id> --rationale <text>` \| `plugness task changes <task-id> --mode <add\|replace> --changes <json-or-@file>` \| `plugness task cancel <task-id>` |
 | JSON `data` | `task.delegate`, `task.collect`, `task.accept`, `task.request_changes`, `task.cancel` results. |
 | Exit codes | 0; 1 (not found, rejected by a delegation rule, invalid state); 3; 7 (`collect` on a `failed` task); 2. |
 | Side effects | `delegate` creates a Ledger task and renders the Brief. `accept` moves `checking` to `done` only when Output Check is `pass` and the artifact version matches (5.3). `cancel` is a request: state `cancelling`; `cancelled` follows termination. |
@@ -1269,7 +1274,7 @@ Result: OK   (0 errors, 1 warning)
 ---
 ## 5 MCP Tools (agent-facing)
 
-Purpose. The only operations an agent can call are these eleven MCP tools (ADR-023). Parent: EI-14, FR-OPS-03, FR-DLG-01 to FR-DLG-05, FR-LDG-02, FR-LDG-03, NFR-SEC-01, NFR-SEC-07. Source: Baseline. Milestone M2 (read, status, report_done), M4 (delegation, hub), M5 (knowledge search).
+Purpose. The only operations an agent can call are these thirteen MCP tools (ADR-023). Parent: EI-14, FR-OPS-03, FR-DLG-01 to FR-DLG-05, FR-LDG-02, FR-LDG-03, NFR-SEC-01, NFR-SEC-07. Source: Baseline. Milestone M2 (read, status, report_done), M4 (delegation, hub), M5 (knowledge search).
 
 ### 5.1 Server contract
 
@@ -1277,7 +1282,7 @@ The MCP wire protocol is an external standard. This annex specifies only tool na
 
 | ID | Requirement | Source or proposal | Verification |
 | --- | --- | --- | --- |
-| IF-MCP-01 | `plugness mcp` shall serve exactly these tools: `plugness_read`, `plugness_status`, `plugness_delegate`, `plugness_collect`, `plugness_accept`, `plugness_request_changes`, `plugness_cancel`, `plugness_report_done`, `plugness_hub_send`, `plugness_knowledge_search`, `plugness_note_append` (the eleventh tool, accepted by ADR-023). It shall serve no tool for an operator operation (`apply`, `approve`, `deny`, `live`, `control`, `serve`, `trail`, `doctor`, `cache`, `watch`, `backend`). | FR-OPS-03 | I: Given the tool list When compared with the operation table Then no operator operation is exposed. |
+| IF-MCP-01 | `plugness mcp` shall serve exactly these tools: `plugness_read`, `plugness_status`, `plugness_delegate`, `plugness_collect`, `plugness_accept`, `plugness_request_changes`, `plugness_cancel`, `plugness_control`, `plugness_report_done`, `plugness_hub_send`, `plugness_knowledge_search`, `plugness_link`, `plugness_note_append` (accepted by ADR-023). It shall serve no tool for an operator operation (`apply`, `approve`, `deny`, `live`, `serve`, `trail`, `doctor`, `cache`, `watch`, `backend`). | FR-OPS-03 | I: Given the tool list When compared with the operation table Then no operator operation is exposed. |
 | IF-MCP-02 | The server shall derive the caller context from `PLUGNESS_SESSION` and `PLUGNESS_DOMAIN`: Domain, Blueprint, task (if any), and the Main Agent `epoch`. The tool inputs shall not carry Domain, session, handle, or epoch. The server shall pass `epoch` of the session to every mutating delegation call. | Server-side injection is PROPOSED because the original design text lists no `epoch` input. | U: Given a stale `epoch` in the session context When `plugness_accept` is called Then error `stale_coordinator`. |
 | IF-MCP-03 | A tool shall be listed to a session only when the exposure rule of the table below holds. A tool that is not listed shall not be callable; a call by name shall be rejected with `not_authorized`. | Baseline | E: Given a Blueprint without `delegate` When tools are listed Then `plugness_delegate` is absent. |
 | IF-MCP-04 | Every MCP call shall pass through the decision pipeline as a tool call (Domain, Tool Port, Policy) and shall be recorded in the Trail before execution. The build shall add the Plugness tools that the exposure rule grants to a session to the effective tool list of that session (explicit names, no wildcard) so that the Tool Port comparison passes, and `plan` shall show them (`config.plan` data `plugness_tools`). The Blueprint author does not list them. | FR-DEC-02, FR-TPT-01. Accepted (ADR-023, ISS-C-05). | E: Given a denying Policy rule for `plugness_read` When the tool is called Then the call is denied and recorded. U: Given a Blueprint with `delegate` When `plan` runs Then the delegation tools are listed in `plugness_tools`. |
@@ -1292,13 +1297,14 @@ Exposure rule:
 | `plugness_status` | always | any agent |
 | `plugness_hub_send` | always | any agent |
 | `plugness_knowledge_search` | the session's Blueprint has a `knowledge` reference (PROPOSED: search without an index has no meaning) | any agent |
-| `plugness_delegate`, `plugness_collect`, `plugness_accept`, `plugness_request_changes`, `plugness_cancel` | the session's Blueprint has a non-empty `delegate` table | Main Agent |
+| `plugness_delegate`, `plugness_collect`, `plugness_accept`, `plugness_request_changes`, `plugness_cancel`, `plugness_control` | the session's Blueprint has a non-empty `delegate` table | Main Agent |
+| `plugness_link` | the session's Blueprint has a non-empty `links.allow` | any agent |
 | `plugness_report_done` | the session is bound to a Ledger task (a Sub-agent session or any task-run session) | Sub-agent |
 | `plugness_note_append` | the session's Blueprint has a `shared` setting (Shared Workspace) | any agent with a `shared` setting |
 
 ### 5.2 Tool definitions
 
-Schemas use JSON Schema 2020-12. Length limits marked (P) are PROPOSED, [PD-C05]. `additionalProperties` is `false` everywhere; a call with an unknown key shall fail with `invalid_input`. The eleventh tool, `plugness_note_append`, is defined by IF-MCP-28 (5.3).
+Schemas use JSON Schema 2020-12. Length limits marked (P) are PROPOSED, [PD-C05]. `additionalProperties` is `false` everywhere; a call with an unknown key shall fail with `invalid_input`. `plugness_note_append` is defined by IF-MCP-28 (5.3). The schemas of `plugness_control` and `plugness_link` are in `spec/api/mcp-tools.json`; 5.2.11 and 5.2.12 state what they do.
 
 #### 5.2.1 `plugness_delegate` (IF-MCP-07)
 
@@ -1642,6 +1648,14 @@ Output schema:
 ```
 
 The index version is the one fixed at session start (FR-KIX-01). Results carry document ID, version, and source location (file and line range). `score` is an integer (thousandths). Snippets pass through the Input Shield (FR-KIX-01). Errors: `index_unavailable`, `invalid_input`, `not_found` (no `Knowledge` reference).
+
+#### 5.2.11 `plugness_control`
+
+Sends one Agent Control command to the running session of a delegated task. Operation `task.control`. The task must be a Sub-agent task of the calling Main Agent, and `Project.spec.control.issuers` must contain `main_agent` (DR-CTL-07, DR-CTL-09). `text` belongs to `steer`, `class` to `change-class`, and `clear_steer` to `resume`. A change of Class that needs an approval creates the request; a person decides it.
+
+#### 5.2.12 `plugness_link`
+
+Calls one Agent of `links.allow` and waits for its answer (at most five minutes). Operation `link.call`. The called Agent runs its own session with its own tools and boundary. The server adds the call chain; a target outside the list, a Handle that is already in the chain, and a chain deeper than `links.max_depth` are refused. The answer is returned after it passed the Output Check of the called Blueprint; nobody has to accept it.
 
 ### 5.3 Delegation rules
 
@@ -2308,7 +2322,7 @@ Declared tool fields: `name`, `description`, `input` (JSON Schema), `query` (fix
 | IPC concerns (transport, framing, version, token, roles, events) | 6 | 6 / 6 | IF-IPC-01 to IF-IPC-27. |
 | CLI commands named in the task (validate, plan, apply, drift, explain, read, run, hook, mcp, live, control, approve, deny, ledger, task, hub, knowledge, trail, doctor, cache, watch, serve, backend test, pack, schema, fmt, migrate, init, freeze, golden verify, diff, convert, shell-env) | 33 | 33 / 33 | IF-CLI-13 to IF-CLI-44 (32 blocks; `approve` and `deny` share one). Added: `ext test`, `trail replay`, `pack list`, `pack lock`, and the block `conformance` (IF-CLI-47). |
 | Exit codes | 9 (0 to 7, 10) | 9 / 9 | 4.2. |
-| MCP tools | 11 | 11 / 11 | 5.2.1 to 5.2.10 with input and output schemas; `plugness_note_append` in IF-MCP-28 (ADR-023). |
+| MCP tools | 13 | 13 / 13 | 5.2.1 to 5.2.10 with input and output schemas; 5.2.11 and 5.2.12; `plugness_note_append` in IF-MCP-28 (ADR-023). |
 | Delegation rules | 7 bullets | 7 / 7 | IF-MCP-17 to IF-MCP-27 (plus epoch). |
 | Library operations and API rules (8 rules plus events, extension registration) | 9 | 9 / 9 | IF-LIB-01 to IF-LIB-14 (IF-LIB-14 is test support). |
 | Claude Code host events (table) | 6 | 6 / 6 | IF-HOST-12 to IF-HOST-17. |

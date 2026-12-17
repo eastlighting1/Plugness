@@ -141,9 +141,15 @@ mod tests {
         assert!(!resolved.web);
         assert_eq!(resolved.on_flag, Some(OnFlag::Deny));
         let start = delegation::Rules::compile("main", &blueprint).unwrap();
-        assert!(start.evaluate("child", &["main".into()], None).allowed);
+        assert!(start.evaluate_dispatch("child", None).allowed);
         assert!(
             !start
+                .evaluate_dispatch("child", Some(&resolved.delegation))
+                .allowed
+        );
+        // A link is its own permission: it does not depend on delegation.
+        assert!(
+            start
                 .evaluate("child", &["main".into()], Some(&resolved.delegation))
                 .allowed
         );

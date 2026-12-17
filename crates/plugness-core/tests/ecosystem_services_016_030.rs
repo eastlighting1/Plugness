@@ -37,13 +37,13 @@ fn eco021_concurrent_claim_and_next_request_limits_preserve_lease() {
     let barrier=Arc::new(Barrier::new(2));
     let workers:Vec<_>=(0..2).map(|i| { let p=root.0.clone();let b=barrier.clone();std::thread::spawn(move||{
         let mut s=Store::open(&p,&domain(),Default::default()).unwrap();let ops=operations(1);let owner=format!("worker{i}");b.wait();
-        s.dispatch_next(&domain(),&Dispatch{owner:&owner,lease_id:&owner,clock:1,operations:&ops,budget_open:true}).unwrap().map(|t|t.id)
+        s.dispatch_next(&domain(),&Dispatch{parent:None,owner:&owner,lease_id:&owner,clock:1,operations:&ops,budget_open:true}).unwrap().map(|t|t.id)
     })}).collect();
     let claimed:Vec<_>=workers.into_iter().filter_map(|w|w.join().unwrap()).collect();assert_eq!(claimed,vec!["first"]);
     let original=store.session_task(&domain(),"first").unwrap();
     for id in ["second","third"] {store.create_session_task(&domain(),id,&"worker".parse().unwrap(),2).unwrap();}
     for (limit,budget,expected) in [(1,true,false),(2,false,false),(2,true,true),(1,true,false)] {
-        let ops=operations(limit);let task=store.dispatch_next(&domain(),&Dispatch{owner:"other",lease_id:"second-lease",clock:3,operations:&ops,budget_open:budget}).unwrap();assert_eq!(task.is_some(),expected);
+        let ops=operations(limit);let task=store.dispatch_next(&domain(),&Dispatch{parent:None,owner:"other",lease_id:"second-lease",clock:3,operations:&ops,budget_open:budget}).unwrap();assert_eq!(task.is_some(),expected);
         let current=store.session_task(&domain(),"first").unwrap();assert_eq!(current.lease_owner,original.lease_owner);assert_eq!(current.lease_expires,original.lease_expires);
     }
     assert_eq!(store.session_task(&domain(),"third").unwrap().state,"queued");

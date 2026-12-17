@@ -7,6 +7,8 @@ pub struct Dispatch<'a> {
     pub clock: i64,
     pub operations: &'a Value,
     pub budget_open: bool,
+    /// Only tasks that this task delegated.
+    pub parent: Option<&'a str>,
 }
 #[derive(Debug)]
 pub struct Amendment {
@@ -41,9 +43,205 @@ pub trait Hosts {
         task: &session_store::Task,
     ) -> Result<(), Error>;
     fn stop(&mut self, task: &str) -> Result<bool, Error>;
+    /// How many sessions the Scaler wants, given what the queue asks for now. A
+    /// daemon keeps one answer for `scale.interval`.
+    fn target(&mut self, now_wanted: u64, _operations: &Value, _clock: i64) -> u64 {
+        now_wanted
+    }
+    /// The seats that the applied configuration declares. A seat is a Blueprint
+    /// with a Handle, and one seat runs one session at a time.
+    fn seats(&self) -> Seats {
+        Seats::default()
+    }
+    /// True when nobody works on a claimed or running task any more, although
+    /// its lease has not expired. Only confirmed absence counts.
+    fn abandoned(&mut self, _task: &session_store::Task) -> Result<bool, Error> {
+        Ok(false)
+    }
+}
+#[derive(Clone, Default)]
+pub struct Seats {
+    handles: std::collections::BTreeMap<String, String>,
+    /// `fixer`, `fixer-01` and `fixer-02` can stand in for each other if they
+    /// differ in nothing but their Handle. In name order.
+    equal: std::collections::BTreeMap<String, Vec<String>>,
+    /// How long one call of each Connector may take, in milliseconds.
+    pub(crate) connectors: std::collections::BTreeMap<String, i64>,
+}
+impl Seats {
+    /// The longest time that this tool may be silent before it answers.
+    fn call_limit(&self, tool: &str) -> i64 {
+        self.connectors
+            .iter()
+            .filter(|(name, _)| {
+                tool.rsplit("mcp__plugness__").next().is_some_and(|tool| {
+                    tool.strip_prefix(name.as_str())
+                        .is_some_and(|rest| rest.starts_with("__") || rest.starts_with('.'))
+                })
+            })
+            .map(|(_, limit)| *limit)
+            .max()
+            .unwrap_or(0)
+    }
+    pub fn of(document: &Value, domain: &DomainId) -> Self {
+        let mut seats = Self::default();
+        let mut groups = std::collections::BTreeMap::<String, Vec<String>>::new();
+        for resource in document["resources"].as_array().into_iter().flatten() {
+            if resource["kind"] == "Connector" {
+                let limit = resource["spec"]["timeout"].as_str().unwrap_or("30s");
+                if let (Some(name), Ok(limit)) = (
+                    resource["name"].as_str(),
+                    limit.parse::<plugness_types::Duration>(),
+                ) {
+                    seats
+                        .connectors
+                        .insert(name.into(), i64::try_from(limit.as_millis()).unwrap_or(i64::MAX / 2));
+                }
+            }
+            let (Some("Blueprint"), Some(name), Some(handle)) = (
+                resource["kind"].as_str(),
+                resource["name"].as_str(),
+                resource["spec"]["handle"].as_str(),
+            ) else {
+                continue;
+            };
+            if handle.rsplit_once('@').map(|h| h.1) != Some(domain.as_str()) {
+                continue;
+            }
+            let mut spec = resource["spec"].clone();
+            if let Some(spec) = spec.as_object_mut() {
+                spec.remove("handle");
+            }
+            seats.handles.insert(name.into(), handle.into());
+            if let Ok(hash) = plugness_ir::canonical::hash(&spec) {
+                let role = match name.rsplit_once('-') {
+                    Some((role, number)) if !number.is_empty() && number.bytes().all(|b| b.is_ascii_digit()) => role,
+                    _ => name,
+                };
+                groups.entry(format!("{role} {hash}")).or_default().push(name.into());
+            }
+        }
+        for mut names in groups.into_values().filter(|names| names.len() > 1) {
+            names.sort();
+            for name in &names {
+                seats.equal.insert(name.clone(), names.clone());
+            }
+        }
+        seats
+    }
+    /// The Blueprint that answers for a Handle of this Domain.
+    pub(crate) fn blueprint(&self, handle: &str) -> Option<&str> {
+        self.handles
+            .iter()
+            .find(|(_, seat)| *seat == handle)
+            .map(|(name, _)| name.as_str())
+    }
+    fn free(&self, tx: &Transaction<'_>, domain: &DomainId, blueprint: &str) -> Result<bool, Error> {
+        let Some(handle) = self.handles.get(blueprint) else {
+            return Ok(true);
+        };
+        // A claimed task gets its Handle only after its Workcell is ready. A task
+        // that returned to the queue keeps its Handle for its next attempt.
+        Ok(tx.query_row("SELECT NOT EXISTS(SELECT 1 FROM handles h WHERE h.domain=?1 AND h.handle=?2 AND h.session_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM tasks t WHERE t.domain=h.domain AND t.task_id=h.task_id AND t.state='queued')) AND NOT EXISTS(SELECT 1 FROM tasks WHERE domain=?1 AND blueprint=?3 AND state IN ('claimed','running','waiting','checking','reconcile','cancelling'))",params![domain.as_str(),handle,blueprint],|r|r.get(0))?)
+    }
+    /// The seat that takes a queued task: its own, or a free equal one when no
+    /// Main chose the seat. `None` keeps the task in the queue.
+    fn choose(
+        &self,
+        tx: &Transaction<'_>,
+        domain: &DomainId,
+        blueprint: &str,
+        chosen_by_main: bool,
+    ) -> Result<Option<String>, Error> {
+        if self.free(tx, domain, blueprint)? {
+            return Ok(Some(blueprint.into()));
+        }
+        if !chosen_by_main {
+            for other in self.equal.get(blueprint).into_iter().flatten() {
+                if other != blueprint && self.free(tx, domain, other)? {
+                    return Ok(Some(other.clone()));
+                }
+            }
+        }
+        Ok(None)
+    }
+}
+/// A claim whose launcher never began returns to the queue as it was.
+pub fn unclaim(
+    store: &mut Store,
+    domain: &DomainId,
+    task: &str,
+    max_attempts: u64,
+) -> Result<(), Error> {
+    use crate::ledger_transition::{Actor, Event, TransitionRequest};
+    for stop in [true, false] {
+        let now = crate::ipc_runtime::unix_millis().map_err(|_| invalid())?;
+        let clock = now.max(store.session_task(domain, task)?.updated);
+        let event = if stop {
+            Event::Cancel {
+                reason: "stalled".into(),
+            }
+        } else {
+            Event::HostTerminated {
+                max_attempts: max_attempts.max(1).saturating_add(1),
+                not_before: clock,
+            }
+        };
+        store.ledger_transition(
+            domain,
+            &TransitionRequest {
+                task_id: task,
+                clock,
+                actor: Actor::Core,
+                event,
+            },
+        )?;
+    }
+    Ok(())
+}
+/// A silent session is not a stalled one while the tasks that it delegated are
+/// under way, while a Connector works for it, or while a person decides. Returns
+/// the last time at which one of these was true.
+pub(crate) fn occupied_until(
+    store: &Store,
+    domain: &DomainId,
+    task: &str,
+    seats: &Seats,
+    clock: i64,
+) -> Result<i64, Error> {
+    let (open, settled): (bool, i64) = store.connection.query_row(
+        "SELECT COALESCE(MAX(state NOT IN ('checking','done','failed','cancelled')),0),COALESCE(MAX(updated),0) FROM tasks WHERE domain=?1 AND parent_task_id=?2",
+        params![domain.as_str(), task],
+        |r| Ok((r.get(0)?, r.get(1)?)),
+    )?;
+    if open {
+        return Ok(clock);
+    }
+    let call = store
+        .connection
+        .query_row(
+            "SELECT e.time,COALESCE(json_extract(e.payload,'$.tool'),'') FROM trail e JOIN attempts a ON a.domain=e.domain AND a.session_id=e.session AND a.ended IS NULL WHERE e.domain=?1 AND a.task_id=?2 AND e.type='decision' AND json_extract(e.payload,'$.decision')!='deny' AND NOT EXISTS(SELECT 1 FROM trail h WHERE h.domain=e.domain AND h.session=e.session AND h.seq>e.seq AND NOT (h.type='host_event' AND json_extract(h.payload,'$.type')='connector')) ORDER BY e.seq DESC LIMIT 1",
+            params![domain.as_str(), task],
+            |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)),
+        )
+        .optional()?;
+    let busy = call.map_or(0, |(since, tool)| match seats.call_limit(&tool) {
+        0 => 0,
+        limit => clock.min(since.saturating_add(limit)),
+    });
+    // Time that a person took to decide, or that passed before this step, is not
+    // silence of the session.
+    let moved: i64 = store.connection.query_row(
+        "SELECT COALESCE(MAX(time),0) FROM trail WHERE domain=?1 AND task=?2 AND type IN ('state_transition','approval_decision','control')",
+        params![domain.as_str(), task],
+        |r| r.get(0),
+    )?;
+    Ok(settled.max(busy).max(moved))
 }
 pub struct Coordinator {
     pub worker: String,
+    /// A Main without a daemon starts only the tasks that it delegated.
+    pub parent: Option<String>,
 }
 impl Coordinator {
     pub fn tick(
@@ -58,7 +256,7 @@ impl Coordinator {
         store.check_domain(domain)?;
         // Receiver effects are core-owned and transactional, independent of
         // whether capacity is available to start another host this tick.
-        super::hub::consume(store, domain, clock, 100)?;
+        super::hub::consume(store, domain, clock, 100, &hosts.seats())?;
         hosts.poll(store, domain)?;
         let scale = &operations["scale"];
         let max = scale["max"].as_u64().unwrap_or(4);
@@ -70,13 +268,44 @@ impl Coordinator {
             .parse::<plugness_types::Duration>()
             .map_err(|_| invalid())?
             .as_millis() as i64;
-        let queued: u64 = store.connection.query_row(
-            "SELECT COUNT(*) FROM tasks WHERE domain=?1 AND state='queued'",
-            [domain.as_str()],
-            |r| r.get(0),
+        let backoff = crate::worker_pool::Backoff::of(operations);
+        // The queue length is the unfinished work that needs an Agent. A task
+        // that only waits for the tasks it delegated does not need another one,
+        // and a delivered task waits for its decision without an Agent.
+        let (queued, active): (u64, u64) = store.connection.query_row(
+            "SELECT COALESCE(SUM(t.state='queued' AND (?2 IS NULL OR t.task_id IN (SELECT task_id FROM tasks d WHERE d.domain=?1 AND d.task_id IN (WITH RECURSIVE below(id) AS (SELECT task_id FROM tasks WHERE domain=?1 AND parent_task_id=?2 UNION SELECT c.task_id FROM tasks c JOIN below ON c.parent_task_id=below.id WHERE c.domain=?1) SELECT id FROM below)))),0), COALESCE(SUM(t.state NOT IN ('queued','checking') AND (?2 IS NULL OR t.task_id IN (SELECT task_id FROM tasks d WHERE d.domain=?1 AND d.task_id IN (WITH RECURSIVE below(id) AS (SELECT task_id FROM tasks WHERE domain=?1 AND parent_task_id=?2 UNION SELECT c.task_id FROM tasks c JOIN below ON c.parent_task_id=below.id WHERE c.domain=?1) SELECT id FROM below)))),0) FROM tasks t WHERE t.domain=?1 AND t.state IN ('queued','claimed','running','waiting','checking','reconcile','cancelling') AND (t.state='queued' OR NOT EXISTS(SELECT 1 FROM tasks c WHERE c.domain=t.domain AND c.parent_task_id=t.task_id AND c.state NOT IN ('done','failed','cancelled')))",
+            params![domain.as_str(), self.parent],
+            |r| Ok((r.get(0)?, r.get(1)?)),
         )?;
-        let target = scale_target(queued, k, max)?;
-        let expired = store.sweep_leases(domain, clock, attempts, 5000)?;
+        let target = hosts.target(
+            scale_target(queued.saturating_add(active), k, max)?,
+            operations,
+            clock,
+        );
+        let mut expired = store.sweep_leases(
+            domain,
+            clock,
+            attempts,
+            i64::try_from(backoff.base_ms).map_err(|_| invalid())?,
+        )?;
+        let open = {
+            let mut q = store.connection.prepare(
+                "SELECT task_id FROM tasks WHERE domain=?1 AND state IN ('claimed','running') ORDER BY task_id",
+            )?;
+            q.query_map([domain.as_str()], |r| r.get::<_, String>(0))?
+                .collect::<Result<Vec<_>, _>>()?
+        };
+        for task in open {
+            let current = store.session_task(domain, &task)?;
+            if expired.contains(&task) || !hosts.abandoned(&current)? {
+                continue;
+            }
+            match current.state.as_str() {
+                "claimed" => unclaim(store, domain, &task, attempts)?,
+                "running" => expired.push(task),
+                _ => (),
+            }
+        }
         let running = {
             let mut q=store.connection.prepare("SELECT t.task_id,COALESCE(MAX(e.time),a.started),t.attempt_count FROM tasks t JOIN attempts a ON a.domain=t.domain AND a.task_id=t.task_id AND a.ended IS NULL LEFT JOIN trail e ON e.domain=t.domain AND e.session=a.session_id AND e.type IN ('decision','host_event','message','check_result','shield','egress') WHERE t.domain=?1 AND t.state='running' GROUP BY t.task_id ORDER BY a.started,t.task_id")?;
             q.query_map([domain.as_str()], |r| {
@@ -92,9 +321,9 @@ impl Coordinator {
         let mut outstanding = Vec::new();
         let cancelling = {
             let mut q = store.connection.prepare(
-                "SELECT task_id FROM tasks WHERE domain=?1 AND state='cancelling' ORDER BY task_id",
+                "SELECT task_id FROM tasks WHERE domain=?1 AND state='cancelling' AND (lease_owner IS NULL OR lease_owner=?2 OR lease_expires IS NULL OR lease_expires<=?3) ORDER BY task_id",
             )?;
-            q.query_map([domain.as_str()], |r| r.get::<_, String>(0))?
+            q.query_map(params![domain.as_str(), self.worker, clock], |r| r.get::<_, String>(0))?
                 .collect::<Result<Vec<_>, _>>()?
         };
         for task in cancelling {
@@ -117,7 +346,21 @@ impl Coordinator {
             }
         }
         for (task, last, count) in &running {
-            if !idle("running", *last, clock, timeout) && !expired.contains(task) {
+            // Another launcher owns a task with a live lease of its own.
+            let current = store.session_task(domain, task)?;
+            if current.lease_owner.as_deref() != Some(self.worker.as_str())
+                && !expired.contains(task)
+            {
+                continue;
+            }
+            if !expired.contains(task)
+                && (!idle("running", *last, clock, timeout)
+                    || !idle("running", occupied_until(store, domain, task, &hosts.seats(), clock)?, clock, timeout))
+            {
+                continue;
+            }
+            if !hosts.stop(task)? {
+                outstanding.push(task.clone());
                 continue;
             }
             let tx = store
@@ -133,23 +376,7 @@ impl Coordinator {
                 json!({"action":"stop","source":"scaler","reason":if expired.contains(task){"lease_expired"}else{"idle"}}),
             )?;
             tx.commit()?;
-            if !hosts.stop(task)? {
-                outstanding.push(task.clone());
-                continue;
-            }
-            let next = clock
-                .checked_add(
-                    retry_delay(
-                        task,
-                        (*count).max(1).try_into().unwrap_or(u32::MAX),
-                        5000,
-                        300000,
-                        100,
-                    )?
-                    .try_into()
-                    .map_err(|_| invalid())?,
-                )
-                .ok_or_else(invalid)?;
+            let next = backoff.after(task, *count, clock)?;
             let event = if *count >= attempts {
                 crate::ledger_transition::Event::FailRunning {
                     reason: "retries_exhausted".into(),
@@ -184,15 +411,18 @@ impl Coordinator {
                     )?;
                     outstanding.push(task.clone());
                 }
+                // The session itself noticed the lost lease first.
+                Err(Error::Rejected(_)) if store.session_task(domain, task)?.state != "running" => {
+                    stopped.push(task.clone());
+                }
                 Err(e) => return Err(e),
             }
         }
-        let active:u64=store.connection.query_row("SELECT COUNT(*) FROM tasks WHERE domain=?1 AND state IN ('claimed','running','waiting','checking','reconcile','cancelling')",[domain.as_str()],|r|r.get(0))?;
         let mut started = Vec::new();
         let mut failed = Vec::new();
         for _ in active..target {
             let lease = uuid()?;
-            let Some(task) = store.dispatch_next(
+            let Some(task) = store.dispatch_seated(
                 domain,
                 &Dispatch {
                     owner: &self.worker,
@@ -200,7 +430,9 @@ impl Coordinator {
                     clock,
                     operations,
                     budget_open,
+                    parent: self.parent.as_deref(),
                 },
+                &hosts.seats(),
             )?
             else {
                 break;
@@ -371,9 +603,7 @@ impl Store {
         let candidates:Value=serde_json::from_str(&candidates).map_err(|_|invalid())?;
         if !candidates.as_array().is_some_and(|a|a.iter().any(|v|v==blueprint)){return Err(Error::Rejected("blueprint_not_candidate"));}
         if !crate::approval_lifecycle::approve_route_in(&tx,domain,id,clock).map_err(|_|Error::Rejected("approval_invalid"))?{tx.commit()?;return Ok(json!({"state":"denied","reason":"timeout"}));}
-        let task=uuid()?;
-        tx.execute("INSERT INTO tasks(domain,task_id,blueprint,state,created,updated,origin) VALUES(?1,?2,?3,'queued',?4,?4,'plugness')",params![domain.as_str(),task,blueprint,clock])?;
-        tx.execute("INSERT INTO task_contracts(domain,task_id,version,body,brief,created) VALUES(?1,?2,1,?3,?4,?5)",params![domain.as_str(),task,request.to_string(),string(&request,"text")?,clock])?;
+        let task=crate::multiagent::service::queue_in(&tx,domain,blueprint,&crate::task_routing::contract(&request)?,"operator",clock)?;
         audit(&tx,domain,clock,"delegation",Some(&task),0,json!({"step":"route","basis":"review_decision","approval_id":id,"blueprint":blueprint}))?;
         tx.commit()?;Ok(json!({"task_id":task,"state":"queued","blueprint":blueprint}))
     }).map_err(|_|Error::Rejected("not_authorized"))?
@@ -382,6 +612,14 @@ impl Store {
         &mut self,
         domain: &DomainId,
         r: &Dispatch<'_>,
+    ) -> Result<Option<session_store::Task>, Error> {
+        self.dispatch_seated(domain, r, &Seats::default())
+    }
+    pub fn dispatch_seated(
+        &mut self,
+        domain: &DomainId,
+        r: &Dispatch<'_>,
+        seats: &Seats,
     ) -> Result<Option<session_store::Task>, Error> {
         self.check_domain(domain)?;
         if !session_store::id(r.owner)
@@ -406,7 +644,13 @@ impl Store {
         if limit == 0 || lease == 0 {
             return Err(invalid());
         }
-        let policies = dispatch["policies"].as_array().ok_or_else(invalid)?;
+        // Policies add conditions per Blueprint. Without one, a queued task is
+        // ready as soon as there is room.
+        let none = Vec::new();
+        let policies = match &dispatch["policies"] {
+            Value::Null => &none,
+            value => value.as_array().ok_or_else(invalid)?,
+        };
         let tx = self
             .connection
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
@@ -414,22 +658,30 @@ impl Store {
         if !r.budget_open || occupied >= limit {
             return Ok(None);
         }
+        // `plugness run` claims its own new task within moments.
         let candidates = {
-            let mut q=tx.prepare("SELECT task_id,blueprint FROM tasks WHERE domain=?1 AND state='queued' AND not_before<=?2 AND (reason IS NULL OR reason!='dependency') ORDER BY created,task_id")?;
-            q.query_map(params![domain.as_str(), r.clock], |r| {
-                Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+            let mut q=tx.prepare("SELECT task_id,blueprint,parent_task_id IS NOT NULL FROM tasks WHERE domain=?1 AND state='queued' AND not_before<=?2 AND (reason IS NULL OR reason!='dependency') AND (?3 IS NULL OR task_id IN (SELECT task_id FROM tasks d WHERE d.domain=?1 AND d.task_id IN (WITH RECURSIVE below(id) AS (SELECT task_id FROM tasks WHERE domain=?1 AND parent_task_id=?3 UNION SELECT c.task_id FROM tasks c JOIN below ON c.parent_task_id=below.id WHERE c.domain=?1) SELECT id FROM below))) AND NOT (attempt_count=0 AND created>?2-60000 AND EXISTS(SELECT 1 FROM task_contracts c WHERE c.domain=tasks.domain AND c.task_id=tasks.task_id AND json_extract(c.body,'$.run') IS NOT NULL)) ORDER BY created,task_id")?;
+            q.query_map(params![domain.as_str(), r.clock, r.parent], |r| {
+                Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, bool>(2)?))
             })?
             .collect::<Result<Vec<_>, _>>()?
         };
-        for (task, bp) in candidates {
+        for (task, bp, chosen_by_main) in candidates {
             let count:u64=tx.query_row("SELECT COUNT(*) FROM tasks WHERE domain=?1 AND blueprint=?2 AND state='queued' AND not_before<=?3",params![domain.as_str(),bp,r.clock],|r|r.get(0))?;
-            let policy = policies
-                .iter()
-                .find(|p| p["blueprint"] == bp && p["min_queue"].as_u64().unwrap_or(1) <= count);
-            let Some(policy) = policy else { continue };
-            let id = string(policy, "id")?;
-            tx.execute("UPDATE tasks SET state='claimed',reason=NULL,lease_owner=?3,lease_expires=?4,attempt_count=attempt_count+1,updated=?5 WHERE domain=?1 AND task_id=?2 AND state='queued'",params![domain.as_str(),task,r.owner,expires,r.clock])?;
-            tx.execute("INSERT INTO leases(domain,lease_id,task_id,owner,granted,lease_ms,expires,policy_id) VALUES(?1,?2,?3,?4,?5,?6,?7,?8)",params![domain.as_str(),r.lease_id,task,r.owner,r.clock,lease,expires,id])?;
+            let mut conditions = policies.iter().filter(|p| p["blueprint"] == bp).peekable();
+            let id = match conditions.peek() {
+                None => None,
+                Some(_) => {
+                    let met = conditions.find(|p| p["min_queue"].as_u64().unwrap_or(1) <= count);
+                    let Some(policy) = met else { continue };
+                    Some(string(policy, "id")?)
+                }
+            };
+            let Some(seat) = seats.choose(&tx, domain, &bp, chosen_by_main)? else {
+                continue;
+            };
+            tx.execute("UPDATE tasks SET state='claimed',reason=NULL,lease_owner=?3,lease_expires=?4,attempt_count=attempt_count+1,updated=?5,blueprint=?6 WHERE domain=?1 AND task_id=?2 AND state='queued'",params![domain.as_str(),task,r.owner,expires,r.clock,seat])?;
+            tx.execute("INSERT INTO leases(domain,lease_id,task_id,owner,granted,lease_ms,expires,policy_id) VALUES(?1,?2,?3,?4,?5,?6,?7,?8)",params![domain.as_str(),r.lease_id,task,r.owner,r.clock,lease,expires,id.unwrap_or("default")])?;
             session_store::advance_main_epoch_in(&tx, domain, &task, r.clock)?;
             audit(
                 &tx,
@@ -438,7 +690,11 @@ impl Store {
                 "state_transition",
                 Some(&task),
                 0,
-                json!({"from":"queued","to":"claimed","policy_id":id,"lease_owner":r.owner,"lease_expires":expires}),
+                if seat == bp {
+                    json!({"from":"queued","to":"claimed","policy_id":id,"lease_owner":r.owner,"lease_expires":expires})
+                } else {
+                    json!({"from":"queued","to":"claimed","policy_id":id,"lease_owner":r.owner,"lease_expires":expires,"blueprint":seat,"requested_blueprint":bp})
+                },
             )?;
             let result = session_store::read(&tx, domain, &task)?;
             tx.commit()?;
@@ -501,9 +757,11 @@ impl Store {
             let candidates: Vec<_> = eligible
                 .iter()
                 .filter(|bp| {
+                    // Without a list of choices every Blueprint of the Domain
+                    // can take the request.
                     routes["intent"]["classify"]["choices"]
                         .as_array()
-                        .is_some_and(|c| c.iter().any(|c| c == bp.as_str()))
+                        .is_none_or(|c| c.iter().any(|c| c == bp.as_str()))
                 })
                 .collect();
             let summary = format!("Routing request sha256:{digest}");

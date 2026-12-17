@@ -21,7 +21,7 @@ async def main():
 asyncio.run(main())
 ```
 
-With `plugness-core` 0.1.5 and the `readonly` preset, `validate` can succeed while `plan` reports `PLG-6013`. The `limits/operator-deny-bash` rule checks `argv`, which Bash does not provide. Do not rely on this rule to block Bash.
+With `plugness-core` 0.1.5 and the `readonly` preset, `validate` can succeed while `plan` reports `PLG-6013`. The `limits/operator-deny-bash` rule checks `argv`, which Bash does not provide. Do not rely on this rule to block Bash. Later versions fix this.
 
 A synchronous entry point is also available via `plugness.open_sync(root, ...)`.
 

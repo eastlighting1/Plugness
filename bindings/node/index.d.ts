@@ -28,7 +28,7 @@ export interface Plugness {
  freeze(params?:Record<string,unknown>,options?:Options):Promise<unknown>;
  convert(params?:Record<string,unknown>,options?:Options):Promise<unknown>;
  goldenVerify(params?:Record<string,unknown>,options?:Options):Promise<unknown>;
- resume(params?:Record<string,unknown>,options?:Options):Promise<unknown>;
+ resume(params:{task_id?:string;taskId?:string;session_id?:string;sessionId?:string;timeout?:string;onApproval?:(request:any)=>unknown},options?:Options):Promise<Session>;
  doctor(params?:Record<string,unknown>,options?:Options):Promise<unknown>;
  serve(params?:Record<string,unknown>,options?:Options):Promise<unknown>;
 }

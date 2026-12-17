@@ -95,12 +95,76 @@ pub(crate) fn register_prepared(
     .map_err(|_| "admission_failed")?;
     let data = json!({"domain":prepared.domain().as_str(),"session":session_id,"snapshot":prepared.snapshot().as_str(),"manifest":manifest,"loaded":loaded,"non_network_reads":non_network_reads,"role":if role==plugness_ir::tool_exposure::Role::Main{"main"}else{"sub"}});
     let bytes = plugness_ir::canonical::to_vec(&data).map_err(|_| "binding_encoding")?;
+    // A session that continues keeps its identity; only what the host loaded
+    // is observed again.
+    let path = path(&session);
+    let known = crate::apply_backup::observe(prepared.root(), &path, 4 * 1024 * 1024)
+        .map_err(|_| "binding_write")?;
+    if let Some(known) = &known {
+        let known = plugness_ir::document::parse_unique_json(known).map_err(|_| "binding_write")?;
+        if ["domain", "session", "snapshot", "role"]
+            .iter()
+            .any(|key| known[key] != data[key])
+        {
+            return Err("binding_write");
+        }
+    }
     crate::private_state::write(
-        &prepared.root().join(path(&session).as_str()),
+        &prepared.root().join(path.as_str()),
         &bytes,
-        false,
+        known.is_some(),
     )
     .map_err(|_| "binding_write")
+}
+/// Inspects text that came to a running session from a tool or another Agent and
+/// gives the text that the model may read instead.
+pub(crate) fn inspect_result(
+    root: &Path,
+    domain: &DomainId,
+    session: &Name,
+    source: plugness_ir::input_shield::Source<'_>,
+    reference: &str,
+    text: &str,
+    clock: i64,
+) -> Result<String, &'static str> {
+    let record = crate::session_record::read(root, domain, session).map_err(|_| "session_invalid")?;
+    let field = |key: &str| record[key].as_str().ok_or("session_invalid");
+    let mut store = Store::open(root, domain, Default::default()).map_err(|_| "store_unavailable")?;
+    let parent: Option<String> = store
+        .connection
+        .query_row(
+            "SELECT parent_task_id FROM tasks WHERE domain=?1 AND task_id=?2",
+            rusqlite::params![domain.as_str(), field("task_id")?],
+            |r| r.get(0),
+        )
+        .map_err(|_| "store_unavailable")?;
+    let pinned = Pinned::load(
+        root,
+        &field("snapshot_id")?.parse().map_err(|_| "snapshot_invalid")?,
+        field("blueprint")?,
+        Identity {
+            session: session.clone(),
+            domain: domain.clone(),
+            role: if parent.is_some() {
+                plugness_ir::tool_exposure::Role::Sub
+            } else {
+                plugness_ir::tool_exposure::Role::Main
+            },
+            task: Some(field("task_id")?.into()),
+        },
+    )
+    .map_err(|_| "pin_failed")?;
+    Ok(pinned
+        .inspect_external_input(
+            &mut store,
+            text.as_bytes(),
+            source,
+            reference,
+            "text/plain",
+            clock,
+            &[],
+        )?
+        .delivery)
 }
 pub fn handle(
     root: &Path,
@@ -180,7 +244,10 @@ pub(crate) fn handle_recorded(
         let state = store
             .session_task(domain, task)
             .map_err(|_| "task_missing")?;
-        if state.state != "running" {
+        // Claude may ask about another call while a person decides about the first.
+        if state.state != "running"
+            && !(state.state == "waiting" && state.reason.as_deref() == Some("approval"))
+        {
             return Err("task_not_running");
         }
         if state.lease_expires.is_some_and(|expires| expires <= clock) {
@@ -296,6 +363,11 @@ pub(crate) fn handle_recorded(
                     last_check_result: &summary.check,
                     artifact_keys: &summary.artifacts,
                     handoff: None,
+                    delegated: &crate::task_turns::delegated(&store, domain, task)
+                        .map_err(|_| "context_read_failed")?
+                        .iter()
+                        .map(crate::task_turns::Delegated::summary)
+                        .collect::<Vec<_>>(),
                 },
                 &steering,
                 view.revision(),

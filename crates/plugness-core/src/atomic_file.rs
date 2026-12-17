@@ -63,7 +63,7 @@ fn stage(target: &Path, bytes: &[u8]) -> io::Result<Staged> {
 /// never delete the target first or fall back to copying bytes over it.
 pub fn replace(target: &Path, bytes: &[u8]) -> io::Result<()> {
     let staged = stage(target, bytes)?;
-    fs::rename(&staged.path, target)
+    crate::private_state::replace_file(&staged.path, target)
 }
 
 /// Publish complete bytes exclusively; even an identical existing file conflicts.

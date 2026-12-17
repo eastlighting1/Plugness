@@ -66,14 +66,14 @@
 | PLG-6011 | 不同 Domain 的路径重叠 | 拆分路径使其互不重叠 |
 | PLG-6012 | 列出了 Shell 工具但 `shell: off` | 保持两者一致 |
 | PLG-6013 | 条件引用了工具不存在的输入字段 | 核对 `arg` pointer |
-| PLG-6014 | 写入工具缺少 `idempotency` 或 `status`（警告） | 补齐声明（Command Connector 暂不支持声明） |
+| PLG-6014 | 写入工具缺少 `idempotency` 或 `status`（警告） | `http` 与 `sql` 请补齐声明。Command Connector 没有声明手段，请设为 `ask` |
 | PLG-6015 | Handle 重复或格式错误 | 修正 Handle |
 | PLG-6016 | Class 所用模型在 Budget 中缺少单价 | 在 `pricing.models` 中补充 |
 | PLG-6017 | Brief 变量未声明 | 在 `variables`（`required`/`optional`）中声明 |
 | PLG-6018 | Egress `allow` 中填写了 IP 地址 | 移至 `allow_ip` |
 | PLG-6019 | `lease` 短于 `heartbeat` 的 3 倍 | 调大 `lease` |
 | PLG-6020 | 启用缓存的 Blueprint 非只读角色 | 移除缓存或改为只读 |
-| PLG-6021 | Extension 未配置 `code_sha256`（警告） | 锁定代码哈希 |
+| PLG-6021 | Extension 未配置 `code_sha256`（警告）/ 与实际代码不一致（错误） | 确认代码并锁定哈希 |
 | PLG-6022 | 定义了多个 Operations 或 Watch | 合并为单个资源 |
 | PLG-6023 | 委派表中的工具不在目标 Blueprint 内 | 与目标 `tools` 保持一致 |
 | PLG-6024 | 使用 `vector`·`hybrid` 检索但未配置索引 Backend | 改用 `keyword` 或接入 Backend |
@@ -131,8 +131,6 @@
 | PLG-9072 | 拒绝删除被活跃会话锁定的 Knowledge 版本 |
 | PLG-9073 | 共享笔记哈希链断裂 |
 
-> 在当前构建中，`plugness explain` 对 PLG-9008、9009 等部分错误码会返回 `unknown_code`。这些错误码均属于正式错误目录，具体含义以上表为准。
-
 ## C. Agent 自动获得的 Plugness 工具
 
 无需在 Blueprint 的 `tools` 中声明，Plugness 会按条件自动挂载；手动写入反而会报错。
@@ -146,6 +144,8 @@
 | `plugness_knowledge_search` | 配置了 `knowledge` | 检索 Knowledge Index |
 | `plugness_note_append` | 配置了 `shared.notes` | 向共享笔记追加内容 |
 | `plugness_delegate`、`plugness_collect`、`plugness_accept`、`plugness_request_changes`、`plugness_cancel` | Main Agent（配置了 `delegate` 表） | 任务委派与验收 |
+| `plugness_control` | Main Agent | 暂停、恢复子会话并下达指令。仅当 `control.issuers` 中包含 `main_agent` 时才会被接受 |
+| `plugness_link` | 配置了 `links.allow` | 调用其他 Agent 并取得回答 |
 
 Connector 工具的命名格式为 `<connector>.<tool>`（如 `orders.issue_refund`）。
 
@@ -173,10 +173,10 @@ project/
 
 | 领域 | 命令 |
 |---|---|
-| 配置 | `validate`、`plan`、`doctor`、`apply`、`explain`、`diff` |
-| 运行 | `run <blueprint> --brief <file>`；`run --resume` 当前仅完成目标选择，`serve` 尚未接入公开 worker provider（见 [6.0](06-run-many-agents.md#60-启动常驻服务)、[8.6](08-audit-and-recover.md#86-从中断中继续)） |
+| 配置 | `validate`、`plan`、`doctor`、`apply`、`drift`、`explain`、`diff` |
+| 运行 | `run <blueprint> --brief <file>`、`run --resume <session>`、`serve`（见 [6.0](06-run-many-agents.md#60-启动常驻服务)、[8.6](08-audit-and-recover.md#86-从中断中继续)） |
 | 查询 | `read list·role·effective_config·provenance·diagnostics·run_config` |
-| 任务 | `task delegate·collect·accept·changes·cancel`、`ledger ls·show` |
+| 任务 | `task submit·delegate·collect·accept·changes·cancel`、`ledger ls·show` |
 | 干预 | `live get·set·history`、`control stop·pause·resume·steer·change-class`、`approve`、`deny` |
 | 连接 | `hub send`、`knowledge build·search`、`backend test` |
 | 审计 | `trail verify·query·replay`、`watch` |

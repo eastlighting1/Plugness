@@ -43,7 +43,7 @@ spec:
 | Change | Allowed | Reflection |
 |---|---|---|
 | `off → on` | No (`immutable`) | Next session |
-| `on → off` | `tighten-only` | Claude Code P1 (hook denies web tool calls), Codex P2 (resume with network-off sandbox) |
+| `on → off` | `tighten-only` | P1 (denied from the next web call). Same on both hosts |
 
 ## 4.2 Egress Proxy
 
@@ -77,12 +77,15 @@ spec:
 
 - A local loopback proxy starts per session. The proxy address and credentials are passed only to the host execution environment.
 - Requests outside the allowlist receive 403. Every request—allowed or denied—is logged in Action Trail.
-- **A proxy alone does not stop bypasses.** Proxy environment variables are respected only by cooperative programs (L2). To stop programs that ignore the proxy, you need sandbox network blocking or container policies (L3). With `requires: L3`, `doctor` probes enforcement and refuses to start the session if L3 is not met.
+- **A proxy alone does not stop bypasses.** Proxy environment variables are respected only by cooperative programs (L2). To stop programs that ignore the proxy, you need sandbox network blocking or container policies (L3). With `requires: L3`, the level is measured when the session starts, and the session does not start if it is not L3. L3 needs a container image ([Chapter 1](01-getting-started.md#l3-isolation-in-a-container)). If no image is set, `doctor --probe` reports it like this.
 
 ```text
-# doctor output example (illustrative)
-egress  required L3  measured L2  (proxy env only; direct socket not blocked)
-PLG-9008 measured level L2 is below the required L3; all calls are denied
+host claude 2.1.186 (supported version)
+  settlement
+    egress  measured L1 (permission callback only)   required L3     FAIL
+    fence   measured L1 (permission callback only)   required L3     FAIL
+    policy  measured L2 (decided by Plugness)   required L2     ok
+            hint: This Blueprint requires operating-system isolation (L2 or L3) … Build an image that contains Claude Code and set PLUGNESS_CLAUDE_IMAGE to its sha256 ID.
 ```
 
 **Live mutability:** Allowlists and size limits are `tighten-only`, P1. The proxy reads Live Config on every request; the effective allowlist is the intersection of the start value and the Live value.
@@ -145,7 +148,13 @@ In a Blueprint, reference them as `<connector>.<tool>`:
 spec:
   tools: [orders.get_order, orders.issue_refund]
   secrets: {orders: [secret://orders_api]}
+  web: on
+  egress: orders-net
 ```
+
+An HTTP Connector call counts as web access. Declare `web: on` and an `egress` in the Blueprint, and list the host of `base_url` in the Egress `allow`. A host that resolves to an internal address also needs `allow_ip` ([4.2](04-connect-outside.md#42-egress-proxy)). A write tool without `body` sends the inputs that its path and query do not use as a JSON body.
+
+If the first `argv` value of a Command Connector is only a name, such as `python`, it is looked up on `PATH`. The command runs in `cwd` under the project root, not in the Agent's Workcell.
 
 ### Connector Types
 
@@ -182,13 +191,11 @@ Tools with `write: true` declare two things:
 - **Never bypass `reconcile` by sending a new key.** Doing so causes duplicate writes (such as double refunds).
 - Write tools without `idempotency` and `status` emit a warning (`PLG-6014`).
 
-> **Gap in current build.** `command` tools do not have `idempotency` or `status` fields, so a `command` tool with `write: true` always retains the `PLG-6014` warning. Although the warning hint suggests starting with `ask` in Policy, the warning still appears in the current build even with an `ask` rule. Warnings do not block snapshot creation.
+> **Limit of Command tools.** Only `http` and `sql` have `idempotency` and `status`. A local command has no standard way to recognize a repeated request or to ask for the result later. So a Command tool with `write: true` keeps the `PLG-6014` warning. The warning does not block snapshot creation. Set such a tool to `ask` in Policy, or build it as an HTTP Connector if you need to look up the result.
 
-### Command Connectors Instead of Shell on Codex
+### Command Connectors Instead of Shell
 
-Here, "built-in shell" refers to the standard SDK execution path, distinct from the Core file-tool adapter on the Native managed path ([3.3](03-boundaries.md#per-argument-control-in-codex)).
-
-Codex's built-in shell cannot be intercepted per call. Exposing only the required commands as a Command Connector enables per-argument policy evaluation and live control (P1).
+Shell calls are also decided command by command ([3.3](03-boundaries.md#shell-commands)), but the model chooses which commands come. If you expose only the needed commands as a Command Connector, the commands that can run and the shape of their arguments are fixed in configuration. The command runs outside the Agent's isolated area, so it can also use programs that are not in the container.
 
 ```yaml
 # .plugness/connectors/devtools.yaml
@@ -209,7 +216,7 @@ spec:
       ok_exit: [0, 1]
 ```
 
-Tools with `output: lines` or `text` use `returns: [output]`.
+Tools with `output: lines` or `text` use `returns: [output]`. Output is read as UTF-8, or as the Windows console code page if it is not UTF-8. If the program in the first value is not on `PATH`, `plan` and `run` end with `connector_program_missing`.
 
 **Live mutability:** Tool lists and schemas are `immutable`. Return field lists and result size caps are `tighten-only`, P1.
 
@@ -250,7 +257,7 @@ spec:
 
 ```powershell
 plugness knowledge build strategy-wiki
-plugness knowledge search "competitor pricing policy" --k 5
+plugness knowledge search "competitor pricing policy" -k 5
 plugness knowledge search "competitor pricing policy" --index-version 14
 ```
 
@@ -295,6 +302,7 @@ spec:
 
 ### Behavior
 
+- A result is stored when the task is accepted and looked up when the same task is delegated again. If a stored result exists, the task becomes `done` at once without running an Agent.
 - Cache keys are hashed from the Blueprint hash, normalized input, data version, and Plugness version. Editing a Blueprint automatically produces a new key.
 - **Read-only tasks only.** Attaching a Cache to a Blueprint that is not read-only is an error (`PLG-6020`), because caching a task with side effects would skip those side effects.
 - To preserve prompt cache hit rates, Plugness fixes the ordering of the system prompt and tool list.
@@ -374,13 +382,25 @@ Response: {"decision":"deny"|"ask"|"allow", "reason":"…"}
 
 The response must contain only the two keys `decision` and `reason`. Missing keys, extra keys, a value outside those three choices, or a non-zero exit code all result in `deny`. `mode: resident` keeps the process alive for the session and communicates via JSON-RPC 2.0 (`extension.call`).
 
+A scanner and a classifier are called in the same way. The envelope fields `protocol`, `extension`, `call_id`, and `type` are the same, and only the rest differs.
+
+```text
+scanner     Request:  {…, "kind":"output", "content_ref":"data:application/octet-stream;base64,…"}
+            Response: {"findings":[{"rule":"company/leak", "location":"text", "kind":"leak"}]}
+classifier  Request:  {…, "text":"input to inspect"}
+            Response: {"scores":{"injection":600}}
+```
+
+- A scanner is called once for the final answer and once for each changed file. If `findings` is not empty, delivery is blocked.
+- Classifier scores are integers from 0 to 1000. The highest score is compared with the Shield thresholds. The timeout is at most 500ms.
+
 | Field | Meaning |
 |---|---|
 | `type`, `protocol` | Extension type and contract version |
 | `run` | Command to execute |
 | `mode` | `command` (spawn per call, default) or `resident` (long-lived) |
 | `timeout`, `startup_timeout` | Per-call and startup timeouts |
-| `env`, `cwd` | Execution environment |
+| `env`, `cwd` | Execution environment. In `env`, list the names of the environment variables to pass to the extension. Variables that are not listed are not passed |
 | `code_sha256` | Code-pinning hash |
 
 ### Rules
@@ -391,4 +411,4 @@ The response must contain only the two keys `decision` and `reason`. Missing key
 - **Pin your code.** `code_sha256` is the SHA-256 of the path-sorted JSON array of `(path, sha256)` pairs for all files under `plugness_ext/<name>/`. A mismatch prevents loading; omitting it emits a warning (`PLG-6021`). The hash is also recorded in the Run Fingerprint.
 - Extensions run with the Plugness process's privileges and without a sandbox. `doctor` prints this fact along with each extension's hash. Include only trusted code.
 
-> **Caution.** In the current build, if `code_sha256` does not match the actual code, `validate` prints only `Configuration validation failed` without a diagnostic list. When you see a diagnostic-free failure, recompute extension hashes first. Do not place declaration files (`extension.yaml`) inside `plugness_ext/<name>/` or they will be included in the code hash; keep declarations in `.plugness/extensions/` and load them via `include`.
+> **Caution.** If `code_sha256` does not match the actual code, `validate` ends with a `PLG-6021` error and shows both the actual hash and the written hash. Check the code change, then copy the actual hash. If you put the declaration file (`extension.yaml`) inside `plugness_ext/<name>/`, the declaration itself is included in the hash, so keep declarations in `.plugness/extensions/` and load them via `include`.

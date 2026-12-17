@@ -17,8 +17,55 @@ pub fn document(root: &Path) -> Result<Value, &'static str> {
         .map(|c| c.document().clone())
         .map_err(|_| "configuration_invalid")
 }
+/// The configuration in the project files. An adapter or extension has to pass
+/// its test before the configuration that names it can be used.
+pub fn files(root: &Path) -> Result<Value, &'static str> {
+    let exe = std::env::current_exe().map_err(|_| "installation_missing")?;
+    let bundle = exe.parent().ok_or("installation_missing")?;
+    let cwd = std::env::current_dir().map_err(|_| "working_directory_unavailable")?;
+    let path = std::env::var_os("PATH");
+    let directories =
+        crate::frontend_paths::directories(&cwd, &[bundle.to_owned()], path.as_deref())
+            .map_err(|_| "frontend_search_path_invalid")?;
+    let context = crate::config_golden::Context {
+        root,
+        bundle,
+        directories: &directories,
+    };
+    crate::config_golden::checked(&context, root, None)
+        .map(|c| c.document().clone())
+        .map_err(|_| "configuration_invalid")
+}
+/// Makes the configuration in the project files the current one, as a `run`
+/// does. A configuration with errors changes nothing.
+pub fn activate(root: &Path) -> Result<plugness_types::Sha256, &'static str> {
+    let exe = std::env::current_exe().map_err(|_| "installation_missing")?;
+    let bundle = exe.parent().ok_or("installation_missing")?;
+    let cwd = std::env::current_dir().map_err(|_| "working_directory_unavailable")?;
+    let path = std::env::var_os("PATH");
+    let directories =
+        crate::frontend_paths::directories(&cwd, &[bundle.to_owned()], path.as_deref())
+            .map_err(|_| "frontend_search_path_invalid")?;
+    let context = crate::config_golden::Context {
+        root,
+        bundle,
+        directories: &directories,
+    };
+    let checked = crate::config_golden::checked(&context, root, None)
+        .map_err(|_| "configuration_invalid")?;
+    if crate::active_reference::read(root).ok().flatten().as_ref() == Some(checked.digest()) {
+        return Ok(checked.digest().clone());
+    }
+    checked
+        .publish(|_, bytes| std::str::from_utf8(bytes).is_ok() && !bytes.contains(&0))
+        .map(|published| published.digest)
+        .map_err(|_| "snapshot_publication_failed")
+}
 pub fn extension_test(root: &Path, name: &str) -> Result<Value, &'static str> {
-    let ir = document(root)?;
+    let ir = match files(root) {
+        Ok(ir) => ir,
+        Err(reason) => document(root).map_err(|_| reason)?,
+    };
     let resource = ir["resources"]
         .as_array()
         .and_then(|r| {

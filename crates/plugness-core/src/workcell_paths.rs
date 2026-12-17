@@ -21,6 +21,54 @@ impl From<io::Error> for Error {
     }
 }
 
+/// The root that `workcell.root` names. State of Plugness is private to the
+/// operator; a root elsewhere in the project is kept out of its Git status.
+pub(crate) fn reserve(project: &Path, configured: &ProjectPath) -> io::Result<()> {
+    let root = configured.as_str();
+    if root == ".plugness/state" || root.starts_with(".plugness/state/") {
+        return crate::private_state::directory(project, root).map(|_| ());
+    }
+    let project = DirectoryBinding::open(project)?;
+    let path = crate::apply_backup::parents(project.path(), root, true)
+        .map_err(|_| io::Error::new(io::ErrorKind::PermissionDenied, "workcell root"))?;
+    match std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(path.join(".gitignore"))
+    {
+        Ok(mut file) => io::Write::write_all(&mut file, b"*\n"),
+        Err(e) if e.kind() == io::ErrorKind::AlreadyExists => Ok(()),
+        Err(e) => Err(e),
+    }
+}
+/// The configured root and mode. A task whose Workcell an earlier version of
+/// Plugness made stays where it is.
+pub(crate) fn configured(
+    project: &Path,
+    ir: &serde_json::Value,
+    domain: &DomainId,
+    task: &str,
+) -> Result<(ProjectPath, String), Error> {
+    let before = format!(".plugness/state/w/{}/{task}", domain.as_str());
+    let spec = ir["resources"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .find(|r| r["kind"] == "Project")
+        .map_or(&serde_json::Value::Null, |r| &r["spec"]["workcell"]);
+    let root = if project.join(&before).is_dir() {
+        ".plugness/state/w"
+    } else {
+        spec["root"]
+            .as_str()
+            .unwrap_or(plugness_types::parameters::defaults::WORKCELL_ROOT)
+            .trim_end_matches('/')
+    };
+    Ok((
+        root.parse().map_err(|_| Error::InvalidRoot)?,
+        spec["mode"].as_str().unwrap_or("auto").to_owned(),
+    ))
+}
 /// Owns ancestor guards for the existing project and configured Workcell root.
 /// Paths keep the native long-path prefix; display normalization is not used
 /// for filesystem operations. Link/junction components are refused.

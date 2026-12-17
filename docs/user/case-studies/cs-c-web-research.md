@@ -3,7 +3,7 @@
 > **핵심 질문:** 열린 인터넷을 읽게 하되 오염과 비용을 막으려면?
 > **주연:** Web Gate · Egress Proxy · 집행 수준 측정(`doctor`) · Input Shield · Knowledge Index · Result Cache · Shared Workspace · Agent Class
 > **조연:** Output Check(→ [CS-A](cs-a-first-agent-team.md)) · Budget Guard(→ [CS-D](cs-d-resident-service.md)) · Artifact Store(→ [CS-A](cs-a-first-agent-team.md))
-> **검증 상태:** `설계`
+> **검증 상태:** `모의 모델 실행`. 이 글의 설정으로 Codex와 Claude Code에서 전체 흐름을 실행했다. 모델 응답과 회사 시스템은 시험용 서버로 대신했다.
 
 ## 1. 등장인물과 상황
 
@@ -129,6 +129,8 @@ metadata: {name: scout-policy}
 spec:
   rules:
     - {id: fetch-research, tool: WebFetch, decide: allow}
+    - {id: search-wiki, tool: plugness_knowledge_search, decide: allow}
+    - {id: append-note, tool: plugness_note_append, decide: allow}
 ```
 
 ```yaml
@@ -140,6 +142,7 @@ spec:
   rules:
     - {id: writer-read, tool: Read, decide: allow}
     - {id: writer-write, tool: Write, decide: allow}
+    - {id: writer-wiki, tool: plugness_knowledge_search, decide: allow}
 ```
 
 웹 허용은 Egress 검사를 통과한 요청에만 적용되고, 파일 쓰기는 writer의 Workcell Fence 안에서만 가능하다. 도구 목록만 선언하고 Policy를 빠뜨리면 기본 거부가 적용된다.
@@ -202,17 +205,20 @@ plugness --root . doctor --host claude --probe --require L3
 ```
 
 ```text
-egress  measured L2 (proxy environment variables only)   required L3   FAIL
-        hint: run inside a container whose network policy only allows the egress proxy
-fence   measured L3   ok
+  scout-a
+    egress  measured L1 (permission callback only)   required L3     FAIL
+    fence   measured L1 (permission callback only)   required none     ok
+            hint: This Blueprint requires operating-system isolation (L2 or L3) … Build an image that contains Claude Code and set PLUGNESS_CLAUDE_IMAGE to its sha256 ID.
 ```
 
 ```text
 plugness run scout-a ...
-error PLG-9008 enforcement_below_required: egress L2 < L3 — session not started
+PLG-9008 enforcement_below_required: egress L1 < L3 — session not started
 ```
 
-하은은 팀 공용 실행 서버의 컨테이너에서 다시 실행한다. `doctor`가 `egress measured L3`를 보고한다.
+하은은 Claude Code가 든 컨테이너 이미지를 지정하고 다시 실행한다. `doctor`가 `egress  measured L3 (container network policy)`를 보고한다.
+
+> 컨테이너를 직접 띄우지 않는다. `PLUGNESS_CLAUDE_IMAGE`(Codex는 `PLUGNESS_CODEX_IMAGE`)를 지정하면 Plugness가 세션마다 호스트를 컨테이너에서 실행한다([1장](../ecosystem/01-getting-started.md#컨테이너로-l3-격리하기)).
 
 **② 금요일 오후 실행.** 사내 위키 인덱스를 먼저 만든다.
 
@@ -231,10 +237,10 @@ index_version 14   documents 312   chunks 2,904
 [scout-a@strategy] WebFetch https://ir.rival-a.example/news/1204     allow (egress)
 [scout-a@strategy] input  tool_result flagged embedded-instruction → wrapped [source=ir.rival-a.example]
 [scout-b@strategy] WebFetch https://rumor-board.example/thread/88    403 egress: host not in allowlist
-[scout-b@strategy] source-digest dart.fss.or.kr/…/20261209       cache HIT (age 2d)
-[scout-c@strategy] note_append (자기 rival-c 공유 노트)               ok
-[core]                   wiki updated to index v15 (new sessions only)
+[core]             source-digest dart.fss.or.kr/…/20261209       cache HIT (age 2d) → done, Agent 실행 없음
+[scout-c@strategy] note_append (공용 notes/log.md)                  ok
 [writer@strategy]        knowledge index pinned v14
+[core]                   wiki updated to index v15 (new sessions only)
 [writer@strategy]        report_done → check report-check: 27 claims, 27 sources   ok
 ```
 
@@ -267,7 +273,7 @@ spec:
 
 - **무엇을 했나.** 웹 요청이 모두 Egress Proxy를 지나게 했다. 허용 목록에 없는 도메인은 403을 받는다. 응답 크기 상한도 둔다. 모든 요청은 Action Trail에 기록된다.
 - **왜 필요한가.** **사고 1, 2**의 출처 문제는 방문할 곳을 통제하지 못해서 생겼다. 하지만 **사고 3**처럼 프록시 설정만으로는 협조하지 않는 프로그램을 막지 못한다.
-- **집행 수준.** Plugness는 집행 수준을 네 단계로 측정한다. L0은 집행 없음, L1은 hook의 URL 검사, L2는 프록시 환경 변수, L3는 네트워크 수준 집행이다. Blueprint가 L3를 요구했으므로 L2 환경에서는 세션이 시작되지 않았다(3.2 ①). "제한이 걸렸을 것"이 아니라 "걸렸다는 측정값"을 기준으로 시작한다.
+- **집행 수준.** Plugness는 집행 수준을 네 단계로 측정한다. L0은 집행 없음, L1은 hook의 URL 검사, L2는 프록시 환경 변수, L3는 네트워크 수준 집행이다. Blueprint가 L3를 요구했으므로 컨테이너가 없는 환경에서는 세션이 시작되지 않았다(3.2 ①). "제한이 걸렸을 것"이 아니라 "걸렸다는 측정값"을 기준으로 시작한다.
 
 ### 조각 3. 읽은 것은 데이터다
 
@@ -301,7 +307,7 @@ spec:
   ttl: 6d
 ```
 
-- **무엇을 했나.** 출처 한 건의 요약(`source-digest`)을 Result Cache에 저장한다. 캐시 키는 Blueprint 해시, 정규화한 입력, 데이터 버전, Plugness 버전의 해시다.
+- **무엇을 했나.** 출처 한 건의 요약(`source-digest`)을 Result Cache에 저장한다. 요약은 `plugness task delegate --blueprint scout-a --task-type source-digest --goal "…" --done "…"`처럼 작업 유형을 적어 맡긴다. 결과를 수용하면 저장되고, 같은 작업을 다시 맡기면 Agent를 실행하지 않고 바로 끝난다. 캐시 키는 Blueprint 해시, 정규화한 입력, 데이터 버전, Plugness 버전의 해시다.
 - **왜 필요한가.** **사고 5**처럼 정기 작업은 같은 일을 반복한다. 캐시는 **읽기 전용 작업에만** 적용된다. 쓰기가 섞인 작업을 캐시하면 부작용을 건너뛰게 되기 때문이다. 그래서 scout는 `fence.fs: read_only`이고 파일 쓰기 도구가 없다. 조사 기록은 공유 노트 도구(`plugness_note_append`)로만 남긴다. 캐시를 쓰는 Blueprint가 읽기 전용이 아니면 `validate`가 거부한다(PLG-6020). Blueprint를 바꾸면 해시가 바뀌므로 이전 결과가 섞이지 않는다.
 - **운영.** 경쟁사가 기존 보도자료를 정정했다는 소식이 들리면 `plugness cache purge --blueprint scout-a`로 다음 조회부터 새로 읽게 한다.
 
@@ -313,7 +319,7 @@ shared: {path: shared/weekly, write_subdir: rival-a, ...}       shared: {path: s
                                                               tools: [Read, Write]
 ```
 
-- **무엇을 했나.** 조사 Agent는 Shared Workspace의 자기 하위 디렉터리에만 쓴다. `shared`를 선언하면 노트 추가 도구(`plugness_note_append`)가 붙고, 공유 노트는 추가만 가능하다. 작성 Agent는 공용 영역을 읽기만 하고, 리포트는 자기 Workcell에서 혼자 쓴다.
+- **무엇을 했나.** 조사 Agent는 Shared Workspace에 노트만 추가한다. 노트는 `shared/weekly/strategy/notes/log.md`에 모인다. `shared`를 선언하면 노트 추가 도구(`plugness_note_append`)가 붙고, 공유 노트는 추가만 가능하다. 작성 Agent는 공용 영역에서 노트를 읽고, 리포트는 자기 Workcell에서 혼자 쓴다.
 - **왜 필요한가.** **사고 6**은 세 작성자가 한 파일을 동시에 고쳤기 때문에 생겼다. Ecosystem 설계의 권장대로 독립 조사는 병렬로 하고, 하나의 문서는 작성 책임자 한 명이 만든다. 조사 노트가 지워지거나 고쳐지지 않으므로 리포트의 주장을 노트까지 거슬러 올라갈 수 있다.
 - **병렬화의 비용.** 경쟁사별 조사는 서로 독립이라 병렬의 이점이 크다. 반대로 리포트 작성을 나누면 문체와 결론을 맞추는 조정 비용이 이점보다 커진다.
 
@@ -344,4 +350,4 @@ claims:
 
 - Plugness는 정보의 진위를 판단하지 않는다. 허용 목록에 있는 사이트의 내용이 틀릴 수도 있다.
 - 숨은 지시 탐지는 패턴과 분류기의 한계를 가진다. 그래서 작성자에게 웹을 닫고, 행동 권한을 좁게 두는 구조가 함께 필요하다.
-- 네트워크 격리 컨테이너는 프로젝트가 제공한다. Plugness는 그 격리가 있는지 측정하고, 없으면 시작하지 않는다.
+- 컨테이너 이미지는 프로젝트가 준비한다. Plugness는 그 격리가 있는지 측정하고, 없으면 시작하지 않는다.

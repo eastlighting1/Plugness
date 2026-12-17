@@ -5,7 +5,7 @@
 > **Core question:** How do you hold multiple teams' Agents to one baseline and prove what happened later?
 > **Lead roles:** Agent Domain · Config Merge Order and `Project.limits` · Extension Rules · Agent Link · Agent Hub · Action Trail · Run Fingerprint
 > **Supporting roles:** Reader (→ [CS-A](cs-a-first-agent-team.md)) · Credential Broker (→ [CS-B](cs-b-customer-data.md)) · Egress Proxy (→ [CS-C](cs-c-web-research.md)) · Live Config (→ [CS-E](cs-e-live-intervention.md)) · Artifact Store (→ [CS-A](cs-a-first-agent-team.md))
-> **Verification status:** `Design`
+> **Verification status:** `Mock-model run`. The whole flow was run on Codex and Claude Code with the configuration in this document. Model responses and company systems were replaced by test servers.
 
 ## 1. Characters and Situation
 
@@ -57,10 +57,10 @@ spec:
     max_turns: 120
     link_depth: 2
     requires: {fence: L3, egress: L3, policy: L2}
-    net: {web: off, allow: [api.pg-partner.example, api.fx-provider.example], max_response_bytes: 1048576}
+    net: {allow: [api.pg-partner.example, api.fx-provider.example, settle.internal.example], max_response_bytes: 1048576}
     deny_rules:
       - {id: no-raw-sql-export, tool: Bash, decide: deny,
-         match: {argv: [{any: [pg_dump, mysqldump]}]}, reason: Raw DB dumps are forbidden}
+         match: {argv: [{any: [pg_dump, mysqldump]}, "**"]}, reason: Raw DB dumps are forbidden}
   requires:
     hosts: {codex: {min: 0.175.0}}
   retention: {trail: 1825d, ledger: 1825d, sessions: 90d, payload: redacted}
@@ -99,6 +99,8 @@ spec:
   domains: [payments]
   tools: [settle.get_status, settle.get_hold_reason]
   secrets: {settle: [secret://settle_db_ro]}
+  web: on               # HTTP calls of a Connector also go through Egress
+  egress: settle-net    # allows only settle.internal.example and api.pg-partner.example
   links:
     allow: [{to: fx-rate}]
     max_depth: 2
@@ -115,9 +117,21 @@ spec:
   domains: [payments]
   tools: [fx.get_rate]
   secrets: {fx: [secret://fx_api]}
+  web: on
   egress: fx-net
   fence: {fs: read_only, net: egress, shell: off}
   # No links: fx-rate cannot call any other Agent
+```
+
+```yaml
+# teams/payments/agents/settle-net.yaml — fx-net follows the same shape
+apiVersion: plugness/v1alpha1
+kind: Egress
+metadata: {name: settle-net}
+spec:
+  allow: [settle.internal.example, api.pg-partner.example]
+  max_response_bytes: 1048576
+  requires: L3
 ```
 
 ```yaml
@@ -153,7 +167,7 @@ hint: lower the value or raise the limit in Project.spec.limits
 
 The Payments team must either request an increase from Hyunwoo or split the work. A team config cannot silently override a company ceiling.
 
-If a newly onboarded teammate adds another Blueprint and forgets `budget` or weakens `requires`, the same validation step catches it:
+If a newly onboarded teammate adds another Blueprint and forgets `budget` and `requires`, the same validation step catches it:
 
 ```text
 error  PLG-5102
@@ -202,7 +216,8 @@ plugness trail verify --domain payments
 ```
 
 ```text
-trail payments  records 1,284,551  chain ok  head sha256:c03e…71fa
+trail payments: 1284551 records, seq 1..1284551, head sha256:c03e…71fa
+chain: ok
 ```
 
 Second, inspect what actually happened during that task:
@@ -212,11 +227,11 @@ plugness trail query --domain payments --task sup-77120 --limit 50
 ```
 
 ```text
-seq 902114  tool_decision  settle.get_status         allow  rule read-status   live_rev 41
-seq 902115  tool_decision  settle.get_hold_reason    allow  rule read-hold     live_rev 41
-seq 902118  link_call      settlement → fx-rate      ok     depth 1
-seq 902121  hub_message    settlement → support-bot  submit  payload sha256:9ab2…
-seq 902122  delivery       artifact payments/sup-77120/answer.json  sha256:51e0…
+seq 902114  2026-12-03T05:12:40.114Z  decision    settle.get_status       allow   live_rev 41  rule payments-policy/read-status
+seq 902115  2026-12-03T05:12:41.020Z  decision    settle.get_hold_reason  allow   live_rev 41  rule payments-policy/read-hold
+seq 902118  2026-12-03T05:12:43.871Z  delegation  settlement → fx-rate    link    live_rev 41  depth 1
+seq 902121  2026-12-03T05:12:58.402Z  message     submit                          live_rev 41  {"summary":"…"}
+seq 902122  2026-12-03T05:12:58.467Z  artifact    payments/sup-77120/workcell.diff  put  live_rev 41  sha256:e3b0c44298fc
 ```
 
 Third, reconstruct the exact configuration and runtime environment in force at the time:
@@ -229,18 +244,18 @@ plugness --json read effective_config --role settlement --snapshot sha256:aa19�
 ```json
 {
   "plugness_version": "0.1.0",
-  "host": "claude",
+  "host": {"name": "claude", "binary_version": "2.1.186"},
   "blueprint_hash": "sha256:5d0c…",
   "snapshot_id": "sha256:aa19…3e07",
   "extension_code_hashes": {"after-hours-write": "sha256:77f1…"},
   "connector_code_hashes": {"settle": "sha256:0b4e…", "fx": "sha256:e912…"},
   "live_revision_at_start": 39,
   "price_table_version": "2026-12",
-  "measured_levels": {"fence": "L3", "egress": "L3", "policy": "L2"}
+  "measured_levels": {"FNC": "L3", "EGR": "L3", "POL": "L2"}
 }
 ```
 
-Yoon Garam receives concrete proof: "That answer came from these rules, this code, and this configuration, and the trail has not been altered."
+This shows only the `fingerprint` part. Yoon Garam receives concrete proof: "That answer came from these rules, this code, and this configuration, and the trail has not been altered."
 
 **4. Key-leak incident.** Namgung Seon reports signs of a leaked partner PG key. Hyunwoo responds without stopping any Agents:
 
@@ -319,7 +334,7 @@ retention: {trail: 1825d, payload: redacted}
 backends: {trail: {extension: worm-trail-store}}
 ```
 
-- **What was done.** Action Trail is append-only and hash-chained, recording the Live Config revision used for each decision. On Claude, `PreToolUse` writes the record first and allows execution second. Retention is 5 years with PII-redacted payloads, backed by the company's WORM storage adapter.
+- **What was done.** Action Trail is append-only and hash-chained, recording the Live Config revision used for each decision. On both hosts, the record is written first and execution is allowed second. Retention is 5 years with PII-redacted payloads, backed by the company's WORM storage adapter.
 - **Why it is needed.** `trail verify` directly answers **Incident 5** ("how do you prove nothing was altered?"): mutating a single record breaks the chain. Because logging precedes execution, no action occurs unrecorded; if logging fails, execution is blocked.
 
 ### Piece 7. Retrieve the Exact Configuration From That Day

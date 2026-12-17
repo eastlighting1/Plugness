@@ -141,6 +141,9 @@ pub fn run(
     audit(store, domain, clock, "approvals_expired")?;
     report.steps.push("approvals_expired");
     for task in tasks(store, domain, "checking")? {
+        if crate::startup_host_recovery::owner_alive(root, domain, &task)? {
+            continue;
+        }
         pending.check(store, domain, &task, clock)?;
         report.checks += 1;
     }

@@ -104,7 +104,11 @@ fn complete(interface: &str, tests: &[Value]) -> bool {
         .collect::<std::collections::BTreeSet<_>>();
     tests.len() == expected.len()
         && actual == expected
-        && tests.iter().all(|t| t["result"] == "pass")
+        && tests.iter().all(|t| {
+            t["result"] == "pass"
+                || t["result"] == "skip"
+                    && t["id"].as_str().is_some_and(|id| crate::external_suite::OPTIONAL.contains(&id))
+        })
 }
 pub struct Admitted {
     adapter: Box<dyn Adapter>,

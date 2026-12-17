@@ -55,29 +55,22 @@ pub fn attach(admission:Admission<'_>,event:&str,payload:&Value)->Result<(),&'st
     let revision=record["live_revision_at_start"].as_u64().ok_or("revision_missing")?;
     let root=prepared.root().to_path_buf();let domain=prepared.domain().clone();let task=prepared.task_id().to_owned();let blueprint=prepared.blueprint().as_str().to_owned();
     let volume=crate::session_volume::Volume::open(&root,&domain,&session_name).map_err(|_|"session_volume_failed")?;
-    let run=crate::session_lifecycle::Running{network:None,prepared,session:session.into(),attempt:attached.attempt,owner:"host".into(),fingerprint:digest,workcell:root.clone(),volume,live_revision:revision,copy_manifest:None};
+    let run=crate::session_lifecycle::Running{network:None,steered:Default::default(),prepared,session:session.into(),attempt:attached.attempt,owner:"host".into(),fingerprint:digest,workcell:root.clone(),volume,live_revision:revision,copy_manifest:None};
     crate::claude_hook_binding::register_with_read_observations(&run,&mut store,manifest,loaded,plugness_ir::tool_exposure::Role::Main,clock,non_network_reads)?;
     let token=root.join(format!(".plugness/state/sessions/{session}/agent.token"));
     if !token.exists(){crate::agent_auth::issue_session(&root,&mut store,&domain,session,&blueprint,&task)?;}
     Ok(())
 }
 
-/// Built-in qualification dispatch. A separate sandboxed probe can establish
-/// binary runtime capability, but cannot attest the already-running caller's
-/// loaded inventory. Do not bind that caller until its pinned protocol exports
-/// an authenticated inventory channel.
+/// A qualification child says nothing about an already-running caller, whose
+/// loaded inventory is unknown. Do not bind that caller until its pinned
+/// protocol exports an authenticated inventory channel.
 struct NativeObserver;
 impl Observer for NativeObserver {
  fn with_admission(&self,root:&std::path::Path,event:&str,_payload:&Value,_attach:&mut dyn FnMut(Admission<'_>)->Result<(),&'static str>)->Result<(),&'static str>{
   if event!="SessionStart"{return Err("session_attach_required");}
   let snapshot=crate::active_reference::read(root).map_err(|_|"headless_active_reference_invalid")?.ok_or("headless_snapshot_missing")?;
   crate::snapshot_store::check_hook_sources(root,&snapshot)?;
-  let core=std::env::current_exe().map_err(|_|"headless_core_unavailable")?;
-  let bundle=core.parent().ok_or("headless_bundle_unavailable")?;
-  let manifest=crate::manifest_load::load(bundle,"claude").map_err(|_|"headless_manifest_unavailable")?;
-  let search=std::env::var_os("PATH").map(|p|std::env::split_paths(&p).collect::<Vec<_>>()).unwrap_or_default();
-  let host=crate::host_launcher::prepare(&manifest.manifest,&[],&search,&root.join(".plugness/generated/bin"),root).map_err(|e|e.reason)?;
-  let _observed=crate::claude_inventory::observe(&host,&manifest,&snapshot,&root.join(".plugness/state/sandbox-journal"),std::time::Duration::from_secs(30))?;
   // Hook JSON is not inventory, and this isolated child is not the caller.
   Err("claude_headless_caller_inventory_channel_unavailable")
  }

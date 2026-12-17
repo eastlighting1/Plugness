@@ -265,6 +265,16 @@ fn scan_file(file:&crate::session_delivery::File,secrets:&[Secret],patterns:&Val
     for (location,bytes) in diff.payloads {findings.extend(scan(&bytes,&location,secrets,patterns)?);}
     Ok(findings)
 }
+/// The texts of one delivered file for an external scanner. A Workcell diff is
+/// stored in an encoded form that a scanner cannot read, so it gets the content.
+pub(crate) fn external_texts(file:&crate::session_delivery::File)->Result<Vec<(String,String)>,&'static str> {
+    let text=|bytes:&[u8]|String::from_utf8_lossy(bytes).into_owned();
+    if file.name!="workcell.diff" {return Ok(vec![(file.name.clone(),text(&file.bytes))]);}
+    let diff=decode_diff(&file.bytes)?;
+    let mut out=diff.payloads.into_iter().filter(|(location,_)|!location.ends_with(":before")).map(|(location,bytes)|(location,text(&bytes))).collect::<Vec<_>>();
+    if !diff.paths.is_empty(){out.push(("workcell.diff:paths".into(),diff.paths.join("\n")));}
+    Ok(out)
+}
 fn exact(value:&Value,keys:&[&str])->bool {
     value.as_object().is_some_and(|o|o.len()==keys.len() && keys.iter().all(|key|o.contains_key(*key)))
 }
@@ -466,6 +476,15 @@ mod tests {
         assert!(inspect_output(&[spec()],&json!({}),&[file],&[]).unwrap().iter().any(|f|f.rule=="forbidden"));
         let mut binary=value;binary["gitBinaryPatchHex"]=json!(hex(b"diff --git a/src/a b/src/a\nGIT binary patch\nliteral 1\nopaque\n"));
         assert!(matches!(decode_diff(&serde_json::to_vec(&binary).unwrap()),Err("unsupported_binary_diff")));
+    }
+    #[test]
+    fn external_scanner_reads_the_new_content_of_a_diff_not_its_encoding() {
+        let hex=|text:&str|text.bytes().map(|b|format!("{b:02x}")).collect::<String>();
+        let side=|text:&str|json!({"kind":"file","size":text.len(),"sha256":canonical::sha256_hex(text.as_bytes()),"contentHex":hex(text)});
+        let value=json!({"format":"plugness-workcell-diff-v1","mode":"copy","changes":[{"path":"src/a.txt","before":side("OLDWORD"),"after":side("LEAKWORD")}]});
+        let file=crate::session_delivery::File{name:"workcell.diff".into(),bytes:serde_json::to_vec(&value).unwrap()};
+        let texts=external_texts(&file).unwrap();
+        assert_eq!(texts,vec![("src/a.txt:after".to_owned(),"LEAKWORD".to_owned()),("workcell.diff:paths".to_owned(),"src/a.txt".to_owned())]);
     }
     #[test]
     fn scanners_secret_encodings_and_luhn() {

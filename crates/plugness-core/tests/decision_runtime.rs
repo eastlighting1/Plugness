@@ -90,6 +90,7 @@ impl Fixture {
                 cwd: &self.workcell,
                 workcell: &self.workcell,
                 shared: None,
+                own: None,
             },
             web: false,
             on_flag: OnFlag::Mark,

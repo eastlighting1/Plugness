@@ -366,6 +366,36 @@ pub fn compare_names_ordinal(a: &str, b: &str) -> io::Result<std::cmp::Ordering>
     }
 }
 
+/// Text that a console program wrote to a pipe. Old programs use the code page
+/// of the system, new ones UTF-8, and both can appear in one output.
+#[allow(unsafe_code)]
+pub fn console_text(bytes: &[u8]) -> String {
+    let mut text = String::with_capacity(bytes.len());
+    for line in bytes.split_inclusive(|b| *b == b'\n') {
+        if let Ok(line) = std::str::from_utf8(line) {
+            text.push_str(line);
+            continue;
+        }
+        #[cfg(windows)]
+        {
+            use windows_sys::Win32::Globalization::{CP_OEMCP, MultiByteToWideChar};
+            if let Ok(length) = i32::try_from(line.len()) {
+                let mut wide = vec![0u16; line.len()];
+                // SAFETY: both buffers live through the call and have the stated
+                // lengths; a code page never needs more units than bytes.
+                let used = unsafe {
+                    MultiByteToWideChar(CP_OEMCP, 0, line.as_ptr(), length, wide.as_mut_ptr(), length)
+                };
+                if used > 0 {
+                    text.push_str(&String::from_utf16_lossy(&wide[..used as usize]));
+                    continue;
+                }
+            }
+        }
+        text.push_str(&String::from_utf8_lossy(line));
+    }
+    text
+}
 /// Component-boundary containment using Linux case-sensitive native components or Windows ordinal case-insensitive
 /// comparison. Both inputs must already be filesystem-canonicalized by the
 /// caller. This pure comparison neither opens paths nor protects against races.

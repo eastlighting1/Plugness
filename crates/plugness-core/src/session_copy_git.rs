@@ -32,7 +32,14 @@ fn context<'a>(root: &'a Path, git: &'a Git<'_>) -> Result<Context<'a>, Error> {
     })
 }
 pub fn branch(domain: &DomainId, task: &str) -> Result<String, Error> {
-    let _: Name = task.parse().map_err(|_| Error::InvalidInput)?;
+    // Git refuses these three forms in a branch name.
+    if !crate::brief_runtime::valid_task_id(task)
+        || task.contains("..")
+        || task.ends_with('.')
+        || task.ends_with(".lock")
+    {
+        return Err(Error::InvalidInput);
+    }
     Ok(format!("refs/heads/plugness/{}/{task}", domain.as_str()))
 }
 pub fn initialize(root: &Path, domain: &DomainId, task: &str, git: &Git<'_>) -> Result<(), Error> {
@@ -52,6 +59,10 @@ pub fn initialize(root: &Path, domain: &DomainId, task: &str, git: &Git<'_>) -> 
         ],
     )?;
     verify(&ctx, root.path(), domain, task, None)?;
+    // Without a first commit `git status` lists every file as new and
+    // `git diff` is empty. As for a step, a failed commit stops nothing: the
+    // first checkpoint then has no parent.
+    let _ = commit_all(&ctx, root.path(), domain, task, &format!("plugness: start task {task}"), None);
     Ok(())
 }
 fn verify(
@@ -142,6 +153,15 @@ fn verify(
     }
     Ok(repo)
 }
+/// The last checkpoint commit of the private repository, if there is one.
+pub(crate) fn head(root: &Path, git: &Git<'_>) -> Result<Option<String>, Error> {
+    let root = DirectoryBinding::open(root)?;
+    let ctx = context(root.path(), git)?;
+    Ok(ctx
+        .text(root.path(), &["rev-parse", "--verify", "HEAD"])
+        .ok()
+        .filter(|found| commit(found)))
+}
 pub fn checkpoint(
     root: &Path,
     domain: &DomainId,
@@ -158,27 +178,34 @@ pub fn checkpoint(
     let root = DirectoryBinding::open(root)?;
     let ctx = context(root.path(), git)?;
     let _repo = verify(&ctx, root.path(), domain, task, head)?;
-    ctx.run(root.path(), &["add", "--all", "--", "."])?;
-    let treeid = ctx.text(root.path(), &["write-tree"])?;
-    tree(
-        &ctx.run(
-            root.path(),
-            &["ls-tree", "-r", "-z", "--full-tree", &treeid],
-        )?
-        .stdout,
-    )?;
     let message = format!("plugness: step {step} task {task} attempt {attempt}");
+    commit_all(&ctx, root.path(), domain, task, &message, head)
+}
+fn commit_all(
+    ctx: &Context<'_>,
+    root: &Path,
+    domain: &DomainId,
+    task: &str,
+    message: &str,
+    head: Option<&str>,
+) -> Result<Checkpoint, Error> {
+    ctx.run(root, &["add", "--all", "--", "."])?;
+    let treeid = ctx.text(root, &["write-tree"])?;
+    tree(
+        &ctx.run(root, &["ls-tree", "-r", "-z", "--full-tree", &treeid])?
+            .stdout,
+    )?;
     let mut args = vec!["commit-tree", treeid.as_str()];
     if let Some(head) = head {
         args.extend(["-p", head]);
     }
-    args.extend(["-m", message.as_str()]);
-    let next = ctx.text(root.path(), &args)?;
+    args.extend(["-m", message]);
+    let next = ctx.text(root, &args)?;
     if !commit(&next) {
         return Err(Error::IdentityMismatch);
     }
     ctx.run(
-        root.path(),
+        root,
         &[
             "update-ref",
             &branch(domain, task)?,

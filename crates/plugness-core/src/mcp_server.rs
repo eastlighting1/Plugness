@@ -11,16 +11,26 @@ pub struct Server {
     ready: bool,
     granted: BTreeSet<String>,
     connectors: Vec<Value>,
+    files: Vec<Value>,
     tools_only: bool,
 }
 impl Server {
     pub fn new(blueprint: &Value, session: Session) -> Result<Self, &'static str> {
+        Self::for_document(&Value::Null, blueprint, session)
+    }
+    pub fn for_document(
+        document: &Value,
+        blueprint: &Value,
+        session: Session,
+    ) -> Result<Self, &'static str> {
         Ok(Self {
             initialized: false,
             ready: false,
             connectors: Vec::new(),
+            files: Vec::new(),
             tools_only: false,
             granted: BlueprintExposure::from_spec(blueprint)?
+                .with_document(document)
                 .for_session(session)
                 .plugness_tools
                 .into_iter()
@@ -41,9 +51,18 @@ impl Server {
         json!(
             all.into_iter()
                 .filter(|t| self.granted.contains(t["name"].as_str().unwrap()))
-                .chain(self.connectors.iter().cloned())
+                .chain(self.connectors.iter().chain(&self.files).cloned())
                 .collect::<Vec<_>>()
         )
+    }
+    /// A file tool that the host itself does not have.
+    fn attach_file_tool(&mut self, tool: Value) -> Result<(), &'static str> {
+        let name = tool["name"].as_str().ok_or("file_tool_invalid")?;
+        if self.initialized || !self.granted.insert(name.into()) {
+            return Err("tool_inventory_immutable");
+        }
+        self.files.push(tool);
+        Ok(())
     }
     pub fn attach_connectors(&mut self, tools: Vec<Value>) -> Result<(), &'static str> {
         if self.initialized {
@@ -65,6 +84,14 @@ impl Server {
         params: &Value,
         mut call: impl FnMut(&str, &Value) -> Result<Value, RpcError>,
     ) -> Result<Value, RpcError> {
+        // MCP reserves `_meta` on every request. It carries no authority here.
+        let mut params = std::borrow::Cow::Borrowed(params);
+        if params.get("_meta").is_some_and(Value::is_object) {
+            if let Some(members) = params.to_mut().as_object_mut() {
+                members.remove("_meta");
+            }
+        }
+        let params = params.as_ref();
         if method == "initialize" {
             if self.initialized {
                 return Err(protocol(-32600, "already_initialized"));
@@ -78,9 +105,12 @@ impl Server {
                 return Err(protocol(-32602, "invalid_params"));
             }
             let version = text(params, "protocolVersion")?;
-            if !matches!(version, "2024-11-05" | "2025-03-26" | "2025-06-18") {
-                return Err(protocol(-32602, "unsupported_protocol_version"));
-            }
+            // MCP lifecycle: a server answers an unknown version with one that
+            // it supports, and the client decides whether to continue.
+            let version = match version {
+                "2024-11-05" | "2025-03-26" | "2025-06-18" => version,
+                _ => "2025-06-18",
+            };
             self.initialized = true;
             let capabilities = if self.tools_only { json!({"tools":{"listChanged":false}}) }
                 else { json!({"tools":{"listChanged":false},"resources":{"subscribe":false,"listChanged":false}}) };
@@ -145,8 +175,10 @@ impl Server {
                 {
                     return Ok(tool_error("invalid_input"));
                 }
-                if self.connectors.iter().any(|t| t["name"] == name) {
-                    let result = call("connector.call", &json!({"name":name,"input":args}))?;
+                let served = |tools: &[Value]| tools.iter().any(|t| t["name"] == name);
+                if served(&self.connectors) || served(&self.files) {
+                    let method = if served(&self.files) { "file.call" } else { "connector.call" };
+                    let result = call(method, &json!({"name":name,"input":args}))?;
                     return Ok(
                         json!({"isError":result["status"]=="error","content":[{"type":"text","text":result.to_string()}],"structuredContent":result}),
                     );
@@ -177,9 +209,11 @@ pub fn operation(name: &str, args: &Value) -> Option<&'static str> {
         "plugness_accept" => "task.accept",
         "plugness_request_changes" => "task.request_changes",
         "plugness_cancel" => "task.cancel",
+        "plugness_control" => "task.control",
         "plugness_report_done" => "task.report_done",
         "plugness_read" => "reader.query",
         "plugness_hub_send" => "hub.send",
+        "plugness_link" => "link.call",
         "plugness_knowledge_search" => "knowledge.search",
         "plugness_note_append" => "note.append",
         _ => return None,
@@ -230,6 +264,9 @@ pub fn stdio_with_tools_only(
     }
     registry.authenticate_inventory(session, std::str::from_utf8(&token).map_err(|_|protocol(-32012,"ipc_unauthorized"))?)
         .map_err(|_| protocol(-32012, "ipc_unauthorized"))?;
+    if let Ok(token) = std::str::from_utf8(&token) {
+        crate::claude_credentials::connect(root, session, token);
+    }
     let mut call_authenticated = false;
     let digest = record["snapshot_id"]
         .as_str()
@@ -256,7 +293,8 @@ pub fn stdio_with_tools_only(
             |r| r.get(0),
         )
         .map_err(|_| protocol(-32012, "ipc_unauthorized"))?;
-    let mut server = Server::new(
+    let mut server = Server::for_document(
+        &ir,
         blueprint,
         Session {
             role: if parent.is_some() {
@@ -277,6 +315,17 @@ pub fn stdio_with_tools_only(
                 .map_err(|_| protocol(-32603, "connector_invalid"))?,
         )
         .map_err(|_| protocol(-32603, "connector_invalid"))?;
+    for name in crate::claude_file_tool::SERVED {
+        if record["host"] == "claude"
+            && blueprint["tools"].as_array().is_some_and(|tools| tools.iter().any(|t| t == name))
+        {
+            server
+                .attach_file_tool(crate::claude_file_tool::definition(name))
+                .map_err(|_| protocol(-32603, "file_tool_invalid"))?;
+        }
+    }
+    // This process serves one session and one call at a time.
+    crate::service_agent_gate::hold_calls_for_approval();
     let stdin = std::io::stdin();
     let mut input = stdin.lock();
     let stdout = std::io::stdout();
@@ -357,6 +406,7 @@ pub fn stdio_with_tools_only(
                     | "task.accept"
                     | "task.request_changes"
                     | "task.cancel"
+                    | "task.control"
             ) {
                 p["epoch"] = json!(
                     gate.agent_identity()
@@ -402,6 +452,23 @@ mod tests {
         assert!(server.with_tools_only().is_err());
     }
     #[test]
+    fn newer_clients_negotiate_a_supported_version_and_may_send_metadata() {
+        let bp = json!({"tools":[],"instructions":"worker","shield":[]});
+        let session = Session { role:plugness_ir::tool_exposure::Role::Main, task_bound:true };
+        for (requested, answered) in [("2024-11-05","2024-11-05"), ("2025-11-25","2025-06-18")] {
+            let mut server = Server::new(&bp, session).unwrap();
+            let init = server.request("initialize", &json!({"protocolVersion":requested,"capabilities":{},"clientInfo":{"name":"test","version":"1"}}), |_,_|panic!()).unwrap();
+            assert_eq!(init["protocolVersion"], answered);
+            server.request("notifications/initialized", &json!({}), |_,_|panic!()).unwrap();
+            let result = server.request("tools/call", &json!({"name":"plugness_status","arguments":{},"_meta":{"progressToken":1}}), |method,params|{
+                assert_eq!((method,params), ("ledger.list",&json!({})));
+                Ok(json!({"status":"ok"}))
+            }).unwrap();
+            assert_eq!(result["isError"], false);
+            assert!(server.request("tools/call", &json!({"name":"plugness_status","extra":1}), |_,_|panic!()).is_err());
+        }
+    }
+    #[test]
     fn exact_schema_catalog_and_role_exposure_are_enforced_at_call_time() {
         let bp = json!({"tools":[],"instructions":"worker","shield":[]});
         let mut server = Server::new(
@@ -439,7 +506,7 @@ mod tests {
             serde_json::from_str(include_str!("../../../spec/api/mcp-tools.json"))
                 .ok()
                 .unwrap();
-        assert_eq!(catalog.len(), 11);
+        assert_eq!(catalog.len(), plugness_ir::tool_exposure::MCP_TOOLS.len());
         assert!(
             catalog
                 .iter()

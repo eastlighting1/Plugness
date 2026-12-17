@@ -68,8 +68,9 @@ fn checked_key<'a>(
         .strip_prefix(&format!("{}/", d.as_str()))
         .ok_or(Error::new("invalid_argument"))?;
     let (task, name) = rest.split_once('/').ok_or(Error::new("invalid_argument"))?;
-    task.parse::<plugness_types::Name>()
-        .map_err(|_| Error::new("invalid_argument"))?;
+    if !crate::brief_runtime::valid_task_id(task) {
+        return Err(Error::new("invalid_argument"));
+    }
     let (name, version) = if let Some((name, v)) = name.rsplit_once("@v") {
         let v = v
             .parse::<u64>()

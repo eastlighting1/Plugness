@@ -55,7 +55,8 @@ pub fn inspect(project_root: &Path, host: Option<&str>) -> Output {
         &record,
         &current.digest,
         host,
-        plugness_ir::document::MAX_IR_BYTES as u64,
+        // The launcher is a copy of the executable; apply writes up to this size.
+        crate::config_ready::MAX,
     ) {
         Ok(report) => project(report),
         Err(error) => failure(3, reason(&error)),

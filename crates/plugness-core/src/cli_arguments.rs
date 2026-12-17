@@ -51,7 +51,8 @@ pub enum Command {
     Run {
         blueprint: Option<String>,
         brief: Option<PathBuf>,
-        host: String,
+        /// Without it the model of the Blueprint's Class decides.
+        host: Option<String>,
         golden: Option<String>,
         set: Vec<String>,
         timeout: Option<plugness_types::Duration>,
@@ -489,7 +490,7 @@ pub fn parse<S: Into<OsString>>(arguments: impl IntoIterator<Item = S>) -> Resul
                 Command::Run {
                     blueprint,
                     brief,
-                    host: host.unwrap_or_else(|| "claude".into()),
+                    host,
                     golden,
                     set: overrides,
                     timeout,

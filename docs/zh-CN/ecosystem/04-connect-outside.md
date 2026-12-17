@@ -43,7 +43,7 @@ spec:
 | 变更 | 是否允许 | 生效时机 |
 |---|---|---|
 | `off → on` | 不允许（不可变） | 下一次会话 |
-| `on → off` | 仅限收紧 | Claude Code P1（hook 拦截网页工具调用）、Codex P2（切换至断网沙箱 resume） |
+| `on → off` | 仅限收紧 | P1（从下一次网页调用起拒绝）。两种宿主相同 |
 
 ## 4.2 Egress Proxy
 
@@ -77,12 +77,15 @@ spec:
 
 - 每个会话启动一个本地回环代理，代理地址与凭据仅注入宿主运行环境。
 - 不在白名单内的请求返回 403；无论放行还是拒绝，所有请求均记录在 Action Trail 中。
-- **仅靠代理本身无法防止绕过。** 代理环境变量只能约束配合的程序（L2）；要拦住忽略代理的程序，必须依赖沙箱断网或容器网络策略（L3）。设置 `requires: L3` 后，`doctor` 实测不足 L3 时会话将拒绝启动。
+- **仅靠代理本身无法防止绕过。** 代理环境变量只能约束配合的程序（L2）；要拦住忽略代理的程序，必须依赖沙箱断网或容器网络策略（L3）。设置 `requires: L3` 后，启动会话时会进行实测，达不到 L3 则不启动。L3 需要容器镜像（见[第 1 章](01-getting-started.md#用容器实现-l3-隔离)）。如果未指定镜像，`doctor --probe` 会给出如下提示。
 
 ```text
-# doctor 输出示例（仅用于展示格式）
-egress  required L3  measured L2  (proxy env only; direct socket not blocked)
-PLG-9008 measured level L2 is below the required L3; all calls are denied
+host claude 2.1.186 (supported version)
+  settlement
+    egress  measured L1 (permission callback only)   required L3     FAIL
+    fence   measured L1 (permission callback only)   required L3     FAIL
+    policy  measured L2 (decided by Plugness)   required L2     ok
+            hint: This Blueprint requires operating-system isolation (L2 or L3) … Build an image that contains Claude Code and set PLUGNESS_CLAUDE_IMAGE to its sha256 ID.
 ```
 
 **运行时变更。** 白名单与体积上限仅限收紧，P1 生效。代理每次收到请求都会读取 Live Config，最终生效的白名单为启动配置与 Live 配置的交集。
@@ -145,7 +148,13 @@ spec:
 spec:
   tools: [orders.get_order, orders.issue_refund]
   secrets: {orders: [secret://orders_api]}
+  web: on
+  egress: orders-net
 ```
+
+HTTP Connector 调用按 Web 访问判定。请在 Blueprint 中声明 `web: on` 和 `egress`，并在 Egress 的 `allow` 中列出 `base_url` 的主机。解析到内部地址的主机还需要 `allow_ip`（见 [4.2](04-connect-outside.md#42-egress-proxy)）。未声明 `body` 的写入工具会把路径和查询未使用的输入作为 JSON 请求体发送。
+
+如果 Command Connector 的 `argv` 第一个值只是名称（如 `python`），则从 `PATH` 中查找。命令在项目根目录下的 `cwd` 中运行，而不是在 Agent 的 Workcell 中。
 
 ### Connector 类型
 
@@ -162,7 +171,7 @@ spec:
 ### 强制执行的约束
 
 - **输入 Schema 校验。** 每次调用前按 `input` 校验，不合法不执行（PLG-9028）。Schema 中每个属性都必须声明 `type`（只写 `enum` 会报 PLG-3105）。
-- **固定请求模板。** 路径、SQL、命令框架固化在配置中，仅在 `{变量}` 占位处填入参数。接收任意自由 SQL、URL、命令或路径的输入定义会报错（PLG-6007）。
+- **固定请求模板。** 路径、查询与命令的模板固化在配置中，仅在 `{变量}` 占位处填入参数。接收任意自由 SQL、URL、命令或路径的输入定义会报错（PLG-6007）。
 - **返回字段白名单。** 仅将 `returns` 列出的字段返回给 Agent，并以 `max_bytes` 限制返回体积。
 - **超时控制。** 超出 `timeout` 即判失败（PLG-9029）。
 - **Schema 锁定。** 运行期间工具 Schema 若发生变动，调用将被拒绝（PLG-9013）。
@@ -182,13 +191,11 @@ spec:
 - **切勿换一个新键重发来绕过 reconcile**，否则会导致重复执行（例如重复退款）。
 - 缺少 `idempotency` 或 `status` 的写入工具会触发警告（PLG-6014）。
 
-> **当前构建的已知空缺。** `command` 类型工具暂不支持 `idempotency` 与 `status` 字段，因此 `write: true` 的 Command 工具总会带有 PLG-6014 警告。尽管警告提示建议在 Policy 中用 `ask` 起步，但在当前构建中即使配置了 `ask` 规则，该警告仍会保留。警告不会阻止快照生成。
+> **Command 工具的限制。** `idempotency` 与 `status` 仅适用于 `http` 和 `sql`。因为本地命令没有标准方法来识别相同请求，或在事后查询结果。所以 `write: true` 的 Command 工具会保留 PLG-6014 警告。警告不会阻止快照生成。这类工具请在 Policy 中设为 `ask`；如果需要查询结果，请改用 HTTP Connector。
 
-### 在 Codex 中用 Command Connector 替代 Shell
+### 用 Command Connector 替代 Shell
 
-此处“内置 Shell”指普通 SDK 运行路径，与 Native 托管路径的 Core 文件工具 adapter 不同（见 [3.3](03-boundaries.md#在-codex-中实现参数级控制)）。
-
-普通 Codex 内置 Shell 无法按调用拦截。将所需命令封装为 Command Connector 后，即可实现参数级判定与运行时控制（P1）。
+Shell 调用也会逐条命令判定（见 [3.3](03-boundaries.md#shell-命令)），但会出现什么命令由模型决定。仅用 Command Connector 暴露所需命令，可执行的命令和参数形式就固定在配置中。命令在 Agent 的隔离区域之外执行，因此也可以使用容器中没有的程序。
 
 ```yaml
 # .plugness/connectors/devtools.yaml
@@ -209,7 +216,7 @@ spec:
       ok_exit: [0, 1]
 ```
 
-`output` 为 `lines` 或 `text` 的工具使用 `returns: [output]`。
+`output` 为 `lines` 或 `text` 的工具使用 `returns: [output]`。输出按 UTF-8 读取，如果不是 UTF-8，则按 Windows 控制台代码页读取。如果第一个值中的程序不在 `PATH` 中，`plan` 和 `run` 会以 `connector_program_missing` 结束。
 
 **运行时变更。** 工具列表与 Schema 不可变；返回字段白名单与结果大小上限仅限收紧，P1 生效。
 
@@ -250,7 +257,7 @@ spec:
 
 ```powershell
 plugness knowledge build strategy-wiki
-plugness knowledge search "竞品定价策略" --k 5
+plugness knowledge search "竞品定价策略" -k 5
 plugness knowledge search "竞品定价策略" --index-version 14
 ```
 
@@ -295,6 +302,7 @@ spec:
 
 ### 运行行为
 
+- 结果在任务被验收时保存，再次委派相同任务时查询。如果有已保存的结果，则不运行 Agent，任务直接变为 `done`。
 - 缓存键由 Blueprint 哈希、规范化输入、数据版本与 Plugness 版本共同哈希生成；修改 Blueprint 会自动切换到新键。
 - **仅限只读任务使用。** 若启用缓存的 Blueprint 不是只读角色，直接报错（PLG-6020），避免缓存跳过有副作用的写入操作。
 - 为提高 prompt cache 命中率，Plugness 会固定系统提示词与工具列表的顺序。
@@ -349,7 +357,7 @@ spec:
 ```
 
 ```js
-// plugness_ext/refund-limit/main.mjs — 超过 10 万韩元的退款交由人工处理
+// plugness_ext/refund-limit/main.mjs — 10 万韩元及以上的退款交由人工处理
 // command 模式：从标准输入读取一行请求 JSON，向标准输出写入一行响应 JSON。
 let raw = "";
 process.stdin.on("data", (chunk) => (raw += chunk));
@@ -374,13 +382,25 @@ process.stdin.on("end", () => {
 
 响应中只能包含 `decision` 与 `reason` 两个键；缺键、多键或值不在三者之中均视作格式错误并判 `deny`；退出码非 0 同样判 `deny`。`mode: resident` 会在会话期间常驻进程，通过 JSON-RPC 2.0（`extension.call`）通信。
 
+`scanner` 与 `classifier` 的调用方式相同。信封中的 `protocol`、`extension`、`call_id`、`type` 一致，只有其余部分不同。
+
+```text
+scanner     请求: {…, "kind":"output", "content_ref":"data:application/octet-stream;base64,…"}
+            响应: {"findings":[{"rule":"company/leak", "location":"text", "kind":"leak"}]}
+classifier  请求: {…, "text":"待检查的输入"}
+            响应: {"scores":{"injection":600}}
+```
+
+- `scanner` 会针对最终回答和每个已改动的文件各调用一次。`findings` 不为空时，交付会被阻断。
+- `classifier` 的分数是 0 到 1000 之间的整数。取最高分与 Shield 的阈值比较。超时最长为 500ms。
+
 | 字段 | 含义 |
 |---|---|
 | `type`、`protocol` | 扩展类型与协议版本 |
 | `run` | 启动命令 |
 | `mode` | `command`（每次调用启动进程，默认）或 `resident`（常驻） |
 | `timeout`、`startup_timeout` | 单次调用超时与启动超时 |
-| `env`、`cwd` | 执行环境 |
+| `env`、`cwd` | 执行环境。`env` 中填写要传给扩展的环境变量名称，未填写的变量不会传递 |
 | `code_sha256` | 代码完整性哈希 |
 
 ### 规则
@@ -391,4 +411,4 @@ process.stdin.on("end", () => {
 - **锁定代码哈希。** `code_sha256` 是将 `plugness_ext/<名称>/` 下所有文件的“路径 + SHA-256”按路径排序组成 JSON 数组后再取 SHA-256。哈希不匹配则拒绝加载；省略会报警告（PLG-6021）。该哈希同时记录在 Run Fingerprint 中。
 - 扩展以 Plugness 进程自身权限运行，无沙箱隔离。`doctor` 会明确打印这一事实及各扩展的哈希，请仅加载受信任的代码。
 
-> **注意。** 在当前构建中，若 `code_sha256` 与实际代码不一致，`validate` 只输出 `Configuration validation failed` 而不打印诊断列表。遇到无明细的校验失败时，请先重新计算扩展哈希。若把声明文件（`extension.yaml`）放进 `plugness_ext/<名称>/` 目录里，声明文件本身也会被计入哈希，因此应将声明文件放在 `.plugness/extensions/` 下并通过 `include` 引入。
+> **注意。** 若 `code_sha256` 与实际代码不一致，`validate` 会以 PLG-6021 错误结束，并同时显示实际哈希和所填哈希。请先确认代码变更，再填入实际哈希。若把声明文件（`extension.yaml`）放进 `plugness_ext/<名称>/` 目录里，声明文件本身也会被计入哈希，因此应将声明文件放在 `.plugness/extensions/` 下并通过 `include` 引入。

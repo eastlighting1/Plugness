@@ -15,7 +15,7 @@
 | [CS-C 结合公开网络与内部知识的周报生成](cs-c-web-research.md) | 崔夏恩，战略规划团队 AI 工程师 | 如何在允许读取开放互联网的同时，防止内容污染与成本失控？ |
 | [CS-D 每日处理数百件请求的常驻开发支持服务](cs-d-resident-service.md) | 李俊浩，SaaS 公司开发者平台团队 SRE | 如何运维一个无人值守的常驻 Agent 服务？ |
 | [CS-E 在为期三天的迁移任务中进行实时干预](cs-e-live-intervention.md) | 韩智敏，支付平台技术负责人 | 能否在不停止运行中 Agent 的情况下，调整其方向与权限？ |
-| [CS-F 多团队共享的 Agent 平台与合规审计](cs-f-shared-platform-audit.md) | 吴贤宇，金融科技平台治理工程师 | 如何用统一标准约束多个团队的 Agent，并在事后证明一切合规？ |
+| [CS-F 多团队共享的 Agent 平台与合规审计](cs-f-shared-platform-audit.md) | 吴贤宇，金融科技平台治理工程师 | 如何用统一标准约束多个团队的 Agent，并在事后加以证明？ |
 
 A 是最小的起点。B 和 C 扩展了边界（数据、外部输入）。D 和 E 探讨运维（常驻服务、实时干预）。F 则扩展至组织级治理。你无需严格按顺序阅读，但后续案例对于前面已详细解释的功能，只会一笔带过并附上链接。
 
@@ -52,14 +52,12 @@ A 是最小的起点。B 和 C 扩展了边界（数据、外部输入）。D �
 ## 关于配置与输出的约定
 
 - 配置文件遵循 `plugness/v1alpha1` schema（`spec/ir/*.schema.json`），不使用 schema 中不存在的字段。Blueprint 的 `tools` 中仅填写宿主内置工具和 `<connector>.<tool>`；`plugness_*` 工具由 Plugness 根据角色自动附加。
-- 命令使用当前 CLI（`plugness --help`）和 Node 绑定（`plugness` 包）的名称。`live set` 使用实际格式（`live set "<Kind>/<名称>:spec.<键路径>" <JSON 值>`）。公开的任务创建通过 `tasks.delegate` 显式指定 Blueprint，不支持自动路由的 `tasks.submit`。`read` 响应以及 Connector 路径、`argv` 中的 `{变量}` 替换均作简化展示以方便理解。
+- 命令使用当前 CLI（`plugness --help`）和 Node 绑定（`plugness` 包）的名称。`live set` 使用实际格式（`live set "<Kind>/<名称>:spec.<键路径>" <JSON 值>`）。自行指定负责角色时，在 `tasks.delegate` 中填写 Blueprint；由 Plugness 选择负责角色时，使用 `tasks.submit`。`read` 响应以及 Connector 路径、`argv` 中的 `{变量}` 替换均作简化展示以方便理解。
 - **输出均为示例。** 由于 Agent 具有非确定性，即使使用相同配置，措辞和顺序也会有所不同。示例用于展示“会产生何种形态的结果”。JSON 仅保留核心字段并作了精简。保持不变的是判定结果（允许、拒绝、请求审批）和状态流转。
-- 初始配置块已通过 2026-12-11 构建的 CLI（`dist/m7-windows-x64-validated`）执行 `validate` 校验。文档中省略的引用目标（部分 Policy、Check 等）已用临时文件补全。后续修改的 CS-A/C 也按同样方式重新校验。正文中的 digest 可能是配置变更前的示例。例外情况：CS-E 中的 Command Connector 写入工具由于当前构建的限制，会保留 `PLG-6014` 警告（详见 CS-E 正文）。
-- 每个案例开头均标明验证状态，分为 `实际运行` 与 `设计`。截至 2026-12-11，已确认实际受控运行的范围仅为 CS-A 的单一实现者流程（[运行记录](../../development/case-studies/codex-native-managed-run.md)），其余叙述均基于设计。
-- 后续实现核对中确认了以下现状：公开 `serve` 与 resume 连接尚有空缺、固定 Handle 存在并行冲突、任务类型强制执行有所遗漏。当前文档已明确标出执行边界，任务类型限制也在后续源码中补充了强制执行，但不会自动反映到旧版发布二进制文件中。
+- 初始配置块已通过 2026-12-11 构建的 CLI（`dist/m7-windows-x64-validated`）执行 `validate` 校验。文档中省略的引用目标（部分 Policy、Check 等）已用临时文件补全。后续修改的 CS-A/C 也按同样方式重新校验。正文中的 digest 可能是配置变更前的示例。CS-E 中的 Command Connector 写入工具会保留 `PLG-6014` 警告（详见 CS-E 正文）。
+- 每个案例开头均标明验证状态。`实际运行` 表示用真实模型确认，`模拟模型运行` 表示用返回固定响应的测试模型服务器确认。2026-12-16，我们在 Codex 和 Claude Code 上用模拟模型运行了全部六个案例的流程。用真实模型确认的范围是 CS-A 的单一实现者流程（[运行记录](../../development/case-studies/codex-native-managed-run.md)）。
+- `plugness-core` 0.1.5 及更早的发布版不包含团队执行、`serve` 的自动分派、`run --resume` 和 Claude Code 执行。本系列以其后的版本为准。
 
 ## 与现有资料的关系
-
-在 2026-12-11 的真实模型复验中，我们重新执行了单一 Codex 修复流程，并在修复实际调用中发现的 Dispatch/Link 混淆问题后，验证了 Main 的 typed 委派直至成功创建处于 queued 状态的子任务。自动子任务执行、团队审查与验收的完整流程目前仍处于设计阶段。
 
 [CS01–CS08](../../development/case-studies/feature-coverage.md) 是记录各功能验证计划与结果的验证矩阵；[HC01–HC04](../../development/case-studies/README.md) 是按功能组合顺序搭建 Harness 的构建指南。本系列并非用于替代这两份文档。当你需要从用户视角理解系统时，请先阅读本系列；如需查看实际验证证据，请查阅验证矩阵。

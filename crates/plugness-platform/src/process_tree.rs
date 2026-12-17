@@ -366,8 +366,25 @@ mod native {
         let mut command = vec![b'"' as u16];
         command.extend_from_slice(&executable[..executable.len() - 1]);
         command.push(b'"' as u16);
-        for arg in args {
+        // cmd.exe does not read the usual argument quoting. With `/s /c "text"`
+        // it takes the text between the outer quotes as it is.
+        let verbatim = (args.len() > 1
+            && program.file_name().is_some_and(|n| n.eq_ignore_ascii_case("cmd.exe"))
+            && args[args.len() - 2].eq_ignore_ascii_case("/c"))
+        .then(|| args.len() - 1);
+        for (index, arg) in args.iter().enumerate() {
             let arg = wide(arg)?;
+            if let Some(last) = verbatim {
+                command.push(b' ' as u16);
+                if index == last {
+                    command.push(b'"' as u16);
+                }
+                command.extend_from_slice(&arg[..arg.len() - 1]);
+                if index == last {
+                    command.push(b'"' as u16);
+                }
+                continue;
+            }
             command.extend([b' ' as u16, b'"' as u16]);
             let mut slashes = 0;
             for &ch in &arg[..arg.len() - 1] {

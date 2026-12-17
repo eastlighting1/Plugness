@@ -52,14 +52,12 @@ A는 가장 작은 출발점이다. B와 C는 경계(데이터, 외부 입력)�
 ## 설정과 출력에 대한 약속
 
 - 설정 파일은 `plugness/v1alpha1` 스키마(`spec/ir/*.schema.json`)를 따른다. 스키마에 없는 필드는 쓰지 않았다. Blueprint의 `tools`에는 호스트 내장 도구와 `<connector>.<tool>`만 적는다. `plugness_*` 도구는 역할에 따라 Plugness가 자동으로 붙인다.
-- 명령은 현재 CLI(`plugness --help`)와 Node 바인딩(`plugness` 패키지)의 이름을 쓴다. `live set`은 실제 형식(`live set "<Kind>/<이름>:spec.<키 경로>" <JSON 값>`)을 쓴다. 공개 작업 생성은 `tasks.delegate`에 Blueprint를 명시한다. 자동 라우팅 `tasks.submit`은 지원하지 않는다. `read` 응답과 Connector 경로·`argv`의 `{변수}` 치환은 설명용으로 줄여 표기한다.
+- 명령은 현재 CLI(`plugness --help`)와 Node 바인딩(`plugness` 패키지)의 이름을 쓴다. `live set`은 실제 형식(`live set "<Kind>/<이름>:spec.<키 경로>" <JSON 값>`)을 쓴다. 담당을 직접 정할 때는 `tasks.delegate`에 Blueprint를 적는다. 담당을 Plugness가 고르게 하려면 `tasks.submit`을 쓴다. `read` 응답과 Connector 경로·`argv`의 `{변수}` 치환은 설명용으로 줄여 표기한다.
 - **출력은 예시다.** Agent는 비결정적이므로 같은 설정에서도 문장과 순서는 달라진다. 예시는 "이런 형태의 결과가 나온다"를 보여준다. JSON은 핵심 필드만 남기고 줄였다. 바뀌지 않는 것은 판정(허용, 거부, 승인 요청)과 상태 전이다.
-- 초기 설정 블록은 2026-12-11 빌드 CLI(`dist/m7-windows-x64-validated`)의 `validate`로 검사했다. 문서에 생략된 참조 대상(일부 Policy·Check 등)은 임시 파일로 채웠다. 후속 변경한 CS-A/C도 같은 방식으로 재검사했다. 본문의 digest는 설정 변경 전 예시일 수 있다. 예외: CS-E의 Command Connector 쓰기 도구는 현재 빌드의 공백 때문에 PLG-6014 경고가 남는다(CS-E 본문 참고).
-- 각 케이스 머리에 검증 상태를 적는다. `실제 실행` / `설계`로 나눈다. 2026-12-11 기준으로 실제 관리 실행을 확인한 범위는 CS-A의 단일 구현자 흐름뿐이다([실행 기록](../../development/case-studies/codex-native-managed-run.md)). 나머지 서술은 설계 기준이다.
-- 후속 구현 대조에서 공개 `serve`·resume 연결 공백, 고정 Handle 병렬 충돌, 작업 유형 집행 누락을 확인했다. 현재 글은 실행 경계를 명시하고, 작업 유형 제한은 후속 소스에서 집행하도록 보완했다. 이전 배포 바이너리에 이 변경이 자동 반영되지는 않는다.
+- 초기 설정 블록은 2026-12-11 빌드 CLI(`dist/m7-windows-x64-validated`)의 `validate`로 검사했다. 문서에 생략된 참조 대상(일부 Policy·Check 등)은 임시 파일로 채웠다. 후속 변경한 CS-A/C도 같은 방식으로 재검사했다. 본문의 digest는 설정 변경 전 예시일 수 있다. CS-E의 Command Connector 쓰기 도구에는 PLG-6014 경고가 남는다(CS-E 본문 참고).
+- 각 케이스 머리에 검증 상태를 적는다. `실제 실행`은 실제 모델로, `모의 모델 실행`은 정해진 응답을 주는 시험용 모델 서버로 확인했다는 뜻이다. 2026-12-16에 여섯 편의 흐름을 Codex와 Claude Code에서 모의 모델로 실행했다. 실제 모델로 확인한 범위는 CS-A의 단일 구현자 흐름이다([실행 기록](../../development/case-studies/codex-native-managed-run.md)).
+- `plugness-core` 0.1.5 이하의 배포판에는 팀 실행, `serve`의 자동 배정, `run --resume`, Claude Code 실행이 들어 있지 않다. 이 글은 그다음 버전을 기준으로 한다.
 
 ## 기존 자료와의 관계
-
-2026-12-11의 실제 모델 재검증에서 단일 Codex 수정 흐름을 재실행했고, Main의 typed 위임은 실제 호출에서 발견한 Dispatch/Link 혼동을 수정한 뒤 자식 queued 생성까지 확인했다. 자동 자식 실행·팀 검토·수용의 전체 흐름은 여전히 설계 범위다.
 
 [CS01–CS08](../../development/case-studies/feature-coverage.md)은 기능별 검증 계획과 결과를 담는 검증 매트릭스다. [HC01–HC04](../../development/case-studies/README.md)는 기능 묶음 순서로 하네스를 쌓는 구성 가이드다. 이 묶음은 둘을 대체하지 않는다. 사용자 관점의 서술이 필요할 때 이 묶음을 먼저 읽고, 실제 증거는 검증 매트릭스에서 확인한다.

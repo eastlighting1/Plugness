@@ -5,7 +5,7 @@
     "FR-OPS-01",
     "FR-OPS-03"
   ],
-  "sourceRowsSha256": "83bea850e6afe28e7597226f728c56a8100b65859cb53a5051dc0eae10cfae87",
+  "sourceRowsSha256": "506af53426eee58a33c0e53ebdc23197d30c4934733307fb2592718ec93af87e",
   "operations": [
     {
       "name": "config.validate",
@@ -164,9 +164,11 @@
     "plugness_accept",
     "plugness_request_changes",
     "plugness_cancel",
+    "plugness_control",
     "plugness_report_done",
     "plugness_hub_send",
     "plugness_knowledge_search",
+    "plugness_link",
     "plugness_note_append"
   ],
   "scope": "Vocabulary only. Wildcards are not authorization. Each concrete method needs a handler and authenticated context; no execution or parity is certified."

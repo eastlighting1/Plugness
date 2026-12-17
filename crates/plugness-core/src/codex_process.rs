@@ -198,6 +198,10 @@ impl Process {
                 .map_err(|e| error(Failure::Spawn(e)))?;
         Self::from_child(Child::contained(child), limits)
     }
+    /// A child that the container module started; it stays its owner's.
+    pub(crate) fn supervise(child: plugness_platform::ContainedChild, limits: Limits) -> Result<Self, Error> {
+        Self::from_child(Child::contained(child), limits)
+    }
     /// The supplied compiled backend applies its OS sandbox before startup.
     /// No failure falls back to ordinary Job/process-group containment.
     pub fn spawn_with_sandbox(

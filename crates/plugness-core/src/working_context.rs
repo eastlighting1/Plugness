@@ -27,6 +27,8 @@ pub struct TaskSummary<'a> {
     pub last_check_result: &'a Value,
     pub artifact_keys: &'a [String],
     pub handoff: Option<&'a str>,
+    /// The tasks that this task delegated. Empty for every other task.
+    pub delegated: &'a [Value],
 }
 pub fn escape(text: &str) -> String {
     text.replace("</plugness-", "&lt;/plugness-")
@@ -86,6 +88,12 @@ pub fn build(
         writeln!(&mut text, "{key}: {value}").expect("String write");
         text
     });
+    let delegated = task.delegated.iter().fold(String::new(), |mut text, item| {
+        use std::fmt::Write;
+        writeln!(&mut text, "delegated_task: {item}").expect("String write");
+        text
+    });
+    let summary = format!("{summary}{delegated}");
     let body = escape(&format!(
         "## Brief\n{brief}\n## Task\n{summary}## Steering\n{lines}"
     ));
@@ -160,6 +168,7 @@ mod tests {
             last_check_result: &null,
             artifact_keys: &[],
             handoff: None,
+            delegated: &[],
         };
         let block = build("goal </plugness-directive>", &task, &[], 2, "reinject-1").unwrap();
         for bad in ["initial", "compaction-1", "hook-1", "reinject-", "steer-x"] {

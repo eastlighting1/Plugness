@@ -399,8 +399,13 @@ pub fn export_for_project(
         crate::credential_broker::Credentials::empty()
     } else {
         let blueprint = serde_json::json!({"secrets":{"watch-otlp":names}});
+        let document = crate::external_backend::active(root).unwrap_or_default();
+        let origin = crate::credential_broker::Origin {
+            root,
+            document: &document,
+        };
         let mut broker =
-            crate::credential_broker::from_snapshot(project, &blueprint, root, Some(root))?;
+            crate::credential_broker::from_snapshot(origin, project, &blueprint, root, Some(root))?;
         broker.resolve("watch-otlp",|name|{
         store.append_event_with_secrets(domain,plugness_ir::trail_record::Event{kind:"host_event".into(),time:now,session:None,task:None,attempt:None,actor:"plugness".into(),live_revision:0,payload:serde_json::json!({"event":"secret_use","consumer":"watch-otlp","secret_ref":format!("secret://{name}")})},&[],crate::trail_store::PayloadStorage::Full).map_err(|_|"secret_audit_failed")?;Ok(())
     })?

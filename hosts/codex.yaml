@@ -1,24 +1,41 @@
-# Dynamic file-broker profile. Every native run qualifies the selected binary,
-# private configuration, actual model/effort and actual outgoing tool registry.
-# The open version range is not a compatibility certificate.
+# Dynamic tool-broker profile. Every native run qualifies the selected binary,
+# private configuration, actual model/effort and actual outgoing tool registry,
+# and lets Codex attempt forbidden calls that must have no effect.
+# EGR and FNC reach L3 only in a Linux container with the operator's image; the
+# run measures it. Without one the same mechanisms measure L1.
+# The open upper version bound is not a compatibility certificate.
 formatVersion: 1
 profile:
   host: codex
-  manifest_version: codex-dynamic-broker-v1
-  version_range: {min: null, max: null}
-  achievable: {EGR: L1, FNC: L1, POL: L1}
-  mechanisms: {EGR: [core_broker], FNC: [core_broker], POL: [core_broker]}
+  manifest_version: codex-dynamic-broker-v2
+  version_range: {min: 0.175.0, max: null}
+  achievable: {EGR: L3, FNC: L3, POL: L2}
+  mechanisms: {EGR: [core_broker, container], FNC: [core_broker, container], POL: [core_broker]}
   hook_timeout: none
   # Normative authoring vocabulary, not a loaded-tool observation (D2 4.3.4).
-  tools: [Read, apply_patch]
+  # Core implements every one of them; Codex's own shell and editor stay off.
+  # PowerShell and cmd exist on Windows only.
+  tools: [Read, Write, Edit, apply_patch, Grep, Glob, WebFetch, PowerShell, cmd]
   instruction_limit: 4096
   codex_settings: {sandbox_mode: read-only, approval_policy: never}
 input_extractors:
   - {tool: Read, matcher: path, pointer: /path, format: path}
+  - {tool: Write, matcher: path, pointer: /path, format: path}
+  - {tool: Edit, matcher: path, pointer: /path, format: path}
   - {tool: apply_patch, matcher: path, pointer: /path, format: path}
+  - {tool: WebFetch, matcher: url, pointer: /url, format: url}
+  - {tool: PowerShell, matcher: argv, pointer: /command, format: powershell_command}
+  - {tool: cmd, matcher: argv, pointer: /command, format: cmd_command}
 tool_metadata:
   Read: {kind: other, effect: read}
+  Write: {kind: other, effect: write}
+  Edit: {kind: other, effect: write}
   apply_patch: {kind: other, effect: write}
+  Grep: {kind: other, effect: read}
+  Glob: {kind: other, effect: read}
+  WebFetch: {kind: web, effect: read}
+  PowerShell: {kind: shell, effect: exec}
+  cmd: {kind: shell, effect: exec}
 payload_fields: {}
 controlled_options: [--config, --profile, --model, --sandbox, --ask-for-approval, --cd, --add-dir]
 argument_options:

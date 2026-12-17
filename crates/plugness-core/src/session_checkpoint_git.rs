@@ -101,7 +101,7 @@ fn bind(
             .is_some_and(|name| {
                 name.split_once('/').is_some_and(|(domain, task)| {
                     domain.parse::<plugness_types::DomainId>().is_ok()
-                        && task.parse::<plugness_types::Name>().is_ok()
+                        && crate::brief_runtime::valid_task_id(task)
                 })
             })
     {

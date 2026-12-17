@@ -86,6 +86,7 @@ impl Store {
         secrets: &[Secret],
     ) -> Result<GateResult, Error> {
         self.check_domain(domain).map_err(Error::Store)?;
+        self.settle_ended_turns(domain, request.task_id, request.clock);
         let tx = self
             .connection
             .transaction_with_behavior(TransactionBehavior::Immediate)?;

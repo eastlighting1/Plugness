@@ -47,11 +47,61 @@ pub fn load(bundle_root: &Path, host: &str) -> Result<Loaded, Error> {
     })
 }
 
+/// Tools and their inputs on any bundled host, for checks before a host is
+/// selected. `None` when the bundle has no host manifest.
+pub type Authoring = (
+    std::collections::BTreeSet<String>,
+    plugness_ir::input_extractors::Table,
+);
+pub fn authoring(bundle_root: &Path) -> Result<Option<Authoring>, Error> {
+    let mut found: Option<Authoring> = None;
+    for host in ["claude", "codex"] {
+        if !bundle_root.join(format!("hosts/{host}.yaml")).exists() {
+            continue;
+        }
+        let manifest = load(bundle_root, host)?.manifest;
+        let (mut tools, table) = found.unwrap_or_default();
+        tools.extend(manifest.profile.tools);
+        found = Some((tools, table.or(manifest.extractors)));
+    }
+    Ok(found)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use sha2::{Digest, Sha256 as Hasher};
     use std::fs;
+
+    #[test]
+    fn authoring_knows_the_tools_and_inputs_of_every_bundled_host() {
+        let bundle = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let (tools, extractors) = authoring(&bundle).unwrap().unwrap();
+        let known = extractors.inventory();
+        for tool in ["Bash", "PowerShell"] {
+            assert!(tools.contains(tool) && known.argv_tools.contains(tool), "{tool}");
+        }
+        for tool in ["Read", "Write", "Edit", "apply_patch"] {
+            assert!(tools.contains(tool) && known.path_tools.contains(tool), "{tool}");
+        }
+        assert!(known.url_tools.contains("WebFetch"));
+        // A rule of the bundled code-worker pack needs no selected host.
+        let document = serde_json::json!({"resources":[{"kind":"Policy","name":"p","spec":{"rules":[
+            {"id":"w","tool":"Write","match":{"path":{"within":"workcell"}},"decide":"allow"}]}}]});
+        let support = plugness_ir::semantic::Extractors {
+            path_tools: known.path_tools,
+            url_tools: known.url_tools,
+        };
+        let report = plugness_ir::semantic::partial_report_with_extractors(
+            &document,
+            &tools,
+            &Default::default(),
+            &support,
+        );
+        assert!(report.pending_rule_ids.is_empty());
+        assert!(!report.warnings.iter().any(|issue| issue.code == "PLG-6013"));
+        assert!(authoring(&bundle.join("docs")).unwrap().is_none());
+    }
 
     #[test]
     fn real_yaml_file_binds_host_exact_bytes_and_configured_inputs() {

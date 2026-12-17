@@ -8,6 +8,8 @@ pub struct Roots<'a> {
     pub cwd: &'a Path,
     pub workcell: &'a Path,
     pub shared: Option<&'a Path>,
+    /// The part of the shared area that this Agent may change.
+    pub own: Option<&'a Path>,
 }
 /// Unresolvable targets/roots stay None, which the pure evaluator treats as
 /// unknown. This observation is not a lock, execution permit or race-proof seal.
@@ -80,6 +82,7 @@ mod tests {
             cwd: &cwd,
             workcell: &cwd,
             shared: None,
+            own: None,
         };
         let policy = set(
             json!({"all":[{"path":{"within":"workcell"}},{"path":{"within":"./workcell/allowed"}},{"path":{"glob":["allowed/**"]}}]}),
@@ -118,6 +121,7 @@ mod tests {
             cwd: &cwd,
             workcell: &cwd,
             shared: None,
+            own: None,
         };
         let policy =
             set(json!({"all":[{"path":{"within":"workcell"}},{"path":{"glob":["자료/**"]}}]}));
@@ -139,6 +143,7 @@ mod tests {
             cwd: &cwd,
             workcell: &cwd,
             shared: None,
+            own: None,
         };
         let policy = set(json!({"not":{"path":{"within":"shared"}}}));
         let targets = [PathBuf::from("allowed/new.txt")];

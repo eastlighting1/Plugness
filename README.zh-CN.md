@@ -67,7 +67,7 @@ plugness --root my-project validate
 
 ```
 
-使用 `plugness-core` 0.1.5 的 `readonly` 预设时，即使 `validate` 成功，`plan` 仍可能报告 `PLG-6013`。`limits/operator-deny-bash` 规则检查 Bash 未提供的 `argv`，因此无法通过该规则阻止 Bash 执行。
+使用 `plugness-core` 0.1.5 的 `readonly` 预设时，即使 `validate` 成功，`plan` 仍可能报告 `PLG-6013`。`limits/operator-deny-bash` 规则检查 Bash 未提供的 `argv`，因此无法通过该规则阻止 Bash 执行。后续版本已修复此问题。
 
 ```powershell
 # 3. 查看宿主控制要求并实测强制执行级别

@@ -114,6 +114,14 @@ fn transform(
     })
 }
 
+/// Documented references such as `secret://orders_api` use underscores, which a
+/// resource name may not. The name stays a plain file and variable name.
+pub fn valid_secret_name(name: &str) -> bool {
+    (1..=64).contains(&name.len())
+        && name
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'-' | b'_'))
+}
 /// Replace leftmost occurrences, longest match first at each position. Generated
 /// marker text is never scanned again. Values and keys both participate; any key
 /// collision fails rather than dropping data. Errors never include input text.
@@ -126,7 +134,7 @@ pub fn mask(payload: &Value, secrets: &[Secret]) -> Result<Value, &'static str> 
     let mut patterns: BTreeMap<u8, Vec<Pattern<'_>>> = BTreeMap::new();
     let mut inventory_budget = Budget(0);
     for secret in secrets {
-        if secret.name.parse::<plugness_types::Name>().is_err() || secret.value.is_empty() {
+        if !valid_secret_name(&secret.name) || secret.value.is_empty() {
             return Err("invalid secret inventory");
         }
         if !names.insert(secret.name.as_str()) || !values.insert(secret.value.as_str()) {

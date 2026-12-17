@@ -19,10 +19,12 @@ fn description(name:&str)->&'static str {
     match name {
         "plugness_accept"=>"Accept a completed delegated task through the authenticated Plugness coordinator.",
         "plugness_cancel"=>"Cancel a delegated task within the authenticated coordinator's task tree.",
+        "plugness_control"=>"Stop, pause, resume, steer or change the Class of a running Sub-agent of this session.",
         "plugness_collect"=>"Collect results from delegated tasks within the authenticated session's task tree.",
         "plugness_delegate"=>"Delegate a task to an allowed Blueprint under the current session's policy and budget.",
         "plugness_hub_send"=>"Send a scoped coordination message through the authenticated Plugness Hub.",
         "plugness_knowledge_search"=>"Search the knowledge index pinned to the authenticated Plugness session.",
+        "plugness_link"=>"Ask one Agent of links.allow and wait for its answer.",
         "plugness_note_append"=>"Append a note to the session's authorized shared notes under Plugness policy.",
         "plugness_read"=>"Query the Plugness Reader within the authenticated session's configured domain.",
         "plugness_report_done"=>"Report completion of the current authenticated subordinate task.",
@@ -36,6 +38,7 @@ struct Bound {
     registry: Arc<crate::agent_auth::Registry>,
     token: zeroize::Zeroizing<Vec<u8>>,
     store: crate::sqlite_store::Store,
+    connectors: Vec<Value>,
 }
 fn bound(root: &Path, domain: &DomainId, session: &str) -> Result<Bound, &'static str> {
     let name: plugness_types::Name = session.parse().map_err(|_|"codex_service_unauthorized")?;
@@ -59,17 +62,19 @@ fn bound(root: &Path, domain: &DomainId, session: &str) -> Result<Bound, &'stati
     let parent:Option<String>=store.connection.query_row(
         "SELECT parent_task_id FROM tasks WHERE domain=?1 AND task_id=?2",
         rusqlite::params![domain.as_str(),record["task_id"].as_str()],|r|r.get(0)).map_err(|_|"codex_service_unauthorized")?;
-    let server=crate::mcp_server::Server::new(blueprint,Session{
+    let server=crate::mcp_server::Server::for_document(&ir,blueprint,Session{
         role:if parent.is_some(){plugness_ir::tool_exposure::Role::Sub}else{plugness_ir::tool_exposure::Role::Main},task_bound:true})?
         .with_tools_only()?;
-    // Connector ports have separate authority and transport; no implicit aliases.
-    Ok(Bound{server,registry,token,store})
+    let connectors=crate::connector_service::tools(root,&ir,blueprint)?;
+    Ok(Bound{server,registry,token,store,connectors})
 }
+/// The Plugness services only; a Connector is offered by its own definition.
 pub fn inventory(root:&Path,domain:&DomainId,session:&str)->Result<Value,&'static str> {
     Ok(dynamic_definitions(&bound(root,domain,session)?.server))
 }
 pub fn execute(root:&Path,domain:&DomainId,session:&str,tool:&str,args:&Value,clock:i64)->Result<Value,&'static str> {
     let mut bound=bound(root,domain,session)?;
+    bound.server.attach_connectors(std::mem::take(&mut bound.connectors))?;
     let authority=crate::operator_auth::Authority::generate().map_err(|_|"codex_service_authority")?;
     let mut gate=crate::ipc_hello::Gate::new(&authority,"codex-dynamic-service".into()).with_agents(bound.registry);
     let mut hello=json!({"protocol":1,"role":"agent","session":session,
@@ -84,7 +89,7 @@ pub fn execute(root:&Path,domain:&DomainId,session:&str,tool:&str,args:&Value,cl
     let mut service=crate::service_api::Service{root,domain,store:&mut bound.store,clock,secrets:&[]};
     bound.server.request("tools/call",&json!({"name":tool,"arguments":args}),|method,params|{
         let mut params=params.clone();
-        if matches!(method,"task.delegate"|"task.collect"|"task.accept"|"task.request_changes"|"task.cancel") {
+        if matches!(method,"task.delegate"|"task.collect"|"task.accept"|"task.request_changes"|"task.cancel"|"task.control") {
             params["epoch"]=json!(gate.agent_identity().map_err(|_|crate::service_api::protocol(-32012,"ipc_unauthorized"))?.epoch);
         }
         service.call(&gate,method,&params)

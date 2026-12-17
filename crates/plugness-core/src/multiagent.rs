@@ -15,7 +15,7 @@ use unicode_normalization::UnicodeNormalization;
 #[path = "multiagent_queue.rs"]
 pub mod queue;
 #[path = "multiagent_service.rs"]
-mod service;
+pub(crate) mod service;
 pub use service::Service;
 pub use service::operator_call;
 #[path = "multiagent_authority.rs"]
@@ -28,6 +28,8 @@ pub mod hosts;
 pub mod hub;
 #[path = "multiagent_ledger_suite.rs"]
 pub mod ledger_suite;
+#[path = "multiagent_link.rs"]
+pub(crate) mod link;
 #[path = "multiagent_notes.rs"]
 pub mod notes;
 #[path = "multiagent_runtime.rs"]
@@ -78,6 +80,33 @@ pub fn handle(domain: &DomainId, text: &str) -> Result<Handle, Error> {
         return Err(Error::Rejected("domain_mismatch"));
     }
     Ok(value)
+}
+/// The name of the next task that `parent` gives away: `shop-412.1`.
+pub(crate) fn child_id(
+    connection: &rusqlite::Connection,
+    domain: &DomainId,
+    parent: &str,
+) -> Result<String, Error> {
+    let mut number: u64 = connection.query_row(
+        "SELECT COUNT(*)+1 FROM tasks WHERE domain=?1 AND parent_task_id=?2",
+        [domain.as_str(), parent],
+        |r| r.get(0),
+    )?;
+    loop {
+        let id = format!("{parent}.{number}");
+        if !session_store::id(&id) {
+            return uuid();
+        }
+        let taken: bool = connection.query_row(
+            "SELECT EXISTS(SELECT 1 FROM tasks WHERE domain=?1 AND task_id=?2)",
+            [domain.as_str(), id.as_str()],
+            |r| r.get(0),
+        )?;
+        if !taken {
+            return Ok(id);
+        }
+        number += 1;
+    }
 }
 pub(crate) fn uuid() -> Result<String, Error> {
     let mut b = [0u8; 16];
@@ -279,16 +308,14 @@ impl Store {
         let relative = format!("{}/{}", shared.as_str(), domain.as_str());
         let parent = crate::apply_backup::parents(root.path(), &relative, true)
             .map_err(|_| Error::Rejected("shared_path"))?;
-        let path = parent.join("notes");
-        let path = crate::agent_auth::native_path(&path);
-        let directory = match plugness_platform::PrivateDirectory::create(path) {
-            Ok(d) => d,
-            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
-                plugness_platform::PrivateDirectory::open(path)
-                    .map_err(|e| Error::Store(crate::sqlite_store::Error::Io(e)))?
-            }
-            Err(e) => return Err(Error::Store(crate::sqlite_store::Error::Io(e))),
-        };
+        let directory = crate::shared_area::notes(&parent)
+            .map_err(|e| Error::Store(crate::sqlite_store::Error::Io(e)))?;
+        // Another Agent holds the file only while it appends.
+        let mut waited = 0;
+        while directory.lock_file(name).is_err() && waited < 100 {
+            waited += 1;
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
         let mut file = directory
             .lock_file(name)
             .map_err(|_| Error::Rejected("note_locked"))?;

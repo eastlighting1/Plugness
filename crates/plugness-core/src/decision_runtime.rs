@@ -58,7 +58,7 @@ pub(crate) fn evaluate_with_egress(session: &Session<'_>, live: &Live<'_>, call:
         .as_ref()
         .or_else(|| session.manifest.tool_metadata.get(&context.tool));
     let mut evidence = Evidence {
-        target_domain: session.domain.clone(),
+        target_domain: session.manifest.owner(&context.tool).unwrap_or(session.domain).clone(),
         request_domain: context.domain.clone(),
         phase: context.phase.clone(),
         stop_flag: live.stop,
@@ -132,8 +132,9 @@ pub(crate) fn evaluate_with_egress(session: &Session<'_>, live: &Live<'_>, call:
             return reduce(&evidence);
         }
     }
-    let select = |policy| {
+    let select = |policy, every| {
         policy_host_inputs::select(
+            every,
             policy,
             session.manifest,
             session.port,
@@ -142,8 +143,8 @@ pub(crate) fn evaluate_with_egress(session: &Session<'_>, live: &Live<'_>, call:
             &context.tool_input,
         )
     };
-    let selected = select(session.policy);
-    let selected_live = live.policy.map(select).transpose();
+    let selected = select(session.policy, true);
+    let selected_live = live.policy.map(|policy| select(policy, false)).transpose();
     match (selected, selected_live) {
         (Ok(start), Ok(live_match)) => {
             session.policy.apply_start(&mut evidence, start);

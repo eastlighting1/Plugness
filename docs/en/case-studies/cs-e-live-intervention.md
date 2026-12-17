@@ -3,11 +3,9 @@
 > Languages: **English** | [한국어](../../user/case-studies/cs-e-live-intervention.md) | [简体中文](../../zh-CN/case-studies/cs-e-live-intervention.md)
 
 > **Core question:** Can you change a running Agent's direction and permissions without stopping it?
-> **Lead roles:** Agent Control · Live Config (tiers, reflection points, tightening composition) · Working Context · Session Volume · Stop Requests and Late Results · Main Restart and Ownership · Per-SDK Reflection Differences
+> **Lead roles:** Agent Control · Live Config (tiers, reflection points, tightening composition) · Working Context · Session Volume · Stop Requests and Late Results · Main Restart and Ownership · The Same Reflection Points on Both Hosts
 > **Supporting roles:** Human Attach (→ [CS-B](cs-b-customer-data.md)) · Budget Guard (→ [CS-D](cs-d-resident-service.md)) · Agent Class (→ [CS-C](cs-c-web-research.md)) · Output Check no-progress detection (→ [CS-A](cs-a-first-agent-team.md)) · Agent Handle (→ [CS-D](cs-d-resident-service.md)) · Action Trail (→ [CS-F](cs-f-shared-platform-audit.md))
-> **Verification status:** `Design`
-
-> **Current support boundary.** The public resume API is not yet wired to a host resume provider. The Day 2 Main recovery below represents the target for an integration wired to the internal lifecycle—not a current `plugness.resume` success case. Distinguish unpausing a running session (`control resume`) from resuming after a process crash.
+> **Verification status:** `Mock-model run`. The whole flow was run on Codex and Claude Code with the configuration in this document. Model responses and company systems were replaced by test servers. The three days were shortened.
 
 ## 1. Characters and Situation
 
@@ -15,7 +13,7 @@
 
 The setup: a Main Agent (Claude) sequences modules and delegates them; three or four implementer Agents (Codex) each migrate one module and run tests. Jimin cannot watch continuously for three days, so she needs to **intervene whenever necessary**.
 
-This case follows three days in chronological order. Two colleagues appear alongside Jimin: **Kang Taeo** from Security reports a staging DB conflict, and teammate **Moon Sungmin** accidentally tries to relax a permission.
+This case follows three days in chronological order. Two colleagues appear alongside Jimin: **Kang Taeo** from Security reports a data migration in progress on the staging DB, and teammate **Moon Sungmin** accidentally tries to relax a permission.
 
 ## 2. Without Plugness
 
@@ -104,7 +102,7 @@ spec:
 
 `devtools.run_tests` and `devtools.migrate_staging` are the names Blueprints use to invoke the Connector tools above. Staging DB migrations start as `ask` so a human confirms every run.
 
-> **Current build gap.** The Command Connector tool schema does not yet include `idempotency` and `status` fields, so `migrate_staging` (`write: true`) keeps emitting a `PLG-6014` warning. A warning does not block snapshot creation, but it signals that there is no basis to reconcile an uncertain outcome. Although the warning hint suggests starting with `ask` in Policy, keeping an `ask` rule (as below) does not silence the warning in the current build. This case's configuration passes validation with only that warning.
+> **Limit of Command tools.** Command Connector tools have no `idempotency` and `status` fields, so `migrate_staging` (`write: true`) keeps a `PLG-6014` warning. A warning does not block snapshot creation, but it means there is no basis to reconcile an uncertain outcome. That is why the `ask` rule below has a human confirm it. This case's configuration passes validation with only that warning.
 
 ```yaml
 # .plugness/policies/migrator-policy.yaml
@@ -189,13 +187,13 @@ plugness control change-class s-mig-11 worker-strong
 
 ```text
 [control]  change-class s-mig-11 worker → worker-strong  requires approval (model/effort: approval)
-[approval] A-9031 queued (expires 2h)
+[approval] apr-9031 queued (expires 2h)
 ```
 
 Jimin cannot approve this alone; the team lead owning platform budget must approve. The lead receives the notification and approves:
 
 ```powershell
-plugness approve A-9031 --reason "Approved effort=high for settlement module only"
+plugness approve apr-9031 --reason "Approved effort=high for settlement module only"
 ```
 
 ```text
@@ -234,13 +232,11 @@ children   31 done · 3 running · 2 submitted (awaiting acceptance) · 1 cancel
 ```
 
 ```ts
-// Current public API behavior note: not a working resume example.
-// Returns resume_not_queued if still running before recovery,
-// and trusted_host_measurement_required even after selecting a queued target.
+// As a command: plugness run --resume s-lead
 const session = await plugness.resume({ task_id: "orm-mig" });
 ```
 
-The trace below is the target for an internal resume lifecycle wired to a trusted host provider. There is no procedure that skips pre-run measurement or manually mutates DB state to bypass the public API:
+Plugness finds the interrupted session, returns the task to the queue, and starts a new attempt from the saved conversation and Workcell. If you operate it as a resident service (`plugness serve`), it continues by itself without this command.
 
 ```text
 [core]  resume orm-mig from ledger session s-lead (checkpoint Day 2 23:02, commit 8a1f3c0)
@@ -306,14 +302,14 @@ allowed freeze-staging: ask     → revert within start envelope; recorded in hi
   - `P2` Next turn: after the current turn ends (Steering, Class changes, `pause`).
   - `P3` Next cycle: next tick of out-of-session layers like Dispatcher or Scaler.
   - `P4` Next session: all immutable items.
-- **SDK differences.** The standard Claude SDK hook path reads Live Config on every decision. Standard Codex SDK built-in tools apply updated options on the next turn (`P2`) instead of per-call interception. In the newer Plugness Native path, `Read` and `apply_patch` go through Core-managed adapters and are distinct from standard SDK built-in tools. Note that this design contract does not imply verified long-running execution or public resume.
-- **Choice in this case.** Even though implementers run on Codex, blocking staging took effect **in the same turn** in Section 3.2—because implementers had no shell and only called commands through a Command Connector (`devtools`). Connector calls are judged outside the Codex process, so `P1` applies. Narrowing shell access to Connectors widens live control on Codex as well.
+- **Host differences.** The reflection points are the same. On Claude Code the hook reads Live Config on every call, and on Codex the tools that Plugness provides do.
+- **Choice in this case.** Even though implementers run on Codex, blocking staging took effect **in the same turn** in Section 3.2—because implementers had no shell and only called commands through a Command Connector (`devtools`). With a shell, each command would also be decided, but when one tool is one command, you can name exactly what to block.
 
 ### Piece 5. Capability and Cost Expansion Requires Approval
 
 ```powershell
 plugness control change-class s-mig-11 worker-strong
-plugness approve A-9031 --reason "..."
+plugness approve apr-9031 --reason "..."
 ```
 
 - **What was done.** `change-class` is an Approval-tier change: it enters Human Attach's approval queue and applies on the next turn once approved, recording approver, reason, and revision in the Trail. Budget cap increases follow the same tier.

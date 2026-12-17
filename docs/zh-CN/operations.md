@@ -38,7 +38,7 @@ spec:
 
 - 使用 `plugness watch --name plugness.queue.length --window 15m` 查询指标与告警状态（可多次指定 `--name`）。
 - 守护进程独立于请求工作线程运行 Watch。OTLP 导出默认关闭且为按需启用；导出失败会缓存样本，不会影响任何安全裁决。
-- 已配置的告警与导出仅从 `apply` 激活的快照运行；仅构建索引或读取配置不会激活 Watch 规则。
+- 告警与导出在 `plugness serve` 运行期间生效，使用 `serve` 启动时读取的配置；仅构建索引或读取配置不会激活 Watch 规则。
 
 ## 4. 网络、Egress 与私有 Connector
 
@@ -63,7 +63,8 @@ spec:
 恢复原则：
 - **严禁篡改受损的 Action Trail** 以强行通过校验；应与最后一个可信外部 head 对比，并在恢复前保留原始证据。
 - 保留会话的快照、Run Fingerprint、宿主与 Brief 摘要，即可准确重建当时的执行配置。
-- 预算等待在审批调整预算后恢复；审批请求在核对请求 ID 与原因后通过 `plugness approve` / `plugness deny` 处理。
+- 使用 `plugness run --resume SESSION` 继续中断的会话。
+- `waiting` 不是失败。解决括号中的原因（`approval`、`input`、`budget_exhausted`、`paused`）后任务即会恢复。预算等待在审批调整预算后恢复；审批请求在核对请求 ID 与原因后通过 `plugness approve` / `plugness deny` 处理。
 - 异常终止后，残留的 Knowledge pin 会被保守保留。切勿手动删除使用中的快照、Workcell、SQLite 数据库或锁文件，应先确认进程退出与归属，再按保留策略清理。
 - 可通过 `plugness backend test index|metrics|secret|scanner` 在隔离临时目录中验证内置后端适配器。生产构建包默认禁用故障注入（可通过 `doctor --json` 核查）。
 

@@ -1870,7 +1870,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 2347,
+          "line": 2348,
           "method": "U",
           "scope": "S; semantic::blueprint_fence_errors / fence_conflicts_respect_manifest_extensions_and_egress_requirement Negative/positive and host-extended write classes through production stage",
           "review": "tracking/M0-322-324-ACCEPTANCE.md:132",
@@ -1996,7 +1996,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 679,
+          "line": 680,
           "method": "U",
           "scope": "S; semantic::shadowed_rules / shadowing_cfg_055_056_matrix_survives_validation_with_warning_diagnostics Complete condition-coverage table and all evaluation orders",
           "review": "tracking/M0-322-324-ACCEPTANCE.md:134",
@@ -2052,7 +2052,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 2152,
+          "line": 2153,
           "method": "U",
           "scope": "S; broad_shell_warnings / broad_shell_warning_tracks_positive_position_and_literal_any_tokens Nested positive/negative conditions, all shell extensions",
           "review": "tracking/M0-322-324-ACCEPTANCE.md:135",
@@ -2103,7 +2103,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 453,
+          "line": 454,
           "method": "U",
           "scope": "S; secret_findings / secret_cfg_058_errors_and_public_diagnostics_are_collected_without_values Entire secret corpus, exemptions, entropy and no-disclosure matrix",
           "review": "tracking/M0-322-324-ACCEPTANCE.md:136",
@@ -2164,7 +2164,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 1099,
+          "line": 1100,
           "method": "U",
           "scope": "S; link_cycles / link_sccs_match_reachability_oracle_for_every_three_node_graph Re-execute independent graph oracle and maximum-resource test",
           "review": "tracking/M0-322-324-ACCEPTANCE.md:137",
@@ -2178,7 +2178,7 @@
         },
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 923
+          "line": 924
         }
       ],
       "case_ids": [
@@ -2248,7 +2248,7 @@
         {
           "path": "tracking/M0-322-324-ACCEPTANCE.md",
           "line": 138,
-          "scope": "S; connector_and_ip_errors | Every SQL a–e, HTTP, command and file positive/negative case",
+          "scope": "S; connector_and_ip_errors | Every SQL a\u2013e, HTTP, command and file positive/negative case",
           "method": "I",
           "status": "historical scoped review; retained limitations"
         }
@@ -2274,7 +2274,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 2140,
+          "line": 2141,
           "method": "U",
           "scope": "S; requirement_level_errors / blueprint_requirement_levels_cannot_weaken_project_requirements Every level pair and missing-level semantics",
           "review": "tracking/M0-322-324-ACCEPTANCE.md:139",
@@ -2325,7 +2325,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 2001,
+          "line": 2002,
           "method": "U",
           "scope": "S; unused_resource_warnings / unused_resources_follow_named_edges_not_reachability Every named reference family and exempt resource kind",
           "review": "tracking/M0-322-324-ACCEPTANCE.md:140",
@@ -2411,13 +2411,13 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 2334,
+          "line": 2335,
           "method": "U",
           "scope": "explicit verification tag; execution result tracked separately"
         },
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 2336,
+          "line": 2337,
           "method": "U",
           "scope": "S; domain_overlap_errors / domain_roots_overlap_only_on_complete_path_segments Equal/root/ancestor and disjoint segment cases",
           "review": "tracking/M0-322-324-ACCEPTANCE.md:142",
@@ -2427,7 +2427,7 @@
       "candidate_artifacts": [
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 2334
+          "line": 2335
         }
       ],
       "case_ids": [
@@ -2524,7 +2524,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 1412,
+          "line": 1413,
           "method": "U",
           "scope": "S; extractor_warnings / supplied_extractor_table_finishes_static_check_without_assuming_support Host extractor evidence and pending-to-known transition",
           "review": "tracking/M0-322-324-ACCEPTANCE.md:144",
@@ -2534,7 +2534,7 @@
       "candidate_artifacts": [
         {
           "path": "crates/plugness-core/src/config_prepare.rs",
-          "line": 143
+          "line": 157
         },
         {
           "path": "crates/plugness-core/src/config_publish.rs",
@@ -2550,7 +2550,7 @@
         },
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 1321
+          "line": 1322
         },
         {
           "path": "crates/plugness-ir/src/semantic_extractors.rs",
@@ -2592,7 +2592,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 2199,
+          "line": 2200,
           "method": "U",
           "scope": "S; execution_warnings / missing_pins_and_write_reconciliation_are_warnings Each missing declaration independently, read-only negatives",
           "review": "tracking/M0-322-324-ACCEPTANCE.md:145",
@@ -2606,7 +2606,7 @@
         },
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 1630
+          "line": 1631
         }
       ],
       "case_ids": [
@@ -2646,7 +2646,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 2086,
+          "line": 2087,
           "method": "U",
           "scope": "S; handle_errors / handles_are_unique_and_scoped_to_blueprint_domains Duplicate and out-of-domain exact diagnostics",
           "review": "tracking/M0-322-324-ACCEPTANCE.md:146",
@@ -2690,7 +2690,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 2103,
+          "line": 2104,
           "method": "U",
           "scope": "S; budget_model_errors / budget_prices_must_cover_the_selected_class_model_exactly Every class selection and missing pricing case",
           "review": "tracking/M0-322-324-ACCEPTANCE.md:147",
@@ -2734,7 +2734,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 2260,
+          "line": 2261,
           "method": "U",
           "scope": "S; brief_variable_errors / brief_declarations_cover_block_variables_but_not_loop_binding Template syntax and instance declarations across all variable forms",
           "review": "tracking/M0-322-324-ACCEPTANCE.md:148",
@@ -2748,7 +2748,7 @@
         },
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 1709
+          "line": 1710
         }
       ],
       "case_ids": [
@@ -2787,13 +2787,13 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 2303,
+          "line": 2304,
           "method": "U",
           "scope": "explicit verification tag; execution result tracked separately"
         },
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 2305,
+          "line": 2306,
           "method": "U",
           "scope": "S; is_ip_literal / egress_ip_literals_get_specific_diagnostic_before_host_grammar Entire IPv4 numeric/IPv6 zone/bracket/port corpus and staging",
           "review": "tracking/M0-322-324-ACCEPTANCE.md:149",
@@ -2807,7 +2807,7 @@
         },
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 1839
+          "line": 1840
         },
         {
           "path": "crates/plugness-ir/tests/resource_specs.rs",
@@ -2871,7 +2871,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 2273,
+          "line": 2274,
           "method": "U",
           "scope": "S; lease_errors / lease_ratio_checks_exact_boundary_after_default_filling Defaults/explicit duration units and 3x boundary",
           "review": "tracking/M0-322-324-ACCEPTANCE.md:150",
@@ -2881,7 +2881,7 @@
       "candidate_artifacts": [
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 1802
+          "line": 1803
         },
         {
           "path": "crates/plugness-ir/tests/extended_specs.rs",
@@ -2926,7 +2926,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 2180,
+          "line": 2181,
           "method": "U",
           "scope": "S; cache_readonly_errors / cache_requires_both_readonly_fence_and_no_write_tools All read-only conditions and host extended write tools",
           "review": "tracking/M0-322-324-ACCEPTANCE.md:151",
@@ -2978,12 +2978,16 @@
           "line": 3549
         },
         {
+          "path": "crates/plugness-core/src/apply_evidence.rs",
+          "line": 38
+        },
+        {
           "path": "crates/plugness-core/src/config_inspection.rs",
           "line": 82
         },
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 1630
+          "line": 1631
         },
         {
           "path": "crates/plugness-ir/tests/extended_specs.rs",
@@ -3027,7 +3031,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 102,
+          "line": 103,
           "method": "U",
           "scope": "S; singleton_errors / singleton_and_alarm_checks_have_exact_boundaries Both Operations/Watch multiplicity diagnostics",
           "review": "tracking/M0-322-324-ACCEPTANCE.md:153",
@@ -3071,7 +3075,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 191,
+          "line": 192,
           "method": "U",
           "scope": "S; delegation_errors / delegation_and_adapter_requirements_follow_exact_declarations Exact subset per delegate target, no target omission",
           "review": "tracking/M0-322-324-ACCEPTANCE.md:154",
@@ -3085,7 +3089,7 @@
         },
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 219
+          "line": 220
         }
       ],
       "case_ids": [
@@ -3128,7 +3132,7 @@
         },
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 270
+          "line": 271
         }
       ],
       "case_ids": [
@@ -3206,7 +3210,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-ir/src/capability.rs",
-          "line": 929,
+          "line": 949,
           "method": "U",
           "scope": "S; capability::required_levels / requirements_take_maximum_across_project_blueprint_and_egress Required/Achievable matrix plus actual start refusal",
           "review": "tracking/M0-322-324-ACCEPTANCE.md:157",
@@ -3258,7 +3262,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-ir/src/capability.rs",
-          "line": 905,
+          "line": 925,
           "method": "U",
           "scope": "S; compare_levels / level_comparisons_cover_all_declared_and_measured_levels Authentic measurement and runtime refusal",
           "review": "tracking/M0-322-324-ACCEPTANCE.md:158",
@@ -3428,7 +3432,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-ir/src/capability.rs",
-          "line": 777,
+          "line": 797,
           "method": "U",
           "scope": "S; host_constraint_errors / host_constraints_check_exact_tools_and_inclusive_timeout Actual hook-timeout manifest and explicit Project override",
           "review": "tracking/M0-322-324-ACCEPTANCE.md:162",
@@ -3438,7 +3442,7 @@
       "candidate_artifacts": [
         {
           "path": "crates/plugness-ir/src/capability.rs",
-          "line": 702
+          "line": 722
         }
       ],
       "case_ids": [
@@ -3518,7 +3522,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-ir/src/capability.rs",
-          "line": 676,
+          "line": 688,
           "method": "U",
           "scope": "S; connector_proposals / codex_proposals_follow_nested_matchers_and_exact_builtin_names Real Codex manifest, info serialization and proposal semantics",
           "review": "tracking/M0-322-324-ACCEPTANCE.md:164",
@@ -3528,7 +3532,7 @@
       "candidate_artifacts": [
         {
           "path": "crates/plugness-ir/src/capability.rs",
-          "line": 581
+          "line": 591
         }
       ],
       "case_ids": [
@@ -3567,7 +3571,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-ir/src/capability.rs",
-          "line": 690,
+          "line": 710,
           "method": "U",
           "scope": "S; instruction_size_warning / instruction_warning_counts_utf8_bytes_and_strict_threshold Actual generated block/host limit, G0 evidence",
           "review": "tracking/M0-322-324-ACCEPTANCE.md:165",
@@ -3577,7 +3581,7 @@
       "candidate_artifacts": [
         {
           "path": "crates/plugness-ir/src/capability.rs",
-          "line": 659
+          "line": 671
         }
       ],
       "case_ids": [
@@ -3930,7 +3934,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1739
+          "line": 1753
         }
       ],
       "priority": "M",
@@ -5827,7 +5831,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-core/tests/usage_persistence.rs",
-          "line": 145,
+          "line": 168,
           "method": "U",
           "scope": "explicit verification tag; execution result tracked separately"
         }
@@ -5835,7 +5839,7 @@
       "candidate_artifacts": [
         {
           "path": "crates/plugness-core/tests/usage_persistence.rs",
-          "line": 145
+          "line": 168
         }
       ],
       "case_ids": [
@@ -9675,7 +9679,12 @@
       ],
       "priority": "M",
       "verification_artifacts": [],
-      "candidate_artifacts": [],
+      "candidate_artifacts": [
+        {
+          "path": "crates/plugness-ir/src/input_shield.rs",
+          "line": 171
+        }
+      ],
       "case_ids": [
         "TC-BND-072"
       ],
@@ -13438,7 +13447,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-core/src/service_reader.rs",
-          "line": 622,
+          "line": 668,
           "method": "U",
           "scope": "explicit verification tag; execution result tracked separately"
         },
@@ -13452,7 +13461,7 @@
       "candidate_artifacts": [
         {
           "path": "crates/plugness-core/src/service_reader.rs",
-          "line": 622
+          "line": 668
         },
         {
           "path": "crates/plugness-ir/src/reader.rs",
@@ -14045,7 +14054,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-core/src/snapshot_store.rs",
-          "line": 273,
+          "line": 284,
           "method": "U",
           "scope": "explicit verification tag; execution result tracked separately"
         }
@@ -14053,7 +14062,7 @@
       "candidate_artifacts": [
         {
           "path": "crates/plugness-core/src/snapshot_store.rs",
-          "line": 273
+          "line": 284
         }
       ],
       "case_ids": [
@@ -16670,7 +16679,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 818
+          "line": 824
         }
       ],
       "priority": "M",
@@ -16890,7 +16899,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2231
+          "line": 2245
         }
       ],
       "priority": "C",
@@ -17418,7 +17427,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-ir/src/approval.rs",
-          "line": 409,
+          "line": 411,
           "method": "U",
           "scope": "explicit verification tag; execution result tracked separately"
         }
@@ -17426,7 +17435,7 @@
       "candidate_artifacts": [
         {
           "path": "crates/plugness-ir/src/approval.rs",
-          "line": 409
+          "line": 411
         }
       ],
       "case_ids": [
@@ -17869,7 +17878,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1879
+          "line": 1893
         },
         {
           "path": "docs/design/SRS-Annexes/E-runtime-behavior-specification.md",
@@ -19014,7 +19023,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1656
+          "line": 1670
         },
         {
           "path": "docs/design/SRS-Annexes/E-runtime-behavior-specification.md",
@@ -19063,7 +19072,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1657
+          "line": 1671
         },
         {
           "path": "docs/design/SRS-Annexes/E-runtime-behavior-specification.md",
@@ -19115,7 +19124,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2294
+          "line": 2308
         },
         {
           "path": "docs/design/SRS-Annexes/E-runtime-behavior-specification.md",
@@ -19881,7 +19890,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 826
+          "line": 832
         },
         {
           "path": "docs/design/SRS-Annexes/D1-yaml-frontend-specification.md",
@@ -20516,7 +20525,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1878
+          "line": 1892
         },
         {
           "path": "docs/design/SRS-Annexes/E-runtime-behavior-specification.md",
@@ -21299,7 +21308,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1799
+          "line": 1813
         }
       ],
       "priority": "M",
@@ -22109,7 +22118,7 @@
         {
           "path": "tracking/M0-321-ACCEPTANCE.md",
           "line": 30,
-          "scope": "B / partial behavior evidence | Each `spec` field shall carry `x-plugness-mutability` (`immutable`, `tighten`, `free`, `approval`), `x-plugness-apply` (`P1`–`P4`), and where relevant `x-plugness-merge` (`intersect`, `min`, `max`, `stricter`). A field without annotations shall be `immutable`.; M; Annex B; U | [src/document.rs](../plugness/crates/plugness-ir/src/document.rs) | [tests/document.rs](../plugness/crates/plugness-ir/tests/document.rs); dedicated full-row result not established; review behavior beyond schema",
+          "scope": "B / partial behavior evidence | Each `spec` field shall carry `x-plugness-mutability` (`immutable`, `tighten`, `free`, `approval`), `x-plugness-apply` (`P1`\u2013`P4`), and where relevant `x-plugness-merge` (`intersect`, `min`, `max`, `stricter`). A field without annotations shall be `immutable`.; M; Annex B; U | [src/document.rs](../plugness/crates/plugness-ir/src/document.rs) | [tests/document.rs](../plugness/crates/plugness-ir/tests/document.rs); dedicated full-row result not established; review behavior beyond schema",
           "method": "I",
           "status": "historical scoped review; retained limitations"
         }
@@ -23011,7 +23020,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1654
+          "line": 1668
         },
         {
           "path": "docs/design/SRS-Annexes/E-runtime-behavior-specification.md",
@@ -25123,7 +25132,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1280
+          "line": 1285
         },
         {
           "path": "docs/design/SRS-Annexes/F-verification-specification.md",
@@ -25242,7 +25251,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1981
+          "line": 1995
         }
       ],
       "priority": "M",
@@ -29124,7 +29133,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2033
+          "line": 2047
         }
       ],
       "priority": "M",
@@ -29152,7 +29161,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2034
+          "line": 2048
         }
       ],
       "priority": "M",
@@ -29182,7 +29191,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2035
+          "line": 2049
         }
       ],
       "priority": "M",
@@ -29211,7 +29220,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2036
+          "line": 2050
         }
       ],
       "priority": "M",
@@ -29238,7 +29247,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2037
+          "line": 2051
         }
       ],
       "priority": "M",
@@ -29266,7 +29275,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2038
+          "line": 2052
         }
       ],
       "priority": "M",
@@ -29294,7 +29303,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2039
+          "line": 2053
         }
       ],
       "priority": "M",
@@ -29321,7 +29330,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2040
+          "line": 2054
         }
       ],
       "priority": "M",
@@ -29350,7 +29359,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2041
+          "line": 2055
         }
       ],
       "priority": "M",
@@ -29380,7 +29389,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2047
+          "line": 2061
         }
       ],
       "priority": "M",
@@ -29405,7 +29414,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2070
+          "line": 2084
         }
       ],
       "priority": "M",
@@ -29429,7 +29438,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2086
+          "line": 2100
         }
       ],
       "priority": "M",
@@ -29453,7 +29462,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2101
+          "line": 2115
         }
       ],
       "priority": "M",
@@ -29470,7 +29479,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2117
+          "line": 2131
         }
       ],
       "priority": "M",
@@ -29486,7 +29495,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2130
+          "line": 2144
         }
       ],
       "priority": "M",
@@ -29502,7 +29511,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2144
+          "line": 2158
         }
       ],
       "priority": "M",
@@ -29521,7 +29530,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2159
+          "line": 2173
         }
       ],
       "priority": "M",
@@ -29537,7 +29546,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2171
+          "line": 2185
         }
       ],
       "priority": "M",
@@ -29553,7 +29562,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2183
+          "line": 2197
         }
       ],
       "priority": "M",
@@ -29569,7 +29578,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2196
+          "line": 2210
         }
       ],
       "priority": "M",
@@ -29585,7 +29594,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2209
+          "line": 2223
         }
       ],
       "priority": "M",
@@ -29601,7 +29610,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2229
+          "line": 2243
         }
       ],
       "priority": "M",
@@ -29620,7 +29629,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2230
+          "line": 2244
         }
       ],
       "priority": "M",
@@ -29639,7 +29648,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2231
+          "line": 2245
         }
       ],
       "priority": "M",
@@ -29658,7 +29667,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 818
+          "line": 824
         }
       ],
       "priority": "M",
@@ -29689,11 +29698,11 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 819
+          "line": 825
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2343
+          "line": 2357
         }
       ],
       "priority": "C",
@@ -29748,7 +29757,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 820
+          "line": 826
         }
       ],
       "priority": "M",
@@ -29778,7 +29787,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 821
+          "line": 827
         }
       ],
       "priority": "M",
@@ -29812,7 +29821,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 822
+          "line": 828
         }
       ],
       "priority": "M",
@@ -29842,7 +29851,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 823
+          "line": 829
         }
       ],
       "priority": "M",
@@ -29872,7 +29881,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 824
+          "line": 830
         }
       ],
       "priority": "M",
@@ -29903,7 +29912,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 825
+          "line": 831
         }
       ],
       "priority": "M",
@@ -29933,7 +29942,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 826
+          "line": 832
         }
       ],
       "priority": "M",
@@ -29960,7 +29969,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 827
+          "line": 833
         }
       ],
       "priority": "M",
@@ -29989,7 +29998,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 828
+          "line": 834
         }
       ],
       "priority": "M",
@@ -30019,7 +30028,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 829
+          "line": 835
         }
       ],
       "priority": "M",
@@ -30048,7 +30057,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 855
+          "line": 861
         }
       ],
       "priority": "M",
@@ -30074,7 +30083,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 868
+          "line": 874
         }
       ],
       "priority": "M",
@@ -30111,7 +30120,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 881
+          "line": 887
         }
       ],
       "priority": "M",
@@ -30141,7 +30150,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 910
+          "line": 915
         }
       ],
       "priority": "M",
@@ -30171,7 +30180,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 923
+          "line": 928
         }
       ],
       "priority": "M",
@@ -30208,7 +30217,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 935
+          "line": 940
         }
       ],
       "priority": "M",
@@ -30243,7 +30252,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 947
+          "line": 952
         }
       ],
       "priority": "M",
@@ -30268,7 +30277,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 959
+          "line": 964
         }
       ],
       "priority": "M",
@@ -30293,7 +30302,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 970
+          "line": 975
         }
       ],
       "priority": "M",
@@ -30318,7 +30327,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 981
+          "line": 986
         }
       ],
       "priority": "M",
@@ -30345,7 +30354,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 992
+          "line": 997
         }
       ],
       "priority": "M",
@@ -30370,7 +30379,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1003
+          "line": 1008
         }
       ],
       "priority": "M",
@@ -30398,7 +30407,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1014
+          "line": 1019
         }
       ],
       "priority": "M",
@@ -30425,7 +30434,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1025
+          "line": 1030
         }
       ],
       "priority": "M",
@@ -30453,7 +30462,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1038
+          "line": 1043
         }
       ],
       "priority": "M",
@@ -30479,7 +30488,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1052
+          "line": 1057
         }
       ],
       "priority": "M",
@@ -30510,7 +30519,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1065
+          "line": 1070
         }
       ],
       "priority": "M",
@@ -30535,7 +30544,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1077
+          "line": 1082
         }
       ],
       "priority": "M",
@@ -30572,7 +30581,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1089
+          "line": 1094
         }
       ],
       "priority": "M",
@@ -30602,7 +30611,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1100
+          "line": 1105
         }
       ],
       "priority": "M",
@@ -30630,7 +30639,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1113
+          "line": 1118
         }
       ],
       "priority": "M",
@@ -30654,7 +30663,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1124
+          "line": 1129
         }
       ],
       "priority": "M",
@@ -30683,7 +30692,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1135
+          "line": 1140
         }
       ],
       "priority": "M",
@@ -30708,7 +30717,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1148
+          "line": 1153
         }
       ],
       "priority": "M",
@@ -30739,7 +30748,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1159
+          "line": 1164
         }
       ],
       "priority": "M",
@@ -30768,7 +30777,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1171
+          "line": 1176
         }
       ],
       "priority": "M",
@@ -30793,7 +30802,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1182
+          "line": 1187
         }
       ],
       "priority": "M",
@@ -30817,7 +30826,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1193
+          "line": 1198
         }
       ],
       "priority": "M",
@@ -30842,7 +30851,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1206
+          "line": 1211
         }
       ],
       "priority": "M",
@@ -30868,7 +30877,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1217
+          "line": 1222
         }
       ],
       "priority": "M",
@@ -30893,7 +30902,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1228
+          "line": 1233
         }
       ],
       "priority": "M",
@@ -30917,7 +30926,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1239
+          "line": 1244
         }
       ],
       "priority": "M",
@@ -30935,7 +30944,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1266
+          "line": 1271
         }
       ],
       "priority": "M",
@@ -30954,7 +30963,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1267
+          "line": 1272
         }
       ],
       "priority": "M",
@@ -30975,7 +30984,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1251
+          "line": 1256
         }
       ],
       "priority": "M",
@@ -30991,7 +31000,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2003
+          "line": 2017
         }
       ],
       "priority": "M",
@@ -31018,7 +31027,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2004
+          "line": 2018
         }
       ],
       "priority": "M",
@@ -31045,7 +31054,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2005
+          "line": 2019
         }
       ],
       "priority": "M",
@@ -31072,7 +31081,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2006
+          "line": 2020
         }
       ],
       "priority": "M",
@@ -31099,7 +31108,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2007
+          "line": 2021
         }
       ],
       "priority": "M",
@@ -31126,7 +31135,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2008
+          "line": 2022
         }
       ],
       "priority": "M",
@@ -31154,7 +31163,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2009
+          "line": 2023
         }
       ],
       "priority": "M",
@@ -31181,7 +31190,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2010
+          "line": 2024
         }
       ],
       "priority": "M",
@@ -31208,7 +31217,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2016
+          "line": 2030
         }
       ],
       "priority": "M",
@@ -31235,7 +31244,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2017
+          "line": 2031
         }
       ],
       "priority": "M",
@@ -31275,7 +31284,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2018
+          "line": 2032
         }
       ],
       "priority": "M",
@@ -31302,7 +31311,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2019
+          "line": 2033
         }
       ],
       "priority": "M",
@@ -31329,7 +31338,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2020
+          "line": 2034
         }
       ],
       "priority": "M",
@@ -32126,7 +32135,7 @@
         {
           "path": "tracking/M0-33-ACCEPTANCE.md",
           "line": 56,
-          "scope": "V/D | Compile request construction, diagnostics/IR result validation, canonical identity and source verification. Actual source→IR semantics remain D.",
+          "scope": "V/D | Compile request construction, diagnostics/IR result validation, canonical identity and source verification. Actual source\u2192IR semantics remain D.",
           "method": "I",
           "status": "historical scoped review; retained limitations"
         }
@@ -32640,7 +32649,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1795
+          "line": 1809
         },
         {
           "path": "docs/design/SRS-Annexes/F-verification-specification.md",
@@ -32674,7 +32683,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1796
+          "line": 1810
         },
         {
           "path": "docs/design/SRS-Annexes/F-verification-specification.md",
@@ -32712,7 +32721,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1797
+          "line": 1811
         }
       ],
       "priority": "M",
@@ -32750,7 +32759,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1798
+          "line": 1812
         }
       ],
       "priority": "M",
@@ -32780,7 +32789,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1799
+          "line": 1813
         }
       ],
       "priority": "M",
@@ -32809,7 +32818,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1800
+          "line": 1814
         }
       ],
       "priority": "M",
@@ -32843,11 +32852,11 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1801
+          "line": 1815
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2340
+          "line": 2354
         },
         {
           "path": "docs/design/SRS-Annexes/F-verification-specification.md",
@@ -32903,7 +32912,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1802
+          "line": 1816
         }
       ],
       "priority": "M",
@@ -32942,7 +32951,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1803
+          "line": 1817
         }
       ],
       "priority": "M",
@@ -32979,7 +32988,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1804
+          "line": 1818
         }
       ],
       "priority": "M",
@@ -33010,7 +33019,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1805
+          "line": 1819
         }
       ],
       "priority": "M",
@@ -33039,7 +33048,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1838
+          "line": 1852
         }
       ],
       "priority": "M",
@@ -33065,7 +33074,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1839
+          "line": 1853
         }
       ],
       "priority": "M",
@@ -33091,7 +33100,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1840
+          "line": 1854
         }
       ],
       "priority": "M",
@@ -33120,7 +33129,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1841
+          "line": 1855
         }
       ],
       "priority": "M",
@@ -33150,7 +33159,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1842
+          "line": 1856
         }
       ],
       "priority": "M",
@@ -33175,7 +33184,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1843
+          "line": 1857
         }
       ],
       "priority": "M",
@@ -33203,7 +33212,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1851
+          "line": 1865
         }
       ],
       "priority": "M",
@@ -33230,7 +33239,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1852
+          "line": 1866
         }
       ],
       "priority": "M",
@@ -33257,7 +33266,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1853
+          "line": 1867
         }
       ],
       "priority": "M",
@@ -33284,7 +33293,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1854
+          "line": 1868
         }
       ],
       "priority": "M",
@@ -33309,7 +33318,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1855
+          "line": 1869
         }
       ],
       "priority": "M",
@@ -33334,7 +33343,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1856
+          "line": 1870
         }
       ],
       "priority": "M",
@@ -33362,7 +33371,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1866
+          "line": 1880
         }
       ],
       "priority": "M",
@@ -33390,7 +33399,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1867
+          "line": 1881
         }
       ],
       "priority": "M",
@@ -33418,7 +33427,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1868
+          "line": 1882
         }
       ],
       "priority": "M",
@@ -33447,7 +33456,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1869
+          "line": 1883
         },
         {
           "path": "docs/design/SRS-Annexes/F-verification-specification.md",
@@ -33479,7 +33488,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1870
+          "line": 1884
         }
       ],
       "priority": "M",
@@ -33511,7 +33520,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1871
+          "line": 1885
         }
       ],
       "priority": "M",
@@ -33539,7 +33548,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1872
+          "line": 1886
         }
       ],
       "priority": "M",
@@ -33569,7 +33578,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1873
+          "line": 1887
         }
       ],
       "priority": "M",
@@ -33598,7 +33607,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1874
+          "line": 1888
         },
         {
           "path": "docs/design/SRS-Annexes/F-verification-specification.md",
@@ -33630,7 +33639,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1875
+          "line": 1889
         }
       ],
       "priority": "M",
@@ -33658,7 +33667,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1876
+          "line": 1890
         },
         {
           "path": "docs/design/SRS-Annexes/F-verification-specification.md",
@@ -33690,7 +33699,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1877
+          "line": 1891
         },
         {
           "path": "docs/design/SRS-Annexes/F-verification-specification.md",
@@ -33722,7 +33731,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1878
+          "line": 1892
         }
       ],
       "priority": "M",
@@ -33750,7 +33759,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1879
+          "line": 1893
         }
       ],
       "priority": "M",
@@ -33778,7 +33787,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1885
+          "line": 1899
         }
       ],
       "priority": "M",
@@ -33807,7 +33816,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1886
+          "line": 1900
         }
       ],
       "priority": "M",
@@ -33840,7 +33849,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1887
+          "line": 1901
         }
       ],
       "priority": "M",
@@ -33869,7 +33878,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1888
+          "line": 1902
         }
       ],
       "priority": "M",
@@ -33899,7 +33908,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1889
+          "line": 1903
         }
       ],
       "priority": "M",
@@ -33927,7 +33936,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1890
+          "line": 1904
         }
       ],
       "priority": "M",
@@ -33960,7 +33969,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1891
+          "line": 1905
         }
       ],
       "priority": "M",
@@ -33988,7 +33997,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1892
+          "line": 1906
         }
       ],
       "priority": "M",
@@ -34017,7 +34026,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1911
+          "line": 1925
         }
       ],
       "priority": "M",
@@ -34054,7 +34063,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1912
+          "line": 1926
         }
       ],
       "priority": "M",
@@ -34075,7 +34084,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1913
+          "line": 1927
         }
       ],
       "priority": "M",
@@ -34103,11 +34112,11 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1919
+          "line": 1933
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2336
+          "line": 2350
         }
       ],
       "priority": "C",
@@ -34132,7 +34141,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1920
+          "line": 1934
         }
       ],
       "priority": "M",
@@ -34158,7 +34167,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1921
+          "line": 1935
         }
       ],
       "priority": "M",
@@ -34182,7 +34191,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1922
+          "line": 1936
         }
       ],
       "priority": "M",
@@ -34203,7 +34212,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1928
+          "line": 1942
         }
       ],
       "priority": "M",
@@ -34229,7 +34238,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1934
+          "line": 1948
         }
       ],
       "priority": "M",
@@ -34271,7 +34280,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1959
+          "line": 1973
         }
       ],
       "priority": "M",
@@ -34341,7 +34350,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2360
+          "line": 2374
         }
       ],
       "priority": "M",
@@ -34618,7 +34627,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2337
+          "line": 2351
         },
         {
           "path": "docs/design/SRS-Annexes/G-design-baseline.md",
@@ -34795,7 +34804,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 632
+          "line": 635
         }
       ],
       "priority": "M",
@@ -34832,7 +34841,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 633
+          "line": 636
         }
       ],
       "priority": "M",
@@ -34865,7 +34874,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 634
+          "line": 637
         }
       ],
       "priority": "M",
@@ -34896,7 +34905,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 635
+          "line": 638
         }
       ],
       "priority": "M",
@@ -34929,7 +34938,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 799
+          "line": 805
         }
       ],
       "priority": "M",
@@ -34956,7 +34965,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 800
+          "line": 806
         }
       ],
       "priority": "M",
@@ -34983,7 +34992,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 801
+          "line": 807
         }
       ],
       "priority": "M",
@@ -35011,7 +35020,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 802
+          "line": 808
         }
       ],
       "priority": "M",
@@ -35038,7 +35047,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 803
+          "line": 809
         }
       ],
       "priority": "M",
@@ -35065,7 +35074,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 792
+          "line": 798
         }
       ],
       "priority": "M",
@@ -35085,7 +35094,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 793
+          "line": 799
         }
       ],
       "priority": "M",
@@ -35105,7 +35114,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1718
+          "line": 1732
         }
       ],
       "priority": "M",
@@ -35133,7 +35142,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1719
+          "line": 1733
         }
       ],
       "priority": "M",
@@ -35160,7 +35169,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1720
+          "line": 1734
         }
       ],
       "priority": "M",
@@ -35189,7 +35198,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1721
+          "line": 1735
         }
       ],
       "priority": "M",
@@ -35214,7 +35223,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1722
+          "line": 1736
         }
       ],
       "priority": "M",
@@ -35241,7 +35250,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1723
+          "line": 1737
         }
       ],
       "priority": "M",
@@ -35269,7 +35278,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1724
+          "line": 1738
         }
       ],
       "priority": "M",
@@ -35296,7 +35305,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1730
+          "line": 1744
         }
       ],
       "priority": "M",
@@ -35323,7 +35332,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1731
+          "line": 1745
         }
       ],
       "priority": "M",
@@ -35350,7 +35359,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1732
+          "line": 1746
         }
       ],
       "priority": "M",
@@ -35377,7 +35386,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1738
+          "line": 1752
         }
       ],
       "priority": "M",
@@ -35404,7 +35413,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1739
+          "line": 1753
         }
       ],
       "priority": "M",
@@ -35433,11 +35442,11 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1740
+          "line": 1754
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2344
+          "line": 2358
         }
       ],
       "priority": "M",
@@ -35464,7 +35473,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1780
+          "line": 1794
         }
       ],
       "priority": "M",
@@ -35483,7 +35492,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1280
+          "line": 1285
         },
         {
           "path": "docs/design/SRS-Annexes/F-verification-specification.md",
@@ -35517,11 +35526,11 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1281
+          "line": 1286
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2358
+          "line": 2372
         }
       ],
       "priority": "M",
@@ -35549,7 +35558,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1282
+          "line": 1287
         }
       ],
       "priority": "M",
@@ -35640,11 +35649,11 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1283
+          "line": 1288
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2339
+          "line": 2353
         }
       ],
       "priority": "C",
@@ -35675,7 +35684,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1284
+          "line": 1289
         }
       ],
       "priority": "M",
@@ -35704,7 +35713,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1285
+          "line": 1290
         }
       ],
       "priority": "M",
@@ -35732,7 +35741,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1303
+          "line": 1309
         }
       ],
       "priority": "M",
@@ -35791,7 +35800,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1375
+          "line": 1381
         }
       ],
       "priority": "M",
@@ -35817,7 +35826,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1437
+          "line": 1443
         }
       ],
       "priority": "M",
@@ -35845,7 +35854,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1467
+          "line": 1473
         }
       ],
       "priority": "M",
@@ -35874,7 +35883,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1488
+          "line": 1494
         }
       ],
       "priority": "M",
@@ -35900,7 +35909,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1519
+          "line": 1525
         }
       ],
       "priority": "M",
@@ -35926,7 +35935,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1525
+          "line": 1531
         }
       ],
       "priority": "M",
@@ -35955,7 +35964,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1549
+          "line": 1555
         }
       ],
       "priority": "M",
@@ -35982,11 +35991,11 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1578
+          "line": 1584
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2359
+          "line": 2373
         }
       ],
       "priority": "C",
@@ -36017,7 +36026,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1599
+          "line": 1605
         }
       ],
       "priority": "M",
@@ -36043,7 +36052,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1650
+          "line": 1664
         }
       ],
       "priority": "M",
@@ -36070,7 +36079,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1651
+          "line": 1665
         }
       ],
       "priority": "M",
@@ -36090,7 +36099,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1652
+          "line": 1666
         }
       ],
       "priority": "M",
@@ -36112,7 +36121,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1653
+          "line": 1667
         }
       ],
       "priority": "M",
@@ -36133,7 +36142,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1654
+          "line": 1668
         }
       ],
       "priority": "M",
@@ -36158,7 +36167,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1655
+          "line": 1669
         }
       ],
       "priority": "M",
@@ -36179,7 +36188,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1656
+          "line": 1670
         }
       ],
       "priority": "M",
@@ -36201,7 +36210,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1657
+          "line": 1671
         }
       ],
       "priority": "M",
@@ -36226,7 +36235,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1658
+          "line": 1672
         }
       ],
       "priority": "M",
@@ -36248,7 +36257,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1659
+          "line": 1673
         }
       ],
       "priority": "M",
@@ -36269,7 +36278,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1660
+          "line": 1674
         }
       ],
       "priority": "M",
@@ -36288,7 +36297,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1661
+          "line": 1675
         }
       ],
       "priority": "M",
@@ -36311,7 +36320,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2243
+          "line": 2257
         }
       ],
       "priority": "M",
@@ -36340,7 +36349,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2244
+          "line": 2258
         }
       ],
       "priority": "M",
@@ -36368,7 +36377,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2245
+          "line": 2259
         }
       ],
       "priority": "M",
@@ -36396,7 +36405,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2246
+          "line": 2260
         }
       ],
       "priority": "M",
@@ -36426,7 +36435,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2247
+          "line": 2261
         }
       ],
       "priority": "M",
@@ -36454,7 +36463,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2248
+          "line": 2262
         }
       ],
       "priority": "M",
@@ -36483,7 +36492,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2249
+          "line": 2263
         }
       ],
       "priority": "M",
@@ -36512,7 +36521,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2250
+          "line": 2264
         }
       ],
       "priority": "M",
@@ -36547,7 +36556,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2251
+          "line": 2265
         }
       ],
       "priority": "M",
@@ -36583,7 +36592,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2252
+          "line": 2266
         }
       ],
       "priority": "M",
@@ -36611,7 +36620,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2253
+          "line": 2267
         }
       ],
       "priority": "M",
@@ -36642,7 +36651,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2254
+          "line": 2268
         }
       ],
       "priority": "M",
@@ -36671,7 +36680,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2255
+          "line": 2269
         }
       ],
       "priority": "M",
@@ -36699,11 +36708,11 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2256
+          "line": 2270
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2351
+          "line": 2365
         }
       ],
       "priority": "M",
@@ -36731,7 +36740,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2290
+          "line": 2304
         }
       ],
       "priority": "M",
@@ -36760,7 +36769,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2291
+          "line": 2305
         }
       ],
       "priority": "M",
@@ -36788,7 +36797,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2292
+          "line": 2306
         }
       ],
       "priority": "M",
@@ -36816,11 +36825,11 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2293
+          "line": 2307
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2355
+          "line": 2369
         }
       ],
       "priority": "M",
@@ -36848,7 +36857,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2294
+          "line": 2308
         }
       ],
       "priority": "M",
@@ -36876,7 +36885,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2295
+          "line": 2309
         }
       ],
       "priority": "M",
@@ -36905,7 +36914,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2296
+          "line": 2310
         }
       ],
       "priority": "M",
@@ -36933,7 +36942,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2297
+          "line": 2311
         }
       ],
       "priority": "M",
@@ -39273,7 +39282,7 @@
         {
           "path": "tracking/M0-322-324-ACCEPTANCE.md",
           "line": 68,
-          "scope": "E; 60s/1m equivalent duration | Duplicate detection after N3–N5 for every scalar/object set",
+          "scope": "E; 60s/1m equivalent duration | Duplicate detection after N3\u2013N5 for every scalar/object set",
           "method": "I",
           "status": "historical scoped review; retained limitations"
         }
@@ -52682,7 +52691,7 @@
       "candidate_artifacts": [
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 1598
+          "line": 1599
         }
       ],
       "case_ids": [
@@ -69050,7 +69059,7 @@
       "candidate_artifacts": [
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 1946
+          "line": 1947
         }
       ],
       "case_ids": [
@@ -73185,7 +73194,7 @@
         },
         {
           "path": "crates/plugness-ir/src/semantic.rs",
-          "line": 546
+          "line": 547
         }
       ],
       "case_ids": [
@@ -91721,7 +91730,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-core/src/connector_service.rs",
-          "line": 655,
+          "line": 834,
           "method": "U",
           "scope": "Existing requirement-named test vt_flt_08_09_kill_write_restart_reconciles_without_duplicate_effect; individual assertions only",
           "source": "legacy test-name verification declaration"
@@ -91798,7 +91807,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-core/src/connector_service.rs",
-          "line": 655,
+          "line": 834,
           "method": "U",
           "scope": "Existing requirement-named test vt_flt_08_09_kill_write_restart_reconciles_without_duplicate_effect; individual assertions only",
           "source": "legacy test-name verification declaration"
@@ -92429,7 +92438,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-core/src/shield_runtime.rs",
-          "line": 547,
+          "line": 566,
           "method": "U",
           "scope": "Existing requirement-named test vt_flt_37_actual_classifier_timeout_blocks_and_persists_trail; individual assertions only",
           "source": "legacy test-name verification declaration"
@@ -92530,7 +92539,7 @@
       "candidate_artifacts": [
         {
           "path": "crates/plugness-core/tests/support/egress_fault.rs",
-          "line": 253
+          "line": 254
         }
       ],
       "case_ids": [],
@@ -92649,7 +92658,7 @@
       "verification_artifacts": [
         {
           "path": "crates/plugness-core/src/credential_broker.rs",
-          "line": 277,
+          "line": 341,
           "method": "U",
           "scope": "Existing requirement-named test vt_flt_46_secret_failure_has_no_fallback_or_echo; individual assertions only",
           "source": "legacy test-name verification declaration"
@@ -103592,6 +103601,7 @@
       "status": "composite-verdict-pending",
       "candidate_artifacts": [
         "conformance/core/m0/resources/annex-b-fields.json",
+        "crates/plugness-core/src/apply_evidence.rs",
         "crates/plugness-core/src/config_inspection.rs",
         "crates/plugness-core/src/config_prepare.rs",
         "crates/plugness-core/src/config_publish.rs",
@@ -105560,7 +105570,8 @@
       ],
       "status": "composite-verdict-pending",
       "candidate_artifacts": [
-        "conformance/core/m0/resources/annex-b-fields.json"
+        "conformance/core/m0/resources/annex-b-fields.json",
+        "crates/plugness-ir/src/input_shield.rs"
       ],
       "scoped_regressions": []
     },
@@ -107552,7 +107563,7 @@
         "RS-PARAM-09"
       ],
       "unresolved_trace_ids": [],
-      "expected": "1. The 28 bytes `{\"a\":\"x/y\",\"b\":[2,1],\"n\":-5}` (UTF-8, no white space).<br>2. Key order: `\\r`, `1`, `\\u0080`, `\\u00f6`, `\\u20ac`, `\\ud83d\\ude00`, `\\ufb33` (UTF-16 code unit order; the emoji sorts before U+FB33).<br>3. `\"a\\\"b\\\\c\\n\\u0001/é\"`: the solidus is not escaped; `é` is written as UTF-8 bytes `C3 A9`; control characters use the short or `\\u00xx` form.<br>4. `[0,-5,100,9007199254740991]`: decimal digits, no leading zero, no exponent.<br>5. The crate exposes only pure functions: no file, clock, environment variable or network API is used (I).",
+      "expected": "1. The 28 bytes `{\"a\":\"x/y\",\"b\":[2,1],\"n\":-5}` (UTF-8, no white space).<br>2. Key order: `\\r`, `1`, `\\u0080`, `\\u00f6`, `\\u20ac`, `\\ud83d\\ude00`, `\\ufb33` (UTF-16 code unit order; the emoji sorts before U+FB33).<br>3. `\"a\\\"b\\\\c\\n\\u0001/\u00e9\"`: the solidus is not escaped; `\u00e9` is written as UTF-8 bytes `C3 A9`; control characters use the short or `\\u00xx` form.<br>4. `[0,-5,100,9007199254740991]`: decimal digits, no leading zero, no exponent.<br>5. The crate exposes only pure functions: no file, clock, environment variable or network API is used (I).",
       "obligations": [
         {
           "expected": "1. The 28 bytes `{\"a\":\"x/y\",\"b\":[2,1],\"n\":-5}` (UTF-8, no white space).",
@@ -107563,7 +107574,7 @@
           "verdict": "not individually certified"
         },
         {
-          "expected": "3. `\"a\\\"b\\\\c\\n\\u0001/é\"`: the solidus is not escaped; `é` is written as UTF-8 bytes `C3 A9`; control characters use the short or `\\u00xx` form.",
+          "expected": "3. `\"a\\\"b\\\\c\\n\\u0001/\u00e9\"`: the solidus is not escaped; `\u00e9` is written as UTF-8 bytes `C3 A9`; control characters use the short or `\\u00xx` form.",
           "verdict": "not individually certified"
         },
         {
@@ -108987,6 +108998,7 @@
       "status": "composite-verdict-pending",
       "candidate_artifacts": [
         "conformance/core/m0/resources/annex-b-fields.json",
+        "crates/plugness-core/src/apply_evidence.rs",
         "crates/plugness-core/src/config_inspection.rs",
         "crates/plugness-ir/src/semantic.rs",
         "crates/plugness-ir/tests/extended_specs.rs"
@@ -131682,6 +131694,7 @@
       "status": "composite-verdict-pending",
       "candidate_artifacts": [
         "conformance/core/m0/resources/annex-b-fields.json",
+        "crates/plugness-core/src/apply_evidence.rs",
         "crates/plugness-core/src/config_inspection.rs",
         "crates/plugness-ir/src/semantic.rs",
         "crates/plugness-ir/tests/extended_specs.rs"
@@ -133745,7 +133758,7 @@
           {
             "name": "vt_flt_08_09_kill_write_restart_reconciles_without_duplicate_effect",
             "path": "crates/plugness-core/src/connector_service.rs",
-            "line": 656
+            "line": 835
           }
         ],
         "verified_scope": "Actual process crash and idempotent reconciliation.",
@@ -133794,7 +133807,7 @@
           {
             "name": "vt_flt_08_09_kill_write_restart_reconciles_without_duplicate_effect",
             "path": "crates/plugness-core/src/connector_service.rs",
-            "line": 656
+            "line": 835
           }
         ],
         "verified_scope": "Actual process crash and idempotent reconciliation.",
@@ -133841,7 +133854,7 @@
           {
             "name": "vt_flt_08_09_kill_write_restart_reconciles_without_duplicate_effect",
             "path": "crates/plugness-core/src/connector_service.rs",
-            "line": 656
+            "line": 835
           }
         ],
         "verified_scope": "Actual process crash and idempotent reconciliation.",
@@ -133896,7 +133909,7 @@
           {
             "name": "scaler_formula_retry_boundaries_and_idle_exclusions",
             "path": "crates/plugness-core/src/multiagent_tests.rs",
-            "line": 848
+            "line": 918
           }
         ],
         "verified_scope": "Runtime retry/lease transitions and deterministic scaling boundaries.",
@@ -134044,10 +134057,10 @@
           {
             "name": "malformed_live_denies_and_readonly_trail_failure_denies_without_a_row",
             "path": "crates/plugness-core/tests/decision_entry.rs",
-            "line": 304
+            "line": 305
           }
         ],
-        "verified_scope": "Corrupt Live denies;4corruption modes×20 separate.",
+        "verified_scope": "Corrupt Live denies;4corruption modes\u00d720 separate.",
         "verdict": "scoped-automation; composite acceptance not certified"
       }
     },
@@ -134247,7 +134260,7 @@
           {
             "name": "replacement_preserves_delete_sharing_reader",
             "path": "crates/plugness-platform/src/windows.rs",
-            "line": 1244
+            "line": 1264
           }
         ],
         "verified_scope": "Actual Windows replacement while handle open;exhausted retries variant separate.",
@@ -134294,7 +134307,7 @@
           {
             "name": "replacement_preserves_delete_sharing_reader",
             "path": "crates/plugness-platform/src/windows.rs",
-            "line": 1244
+            "line": 1264
           }
         ],
         "verified_scope": "Actual Windows replacement while handle open;exhausted retries variant separate.",
@@ -134601,7 +134614,7 @@
           {
             "name": "windows_shells_preserve_literals_and_reject_evaluation",
             "path": "crates/plugness-ir/src/shell_command.rs",
-            "line": 307
+            "line": 413
           },
           {
             "name": "parsed_argv_selects_rule_and_unsupported_fallback_can_never_allow",
@@ -134656,7 +134669,7 @@
           {
             "name": "windows_shells_preserve_literals_and_reject_evaluation",
             "path": "crates/plugness-ir/src/shell_command.rs",
-            "line": 307
+            "line": 413
           },
           {
             "name": "parsed_argv_selects_rule_and_unsupported_fallback_can_never_allow",
@@ -134777,10 +134790,10 @@
         "VT-CNF-17"
       ],
       "unresolved_trace_ids": [],
-      "expected": "1. The bytes are `{\"a\":4,\"é\":3,\"😀\":1,\"～\":2}` (the emoji sorts before U+FF5E because its first UTF-16 unit is D83D).<br>2. `9007199254740991` and `-9007199254740991` are accepted; `9007199254740992`, `1.5`, `1e3` are rejected with `PLG-3004`.<br>3. `\"\\uD800\"` and `\"a\\u0000b\"` are rejected with `PLG-8001`; `null` with `PLG-3005`.<br>4. The duplicate element gives `PLG-3110` (not `PLG-3107`) at the set element `spec.tools[Read]` with message `duplicate element \"Read\"`.",
+      "expected": "1. The bytes are `{\"a\":4,\"\u00e9\":3,\"\ud83d\ude00\":1,\"\uff5e\":2}` (the emoji sorts before U+FF5E because its first UTF-16 unit is D83D).<br>2. `9007199254740991` and `-9007199254740991` are accepted; `9007199254740992`, `1.5`, `1e3` are rejected with `PLG-3004`.<br>3. `\"\\uD800\"` and `\"a\\u0000b\"` are rejected with `PLG-8001`; `null` with `PLG-3005`.<br>4. The duplicate element gives `PLG-3110` (not `PLG-3107`) at the set element `spec.tools[Read]` with message `duplicate element \"Read\"`.",
       "obligations": [
         {
-          "expected": "1. The bytes are `{\"a\":4,\"é\":3,\"😀\":1,\"～\":2}` (the emoji sorts before U+FF5E because its first UTF-16 unit is D83D).",
+          "expected": "1. The bytes are `{\"a\":4,\"\u00e9\":3,\"\ud83d\ude00\":1,\"\uff5e\":2}` (the emoji sorts before U+FF5E because its first UTF-16 unit is D83D).",
           "verdict": "not individually certified"
         },
         {
@@ -135640,7 +135653,7 @@
           {
             "name": "golden_source_free_child_compaction_delivery_and_cleanup",
             "path": "crates/plugness-core/tests/session_e2e.rs",
-            "line": 1758
+            "line": 1764
           }
         ],
         "verified_scope": "Offline source-free runtime;fresh offline source distribution owned by release lane.",
@@ -136222,7 +136235,7 @@
           {
             "name": "mixed_schema_versions_are_refused_without_silent_repair",
             "path": "crates/plugness-core/tests/resume_migration.rs",
-            "line": 253
+            "line": 255
           }
         ],
         "verified_scope": "Schema-version refusal without repair.",
@@ -136368,7 +136381,7 @@
           {
             "name": "retention_omits_body_unless_full_and_full_masks_secrets",
             "path": "crates/plugness-core/tests/input_gate_store.rs",
-            "line": 287
+            "line": 289
           }
         ],
         "verified_scope": "Default body omission and explicitfull secret masking.",
@@ -136416,7 +136429,7 @@
           {
             "name": "retention_omits_body_unless_full_and_full_masks_secrets",
             "path": "crates/plugness-core/tests/input_gate_store.rs",
-            "line": 287
+            "line": 289
           }
         ],
         "verified_scope": "Default body omission and explicitfull secret masking.",
@@ -136662,7 +136675,7 @@
           {
             "name": "actual_http_live_auth_and_audit_fail_closed",
             "path": "crates/plugness-core/src/egress_runtime.rs",
-            "line": 712
+            "line": 729
           }
         ],
         "verified_scope": "Explicit enabled HTTP forwarding and fail-closedaudit;global no-egress claim separate.",
@@ -136787,7 +136800,7 @@
           {
             "name": "copy_git_three_steps_include_empty_commit_and_exclude_internal_repository",
             "path": "crates/plugness-core/tests/session_e2e.rs",
-            "line": 878
+            "line": 881
           }
         ],
         "verified_scope": "Recorded workcell copy/git modes;missinggit fallback separate.",
@@ -136842,7 +136855,7 @@
           {
             "name": "scaler_formula_retry_boundaries_and_idle_exclusions",
             "path": "crates/plugness-core/src/multiagent_tests.rs",
-            "line": 848
+            "line": 918
           }
         ],
         "verified_scope": "Runtime retry/lease transitions and deterministic scaling boundaries.",
@@ -146140,14 +146153,14 @@
         "OF-DGN-05"
       ],
       "unresolved_trace_ids": [],
-      "expected": "1. No message or hint contains `TESTSECRET-dbpass` or `TESTSECRET-prompt`.<br>2. The 100-character literal appears cut to 64 characters followed by `…`.",
+      "expected": "1. No message or hint contains `TESTSECRET-dbpass` or `TESTSECRET-prompt`.<br>2. The 100-character literal appears cut to 64 characters followed by `\u2026`.",
       "obligations": [
         {
           "expected": "1. No message or hint contains `TESTSECRET-dbpass` or `TESTSECRET-prompt`.",
           "verdict": "not individually certified"
         },
         {
-          "expected": "2. The 100-character literal appears cut to 64 characters followed by `…`.",
+          "expected": "2. The 100-character literal appears cut to 64 characters followed by `\u2026`.",
           "verdict": "not individually certified"
         }
       ],
@@ -147075,12 +147088,12 @@
           {
             "name": "domain_mismatch_is_audited_in_the_session_domain",
             "path": "crates/plugness-core/tests/decision_runtime.rs",
-            "line": 234
+            "line": 235
           },
           {
             "name": "stage_priority_precedes_bad_input_and_real_path_policy_composition",
             "path": "crates/plugness-core/tests/decision_runtime.rs",
-            "line": 157
+            "line": 158
           }
         ],
         "verified_scope": "Domain/Port precedence and committed decision audit; exact catalogue CLI text still separate.",
@@ -147147,7 +147160,7 @@
           {
             "name": "every_exposure_condition_requires_its_blueprint_and_session_evidence",
             "path": "crates/plugness-ir/src/tool_exposure.rs",
-            "line": 201
+            "line": 241
           }
         ],
         "verified_scope": "Instruction-independent grants, Main/Sub exposure and undeclared MCP filtering; whole approval timeout scenario separate.",
@@ -147219,7 +147232,7 @@
           {
             "name": "every_exposure_condition_requires_its_blueprint_and_session_evidence",
             "path": "crates/plugness-ir/src/tool_exposure.rs",
-            "line": 201
+            "line": 241
           }
         ],
         "verified_scope": "Instruction-independent grants, Main/Sub exposure and undeclared MCP filtering; whole approval timeout scenario separate.",
@@ -147334,7 +147347,7 @@
           {
             "name": "input_audit_failure_and_classifier_error_block",
             "path": "crates/plugness-core/src/shield_runtime.rs",
-            "line": 498
+            "line": 517
           }
         ],
         "verified_scope": "Untrusted input normalization, flags and blocked delivery; fake network/context script remains composite.",
@@ -147385,7 +147398,7 @@
           {
             "name": "turn_flag_resets_at_next_user_input_even_same_clock_and_hash_only_retention",
             "path": "crates/plugness-core/tests/input_gate_store.rs",
-            "line": 177
+            "line": 179
           }
         ],
         "verified_scope": "All write/exec/read flag floors and per-turn reset are directly asserted.",
@@ -147438,7 +147451,7 @@
           {
             "name": "input_audit_failure_and_classifier_error_block",
             "path": "crates/plugness-core/src/shield_runtime.rs",
-            "line": 498
+            "line": 517
           }
         ],
         "verified_scope": "Untrusted input normalization, flags and blocked delivery; fake network/context script remains composite.",
@@ -147488,7 +147501,7 @@
           {
             "name": "cross_domain_hub_uses_authenticated_route_receipts_not_receiver_task_identity",
             "path": "crates/plugness-core/src/multiagent_tests.rs",
-            "line": 1018
+            "line": 1088
           }
         ],
         "verified_scope": "Classifier failure and authenticated cross-domain message receipt; combined forged-message script separate.",
@@ -147538,7 +147551,7 @@
           {
             "name": "installed_plan_routes_usage_configuration_host_errors_and_incomplete_evidence_without_writes",
             "path": "crates/plugness-core/tests/plan_cli.rs",
-            "line": 61
+            "line": 63
           }
         ],
         "verified_scope": "Actual CLI plan and tree preservation; exact minimal fixture lines separate.",
@@ -147692,7 +147705,7 @@
           {
             "name": "level_comparisons_cover_all_declared_and_measured_levels",
             "path": "crates/plugness-ir/src/capability.rs",
-            "line": 906
+            "line": 926
           }
         ],
         "verified_scope": "Declared/measured levels and all comparisons; CLI wording separate.",
@@ -147787,7 +147800,7 @@
           {
             "name": "stale_unbound_or_missing_measurements_never_prepare",
             "path": "crates/plugness-core/tests/session_preflight.rs",
-            "line": 139
+            "line": 140
           }
         ],
         "verified_scope": "Preflight prevents host work without bound measurements.",
@@ -147998,7 +148011,7 @@
           {
             "name": "callback_shapes_timeout_and_no_relaxation",
             "path": "crates/plugness-core/tests/extension_runtime.rs",
-            "line": 68
+            "line": 70
           }
         ],
         "verified_scope": "Real process deadlines and extension timeout denial; configured hook timeout fixture separate.",
@@ -148147,7 +148160,7 @@
           {
             "name": "authenticated_live_validates_start_bounds_and_keeps_global_revisions",
             "path": "crates/plugness-core/src/live_runtime.rs",
-            "line": 803
+            "line": 901
           },
           {
             "name": "rejects_unknown_resources_fields_types_and_immutable_fields",
@@ -148202,7 +148215,7 @@
           {
             "name": "authenticated_live_validates_start_bounds_and_keeps_global_revisions",
             "path": "crates/plugness-core/src/live_runtime.rs",
-            "line": 803
+            "line": 901
           },
           {
             "name": "rejects_unknown_resources_fields_types_and_immutable_fields",
@@ -148253,7 +148266,7 @@
           {
             "name": "callback_shapes_timeout_and_no_relaxation",
             "path": "crates/plugness-core/tests/extension_runtime.rs",
-            "line": 68
+            "line": 70
           },
           {
             "name": "extensions_need_explicit_second_round_and_follow_declared_order",
@@ -148552,7 +148565,7 @@
           {
             "name": "resume_restores_checkpoint_and_reuses_only_stored_session",
             "path": "crates/plugness-core/tests/session_e2e.rs",
-            "line": 1894
+            "line": 1900
           }
         ],
         "verified_scope": "Native session resume and stored checkpoint reuse.",
@@ -148755,7 +148768,7 @@
           {
             "name": "prepared_headless_attach_is_atomic_idempotent_and_rejects_changed_fingerprint",
             "path": "crates/plugness-core/tests/session_e2e.rs",
-            "line": 1112
+            "line": 1117
           },
           {
             "name": "attempt_starts_only_under_claim_and_running_requires_tools_and_valid_lease",
@@ -148815,12 +148828,12 @@
           {
             "name": "golden_source_free_child_compaction_delivery_and_cleanup",
             "path": "crates/plugness-core/tests/session_e2e.rs",
-            "line": 1758
+            "line": 1764
           },
           {
             "name": "immutable_snapshot_fingerprint_uses_closure_and_resolved_brief",
             "path": "crates/plugness-core/tests/session_preflight.rs",
-            "line": 199
+            "line": 200
           }
         ],
         "verified_scope": "Golden source-free runtime and immutable fingerprint closure; months-later timing not simulated.",
@@ -148875,7 +148888,7 @@
           {
             "name": "retention_omits_body_unless_full_and_full_masks_secrets",
             "path": "crates/plugness-core/tests/input_gate_store.rs",
-            "line": 287
+            "line": 289
           }
         ],
         "verified_scope": "Sensitive metadata and retained payload redaction; every environment/log sink separate.",
@@ -148979,7 +148992,7 @@
           {
             "name": "retention_omits_body_unless_full_and_full_masks_secrets",
             "path": "crates/plugness-core/tests/input_gate_store.rs",
-            "line": 287
+            "line": 289
           }
         ],
         "verified_scope": "Sensitive metadata and retained payload redaction; every environment/log sink separate.",
@@ -149028,7 +149041,7 @@
           {
             "name": "null_check_waits_for_acceptance_and_failed_checks_repair_then_fail",
             "path": "crates/plugness-core/tests/session_e2e.rs",
-            "line": 2101
+            "line": 2107
           }
         ],
         "verified_scope": "Task report/check/accept lifecycle and same artifact version; acceptance-vs-approval isolation composite separate.",
@@ -149088,7 +149101,7 @@
           {
             "name": "null_check_waits_for_acceptance_and_failed_checks_repair_then_fail",
             "path": "crates/plugness-core/tests/session_e2e.rs",
-            "line": 2101
+            "line": 2107
           }
         ],
         "verified_scope": "Task report/check/accept lifecycle and same artifact version; acceptance-vs-approval isolation composite separate.",
@@ -149136,7 +149149,7 @@
           {
             "name": "infrastructure_check_error_reruns_once_then_keeps_review_and_workcell",
             "path": "crates/plugness-core/tests/session_e2e.rs",
-            "line": 2256
+            "line": 2262
           }
         ],
         "verified_scope": "Real checker failure/timeout/launch distinction never masquerades as pass.",
@@ -149187,7 +149200,7 @@
           {
             "name": "null_check_waits_for_acceptance_and_failed_checks_repair_then_fail",
             "path": "crates/plugness-core/tests/session_e2e.rs",
-            "line": 2101
+            "line": 2107
           }
         ],
         "verified_scope": "Task report/check/accept lifecycle and same artifact version; acceptance-vs-approval isolation composite separate.",
@@ -149234,7 +149247,7 @@
           {
             "name": "exact_cap_waits_keeps_lease_and_never_repeats_transition",
             "path": "crates/plugness-core/tests/budget_gate.rs",
-            "line": 107
+            "line": 109
           }
         ],
         "verified_scope": "Budget cap waits without false completion.",
@@ -149294,7 +149307,7 @@
           {
             "name": "every_exposure_condition_requires_its_blueprint_and_session_evidence",
             "path": "crates/plugness-ir/src/tool_exposure.rs",
-            "line": 201
+            "line": 241
           }
         ],
         "verified_scope": "Instruction-independent grants, Main/Sub exposure and undeclared MCP filtering; whole approval timeout scenario separate.",
@@ -149388,7 +149401,7 @@
           {
             "name": "delegation_creates_two_audits_enforces_authority_and_amend_stales_result",
             "path": "crates/plugness-core/src/multiagent_tests.rs",
-            "line": 871
+            "line": 941
           }
         ],
         "verified_scope": "Delegated authority and amendment version staleness.",
@@ -149441,7 +149454,7 @@
           {
             "name": "cross_domain_hub_uses_authenticated_route_receipts_not_receiver_task_identity",
             "path": "crates/plugness-core/src/multiagent_tests.rs",
-            "line": 1018
+            "line": 1088
           }
         ],
         "verified_scope": "Authenticated Hub route receipts; complete help/request workflow separate.",
@@ -149599,7 +149612,7 @@
           {
             "name": "delegation_creates_two_audits_enforces_authority_and_amend_stales_result",
             "path": "crates/plugness-core/src/multiagent_tests.rs",
-            "line": 871
+            "line": 941
           }
         ],
         "verified_scope": "Delegated authority and amendment version staleness.",
@@ -149643,7 +149656,7 @@
           {
             "name": "dispatcher_claims_by_policy_and_counts_all_occupied_slots",
             "path": "crates/plugness-core/src/multiagent_tests.rs",
-            "line": 760
+            "line": 770
           },
           {
             "name": "all_100_state_pairs_and_epoch_cas",
@@ -149705,7 +149718,7 @@
           {
             "name": "vt_flt_08_09_kill_write_restart_reconciles_without_duplicate_effect",
             "path": "crates/plugness-core/src/connector_service.rs",
-            "line": 656
+            "line": 835
           }
         ],
         "verified_scope": "Write-reconcile guards and actual process kill recovery without duplicate effects.",
@@ -149764,7 +149777,7 @@
           {
             "name": "vt_flt_08_09_kill_write_restart_reconciles_without_duplicate_effect",
             "path": "crates/plugness-core/src/connector_service.rs",
-            "line": 656
+            "line": 835
           }
         ],
         "verified_scope": "Write-reconcile guards and actual process kill recovery without duplicate effects.",
@@ -149816,7 +149829,7 @@
           {
             "name": "vt_flt_08_09_kill_write_restart_reconciles_without_duplicate_effect",
             "path": "crates/plugness-core/src/connector_service.rs",
-            "line": 656
+            "line": 835
           }
         ],
         "verified_scope": "Write-reconcile guards and actual process kill recovery without duplicate effects.",
@@ -149868,7 +149881,7 @@
           {
             "name": "reader_policy_uses_index_order_same_evaluator_and_missing_input_pending",
             "path": "crates/plugness-core/src/service_reader.rs",
-            "line": 624
+            "line": 670
           }
         ],
         "verified_scope": "Reader evaluates policy with pending for missing inputs, never execution authority.",
@@ -149918,7 +149931,7 @@
           {
             "name": "unknown_usage_is_conservatively_costed_and_audited_once",
             "path": "crates/plugness-core/tests/usage_persistence.rs",
-            "line": 148
+            "line": 171
           }
         ],
         "verified_scope": "Unknown usage remains explicit, conservatively costed and audited.",
@@ -150247,7 +150260,7 @@
           {
             "name": "reader_policy_uses_index_order_same_evaluator_and_missing_input_pending",
             "path": "crates/plugness-core/src/service_reader.rs",
-            "line": 624
+            "line": 670
           }
         ],
         "verified_scope": "Shared Reader evaluator; four-surface equality is separate.",
@@ -150355,7 +150368,7 @@
           {
             "name": "stale_unbound_or_missing_measurements_never_prepare",
             "path": "crates/plugness-core/tests/session_preflight.rs",
-            "line": 139
+            "line": 140
           }
         ],
         "verified_scope": "Preflight prevents host work without bound measurements.",
@@ -150403,7 +150416,7 @@
           {
             "name": "prepared_headless_attach_is_atomic_idempotent_and_rejects_changed_fingerprint",
             "path": "crates/plugness-core/tests/session_e2e.rs",
-            "line": 1112
+            "line": 1117
           },
           {
             "name": "attempt_starts_only_under_claim_and_running_requires_tools_and_valid_lease",
@@ -150456,7 +150469,7 @@
           {
             "name": "attached_fake_claude_pre_tool_context_and_post_tool_cross_real_cli",
             "path": "crates/plugness-core/tests/session_e2e.rs",
-            "line": 1337
+            "line": 1342
           }
         ],
         "verified_scope": "Native fake Claude to real CLI boundary; document-injection demo owned separately.",
@@ -150514,7 +150527,7 @@
           {
             "name": "null_check_waits_for_acceptance_and_failed_checks_repair_then_fail",
             "path": "crates/plugness-core/tests/session_e2e.rs",
-            "line": 2101
+            "line": 2107
           }
         ],
         "verified_scope": "Task report/check/accept lifecycle and same artifact version; acceptance-vs-approval isolation composite separate.",
@@ -150564,12 +150577,12 @@
           {
             "name": "golden_source_free_child_compaction_delivery_and_cleanup",
             "path": "crates/plugness-core/tests/session_e2e.rs",
-            "line": 1758
+            "line": 1764
           },
           {
             "name": "immutable_snapshot_fingerprint_uses_closure_and_resolved_brief",
             "path": "crates/plugness-core/tests/session_preflight.rs",
-            "line": 199
+            "line": 200
           }
         ],
         "verified_scope": "Golden source-free runtime and immutable fingerprint closure; months-later timing not simulated.",
@@ -150620,7 +150633,7 @@
           {
             "name": "consume_is_exact_once_unexpired_and_subject_bound",
             "path": "crates/plugness-ir/src/approval.rs",
-            "line": 411
+            "line": 413
           }
         ],
         "verified_scope": "Task acceptance and one-use approval are independently typed operations. Complete five-command Trail type matrix remains separate.",
@@ -150676,7 +150689,7 @@
           {
             "name": "null_check_waits_for_acceptance_and_failed_checks_repair_then_fail",
             "path": "crates/plugness-core/tests/session_e2e.rs",
-            "line": 2101
+            "line": 2107
           }
         ],
         "verified_scope": "Task report/check/accept lifecycle and same artifact version; acceptance-vs-approval isolation composite separate.",
@@ -150728,7 +150741,7 @@
           {
             "name": "null_check_waits_for_acceptance_and_failed_checks_repair_then_fail",
             "path": "crates/plugness-core/tests/session_e2e.rs",
-            "line": 2101
+            "line": 2107
           }
         ],
         "verified_scope": "Task report/check/accept lifecycle and same artifact version; acceptance-vs-approval isolation composite separate.",
@@ -150776,7 +150789,7 @@
           {
             "name": "consume_is_exact_once_unexpired_and_subject_bound",
             "path": "crates/plugness-ir/src/approval.rs",
-            "line": 411
+            "line": 413
           }
         ],
         "verified_scope": "Approval one-use and subject binding.",
@@ -151019,7 +151032,7 @@
           {
             "name": "authenticated_live_validates_start_bounds_and_keeps_global_revisions",
             "path": "crates/plugness-core/src/live_runtime.rs",
-            "line": 803
+            "line": 901
           },
           {
             "name": "rejects_unknown_resources_fields_types_and_immutable_fields",
@@ -151066,7 +151079,7 @@
           {
             "name": "installed_plan_routes_usage_configuration_host_errors_and_incomplete_evidence_without_writes",
             "path": "crates/plugness-core/tests/plan_cli.rs",
-            "line": 61
+            "line": 63
           }
         ],
         "verified_scope": "Actual CLI plan and tree preservation; exact minimal fixture lines separate.",
@@ -151113,7 +151126,7 @@
           {
             "name": "level_comparisons_cover_all_declared_and_measured_levels",
             "path": "crates/plugness-ir/src/capability.rs",
-            "line": 906
+            "line": 926
           }
         ],
         "verified_scope": "Declared/measured levels and all comparisons; CLI wording separate.",
@@ -151160,7 +151173,7 @@
           {
             "name": "level_comparisons_cover_all_declared_and_measured_levels",
             "path": "crates/plugness-ir/src/capability.rs",
-            "line": 906
+            "line": 926
           }
         ],
         "verified_scope": "Declared/measured levels and all comparisons; CLI wording separate.",
@@ -151204,7 +151217,7 @@
           {
             "name": "authenticated_live_validates_start_bounds_and_keeps_global_revisions",
             "path": "crates/plugness-core/src/live_runtime.rs",
-            "line": 803
+            "line": 901
           },
           {
             "name": "rejects_unknown_resources_fields_types_and_immutable_fields",
@@ -151388,7 +151401,7 @@
           {
             "name": "reader_policy_uses_index_order_same_evaluator_and_missing_input_pending",
             "path": "crates/plugness-core/src/service_reader.rs",
-            "line": 624
+            "line": 670
           }
         ],
         "verified_scope": "Reader evaluates policy with pending for missing inputs, never execution authority.",
@@ -151437,12 +151450,12 @@
           {
             "name": "domain_mismatch_is_audited_in_the_session_domain",
             "path": "crates/plugness-core/tests/decision_runtime.rs",
-            "line": 234
+            "line": 235
           },
           {
             "name": "stage_priority_precedes_bad_input_and_real_path_policy_composition",
             "path": "crates/plugness-core/tests/decision_runtime.rs",
-            "line": 157
+            "line": 158
           }
         ],
         "verified_scope": "Domain/Port precedence and committed decision audit; exact catalogue CLI text still separate.",
@@ -151486,7 +151499,7 @@
           {
             "name": "egress_ip_literals_get_specific_diagnostic_before_host_grammar",
             "path": "crates/plugness-ir/src/semantic.rs",
-            "line": 2306
+            "line": 2307
           },
           {
             "name": "url_host_glob_matches_subdomains_not_apex_or_suffix_lookalikes",
@@ -151586,7 +151599,7 @@
           {
             "name": "dispatcher_claims_by_policy_and_counts_all_occupied_slots",
             "path": "crates/plugness-core/src/multiagent_tests.rs",
-            "line": 760
+            "line": 770
           },
           {
             "name": "all_100_state_pairs_and_epoch_cas",
@@ -151987,7 +152000,7 @@
           {
             "name": "egress_ip_literals_get_specific_diagnostic_before_host_grammar",
             "path": "crates/plugness-ir/src/semantic.rs",
-            "line": 2306
+            "line": 2307
           },
           {
             "name": "url_host_glob_matches_subdomains_not_apex_or_suffix_lookalikes",
@@ -152633,7 +152646,7 @@
           {
             "name": "domain_roots_overlap_only_on_complete_path_segments",
             "path": "crates/plugness-ir/src/semantic.rs",
-            "line": 2337
+            "line": 2338
           }
         ],
         "verified_scope": "Equal/nested path rejection with path-segment boundaries.",
@@ -154017,14 +154030,14 @@
         "RS-PARAM-46"
       ],
       "unresolved_trace_ids": [],
-      "expected": "1. Empty: exit 3, `PLG-3107` (1 to 65536 bytes). 1 byte, 65536 bytes, 21845 x `가`, and `가` x 21845 + `a`: exit 0.<br>2. 65537 bytes and 21846 x `가` (65538 bytes): exit 3, `PLG-3107`. The unit is bytes, not characters.<br>Post: temporary project, state directory, and fake clock are discarded.",
+      "expected": "1. Empty: exit 3, `PLG-3107` (1 to 65536 bytes). 1 byte, 65536 bytes, 21845 x `\uac00`, and `\uac00` x 21845 + `a`: exit 0.<br>2. 65537 bytes and 21846 x `\uac00` (65538 bytes): exit 3, `PLG-3107`. The unit is bytes, not characters.<br>Post: temporary project, state directory, and fake clock are discarded.",
       "obligations": [
         {
-          "expected": "1. Empty: exit 3, `PLG-3107` (1 to 65536 bytes). 1 byte, 65536 bytes, 21845 x `가`, and `가` x 21845 + `a`: exit 0.",
+          "expected": "1. Empty: exit 3, `PLG-3107` (1 to 65536 bytes). 1 byte, 65536 bytes, 21845 x `\uac00`, and `\uac00` x 21845 + `a`: exit 0.",
           "verdict": "not individually certified"
         },
         {
-          "expected": "2. 65537 bytes and 21846 x `가` (65538 bytes): exit 3, `PLG-3107`. The unit is bytes, not characters.",
+          "expected": "2. 65537 bytes and 21846 x `\uac00` (65538 bytes): exit 3, `PLG-3107`. The unit is bytes, not characters.",
           "verdict": "not individually certified"
         },
         {
@@ -160380,10 +160393,10 @@
         "RS-PARAM-96"
       ],
       "unresolved_trace_ids": [],
-      "expected": "1. I1 and I2 give one key: the SHA-256 of the bytes `{\"blueprint_hash\":\"<H>\",\"data_version\":\"v1\",\"input\":{\"a\":\"é\",\"b\":\"x   y\"},\"plugness_version\":\"0.1.0\"}` (surrounding white space removed, the inner run of three spaces kept). I3 (one space inside) and I4 each give a different key: inner white space is not collapsed. The `data_version` variant and the version variant give two further different keys. The `tools` order variant gives the same Blueprint hash and the same key.<br>2. The second run is served from the cache and the Trail has one `cache_hit` record.<br>3. After the purge the task runs again (no hit).<br>4. The tool list is sorted and the system prompt order is the same in both session starts.",
+      "expected": "1. I1 and I2 give one key: the SHA-256 of the bytes `{\"blueprint_hash\":\"<H>\",\"data_version\":\"v1\",\"input\":{\"a\":\"\u00e9\",\"b\":\"x   y\"},\"plugness_version\":\"0.1.0\"}` (surrounding white space removed, the inner run of three spaces kept). I3 (one space inside) and I4 each give a different key: inner white space is not collapsed. The `data_version` variant and the version variant give two further different keys. The `tools` order variant gives the same Blueprint hash and the same key.<br>2. The second run is served from the cache and the Trail has one `cache_hit` record.<br>3. After the purge the task runs again (no hit).<br>4. The tool list is sorted and the system prompt order is the same in both session starts.",
       "obligations": [
         {
-          "expected": "1. I1 and I2 give one key: the SHA-256 of the bytes `{\"blueprint_hash\":\"<H>\",\"data_version\":\"v1\",\"input\":{\"a\":\"é\",\"b\":\"x   y\"},\"plugness_version\":\"0.1.0\"}` (surrounding white space removed, the inner run of three spaces kept). I3 (one space inside) and I4 each give a different key: inner white space is not collapsed. The `data_version` variant and the version variant give two further different keys. The `tools` order variant gives the same Blueprint hash and the same key.",
+          "expected": "1. I1 and I2 give one key: the SHA-256 of the bytes `{\"blueprint_hash\":\"<H>\",\"data_version\":\"v1\",\"input\":{\"a\":\"\u00e9\",\"b\":\"x   y\"},\"plugness_version\":\"0.1.0\"}` (surrounding white space removed, the inner run of three spaces kept). I3 (one space inside) and I4 each give a different key: inner white space is not collapsed. The `data_version` variant and the version variant give two further different keys. The `tools` order variant gives the same Blueprint hash and the same key.",
           "verdict": "not individually certified"
         },
         {
@@ -160541,6 +160554,7 @@
       "status": "composite-verdict-pending",
       "candidate_artifacts": [
         "conformance/core/m0/resources/annex-b-fields.json",
+        "crates/plugness-core/src/apply_evidence.rs",
         "crates/plugness-core/src/config_inspection.rs",
         "crates/plugness-ir/src/semantic.rs",
         "crates/plugness-ir/tests/extended_specs.rs",
@@ -164341,10 +164355,10 @@
         "YF-SYN-03"
       ],
       "unresolved_trace_ids": [],
-      "expected": "1. No diagnostic; the decoded string ends with `A`, `é`, and U+1F600.<br>2. `\"\\0\"`, `\"\\uD800\"` (surrogate), `\"\\U00110000\"` (above U+10FFFF), and `\"\\q\"` each give PLG-2005 `syntax error: invalid escape`.",
+      "expected": "1. No diagnostic; the decoded string ends with `A`, `\u00e9`, and U+1F600.<br>2. `\"\\0\"`, `\"\\uD800\"` (surrogate), `\"\\U00110000\"` (above U+10FFFF), and `\"\\q\"` each give PLG-2005 `syntax error: invalid escape`.",
       "obligations": [
         {
-          "expected": "1. No diagnostic; the decoded string ends with `A`, `é`, and U+1F600.",
+          "expected": "1. No diagnostic; the decoded string ends with `A`, `\u00e9`, and U+1F600.",
           "verdict": "not individually certified"
         },
         {
@@ -164508,7 +164522,7 @@
         "YF-SYN-12"
       ],
       "unresolved_trace_ids": [],
-      "expected": "1. P1: PLG-2001 2:1.<br>2. P2: PLG-2001 2:1 (a lone CR ends a line).<br>3. P3: PLG-2001 1:11 (columns count Unicode scalar values; the recorded byte offset is 11, counted from 0, which is one more than column minus 1 because the first `é` takes 2 bytes).<br>4. P4: PLG-2001 3:1; the node `\"é€😀\"` starts at 2:4.",
+      "expected": "1. P1: PLG-2001 2:1.<br>2. P2: PLG-2001 2:1 (a lone CR ends a line).<br>3. P3: PLG-2001 1:11 (columns count Unicode scalar values; the recorded byte offset is 11, counted from 0, which is one more than column minus 1 because the first `\u00e9` takes 2 bytes).<br>4. P4: PLG-2001 3:1; the node `\"\u00e9\u20ac\ud83d\ude00\"` starts at 2:4.",
       "obligations": [
         {
           "expected": "1. P1: PLG-2001 2:1.",
@@ -164519,11 +164533,11 @@
           "verdict": "not individually certified"
         },
         {
-          "expected": "3. P3: PLG-2001 1:11 (columns count Unicode scalar values; the recorded byte offset is 11, counted from 0, which is one more than column minus 1 because the first `é` takes 2 bytes).",
+          "expected": "3. P3: PLG-2001 1:11 (columns count Unicode scalar values; the recorded byte offset is 11, counted from 0, which is one more than column minus 1 because the first `\u00e9` takes 2 bytes).",
           "verdict": "not individually certified"
         },
         {
-          "expected": "4. P4: PLG-2001 3:1; the node `\"é€😀\"` starts at 2:4.",
+          "expected": "4. P4: PLG-2001 3:1; the node `\"\u00e9\u20ac\ud83d\ude00\"` starts at 2:4.",
           "verdict": "not individually certified"
         }
       ],

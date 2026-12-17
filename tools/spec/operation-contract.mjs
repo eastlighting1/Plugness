@@ -13,7 +13,7 @@ const tools = row('FR-OPS-03');
 const names = text => [...text.matchAll(/`([^`]+)`/g)].map(match => match[1]);
 const operations = names(ops);
 const agentTools = names(tools);
-if (new Set(operations).size !== operations.length || new Set(agentTools).size !== 11 || agentTools.length !== 11) throw new Error('Invalid operation vocabulary');
+if (new Set(operations).size !== operations.length || new Set(agentTools).size !== 13 || agentTools.length !== 13) throw new Error('Invalid operation vocabulary');
 const output = JSON.stringify({ schema: 1, source: 'docs/design/SRS.md', requirements: ['FR-OPS-01', 'FR-OPS-03'],
   sourceRowsSha256: createHash('sha256').update(`${ops}\n${tools}\n`).digest('hex'),
   operations: operations.map(name => ({ name, pattern: name.endsWith('.*') })), agentTools,

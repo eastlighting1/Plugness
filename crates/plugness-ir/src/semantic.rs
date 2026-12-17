@@ -52,7 +52,8 @@ pub fn connector_and_ip_errors(document: &Value) -> Vec<Issue> {
 }
 
 pub fn delegation_tool_errors(document: &Value) -> Vec<Issue> {
-    const TOOLS: [&str; 5] = [
+    const TOOLS: [&str; 6] = [
+        "plugness_control",
         "plugness_delegate",
         "plugness_collect",
         "plugness_accept",

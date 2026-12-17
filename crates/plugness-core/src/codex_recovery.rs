@@ -23,7 +23,7 @@ pub fn observation(value: &Value, thread: &str, cwd: &str) -> Result<Observation
         return Err("recovery_history_limit");
     }
     let document = &value["thread"];
-    if identity(document, "id")? != thread || document["cwd"] != cwd {
+    if identity(document, "id")? != thread || !crate::codex_approval_transport::same_thread_directory(&document["cwd"], cwd) {
         return Err("recovery_thread_mismatch");
     }
     let turns = document["turns"]

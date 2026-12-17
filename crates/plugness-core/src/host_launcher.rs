@@ -10,10 +10,13 @@ use std::{
 pub struct Error {
     pub exit_code: u8,
     pub reason: &'static str,
+    /// What a person can do about it; empty when the reason says it all.
+    pub message: String,
 }
 fn failure(reason: &'static str) -> Error {
     Error {
         exit_code: 5,
+        message: String::new(),
         reason,
     }
 }
@@ -179,7 +182,13 @@ pub fn prepare(
     }
     let executable =
         crate::host_executable::find(&manifest.profile.host, directories, shim_directory)
-            .map_err(|_| failure("host_executable_unavailable"))?;
+            .map_err(|_| Error {
+                message: format!(
+                    "{} was not found on PATH. Install it, then run this command again.",
+                    product(&manifest.profile.host)
+                ),
+                ..failure("host_executable_unavailable")
+            })?;
     let executable_sha256 = executable_digest(&executable)?;
     let version = observe_version(&executable, cwd)?;
     if executable_digest(&executable)? != executable_sha256 {
@@ -190,7 +199,15 @@ pub fn prepare(
             .parse()
             .map_err(|_| failure("host_version_invalid"))?,
     ) {
-        return Err(failure("host_version_out_of_range"));
+        return Err(Error {
+            message: format!(
+                "PLG-7004: {} {version} is not supported. Supported versions: {}. Found at {}",
+                product(&manifest.profile.host),
+                manifest.profile.version_range,
+                executable.display()
+            ),
+            ..failure("host_version_out_of_range")
+        });
     }
     Ok(Prepared {
         executable,
@@ -198,6 +215,14 @@ pub fn prepare(
         version,
         arguments: arguments.to_vec(),
     })
+}
+
+fn product(host: &str) -> &str {
+    match host {
+        "claude" => "Claude Code",
+        "codex" => "Codex",
+        other => other,
+    }
 }
 
 /// POSIX shim. The absolute core path is quoted, and original argument boundaries

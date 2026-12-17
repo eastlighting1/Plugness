@@ -593,9 +593,9 @@ pub fn evaluate(
             .collect();
             points.sort_unstable();
             if points.is_empty() {
-                0
+                None
             } else {
-                points[(points.len() * 95).div_ceil(100) - 1] / 1000
+                Some(points[(points.len() * 95).div_ceil(100) - 1] / 1000)
             }
         } else if alarm["metric"] == "task_success_permille" {
             let points = recent(
@@ -616,12 +616,12 @@ pub fn evaluate(
                 }
             }
             if total == 0 {
-                0
+                None
             } else {
-                done.saturating_mul(1000) / total
+                Some(done.saturating_mul(1000) / total)
             }
         } else {
-            values["metrics"]
+            Some(values["metrics"]
                 .as_array()
                 .unwrap()
                 .iter()
@@ -629,8 +629,11 @@ pub fn evaluate(
                 .fold(0i64, |n, p| {
                     n.saturating_add(p["value"].as_i64().unwrap_or(0))
                 })
-                / divisor
+                / divisor)
         };
+        // A latency or a success ratio of nothing is not a low value.
+        let measured = value.is_some();
+        let value = value.unwrap_or(0);
         let threshold = alarm["threshold"].as_i64().ok_or("invalid_alarm")?;
         let fire = match alarm["op"].as_str() {
             Some("gt") => value > threshold,
@@ -639,6 +642,7 @@ pub fn evaluate(
             Some("lte") => value <= threshold,
             _ => return Err("invalid_alarm"),
         };
+        let fire = fire && measured;
         let state = if fire { "firing" } else { "ok" };
         let notification = json!({"alarm_id":id,"state":state,"value":value,"threshold":threshold,"domain":d.as_str(),"time":now});
         let tx = store

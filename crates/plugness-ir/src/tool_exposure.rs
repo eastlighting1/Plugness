@@ -5,14 +5,17 @@
 use serde_json::Value;
 use std::collections::BTreeSet;
 
-/// The eleven MCP tools of Annex C 5.1, never operator operations.
-pub const MCP_TOOLS: [&str; 11] = [
+/// The MCP tools of Annex C 5.1, never operator operations. `plugness_control`
+/// exists only where `Project.spec.control.issuers` names `main_agent`.
+pub const MCP_TOOLS: [&str; 13] = [
     "plugness_accept",
     "plugness_cancel",
     "plugness_collect",
+    "plugness_control",
     "plugness_delegate",
     "plugness_hub_send",
     "plugness_knowledge_search",
+    "plugness_link",
     "plugness_note_append",
     "plugness_read",
     "plugness_report_done",
@@ -66,6 +69,8 @@ pub struct BlueprintExposure {
     knowledge: bool,
     delegation: bool,
     shared: bool,
+    links: bool,
+    control: bool,
 }
 
 impl BlueprintExposure {
@@ -97,7 +102,30 @@ impl BlueprintExposure {
                 .as_array()
                 .is_some_and(|items| !items.is_empty()),
             shared: spec.get("shared").is_some(),
+            links: spec["links"]["allow"]
+                .as_array()
+                .is_some_and(|items| !items.is_empty()),
+            control: false,
         })
+    }
+    /// A Main may send control commands to its own Sub-agents when the Project
+    /// names `main_agent` as an issuer.
+    pub fn with_project(mut self, project: &Value) -> Self {
+        self.control = project["control"]["issuers"]
+            .as_array()
+            .is_some_and(|issuers| issuers.iter().any(|issuer| issuer == "main_agent"));
+        self
+    }
+    /// The same, for a compiled document that holds the Project resource.
+    pub fn with_document(self, document: &Value) -> Self {
+        let project = document["resources"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|resource| resource["kind"] == "Project")
+            .map(|resource| resource["spec"].clone())
+            .unwrap_or(Value::Null);
+        self.with_project(&project)
     }
 
     pub fn plan_inventory(&self) -> Inventory {
@@ -131,6 +159,12 @@ impl BlueprintExposure {
                 condition: Condition::Always,
             });
         }
+        if self.links {
+            grants.push(Grant {
+                tool: "plugness_link",
+                condition: Condition::Always,
+            });
+        }
         if self.delegation {
             grants.extend(
                 [
@@ -145,6 +179,12 @@ impl BlueprintExposure {
                     condition: Condition::Main,
                 }),
             );
+        }
+        if self.delegation && self.control {
+            grants.push(Grant {
+                tool: "plugness_control",
+                condition: Condition::Main,
+            });
         }
         grants.sort_by_key(|grant| grant.tool);
         Inventory { grants }
@@ -163,7 +203,7 @@ impl BlueprintExposure {
             .map(|grant| grant.tool.to_owned())
             .collect();
         // An author-written MCP name is not an exposure grant. Preserve all
-        // ordinary tools, but derive these eleven names only from the table.
+        // ordinary tools, but derive these names only from the table.
         let mut effective_tools: BTreeSet<String> = self
             .declared_tools
             .iter()

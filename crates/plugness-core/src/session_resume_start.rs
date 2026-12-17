@@ -296,6 +296,7 @@ pub fn resume(
             )
             .map_err(|e| error(12, e.reason))?;
         Ok(Running {
+            steered: Default::default(),
             network,
             workcell: bound.path().to_owned(),
             volume,

@@ -3,7 +3,7 @@
 > **핵심 질문:** 여러 팀의 Agent를 하나의 기준으로 묶고, 나중에 무슨 일이 있었는지 증명할 수 있는가?
 > **주연:** Agent Domain · 설정 병합 순서와 `Project.limits` · 확장 규칙 · Agent Link · Agent Hub · Action Trail · Run Fingerprint
 > **조연:** Reader(→ [CS-A](cs-a-first-agent-team.md)) · Credential Broker(→ [CS-B](cs-b-customer-data.md)) · Egress Proxy(→ [CS-C](cs-c-web-research.md)) · Live Config(→ [CS-E](cs-e-live-intervention.md)) · Artifact Store(→ [CS-A](cs-a-first-agent-team.md))
-> **검증 상태:** `설계`
+> **검증 상태:** `모의 모델 실행`. 이 글의 설정으로 Codex와 Claude Code에서 전체 흐름을 실행했다. 모델 응답과 회사 시스템은 시험용 서버로 대신했다.
 
 ## 1. 등장인물과 상황
 
@@ -55,10 +55,10 @@ spec:
     max_turns: 120
     link_depth: 2
     requires: {fence: L3, egress: L3, policy: L2}
-    net: {web: off, allow: [api.pg-partner.example, api.fx-provider.example], max_response_bytes: 1048576}
+    net: {allow: [api.pg-partner.example, api.fx-provider.example, settle.internal.example], max_response_bytes: 1048576}
     deny_rules:
       - {id: no-raw-sql-export, tool: Bash, decide: deny,
-         match: {argv: [{any: [pg_dump, mysqldump]}]}, reason: 원시 DB 덤프 금지}
+         match: {argv: [{any: [pg_dump, mysqldump]}, "**"]}, reason: 원시 DB 덤프 금지}
   requires:
     hosts: {codex: {min: 0.175.0}}
   retention: {trail: 1825d, ledger: 1825d, sessions: 90d, payload: redacted}
@@ -97,6 +97,8 @@ spec:
   domains: [payments]
   tools: [settle.get_status, settle.get_hold_reason]
   secrets: {settle: [secret://settle_db_ro]}
+  web: on               # Connector의 HTTP 호출도 Egress를 지난다
+  egress: settle-net    # settle.internal.example, api.pg-partner.example만 허용
   links:
     allow: [{to: fx-rate}]
     max_depth: 2
@@ -113,9 +115,21 @@ spec:
   domains: [payments]
   tools: [fx.get_rate]
   secrets: {fx: [secret://fx_api]}
+  web: on
   egress: fx-net
   fence: {fs: read_only, net: egress, shell: off}
-  # links 없음: fx-rate는 아무도 부를 수 없다
+  # links 없음: fx-rate는 다른 Agent를 부르지 못한다
+```
+
+```yaml
+# teams/payments/agents/settle-net.yaml — fx-net도 같은 형식
+apiVersion: plugness/v1alpha1
+kind: Egress
+metadata: {name: settle-net}
+spec:
+  allow: [settle.internal.example, api.pg-partner.example]
+  max_response_bytes: 1048576
+  requires: L3
 ```
 
 ```yaml
@@ -200,7 +214,8 @@ plugness trail verify --domain payments
 ```
 
 ```text
-trail payments  records 1,284,551  chain ok  head sha256:c03e…71fa
+trail payments: 1284551 records, seq 1..1284551, head sha256:c03e…71fa
+chain: ok
 ```
 
 다음으로 그 작업에 실제로 일어난 일을 본다.
@@ -210,11 +225,11 @@ plugness trail query --domain payments --task sup-77120 --limit 50
 ```
 
 ```text
-seq 902114  tool_decision  settle.get_status         allow  rule read-status   live_rev 41
-seq 902115  tool_decision  settle.get_hold_reason    allow  rule read-hold     live_rev 41
-seq 902118  link_call      settlement → fx-rate      ok     depth 1
-seq 902121  hub_message    settlement → support-bot  submit  payload sha256:9ab2…
-seq 902122  delivery       artifact payments/sup-77120/answer.json  sha256:51e0…
+seq 902114  2026-12-03T05:12:40.114Z  decision    settle.get_status       allow   live_rev 41  rule payments-policy/read-status
+seq 902115  2026-12-03T05:12:41.020Z  decision    settle.get_hold_reason  allow   live_rev 41  rule payments-policy/read-hold
+seq 902118  2026-12-03T05:12:43.871Z  delegation  settlement → fx-rate    link    live_rev 41  depth 1
+seq 902121  2026-12-03T05:12:58.402Z  message     submit                          live_rev 41  {"summary":"…"}
+seq 902122  2026-12-03T05:12:58.467Z  artifact    payments/sup-77120/workcell.diff  put  live_rev 41  sha256:e3b0c44298fc
 ```
 
 마지막으로 당시의 설정과 실행 환경을 재현한다.
@@ -227,18 +242,18 @@ plugness --json read effective_config --role settlement --snapshot sha256:aa19�
 ```json
 {
   "plugness_version": "0.1.0",
-  "host": "claude",
+  "host": {"name": "claude", "binary_version": "2.1.186"},
   "blueprint_hash": "sha256:5d0c…",
   "snapshot_id": "sha256:aa19…3e07",
   "extension_code_hashes": {"after-hours-write": "sha256:77f1…"},
   "connector_code_hashes": {"settle": "sha256:0b4e…", "fx": "sha256:e912…"},
   "live_revision_at_start": 39,
   "price_table_version": "2026-12",
-  "measured_levels": {"fence": "L3", "egress": "L3", "policy": "L2"}
+  "measured_levels": {"FNC": "L3", "EGR": "L3", "POL": "L2"}
 }
 ```
 
-윤가람은 "그 답은 이 규칙, 이 코드, 이 설정에서 나왔고 기록은 변조되지 않았다"는 근거를 받는다.
+위는 `fingerprint` 부분만 옮긴 것이다. 윤가람은 "그 답은 이 규칙, 이 코드, 이 설정에서 나왔고 기록은 변조되지 않았다"는 근거를 받는다.
 
 **④ 키 노출 사고.** 남궁선이 제휴 PG 키 노출 정황을 알린다. 현우는 Agent를 멈추지 않고 대응한다.
 
@@ -317,7 +332,7 @@ retention: {trail: 1825d, payload: redacted}
 backends: {trail: {extension: worm-trail-store}}
 ```
 
-- **무엇을 했나.** Action Trail은 추가만 가능하고, 레코드는 해시 체인으로 연결된다. 레코드에는 그 판정이 쓴 Live Config revision이 들어간다. Claude에서는 `PreToolUse` 단계에서 먼저 기록하고 그다음 허용한다. 보관 기간은 5년, 페이로드는 개인정보를 가린 형태로 저장한다. 저장소는 회사의 WORM 스토리지 어댑터다.
+- **무엇을 했나.** Action Trail은 추가만 가능하고, 레코드는 해시 체인으로 연결된다. 레코드에는 그 판정이 쓴 Live Config revision이 들어간다. 두 호스트 모두 먼저 기록하고 그다음 허용한다. 보관 기간은 5년, 페이로드는 개인정보를 가린 형태로 저장한다. 저장소는 회사의 WORM 스토리지 어댑터다.
 - **왜 필요한가.** **사고 5**의 질문("수정되지 않았음을 어떻게 증명하나")에 `trail verify`가 답한다. 레코드 하나라도 바뀌면 체인이 깨진다. "기록한 다음 실행"이므로 기록 없이 일어난 행동은 없다. 기록에 실패하면 실행하지 않는다.
 
 ### 조각 7. 그날 그 설정을 다시 꺼낸다

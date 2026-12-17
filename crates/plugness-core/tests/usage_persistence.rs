@@ -144,6 +144,27 @@ fn starts_incomplete_then_persists_pinned_cost_and_exact_replay() {
     assert_eq!(store.verify_trail(&f.domain, 10, None).unwrap(), 2);
 }
 
+/// A delegation or Hub message is sent while the turn that requests it is open.
+#[test]
+fn totals_during_a_turn_leave_out_only_the_open_turn() {
+    let f = Fixture::new();
+    let mut store = f.store();
+    let pending = store
+        .start_usage(&f.domain, &Fixture::request(&Fixture::prices()), &[])
+        .unwrap();
+    let open = store
+        .usage_totals_during_turn(&f.domain, "task", "session", 20)
+        .unwrap();
+    assert_eq!((open.task.micro_usd, open.task.estimated), (0, true));
+    store
+        .finish_usage(&f.domain, &pending, Some(tokens()), 20, &[])
+        .unwrap();
+    let closed = store
+        .usage_totals_during_turn(&f.domain, "task", "session", 20)
+        .unwrap();
+    assert_eq!((closed.task.micro_usd, closed.task.estimated), (14, false));
+}
+
 // verifies: DR-BUD-07
 
 #[test]

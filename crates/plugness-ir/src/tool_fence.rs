@@ -101,6 +101,14 @@ impl Fence {
     pub fn paths(&self) -> &[String] {
         &self.paths
     }
+    /// What a sandboxed command may change, relative to the Workcell.
+    pub fn writable(&self) -> Vec<&str> {
+        match self.fs {
+            Filesystem::ReadOnly => Vec::new(),
+            Filesystem::Workcell => vec!["."],
+            Filesystem::Paths => self.paths.iter().map(String::as_str).collect(),
+        }
+    }
     pub fn assess(&self, input: &Inputs<'_>) -> Assessment {
         self.evaluate(input)
     }

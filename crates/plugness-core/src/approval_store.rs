@@ -14,6 +14,51 @@ use plugness_types::{DomainId, Name, Sha256};
 use rusqlite::{TransactionBehavior, params};
 use serde_json::{Value, json};
 
+/// What a person reads before deciding: the tool, its arguments and the rule.
+/// Long values are cut here; secrets are masked when the request is stored.
+pub(crate) fn question(tool: &str, reason: &str, input: &Value, mode: &crate::trail_store::PayloadStorage) -> String {
+    fn plain(value: &Value) -> String {
+        let text = match value {
+            Value::String(text) => text.clone(),
+            Value::Object(fields) => {
+                let fields: Vec<_> = fields
+                    .iter()
+                    .map(|(key, value)| format!("{key}: {}", plain(value)))
+                    .collect();
+                return format!("{{{}}}", fields.join(", "));
+            }
+            other => other.to_string(),
+        };
+        let text: String = text
+            .chars()
+            .map(|c| if c.is_control() { ' ' } else { c })
+            .collect();
+        // The end of a long path or command matters as much as its start.
+        let length = text.chars().count();
+        if length <= 240 {
+            return text;
+        }
+        let start: String = text.chars().take(160).collect();
+        let end: String = text.chars().skip(length - 79).collect();
+        format!("{start}…{end}")
+    }
+    let arguments = match mode {
+        crate::trail_store::PayloadStorage::HashOnly => String::new(),
+        _ => format!(" {}", plain(input)),
+    };
+    let reason = reason.strip_prefix("rule:").map_or_else(
+        || reason.to_owned(),
+        |rule| format!("rule {rule}"),
+    );
+    let tail = if reason.is_empty() { String::new() } else { format!("  {reason}") };
+    let room = 500usize.saturating_sub(tool.chars().count() + tail.chars().count() + 1);
+    let shown = if arguments.chars().count() > room {
+        arguments.chars().take(room).chain(['…']).collect()
+    } else {
+        arguments
+    };
+    format!("{tool}{shown}{tail}").chars().take(500).collect()
+}
 pub struct CreateAsk<'a> {
     pub decision_seq: u64,
     pub session: &'a Name,
@@ -57,6 +102,19 @@ fn optional_text<'a>(value: &'a Value, field: &str) -> Result<Option<&'a str>, E
     }
 }
 impl Store {
+    /// Whether a person still has to decide about a call of this task.
+    pub(crate) fn asks_person(
+        &self,
+        domain: &DomainId,
+        task: &str,
+        clock: i64,
+    ) -> Result<bool, sqlite_store::Error> {
+        Ok(self.connection.query_row(
+            "SELECT EXISTS(SELECT 1 FROM approvals WHERE domain=?1 AND task_id=?2 AND kind='ask' AND status='pending' AND expires>?3)",
+            rusqlite::params![domain.as_str(), task, clock],
+            |row| row.get(0),
+        )?)
+    }
     pub fn create_ask_approval(
         &mut self,
         domain: &DomainId,

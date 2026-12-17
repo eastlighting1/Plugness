@@ -27,10 +27,15 @@ pub fn execute(request: Request) -> crate::cli_output::Output {
             use std::io::Write;
             let signal = plugness_platform::ConsoleShutdown::install()
                 .map_err(|_| (1, "shutdown_handler_unavailable".into()))?;
-            crate::service_api::serve_foreground_with_start(
+            let host = request.params["host"].as_str();
+            if host.is_some_and(|host| !matches!(host, "claude" | "codex")) {
+                return Err((2, "invalid host".into()));
+            }
+            crate::service_api::serve_with_workers(
                 &root,
                 &domain,
                 signal.flag(),
+                host,
                 |endpoint, pid| {
                     let data = json!({"started":true,"pid":pid,"endpoint":endpoint});
                     let text = if request.json {
@@ -50,6 +55,11 @@ pub fn execute(request: Request) -> crate::cli_output::Output {
                 std::env::var("PLUGNESS_SESSION").map_err(|_| (3, "session_required".into()))?;
             crate::mcp_server::stdio_with_tools_only(&root, &domain, &session, request.params["tools_only"] == true).map_err(|e| (3, e.message))?;
             return Ok(Value::Null);
+        }
+        // A session belongs to the process that starts it, also next to a daemon.
+        if request.method == "session.resume" {
+            return crate::service_api::local_call(&root, &domain, &request.method, &request.params, clock)
+                .map_err(|e| (rpc_exit_code(&request.method, &e), e.message));
         }
         if let Some(response) =
             crate::ipc_client::call_if_running(&root, &domain, &request.method, &request.params)
@@ -90,6 +100,13 @@ pub fn execute(request: Request) -> crate::cli_output::Output {
         exit_code: code,
         stdout: if request.json {
             format!("{envelope}\n")
+        } else if let Some(table) = match request.method.as_str() {
+            "ledger.list" => task_table(&envelope["data"]),
+            "approval.list" => crate::trail_text::approvals(&envelope["data"]),
+            "ledger.show" => crate::trail_text::task(&envelope["data"]),
+            _ => None,
+        } {
+            table
         } else {
             format!(
                 "{}\n",
@@ -98,6 +115,31 @@ pub fn execute(request: Request) -> crate::cli_output::Output {
         },
         stderr: String::new(),
     }
+}
+/// `ledger ls` for people. `--json` keeps every field.
+fn task_table(data: &Value) -> Option<String> {
+    let mut rows = vec![["TASK", "TYPE", "HANDLE", "STATE", "ATTEMPT", "COST"].map(str::to_owned)];
+    for task in data["tasks"].as_array()? {
+        let text = |key: &str| task[key].as_str().unwrap_or("-").to_owned();
+        let cost = task["cost_usd"].as_str().and_then(|v| v.parse::<f64>().ok()).unwrap_or(0.0);
+        let state = match task["reason"].as_str() {
+            Some(reason) => format!("{} ({reason})", text("state")),
+            None => text("state"),
+        };
+        let owner = task["handle"].as_str().or(task["blueprint"].as_str()).unwrap_or("-");
+        rows.push([text("task_id"), text("task_type"), owner.to_owned(), state, task["attempt_count"].to_string(), format!("${cost:.2}")]);
+    }
+    let width: Vec<usize> = (0..6).map(|i| rows.iter().map(|r| r[i].chars().count()).max().unwrap_or(0)).collect();
+    let mut out = String::new();
+    for row in &rows {
+        let line: Vec<String> = row.iter().zip(&width).map(|(cell, w)| format!("{cell:<w$}")).collect();
+        out.push_str(line.join("  ").trim_end());
+        out.push('\n');
+    }
+    if data["complete"] == false {
+        out.push_str(&format!("More tasks: --cursor {}\n", data["cursor"].as_str().unwrap_or_default()));
+    }
+    Some(out)
 }
 pub fn resolve_domain(
     root: &std::path::Path,
@@ -294,7 +336,7 @@ fn parse_known(args: &[OsString]) -> Result<Request, &'static str> {
     let sub = positional.get(1).map(String::as_str).unwrap_or("");
     let mut p = Map::new();
     let (method, allowed, count) = match (cmd, sub) {
-        ("serve", "") => ("serve.start", "", 1),
+        ("serve", "") => ("serve.start", "host", 1),
         ("mcp", "") => ("mcp", "tools-only", 1),
         ("pack", "list") => ("pack.list", "", 2),
         ("pack", "show" | "eject") => {
@@ -310,7 +352,7 @@ fn parse_known(args: &[OsString]) -> Result<Request, &'static str> {
             )
         }
         ("explain", "") => ("config.explain", "rule session compile", 1),
-        ("run", "") => ("session.resume", "resume", 1),
+        ("run", "") => ("session.resume", "resume timeout", 1),
         ("trail", "replay") => {
             put_pos(&mut p, "session", &positional, 2)?;
             ("trail.replay", "", 3)
@@ -366,7 +408,7 @@ fn parse_known(args: &[OsString]) -> Result<Request, &'static str> {
                 "decision".into(),
                 json!(if cmd == "approve" { "approve" } else { "deny" }),
             );
-            ("approval.decide", "reason", 2)
+            ("approval.decide", if cmd == "approve" { "reason blueprint" } else { "reason" }, 2)
         }
         ("ledger", "ls") => ("ledger.list", "state parent limit cursor", 2),
         ("ledger", "show") => {
@@ -376,6 +418,11 @@ fn parse_known(args: &[OsString]) -> Result<Request, &'static str> {
         ("task", "delegate") => (
             "task.delegate",
             "blueprint task-type goal input done scope budget base-commit",
+            2,
+        ),
+        ("task", "submit") => (
+            "task.submit",
+            "text task-type input done scope base-commit",
             2,
         ),
         ("task", "collect" | "cancel" | "accept" | "changes") => {

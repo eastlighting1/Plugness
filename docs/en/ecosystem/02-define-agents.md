@@ -86,6 +86,7 @@ spec:
 - A session never starts without a Domain ID. In the CLI, pass `--domain ID` (if omitted, the project's default Domain is resolved). In Node, connect with `Plugness.open(root, {domain, executable})` or `{domain, endpoint, tokenPath}`. Because Node's standalone execution path passes the literal string `default` when `domain` is omitted, always specify the project Domain explicitly.
 - Workcells, Trail records, Ledger rows, artifact keys, and Live Config files all carry a Domain ID. Writes without a Domain are rejected by the storage layer (`PLG-9022`).
 - In every decision, the policy engine checks **"request Domain = target Domain" first**. If they differ, it denies immediately before evaluating any rules (`PLG-9009`).
+- A Connector also belongs to a Domain. If its declaration file is inside the `paths` of one Domain, only Agents of that Domain can use it. A Connector that is in no Domain's `paths` is shared.
 - Cross-Domain communication is allowed only along routes explicitly marked `cross_domain: true` in the Agent Hub routing table ([6.5](06-run-many-agents.md#65-agent-hub)).
 
 **Rules.**
@@ -262,7 +263,7 @@ const session = await plugness.run({
 });
 ```
 
-To connect to an existing daemon, specify `endpoint` and `tokenPath` instead of `executable`. When finished with the library, call `await plugness.close()` to clean up the connection. Public session resume is not yet wired to a host provider ([8.6](08-audit-and-recover.md#86-resuming-after-interruption)).
+`run()` returns as soon as the session has started. It does not wait for the result. If you omit `executable`, the executable included in the package is used. To connect to an existing daemon, specify `endpoint` and `tokenPath` instead of `executable`. When finished with the library, call `await plugness.close()` to clean up the connection. Continue an interrupted session with `plugness run --resume` or `plugness.resume()` ([8.6](08-audit-and-recover.md#86-resuming-after-interruption)).
 
 **What Plugness does at startup.**
 
@@ -295,8 +296,9 @@ spec:
 
 **Behavior.**
 
-- The path is fixed to `{root}/{domain}/{task_id}`.
-- `mode: auto` uses a git worktree if the target is a git repository, or a directory copy otherwise. The mode used is recorded in the Run Fingerprint.
+- The path is fixed to `{root}/{domain}/{task_id}`. If `root` is inside the project, add it to `.gitignore`.
+- `mode: auto` uses a git worktree if the target is a git repository, or a directory copy otherwise. The mode used is recorded in the Run Fingerprint. You can also choose directly with `mode: worktree` or `mode: copy`. A git worktree needs git 2.45.1 or later.
+- `copy` copies the current files of the project folder. It does not copy `.git`, `.plugness/state`, or `.plugness/generated/bin`. It does copy files matched by `.gitignore`. If the files exceed 64 MiB in total, or a path is longer than 240 characters, the session does not start and Plugness reports the reason. The copy has only a repository for checkpoints, so `git log` does not show earlier history. The files at session start are the first commit, and each step adds one, so `git status` and `git diff` show only what changed after the last commit.
 - The base commit comes from the Brief's `base_commit`.
 - When a session ends, Plugness **saves the diff to the Artifact Store first**, and only then deletes the Workcell. Because this order is fixed, outputs are never lost during cleanup. If saving fails, the Workcell is kept (`PLG-9063`).
 
@@ -325,11 +327,11 @@ spec:
 
 | Kind | Format | Examples |
 |---|---|---|
-| Host built-in tools | Host's tool name | Claude Code: `Read`, `Write`, `Edit`, `MultiEdit`, `Grep`, `Glob`, `Bash`, `WebFetch`, `NotebookEdit` / Codex: `Read`, `apply_patch`, `PowerShell`, `cmd` |
+| Host built-in tools | Host's tool name | Claude Code: `Read`, `Write`, `Edit`, `MultiEdit`, `Grep`, `Glob`, `Bash`, `WebFetch`, `NotebookEdit` / Codex: `Read`, `Write`, `Edit`, `apply_patch`, `Grep`, `Glob`, `PowerShell`, `cmd`, `WebFetch` |
 | Connector tools | `<connector>.<tool>` | `orders.get_order`, `devtools.run_tests` |
 
 - Wildcards are not allowed (`PLG-6002`). List each tool explicitly.
-- `validate` checks names against the union of all hosts' tool lists; `plan` and `apply` re-check against the chosen host's list. For example, `Grep` exists on Claude Code but not on Codex.
+- `validate` checks names against the union of all hosts' tool lists; `plan` and `apply` re-check against the chosen host's list. For example, `Bash` exists on Claude Code but not on Codex.
 - To include a shell tool (`Bash`, `PowerShell`, `cmd`), you must enable `fence.shell` (`PLG-6012`). When you need per-argument control, expose only the required commands through a Command Connector instead of a shell ([4.3](04-connect-outside.md#43-private-connector)).
 
 ### Tools Automatically Provided by Plugness
@@ -349,6 +351,8 @@ Do not list tools starting with `plugness_` in `tools`. Plugness attaches them b
 | `plugness_accept` | Main Agent | 〃 | Accept results |
 | `plugness_request_changes` | Main Agent | 〃 | Request changes |
 | `plugness_cancel` | Main Agent | 〃 | Cancel a subtask |
+| `plugness_control` | Main Agent | 〃 | Pause, resume, and instruct child sessions ([7.4](07-intervene-live.md#74-agent-control)) |
+| `plugness_link` | All | Has `links.allow` | Call another Agent and get its answer ([6.4](06-run-many-agents.md#64-agent-link)) |
 
 **Behavior.**
 

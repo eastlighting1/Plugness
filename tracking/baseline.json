@@ -3,7 +3,7 @@
   "sources": [
     {
       "path": "docs/design/SRS.md",
-      "sha256": "a73c2d0141017c5284aaab07484e2ca772e1ae88f7971123876aac93ce8a55a0"
+      "sha256": "a1671020dee3c0c567c23d5f628c6ac9d829594773df4a02ab3951c4b57ade45"
     },
     {
       "path": "docs/design/SRS-Annexes/00-conventions.md",
@@ -15,19 +15,19 @@
     },
     {
       "path": "docs/design/SRS-Annexes/A2-components-execution-information.md",
-      "sha256": "593cf76a664fd25d6fbc4ead91a416192fcc4ee20c78efcdf31a684fa3bb8832"
+      "sha256": "f3d783c4fb35c2c1631061d7c9d31a447c5de3c56e163d04f0f277bd6193649a"
     },
     {
       "path": "docs/design/SRS-Annexes/A3-components-observation-core.md",
-      "sha256": "4da6bb71f11b89c7759656b5a3bb1085181c57386e99432314c5cbc09dd078b2"
+      "sha256": "4cb9fb8539eee1706268c8924fa55e77f910c011050827b6e2eb733691c5408a"
     },
     {
       "path": "docs/design/SRS-Annexes/B-ir-and-resource-specification.md",
-      "sha256": "e4fe415d2d71558eb4f6d4555ee5b5ecff11618bab3b435266cce6cf32a40b80"
+      "sha256": "99a7cf8878c428da72e19c75e29faf0f3589c3cc8297ec2485f51bcfe75338a0"
     },
     {
       "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-      "sha256": "b62990fc19e9268d8fadc6b4d6d532c3375538a27fa8983ca8e9bfc03436a5ae"
+      "sha256": "b267793500e605878e5210ecd1b94293b45f4cc34ae184c42c4eb753a1efb4b9"
     },
     {
       "path": "docs/design/SRS-Annexes/D1-yaml-frontend-specification.md",
@@ -39,7 +39,7 @@
     },
     {
       "path": "docs/design/SRS-Annexes/E-runtime-behavior-specification.md",
-      "sha256": "d540c5b1caaf640528b2efad66a973e64fb2f460274fde0f7e501d1c56115ea5"
+      "sha256": "4bb4f5ca5483e52584677f65fe83623963baa9a47ba74c38e17cd78e4957d3b5"
     },
     {
       "path": "docs/design/SRS-Annexes/F-verification-specification.md",
@@ -47,7 +47,7 @@
     },
     {
       "path": "docs/design/SRS-Annexes/G-design-baseline.md",
-      "sha256": "6e1c7085597120b98459e8ec57e0110c8f13234d670569a381da206ebd59567d"
+      "sha256": "753d47d260f89875012c3307c2e269b9a4062214fee37154553a5c5eda5e025f"
     }
   ],
   "elements": [
@@ -3775,7 +3775,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1739
+          "line": 1753
         }
       ]
     },
@@ -7880,7 +7880,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 818
+          "line": 824
         }
       ]
     },
@@ -7947,7 +7947,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2231
+          "line": 2245
         }
       ]
     },
@@ -8449,7 +8449,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1879
+          "line": 1893
         },
         {
           "path": "docs/design/SRS-Annexes/E-runtime-behavior-specification.md",
@@ -9099,7 +9099,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1656
+          "line": 1670
         },
         {
           "path": "docs/design/SRS-Annexes/E-runtime-behavior-specification.md",
@@ -9128,7 +9128,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1657
+          "line": 1671
         },
         {
           "path": "docs/design/SRS-Annexes/E-runtime-behavior-specification.md",
@@ -9157,7 +9157,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2294
+          "line": 2308
         },
         {
           "path": "docs/design/SRS-Annexes/E-runtime-behavior-specification.md",
@@ -9589,7 +9589,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 826
+          "line": 832
         },
         {
           "path": "docs/design/SRS-Annexes/D1-yaml-frontend-specification.md",
@@ -9849,7 +9849,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1878
+          "line": 1892
         },
         {
           "path": "docs/design/SRS-Annexes/E-runtime-behavior-specification.md",
@@ -10210,7 +10210,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1799
+          "line": 1813
         }
       ]
     },
@@ -10916,7 +10916,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1654
+          "line": 1668
         },
         {
           "path": "docs/design/SRS-Annexes/E-runtime-behavior-specification.md",
@@ -12353,7 +12353,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1280
+          "line": 1285
         },
         {
           "path": "docs/design/SRS-Annexes/F-verification-specification.md",
@@ -12400,7 +12400,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1981
+          "line": 1995
         }
       ]
     },
@@ -14693,7 +14693,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2033
+          "line": 2047
         }
       ]
     },
@@ -14702,7 +14702,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2034
+          "line": 2048
         }
       ]
     },
@@ -14711,7 +14711,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2035
+          "line": 2049
         }
       ]
     },
@@ -14720,7 +14720,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2036
+          "line": 2050
         }
       ]
     },
@@ -14729,7 +14729,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2037
+          "line": 2051
         }
       ]
     },
@@ -14738,7 +14738,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2038
+          "line": 2052
         }
       ]
     },
@@ -14747,7 +14747,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2039
+          "line": 2053
         }
       ]
     },
@@ -14756,7 +14756,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2040
+          "line": 2054
         }
       ]
     },
@@ -14765,7 +14765,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2041
+          "line": 2055
         }
       ]
     },
@@ -14774,7 +14774,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2047
+          "line": 2061
         }
       ]
     },
@@ -14783,7 +14783,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2070
+          "line": 2084
         }
       ]
     },
@@ -14792,7 +14792,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2086
+          "line": 2100
         }
       ]
     },
@@ -14801,7 +14801,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2101
+          "line": 2115
         }
       ]
     },
@@ -14810,7 +14810,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2117
+          "line": 2131
         }
       ]
     },
@@ -14819,7 +14819,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2130
+          "line": 2144
         }
       ]
     },
@@ -14828,7 +14828,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2144
+          "line": 2158
         }
       ]
     },
@@ -14837,7 +14837,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2159
+          "line": 2173
         }
       ]
     },
@@ -14846,7 +14846,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2171
+          "line": 2185
         }
       ]
     },
@@ -14855,7 +14855,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2183
+          "line": 2197
         }
       ]
     },
@@ -14864,7 +14864,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2196
+          "line": 2210
         }
       ]
     },
@@ -14873,7 +14873,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2209
+          "line": 2223
         }
       ]
     },
@@ -14882,7 +14882,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2229
+          "line": 2243
         }
       ]
     },
@@ -14891,7 +14891,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2230
+          "line": 2244
         }
       ]
     },
@@ -14900,7 +14900,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2231
+          "line": 2245
         }
       ]
     },
@@ -14909,7 +14909,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 818
+          "line": 824
         }
       ]
     },
@@ -14918,11 +14918,11 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 819
+          "line": 825
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2343
+          "line": 2357
         }
       ]
     },
@@ -14931,7 +14931,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 820
+          "line": 826
         }
       ]
     },
@@ -14940,7 +14940,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 821
+          "line": 827
         }
       ]
     },
@@ -14949,7 +14949,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 822
+          "line": 828
         }
       ]
     },
@@ -14958,7 +14958,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 823
+          "line": 829
         }
       ]
     },
@@ -14967,7 +14967,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 824
+          "line": 830
         }
       ]
     },
@@ -14976,7 +14976,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 825
+          "line": 831
         }
       ]
     },
@@ -14985,7 +14985,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 826
+          "line": 832
         }
       ]
     },
@@ -14994,7 +14994,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 827
+          "line": 833
         }
       ]
     },
@@ -15003,7 +15003,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 828
+          "line": 834
         }
       ]
     },
@@ -15012,7 +15012,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 829
+          "line": 835
         }
       ]
     },
@@ -15021,7 +15021,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 855
+          "line": 861
         }
       ]
     },
@@ -15030,7 +15030,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 868
+          "line": 874
         }
       ]
     },
@@ -15039,7 +15039,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 881
+          "line": 887
         }
       ]
     },
@@ -15048,7 +15048,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 910
+          "line": 915
         }
       ]
     },
@@ -15057,7 +15057,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 923
+          "line": 928
         }
       ]
     },
@@ -15066,7 +15066,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 935
+          "line": 940
         }
       ]
     },
@@ -15075,7 +15075,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 947
+          "line": 952
         }
       ]
     },
@@ -15084,7 +15084,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 959
+          "line": 964
         }
       ]
     },
@@ -15093,7 +15093,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 970
+          "line": 975
         }
       ]
     },
@@ -15102,7 +15102,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 981
+          "line": 986
         }
       ]
     },
@@ -15111,7 +15111,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 992
+          "line": 997
         }
       ]
     },
@@ -15120,7 +15120,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1003
+          "line": 1008
         }
       ]
     },
@@ -15129,7 +15129,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1014
+          "line": 1019
         }
       ]
     },
@@ -15138,7 +15138,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1025
+          "line": 1030
         }
       ]
     },
@@ -15147,7 +15147,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1038
+          "line": 1043
         }
       ]
     },
@@ -15156,7 +15156,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1052
+          "line": 1057
         }
       ]
     },
@@ -15165,7 +15165,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1065
+          "line": 1070
         }
       ]
     },
@@ -15174,7 +15174,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1077
+          "line": 1082
         }
       ]
     },
@@ -15183,7 +15183,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1089
+          "line": 1094
         }
       ]
     },
@@ -15192,7 +15192,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1100
+          "line": 1105
         }
       ]
     },
@@ -15201,7 +15201,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1113
+          "line": 1118
         }
       ]
     },
@@ -15210,7 +15210,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1124
+          "line": 1129
         }
       ]
     },
@@ -15219,7 +15219,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1135
+          "line": 1140
         }
       ]
     },
@@ -15228,7 +15228,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1148
+          "line": 1153
         }
       ]
     },
@@ -15237,7 +15237,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1159
+          "line": 1164
         }
       ]
     },
@@ -15246,7 +15246,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1171
+          "line": 1176
         }
       ]
     },
@@ -15255,7 +15255,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1182
+          "line": 1187
         }
       ]
     },
@@ -15264,7 +15264,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1193
+          "line": 1198
         }
       ]
     },
@@ -15273,7 +15273,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1206
+          "line": 1211
         }
       ]
     },
@@ -15282,7 +15282,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1217
+          "line": 1222
         }
       ]
     },
@@ -15291,7 +15291,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1228
+          "line": 1233
         }
       ]
     },
@@ -15300,7 +15300,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1239
+          "line": 1244
         }
       ]
     },
@@ -15309,7 +15309,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1266
+          "line": 1271
         }
       ]
     },
@@ -15318,7 +15318,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1267
+          "line": 1272
         }
       ]
     },
@@ -15327,7 +15327,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1251
+          "line": 1256
         }
       ]
     },
@@ -15336,7 +15336,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2003
+          "line": 2017
         }
       ]
     },
@@ -15345,7 +15345,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2004
+          "line": 2018
         }
       ]
     },
@@ -15354,7 +15354,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2005
+          "line": 2019
         }
       ]
     },
@@ -15363,7 +15363,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2006
+          "line": 2020
         }
       ]
     },
@@ -15372,7 +15372,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2007
+          "line": 2021
         }
       ]
     },
@@ -15381,7 +15381,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2008
+          "line": 2022
         }
       ]
     },
@@ -15390,7 +15390,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2009
+          "line": 2023
         }
       ]
     },
@@ -15399,7 +15399,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2010
+          "line": 2024
         }
       ]
     },
@@ -15408,7 +15408,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2016
+          "line": 2030
         }
       ]
     },
@@ -15417,7 +15417,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2017
+          "line": 2031
         }
       ]
     },
@@ -15426,7 +15426,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2018
+          "line": 2032
         }
       ]
     },
@@ -15435,7 +15435,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2019
+          "line": 2033
         }
       ]
     },
@@ -15444,7 +15444,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2020
+          "line": 2034
         }
       ]
     },
@@ -15772,7 +15772,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1795
+          "line": 1809
         },
         {
           "path": "docs/design/SRS-Annexes/F-verification-specification.md",
@@ -15785,7 +15785,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1796
+          "line": 1810
         },
         {
           "path": "docs/design/SRS-Annexes/F-verification-specification.md",
@@ -15802,7 +15802,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1797
+          "line": 1811
         }
       ]
     },
@@ -15811,7 +15811,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1798
+          "line": 1812
         }
       ]
     },
@@ -15820,7 +15820,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1799
+          "line": 1813
         }
       ]
     },
@@ -15829,7 +15829,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1800
+          "line": 1814
         }
       ]
     },
@@ -15838,11 +15838,11 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1801
+          "line": 1815
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2340
+          "line": 2354
         },
         {
           "path": "docs/design/SRS-Annexes/F-verification-specification.md",
@@ -15855,7 +15855,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1802
+          "line": 1816
         }
       ]
     },
@@ -15864,7 +15864,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1803
+          "line": 1817
         }
       ]
     },
@@ -15873,7 +15873,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1804
+          "line": 1818
         }
       ]
     },
@@ -15882,7 +15882,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1805
+          "line": 1819
         }
       ]
     },
@@ -15891,7 +15891,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1838
+          "line": 1852
         }
       ]
     },
@@ -15900,7 +15900,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1839
+          "line": 1853
         }
       ]
     },
@@ -15909,7 +15909,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1840
+          "line": 1854
         }
       ]
     },
@@ -15918,7 +15918,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1841
+          "line": 1855
         }
       ]
     },
@@ -15927,7 +15927,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1842
+          "line": 1856
         }
       ]
     },
@@ -15936,7 +15936,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1843
+          "line": 1857
         }
       ]
     },
@@ -15945,7 +15945,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1851
+          "line": 1865
         }
       ]
     },
@@ -15954,7 +15954,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1852
+          "line": 1866
         }
       ]
     },
@@ -15963,7 +15963,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1853
+          "line": 1867
         }
       ]
     },
@@ -15972,7 +15972,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1854
+          "line": 1868
         }
       ]
     },
@@ -15981,7 +15981,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1855
+          "line": 1869
         }
       ]
     },
@@ -15990,7 +15990,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1856
+          "line": 1870
         }
       ]
     },
@@ -15999,7 +15999,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1866
+          "line": 1880
         }
       ]
     },
@@ -16008,7 +16008,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1867
+          "line": 1881
         }
       ]
     },
@@ -16017,7 +16017,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1868
+          "line": 1882
         }
       ]
     },
@@ -16026,7 +16026,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1869
+          "line": 1883
         },
         {
           "path": "docs/design/SRS-Annexes/F-verification-specification.md",
@@ -16039,7 +16039,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1870
+          "line": 1884
         }
       ]
     },
@@ -16048,7 +16048,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1871
+          "line": 1885
         }
       ]
     },
@@ -16057,7 +16057,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1872
+          "line": 1886
         }
       ]
     },
@@ -16066,7 +16066,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1873
+          "line": 1887
         }
       ]
     },
@@ -16075,7 +16075,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1874
+          "line": 1888
         },
         {
           "path": "docs/design/SRS-Annexes/F-verification-specification.md",
@@ -16088,7 +16088,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1875
+          "line": 1889
         }
       ]
     },
@@ -16097,7 +16097,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1876
+          "line": 1890
         },
         {
           "path": "docs/design/SRS-Annexes/F-verification-specification.md",
@@ -16110,7 +16110,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1877
+          "line": 1891
         },
         {
           "path": "docs/design/SRS-Annexes/F-verification-specification.md",
@@ -16123,7 +16123,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1878
+          "line": 1892
         }
       ]
     },
@@ -16132,7 +16132,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1879
+          "line": 1893
         }
       ]
     },
@@ -16141,7 +16141,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1885
+          "line": 1899
         }
       ]
     },
@@ -16150,7 +16150,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1886
+          "line": 1900
         }
       ]
     },
@@ -16159,7 +16159,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1887
+          "line": 1901
         }
       ]
     },
@@ -16168,7 +16168,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1888
+          "line": 1902
         }
       ]
     },
@@ -16177,7 +16177,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1889
+          "line": 1903
         }
       ]
     },
@@ -16186,7 +16186,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1890
+          "line": 1904
         }
       ]
     },
@@ -16195,7 +16195,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1891
+          "line": 1905
         }
       ]
     },
@@ -16204,7 +16204,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1892
+          "line": 1906
         }
       ]
     },
@@ -16213,7 +16213,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1911
+          "line": 1925
         }
       ]
     },
@@ -16222,7 +16222,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1912
+          "line": 1926
         }
       ]
     },
@@ -16231,7 +16231,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1913
+          "line": 1927
         }
       ]
     },
@@ -16240,11 +16240,11 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1919
+          "line": 1933
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2336
+          "line": 2350
         }
       ]
     },
@@ -16253,7 +16253,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1920
+          "line": 1934
         }
       ]
     },
@@ -16262,7 +16262,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1921
+          "line": 1935
         }
       ]
     },
@@ -16271,7 +16271,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1922
+          "line": 1936
         }
       ]
     },
@@ -16280,7 +16280,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1928
+          "line": 1942
         }
       ]
     },
@@ -16289,7 +16289,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1934
+          "line": 1948
         }
       ]
     },
@@ -16298,7 +16298,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1959
+          "line": 1973
         }
       ]
     },
@@ -16320,7 +16320,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2360
+          "line": 2374
         }
       ]
     },
@@ -16409,7 +16409,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2337
+          "line": 2351
         },
         {
           "path": "docs/design/SRS-Annexes/G-design-baseline.md",
@@ -16467,7 +16467,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 632
+          "line": 635
         }
       ]
     },
@@ -16476,7 +16476,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 633
+          "line": 636
         }
       ]
     },
@@ -16485,7 +16485,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 634
+          "line": 637
         }
       ]
     },
@@ -16494,7 +16494,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 635
+          "line": 638
         }
       ]
     },
@@ -16503,7 +16503,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 799
+          "line": 805
         }
       ]
     },
@@ -16512,7 +16512,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 800
+          "line": 806
         }
       ]
     },
@@ -16521,7 +16521,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 801
+          "line": 807
         }
       ]
     },
@@ -16530,7 +16530,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 802
+          "line": 808
         }
       ]
     },
@@ -16539,7 +16539,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 803
+          "line": 809
         }
       ]
     },
@@ -16548,7 +16548,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 792
+          "line": 798
         }
       ]
     },
@@ -16557,7 +16557,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 793
+          "line": 799
         }
       ]
     },
@@ -16566,7 +16566,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1718
+          "line": 1732
         }
       ]
     },
@@ -16575,7 +16575,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1719
+          "line": 1733
         }
       ]
     },
@@ -16584,7 +16584,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1720
+          "line": 1734
         }
       ]
     },
@@ -16593,7 +16593,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1721
+          "line": 1735
         }
       ]
     },
@@ -16602,7 +16602,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1722
+          "line": 1736
         }
       ]
     },
@@ -16611,7 +16611,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1723
+          "line": 1737
         }
       ]
     },
@@ -16620,7 +16620,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1724
+          "line": 1738
         }
       ]
     },
@@ -16629,7 +16629,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1730
+          "line": 1744
         }
       ]
     },
@@ -16638,7 +16638,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1731
+          "line": 1745
         }
       ]
     },
@@ -16647,7 +16647,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1732
+          "line": 1746
         }
       ]
     },
@@ -16656,7 +16656,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1738
+          "line": 1752
         }
       ]
     },
@@ -16665,7 +16665,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1739
+          "line": 1753
         }
       ]
     },
@@ -16674,11 +16674,11 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1740
+          "line": 1754
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2344
+          "line": 2358
         }
       ]
     },
@@ -16687,7 +16687,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1780
+          "line": 1794
         }
       ]
     },
@@ -16696,7 +16696,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1280
+          "line": 1285
         },
         {
           "path": "docs/design/SRS-Annexes/F-verification-specification.md",
@@ -16709,11 +16709,11 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1281
+          "line": 1286
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2358
+          "line": 2372
         }
       ]
     },
@@ -16722,7 +16722,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1282
+          "line": 1287
         }
       ]
     },
@@ -16731,11 +16731,11 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1283
+          "line": 1288
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2339
+          "line": 2353
         }
       ]
     },
@@ -16744,7 +16744,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1284
+          "line": 1289
         }
       ]
     },
@@ -16753,7 +16753,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1285
+          "line": 1290
         }
       ]
     },
@@ -16762,7 +16762,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1303
+          "line": 1309
         }
       ]
     },
@@ -16771,7 +16771,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1375
+          "line": 1381
         }
       ]
     },
@@ -16780,7 +16780,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1437
+          "line": 1443
         }
       ]
     },
@@ -16789,7 +16789,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1467
+          "line": 1473
         }
       ]
     },
@@ -16798,7 +16798,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1488
+          "line": 1494
         }
       ]
     },
@@ -16807,7 +16807,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1519
+          "line": 1525
         }
       ]
     },
@@ -16816,7 +16816,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1525
+          "line": 1531
         }
       ]
     },
@@ -16825,7 +16825,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1549
+          "line": 1555
         }
       ]
     },
@@ -16834,11 +16834,11 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1578
+          "line": 1584
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2359
+          "line": 2373
         }
       ]
     },
@@ -16847,7 +16847,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1599
+          "line": 1605
         }
       ]
     },
@@ -16856,7 +16856,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1650
+          "line": 1664
         }
       ]
     },
@@ -16865,7 +16865,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1651
+          "line": 1665
         }
       ]
     },
@@ -16874,7 +16874,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1652
+          "line": 1666
         }
       ]
     },
@@ -16883,7 +16883,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1653
+          "line": 1667
         }
       ]
     },
@@ -16892,7 +16892,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1654
+          "line": 1668
         }
       ]
     },
@@ -16901,7 +16901,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1655
+          "line": 1669
         }
       ]
     },
@@ -16910,7 +16910,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1656
+          "line": 1670
         }
       ]
     },
@@ -16919,7 +16919,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1657
+          "line": 1671
         }
       ]
     },
@@ -16928,7 +16928,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1658
+          "line": 1672
         }
       ]
     },
@@ -16937,7 +16937,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1659
+          "line": 1673
         }
       ]
     },
@@ -16946,7 +16946,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1660
+          "line": 1674
         }
       ]
     },
@@ -16955,7 +16955,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1661
+          "line": 1675
         }
       ]
     },
@@ -16964,7 +16964,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2243
+          "line": 2257
         }
       ]
     },
@@ -16973,7 +16973,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2244
+          "line": 2258
         }
       ]
     },
@@ -16982,7 +16982,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2245
+          "line": 2259
         }
       ]
     },
@@ -16991,7 +16991,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2246
+          "line": 2260
         }
       ]
     },
@@ -17000,7 +17000,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2247
+          "line": 2261
         }
       ]
     },
@@ -17009,7 +17009,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2248
+          "line": 2262
         }
       ]
     },
@@ -17018,7 +17018,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2249
+          "line": 2263
         }
       ]
     },
@@ -17027,7 +17027,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2250
+          "line": 2264
         }
       ]
     },
@@ -17036,7 +17036,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2251
+          "line": 2265
         }
       ]
     },
@@ -17045,7 +17045,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2252
+          "line": 2266
         }
       ]
     },
@@ -17054,7 +17054,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2253
+          "line": 2267
         }
       ]
     },
@@ -17063,7 +17063,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2254
+          "line": 2268
         }
       ]
     },
@@ -17072,7 +17072,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2255
+          "line": 2269
         }
       ]
     },
@@ -17081,11 +17081,11 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2256
+          "line": 2270
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2351
+          "line": 2365
         }
       ]
     },
@@ -17094,7 +17094,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2290
+          "line": 2304
         }
       ]
     },
@@ -17103,7 +17103,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2291
+          "line": 2305
         }
       ]
     },
@@ -17112,7 +17112,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2292
+          "line": 2306
         }
       ]
     },
@@ -17121,11 +17121,11 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2293
+          "line": 2307
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2355
+          "line": 2369
         }
       ]
     },
@@ -17134,7 +17134,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2294
+          "line": 2308
         }
       ]
     },
@@ -17143,7 +17143,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2295
+          "line": 2309
         }
       ]
     },
@@ -17152,7 +17152,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2296
+          "line": 2310
         }
       ]
     },
@@ -17161,7 +17161,7 @@
       "locations": [
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 2297
+          "line": 2311
         }
       ]
     },

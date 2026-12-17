@@ -30,9 +30,46 @@ pub trait Context {
         Ok(())
     }
     fn reconcile(&mut self, reason: &str) -> Result<(), &'static str>;
+    /// Core follows up a write that was announced before.
+    fn recovering(&self) -> bool {
+        false
+    }
+    /// Nobody but a person can tell now whether the write took effect.
+    fn confirm(&mut self) -> Result<(), &'static str> {
+        Ok(())
+    }
+    /// The write did not reach the service or was refused by it: forget it.
+    fn abandon(&mut self, _key: &str) -> Result<(), &'static str> {
+        Ok(())
+    }
+    /// Whether the original write may be sent again with its own key.
+    fn authorize_again(&mut self, _tool: &str, _input: &Value) -> Result<(), &'static str> {
+        Ok(())
+    }
     fn reconciled(&mut self) -> Result<(), &'static str>;
     /// Fixed endpoint HTTP executor, normally the session proxy client. No redirects.
     fn http(&mut self, request: &Value, timeout: Duration) -> Result<Value, &'static str>;
+}
+/// Failures that prove that a write had no effect.
+const NOT_APPLIED: &[&str] = &[
+    "egress_denied",
+    "egress_missing",
+    "egress_down",
+    "connector_unreachable",
+    "connector_http_refused",
+    "connector_unavailable",
+    "http_transport_unavailable",
+    "bound_value_rejected",
+    "secret_unavailable",
+    "secret_not_mapped",
+];
+struct Found<'a> {
+    name: &'a str,
+    tool: &'a Value,
+    live: &'a Value,
+    key: &'a str,
+    input_hash: &'a str,
+    call_key: &'a Option<String>,
 }
 pub struct Gateway {
     root: PathBuf,
@@ -99,10 +136,7 @@ impl Gateway {
             vec![]
         };
         for run in runs {
-            let path = root
-                .join(run)
-                .canonicalize()
-                .map_err(|_| "connector_unavailable")?;
+            let path = program(root, run)?;
             let hash = file_hash(&path)?;
             if spec["code_sha256"]
                 .as_str()
@@ -219,7 +253,10 @@ impl Gateway {
                 self.name,
                 Sha256::digest(key.as_bytes())
             );
-            ctx.audit(json!({"type":"write_intent","connector":self.name,"tool":name,"idempotency_key":call_key,"input_hash":input_hash,"input_digest":input_hash}))?;
+            // Settling an earlier write does not announce another one.
+            if !ctx.recovering() {
+                ctx.audit(json!({"type":"write_intent","connector":self.name,"tool":name,"idempotency_key":call_key,"input_hash":input_hash,"input_digest":input_hash}))?;
+            }
             match ctx.reserve(&key, &input_hash)? {
                 Reservation::Replay(value) => {
                     ctx.audit(json!({"type":"write_result","connector":self.name,"tool":name,"idempotency_key":call_key,"replayed":true,"outcome":"success","source":"response"}))?;
@@ -230,37 +267,24 @@ impl Gateway {
                 }
                 Reservation::Pending => {
                     ctx.reconcile("connector_response_uncertain")?;
-                    let status = tool.get("status").ok_or("reconcile")?;
-                    let mut probe = tool.clone();
-                    probe["write"] = json!(false);
-                    if self.spec["type"] == "sql" {
-                        probe["query"] = status["query"].clone();
-                    } else if self.spec["type"] == "http" {
-                        probe["path"] = status["path"].clone();
-                        probe["params"] = status["params"].clone();
-                        probe["method"] = json!("GET");
-                        probe["body"] = Value::Null;
-                        probe["status_probe"] = json!(true);
-                    } else {
-                        return Err("reconcile");
-                    }
-                    let status_result =
-                        self.execute(&probe, input, ctx).map_err(|_| "reconcile")?;
-                    let applied = if self.spec["type"] == "sql" {
-                        status_result["rows"]
-                            .as_array()
-                            .is_some_and(|r| !r.is_empty())
-                    } else {
-                        status_result["applied"] == true
-                    };
-                    if applied {
-                        let recovered = filter(status_result, tool, &live)?;
-                        ctx.complete(&key, &input_hash, &recovered)?;
-                        ctx.audit(json!({"type":"write_result","connector":self.name,"tool":name,"idempotency_key":call_key,"recovered":true,"outcome":"success","source":"status_query"}))?;
-                        ctx.reconciled()?;
-                        return Ok(
-                            json!({"result":ctx.shield(&format!("connector:{}.{name}",self.name),recovered)?,"replayed":true,"recovered":true,"idempotency_key":call_key}),
-                        );
+                    match self.probe(tool, input, ctx) {
+                        Ok(Some(status)) => {
+                            let found = Found {
+                                name,
+                                tool,
+                                live: &live,
+                                key: &key,
+                                input_hash: &input_hash,
+                                call_key: &call_key,
+                            };
+                            return self.recovered(&found, status, "status_query", ctx);
+                        }
+                        Ok(None) => ctx.authorize_again(&format!("{}__{name}", self.name), input)?,
+                        Err(_) => {
+                            ctx.uncertain(&key)?;
+                            ctx.confirm()?;
+                            return Err("reconcile");
+                        }
                     }
                     // A declared status query proved absence; retry the original fixed write with the same key.
                 }
@@ -272,6 +296,7 @@ impl Gateway {
             if let Err(fault) = crate::failpoints::hit("FP-WRITE-INTENT") {
                 ctx.uncertain(key)?;
                 ctx.reconcile("connector_response_uncertain")?;
+                ctx.confirm()?;
                 return Err(fault.reason());
             }
         }
@@ -279,14 +304,23 @@ impl Gateway {
         let result = match result {
             Ok(v) => v,
             Err(e) => {
-                if write {
-                    if let Some(key) = &reserved {
-                        ctx.uncertain(key)?;
-                    }
-                    ctx.reconcile("connector_response_uncertain")?
-                }
                 ctx.audit(json!({"type":"connector","phase":"complete","connector":self.name,"tool":name,"error":e}))?;
-                return Err(e);
+                let Some(key) = &reserved else { return Err(e) };
+                if NOT_APPLIED.contains(&e) {
+                    ctx.abandon(key)?;
+                    ctx.audit(json!({"type":"write_result","connector":self.name,"tool":name,"idempotency_key":call_key,"outcome":"not_applied","source":"response","reason":e}))?;
+                    ctx.reconciled()?;
+                    return Err(e);
+                }
+                let found = Found {
+                    name,
+                    tool,
+                    live: &live,
+                    key,
+                    input_hash: &input_hash,
+                    call_key: &call_key,
+                };
+                return self.settle(&found, input, ctx, e);
             }
         };
         if let Some(key) = &reserved {
@@ -295,6 +329,7 @@ impl Gateway {
             {
                 ctx.uncertain(key)?;
                 ctx.reconcile("connector_response_uncertain")?;
+                ctx.confirm()?;
                 return Err(fault.reason());
             }
         }
@@ -304,6 +339,7 @@ impl Gateway {
                 if let Some(key) = &reserved {
                     ctx.uncertain(key)?;
                     ctx.reconcile("connector_response_uncertain")?;
+                    ctx.confirm()?;
                 }
                 return Err(e);
             }
@@ -312,6 +348,7 @@ impl Gateway {
             if let Err(e) = ctx.complete(&key, &input_hash, &filtered) {
                 ctx.uncertain(&key)?;
                 ctx.reconcile("connector_response_uncertain")?;
+                ctx.confirm()?;
                 return Err(e);
             }
             ctx.audit(json!({"type":"write_result","connector":self.name,"tool":name,"idempotency_key":call_key,"output_digest":digest(&filtered)?,"outcome":"success","source":"response"}))?;
@@ -320,6 +357,89 @@ impl Gateway {
         let delivered = ctx.shield(&format!("connector:{}.{name}", self.name), filtered)?;
         ctx.audit(json!({"type":"connector","phase":"complete","connector":self.name,"tool":name,"input_digest":input_hash,"output_digest":digest(&delivered)?}))?;
         Ok(json!({"result":delivered,"replayed":false,"idempotency_key":call_key}))
+    }
+    /// Asks the service itself. `None` means that the write had no effect.
+    fn probe(
+        &self,
+        tool: &Value,
+        input: &Value,
+        ctx: &mut dyn Context,
+    ) -> Result<Option<Value>, &'static str> {
+        let status = tool.get("status").ok_or("reconcile")?;
+        let mut probe = tool.clone();
+        probe["write"] = json!(false);
+        if self.spec["type"] == "sql" {
+            probe["query"] = status["query"].clone();
+        } else if self.spec["type"] == "http" {
+            probe["path"] = status["path"].clone();
+            probe["params"] = status["params"].clone();
+            probe["method"] = json!("GET");
+            probe["body"] = Value::Null;
+            probe["status_probe"] = json!(true);
+        } else {
+            return Err("reconcile");
+        }
+        let mut answer = self.execute(&probe, input, ctx)?;
+        Ok(if self.spec["type"] == "sql" {
+            answer["rows"]
+                .as_array()
+                .is_some_and(|rows| !rows.is_empty())
+                .then_some(answer)
+        } else if answer["applied"] == true {
+            Some(answer["body"].take()).map(|body| if body.is_object() { body } else { json!({}) })
+        } else {
+            None
+        })
+    }
+    /// The effect exists: the call ends with it, and nothing is sent again.
+    fn recovered(
+        &self,
+        found: &Found<'_>,
+        value: Value,
+        source: &str,
+        ctx: &mut dyn Context,
+    ) -> Result<Value, &'static str> {
+        let value = filter(value, found.tool, found.live)?;
+        ctx.complete(found.key, found.input_hash, &value)?;
+        ctx.audit(json!({"type":"write_result","connector":self.name,"tool":found.name,"idempotency_key":found.call_key,"recovered":true,"outcome":"success","source":source}))?;
+        ctx.reconciled()?;
+        Ok(
+            json!({"result":ctx.shield(&format!("connector:{}.{}",self.name,found.name),value)?,"replayed":true,"recovered":true,"idempotency_key":found.call_key}),
+        )
+    }
+    /// The answer to a write did not come. The service is asked what happened
+    /// before anything else; a person is asked only when it cannot tell.
+    fn settle(
+        &self,
+        found: &Found<'_>,
+        input: &Value,
+        ctx: &mut dyn Context,
+        cause: &'static str,
+    ) -> Result<Value, &'static str> {
+        ctx.reconcile("connector_response_uncertain")?;
+        let mut absent = false;
+        if found.tool.get("status").is_some() {
+            for wait in [0, 500, 1500] {
+                std::thread::sleep(Duration::from_millis(wait));
+                match self.probe(found.tool, input, ctx) {
+                    Ok(Some(value)) => return self.recovered(found, value, "status_query", ctx),
+                    Ok(None) => absent = true,
+                    Err(_) => absent = false,
+                }
+            }
+        }
+        // The service knows no such write: once more, with the same key.
+        if absent {
+            if let Ok(value) = self.execute(found.tool, input, ctx) {
+                return self.recovered(found, value, "retry", ctx);
+            }
+            if let Ok(Some(value)) = self.probe(found.tool, input, ctx) {
+                return self.recovered(found, value, "status_query", ctx);
+            }
+        }
+        ctx.uncertain(found.key)?;
+        ctx.confirm()?;
+        Err(cause)
     }
     fn execute(
         &self,
@@ -353,7 +473,7 @@ impl Gateway {
                     input,
                     true,
                 )?;
-                let mut req = json!({"url":format!("{}{path}",base.trim_end_matches('/')),"method":tool["method"].as_str().unwrap_or("GET"),"headers":tool["headers"].as_object().cloned().unwrap_or_default(),"body":bind_json(&tool["body"],input)?,"status_probe":tool["status_probe"]});
+                let mut req = json!({"url":format!("{}{path}",base.trim_end_matches('/')),"method":tool["method"].as_str().unwrap_or("GET"),"headers":tool["headers"].as_object().cloned().unwrap_or_default(),"body":body(tool, input)?,"status_probe":tool["status_probe"],"write":tool["write"]});
                 if let Some(params) = tool["params"].as_object() {
                     let query = params
                         .iter()
@@ -412,11 +532,12 @@ impl Gateway {
                             .map(OsString::from)
                     })
                     .collect::<Result<Vec<_>, _>>()?;
-                let program = self
-                    .root
-                    .join(argv.first().ok_or("connector_invalid")?)
-                    .canonicalize()
-                    .map_err(|_| "connector_unavailable")?;
+                let program = program(
+                    &self.root,
+                    argv.first()
+                        .and_then(|name| name.to_str())
+                        .ok_or("connector_invalid")?,
+                )?;
                 // Every tool executable is measured, not just the first tool in the resource.
                 if !self.executable.contains_key(&program) {
                     return Err("connector_hash_mismatch");
@@ -447,7 +568,7 @@ impl Gateway {
                 let bytes = run_inner(
                     &program,
                     &argv[1..],
-                    &cwd,
+                    crate::agent_auth::native_path(&cwd),
                     &env,
                     &[],
                     timeout,
@@ -459,10 +580,10 @@ impl Gateway {
                         serde_json::from_slice(&bytes).map_err(|_| "connector_output_invalid")
                     }
                     "text" => Ok(
-                        json!({"output":String::from_utf8(bytes).map_err(|_|"connector_output_invalid")?}),
+                        json!({"output":plugness_platform::console_text(&bytes)}),
                     ),
                     "lines" => Ok(
-                        json!({"output":std::str::from_utf8(&bytes).map_err(|_|"connector_output_invalid")?.lines().collect::<Vec<_>>()}),
+                        json!({"output":plugness_platform::console_text(&bytes).lines().collect::<Vec<_>>()}),
                     ),
                     _ => Err("connector_invalid"),
                 }
@@ -476,7 +597,7 @@ impl Gateway {
         spec: &Value,
         ctx: &mut dyn Context,
     ) -> Result<Vec<(OsString, OsString)>, &'static str> {
-        let mut env = Vec::new();
+        let mut env = crate::extension_runtime::base_environment();
         if let Some(map) = spec.as_object() {
             for (k, v) in map {
                 let s = ctx.secret(v)?;
@@ -749,6 +870,50 @@ fn scalar(v: &Value) -> Result<String, &'static str> {
         _ => Err("bound_value_rejected"),
     }
 }
+/// Why a Connector that this Blueprint uses cannot start, in words for the operator.
+pub(crate) fn missing_program(root: &Path, ir: &Value, blueprint: &str) -> Option<String> {
+    let resources = ir["resources"].as_array()?;
+    let spec = &resources
+        .iter()
+        .find(|r| r["kind"] == "Blueprint" && r["name"] == blueprint)?["spec"];
+    for resource in resources
+        .iter()
+        .filter(|r| r["kind"] == "Connector" && r["spec"]["type"] == "command")
+    {
+        let connector = resource["name"].as_str()?;
+        let tools = resource["spec"]["tools"].as_array()?;
+        if !tools.iter().any(|tool| {
+            crate::connector_service::declared_name(
+                spec,
+                &format!("{connector}__{}", tool["name"].as_str().unwrap_or_default()),
+            )
+            .is_some()
+        }) {
+            continue;
+        }
+        for tool in tools {
+            let name = tool["argv"][0].as_str()?;
+            if program(root, name).is_err() {
+                return Some(format!(
+                    "connector \"{connector}\" needs the program \"{name}\" for its tool \"{}\", and it was not found; install it or put it on PATH",
+                    tool["name"].as_str().unwrap_or_default()
+                ));
+            }
+        }
+    }
+    None
+}
+/// A path names a file relative to the project. A bare name such as `python` is a
+/// program on PATH, as the documented `argv` writes it. Both are measured.
+fn program(root: &Path, name: &str) -> Result<PathBuf, &'static str> {
+    if Path::new(name).components().count() == 1 && !Path::new(name).is_absolute() {
+        return crate::extension_runtime::program(name.as_ref(), root)
+            .map_err(|_| "connector_unavailable");
+    }
+    root.join(name)
+        .canonicalize()
+        .map_err(|_| "connector_unavailable")
+}
 fn template(text: &str, input: &Value, url: bool) -> Result<String, &'static str> {
     let mut out = String::new();
     let mut rest = text;
@@ -777,6 +942,33 @@ fn percent(s: &str) -> String {
             }
         })
         .collect()
+}
+/// The declared template, or the validated inputs that the URL does not carry.
+/// Without the second case a write without `body` would reach the service empty.
+fn body(tool: &Value, input: &Value) -> Result<Value, &'static str> {
+    if !tool["body"].is_null() || tool["write"] != true || tool["method"] == "GET" {
+        return bind_json(&tool["body"], input);
+    }
+    let placed = |name: &str| {
+        let slot = format!("{{{name}}}");
+        let holds = |v: &Value| v.as_str().is_some_and(|text| text.contains(&slot));
+        holds(&tool["path"])
+            || tool["params"]
+                .as_object()
+                .is_some_and(|params| params.values().any(holds))
+    };
+    let rest: serde_json::Map<_, _> = input
+        .as_object()
+        .into_iter()
+        .flatten()
+        .filter(|(name, _)| !placed(name))
+        .map(|(name, value)| (name.clone(), value.clone()))
+        .collect();
+    Ok(if rest.is_empty() {
+        Value::Null
+    } else {
+        Value::Object(rest)
+    })
 }
 fn bind_json(v: &Value, input: &Value) -> Result<Value, &'static str> {
     match v {
@@ -816,6 +1008,24 @@ fn run_inner(
     max: u64,
     ok_exit: &[i32],
 ) -> Result<Vec<u8>, &'static str> {
+    let (code, bytes) = run_coded(program, args, cwd, env, input, timeout, max)?;
+    if code.is_some_and(|code| ok_exit.contains(&code)) {
+        return Ok(bytes);
+    }
+    #[cfg(test)]
+    eprintln!("connector exited with {code:?}");
+    Err("connector_exit")
+}
+/// The exit code and the bounded standard output of one contained process.
+pub(crate) fn run_coded(
+    program: &Path,
+    args: &[OsString],
+    cwd: &Path,
+    env: &[(OsString, OsString)],
+    input: &[u8],
+    timeout: Duration,
+    max: u64,
+) -> Result<(Option<i32>, Vec<u8>), &'static str> {
     let mut child = plugness_platform::ContainedChild::spawn_with_args(program, args, cwd, env)
         .map_err(|_| "connector_unavailable")?;
     let mut stdin = child.stdin.take().ok_or("connector_unavailable")?;
@@ -844,13 +1054,7 @@ fn run_inner(
     }
     loop {
         if let Some(status) = child.try_wait().map_err(|_| "connector_unavailable")? {
-            return if status.code().is_some_and(|code| ok_exit.contains(&code)) {
-                Ok(result)
-            } else {
-                #[cfg(test)]
-                eprintln!("connector exited with {status}");
-                Err("connector_exit")
-            };
+            return Ok((status.code(), result));
         }
         if Instant::now() > end {
             return Err("connector_timeout");
@@ -1168,6 +1372,18 @@ mod tests {
             "result_too_large"
         );
         std::fs::remove_dir_all(root).unwrap();
+    }
+    #[test]
+    fn a_write_without_a_body_template_sends_its_remaining_inputs() {
+        let input = json!({"id":"T-1","amount":39000,"page":"2"});
+        let mut tool = json!({"write":true,"method":"POST","path":"/refunds/{id}","params":{"p":"{page}"}});
+        assert_eq!(body(&tool, &input).unwrap(), json!({"amount":39000}));
+        assert!(body(&tool, &json!({"id":"T-1"})).unwrap().is_null());
+        tool["body"] = json!({"ref":"{id}"});
+        assert_eq!(body(&tool, &input).unwrap(), json!({"ref":"T-1"}));
+        tool["body"] = Value::Null;
+        tool["write"] = json!(false);
+        assert!(body(&tool, &input).unwrap().is_null());
     }
     #[test]
     fn template_cannot_change_host_or_sql_shape() {

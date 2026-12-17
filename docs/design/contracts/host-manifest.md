@@ -144,6 +144,8 @@ that the options work on an installed host version.
 - FR-HST-08: versioned bundled capability manifests.
 - Annex B §7.4: manifest facts, extractor reassessment, and plan inputs.
 - RS-POLICY-27 / CHK-6013: per-tool extractor support and unknown handling.
+  Rules on shell or write tools that the selected host does not list in
+  `profile.tools` are not reported: such calls are refused before Policy runs.
 - DR-CLS-01 / PLG-7011 / ADR-086: explicit model and effort support at plan.
 - Annex C IF-HOST-02: host payload field names centralized in manifest data.
 - Annex C host launcher contract: controlled CLI options come from the manifest.

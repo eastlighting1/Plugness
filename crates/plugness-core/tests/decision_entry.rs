@@ -166,6 +166,7 @@ impl Fixture {
                 cwd: &self.workcell,
                 workcell: &self.workcell,
                 shared: None,
+                own: None,
             },
             web: true,
             on_flag: OnFlag::Mark,

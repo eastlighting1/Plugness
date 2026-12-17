@@ -13,6 +13,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
+#[derive(Clone, Copy)]
 pub struct Runtime {
     pub network: Network,
     pub exec_filesystem_enforced: bool,
@@ -53,14 +54,26 @@ pub fn assess(
             }
             _ => None,
         };
+    let workcell = normalize(roots.workcell, roots.project).ok();
+    // A Fence that lets this Agent write covers its own shared part as well.
+    let own = roots.own.and_then(|path| normalize(path, roots.project).ok());
+    let first = match fence.paths().first() {
+        Some(relative) => normalize(Path::new(relative), roots.workcell).ok(),
+        None => workcell.clone(),
+    };
+    let fold = |path: &str| if cfg!(windows) { path.to_lowercase() } else { path.to_owned() };
     let paths = Paths {
         targets: extracted
             .as_deref()
             .unwrap_or(&[])
             .iter()
             .map(|path| normalize(path, roots.cwd).ok())
+            .map(|target| match (&target, &own) {
+                (Some(path), Some(own)) if fold(path).starts_with(&format!("{}/", fold(own))) => first.clone(),
+                _ => target,
+            })
             .collect(),
-        workcell: normalize(roots.workcell, roots.project).ok(),
+        workcell,
         within_roots: BTreeMap::new(),
         case_insensitive: cfg!(windows),
     };

@@ -335,6 +335,7 @@ impl TrustedLauncher for FixtureLauncher {
                 workcell_root: &path,
                 handoff: &handoff,
                 artifacts: &[],
+                work: None,
             },
             store: &mut store,
             driver: &mut driver,

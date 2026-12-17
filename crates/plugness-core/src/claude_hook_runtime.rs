@@ -153,6 +153,11 @@ pub(crate) fn pre_tool_recorded(
                 let mut query=store.connection.prepare("WITH RECURSIVE ancestors(task_id,parent_task_id,blueprint,depth) AS (SELECT task_id,parent_task_id,blueprint,0 FROM tasks WHERE domain=?1 AND task_id=?2 UNION ALL SELECT t.task_id,t.parent_task_id,t.blueprint,a.depth+1 FROM tasks t JOIN ancestors a ON t.task_id=a.parent_task_id WHERE t.domain=?1 AND a.depth<17) SELECT blueprint FROM ancestors ORDER BY depth DESC").map_err(|_|"delegate_denied")?;
                 chain=query.query_map(rusqlite::params![context.domain.as_str(),task],|row|row.get::<_,String>(0)).map_err(|_|"delegate_denied")?.collect::<Result<Vec<_>,_>>().map_err(|_|"delegate_denied")?;
                 context.tool_input.get("blueprint").and_then(Value::as_str).filter(|target|admitted.pinned().delegation_target_in_domain(target)).map(str::to_owned)
+            }else if context.tool=="plugness_link" {
+                context.phase="link_call".into();
+                let task=context.task.as_deref().ok_or("delegate_denied")?;
+                chain=crate::multiagent::link::chain(store,&context.domain,task,admitted.pinned().blueprint_name()).map_err(|_|"delegate_denied")?;
+                context.tool_input.get("to").and_then(Value::as_str).filter(|target|admitted.pinned().delegation_target_in_domain(target)).map(str::to_owned)
             }else{None};
             let call = Call {
                 context: &context,

@@ -17,7 +17,7 @@ fn task_dispatch_is_separate_from_link_chain_and_intersects_live() {
 }
 
 #[test]
-fn public_submission_and_serve_do_not_start_queued_work() {
+fn a_submitted_request_is_routed_and_serve_takes_it_from_the_queue() {
     let root = std::env::temp_dir().join(format!("story-serve-{}", std::process::id()));
     std::fs::create_dir_all(&root).unwrap();
     let domain = "shop".parse().unwrap();
@@ -31,35 +31,41 @@ fn public_submission_and_serve_do_not_start_queued_work() {
     let artifacts=plugness_core::snapshot_publication::Artifacts::from_candidate(plugness_ir::snapshot::candidate(&normalized.value).unwrap(),&Default::default()).unwrap();
     plugness_core::snapshot_publication::publish(&root,&artifacts).unwrap();
     plugness_core::active_reference::replace(&root,artifacts.digest()).unwrap();
-    // A deliberately published local fixture tests dispatch wiring, not host admission.
-    let missing=plugness_core::service_api::local_call(&root,&domain,"task.submit",&json!({"task_type":"bugfix"}),100).unwrap_err();
-    assert_eq!(missing.message,"method_not_found");
-    println!("CS-D task.submit: {}",missing.message);
-    let routed=plugness_core::service_api::local_call(&root,&domain,"task.delegate",&json!({"task_type":"bugfix","goal":"audit","inputs":[],"done_criteria":["audit"]}),101).unwrap_err();
-    assert_eq!(routed.message,"invalid_params");
-    println!("Guide 6 task.delegate without blueprint: {}",routed.message);
+    let call=|method:&str,params:serde_json::Value,clock|plugness_core::service_api::local_call(&root,&domain,method,&params,clock);
+    // A request names its text. The Blueprint is the choice of the Router.
+    assert_eq!(call("task.submit",json!({"task_type":"bugfix"}),100).unwrap_err().message,"invalid_params");
+    assert_eq!(call("task.submit",json!({"text":"x","inputs":[],"input":[]}),100).unwrap_err().message,"invalid_params");
+    let routed=call("task.submit",json!({"text":"The total is wrong","task_type":"bugfix","inputs":[],"base_commit":"HEAD","done_criteria":["Check passes"]}),100).unwrap();
+    assert_eq!((&routed["data"]["routing"],&routed["data"]["blueprint"],&routed["data"]["basis"]),(&json!("assigned"),&json!("worker"),&json!("task_type")));
+    // Without a rule, a model or an answer, a person decides.
+    let review=call("task.submit",json!({"text":"Lunch?"}),101).unwrap();
+    assert_eq!(review["data"]["routing"],"pending_review");
+    // Delegation is the other way round: the caller chooses.
+    assert_eq!(call("task.delegate",json!({"task_type":"bugfix","goal":"audit","inputs":[],"done_criteria":["audit"]}),101).unwrap_err().message,"invalid_params");
     let submit=std::process::Command::new(env!("CARGO_BIN_EXE_plugness")).arg("--root").arg(&root).args(["--domain","shop","--json","task","delegate","--blueprint","worker","--task-type","bugfix","--goal","audit","--done","audit","--base-commit","HEAD"]).output().unwrap();
     assert!(submit.status.success(),"{}",String::from_utf8_lossy(&submit.stderr));
     let queued:serde_json::Value=serde_json::from_slice(&submit.stdout).unwrap();
     assert_eq!(queued["status"],"ok");
+    let task_id=queued["data"]["task_id"].as_str().unwrap().to_owned();
     let read=rusqlite::Connection::open(root.join(plugness_core::sqlite_store::PATH)).unwrap();
-    let body:String=read.query_row("SELECT body FROM task_contracts WHERE task_id=?1",[queued["data"]["task_id"].as_str().unwrap()],|r|r.get(0)).unwrap();
+    let body:String=read.query_row("SELECT body FROM task_contracts WHERE task_id=?1",[&task_id],|r|r.get(0)).unwrap();
     assert_eq!(serde_json::from_str::<serde_json::Value>(&body).unwrap()["task_type"],"bugfix");
     drop(read);
     let mut child=std::process::Command::new(env!("CARGO_BIN_EXE_plugness")).args(["--root"]).arg(&root).args(["--domain","shop","--json","serve"]).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::piped()).spawn().unwrap();
-    let mut observed=false;
-    for _ in 0..50 {
+    // No host runs the model `m`, so the start fails. The task does not stay
+    // in the queue without a reason.
+    let mut state=String::new();
+    for _ in 0..200 {
         std::thread::sleep(std::time::Duration::from_millis(100));
         let mut store=Store::open(&root,&domain,Default::default()).unwrap();
-        let events=store.query_trail(&domain,&Default::default()).unwrap().records;
-        if events.iter().any(|r|r["payload"]["reason"]=="trusted_host_measurement_required") {observed=true;break;}
+        state=store.session_task(&domain,&task_id).unwrap().state;
+        if state=="failed" {break;}
     }
     let _=child.kill(); let output=child.wait_with_output().unwrap();
-    assert!(observed,"daemon did not emit dispatch_blocked: {}",String::from_utf8_lossy(&output.stderr));
+    assert_eq!(state,"failed","{}",String::from_utf8_lossy(&output.stderr));
     let mut store=Store::open(&root,&domain,Default::default()).unwrap();
-    let task=store.session_task(&domain,queued["data"]["task_id"].as_str().unwrap()).unwrap();
-    assert_eq!(task.state,"queued");
-    println!("Public serve: dispatch_blocked / trusted_host_measurement_required; task stays queued");
+    let events=store.query_trail(&domain,&Default::default()).unwrap().records;
+    assert!(events.iter().any(|r|r["payload"]["event"]=="worker_ended" && r["payload"]["reason"].is_string()));
     drop(store); std::fs::remove_dir_all(root).unwrap();
 }
 

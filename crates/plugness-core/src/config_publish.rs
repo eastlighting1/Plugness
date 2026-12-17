@@ -304,7 +304,7 @@ mod tests {
         let credentials = Credentials::load(&auth).unwrap();
         let temporary=crate::codex_native_runtime::temporary_parent(&fixture.root).unwrap();
         let home = ManagedHome::create(&temporary, &credentials, &catalog, Config {
-            model: "test-model", gateway_base: "http://127.0.0.1:1234", core_executable: None,
+            model: "test-model", gateway_base: "http://127.0.0.1:1234", inside:None,core_executable: None,
         }).unwrap();
         // Keep the actual owner-private temporary ancestry handles live throughout the
         // same publication operation used by native admission. No child or
@@ -328,7 +328,7 @@ mod tests {
         fs::write(&catalog,br#"{"models":[{"slug":"m"}]}"#).unwrap();
         let credentials=crate::codex_native_home::Credentials::load(&auth).unwrap();
         let home=crate::codex_native_home::ManagedHome::create(&parent,&credentials,&catalog,
-            crate::codex_native_home::Config {model:"m",gateway_base:"http://127.0.0.1:9",core_executable:None}).unwrap();
+            crate::codex_native_home::Config {model:"m",gateway_base:"http://127.0.0.1:9",inside:None,core_executable:None}).unwrap();
         checked.publish(|_,_|true).unwrap();
         assert_eq!(crate::snapshot_publication::read_current(&fixture.root).unwrap().unwrap().digest,digest);
         home.cleanup().unwrap();

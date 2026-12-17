@@ -20,6 +20,14 @@ fn error(code: &'static str, key: &str, detail: &str) -> RenderError {
         detail: detail.into(),
     }
 }
+/// The Brief rule. A ticket number such as `T-88213` is a task, not a resource name.
+pub fn valid_task_id(id: &str) -> bool {
+    (1..=64).contains(&id.len())
+        && id.as_bytes()[0].is_ascii_alphanumeric()
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
+}
 
 /// Render an already declared template using explicit required/optional names.
 /// All required values are checked even if their variable is never evaluated.
@@ -207,5 +215,19 @@ impl<'a> State<'a> {
             }
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::valid_task_id;
+    #[test]
+    fn ticket_numbers_are_task_ids_and_paths_are_not() {
+        for id in ["T-88213", "shop-412.1", "orm_mig"] {
+            assert!(valid_task_id(id), "{id}");
+        }
+        for id in ["", ".", "..", "-a", "a/b", "a\\b", "a:b", "a b", &"a".repeat(65)] {
+            assert!(!valid_task_id(id), "{id}");
+        }
     }
 }

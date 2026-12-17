@@ -97,6 +97,16 @@ pub fn checkpoint(
                 if previous.is_some() && head.is_none() {
                     return Err(Error("checkpoint_kind_changed"));
                 }
+                // A new session in an earlier Workcell continues its commits.
+                let earlier = match head {
+                    Some(_) => None,
+                    None => crate::session_copy_git::head(
+                        &run.workcell,
+                        &crate::session_copy_git::Git { runner: git, hooks },
+                    )
+                    .map_err(|_| Error("checkpoint_failed"))?,
+                };
+                let head = head.or(earlier.as_deref());
                 let result = crate::session_copy_git::checkpoint(
                     &run.workcell,
                     run.prepared.domain(),
@@ -115,6 +125,11 @@ pub fn checkpoint(
                 git,
                 hooks,
             } => {
+                let resolved;
+                let expected_head = if *expected_head == "HEAD" {
+                    resolved = worktree_head(run.prepared.root(), &run.workcell, git)?;
+                    resolved.as_str()
+                } else { expected_head };
                 let result = crate::session_checkpoint_git::checkpoint_step(
                     &run.workcell,
                     run.prepared.root(),
@@ -189,4 +204,178 @@ pub fn checkpoint(
     )
     .map_err(|_| Error("checkpoint_publish"))?;
     Ok(pointer)
+}
+/// The Workcell that the last attempt of this task left behind.
+pub(crate) struct Earlier {
+    pub path: std::path::PathBuf,
+    pub copy_manifest: Option<Value>,
+    pub baseline: Vec<u8>,
+}
+/// The session of the last attempt that started a host, with its start record.
+pub(crate) fn last_session(
+    store: &Store,
+    root: &std::path::Path,
+    domain: &plugness_types::DomainId,
+    task: &str,
+) -> Result<Option<(plugness_types::Name, Value)>, &'static str> {
+    use rusqlite::OptionalExtension;
+    let session: Option<String> = store
+        .connection
+        .query_row(
+            "SELECT session_id FROM attempts WHERE domain=?1 AND task_id=?2 AND session_id IS NOT NULL ORDER BY started DESC LIMIT 1",
+            rusqlite::params![domain.as_str(), task],
+            |r| r.get(0),
+        )
+        .optional()
+        .map_err(|_| "attempt_read_failed")?;
+    let Some(session) = session else { return Ok(None) };
+    let session: plugness_types::Name = session.parse().map_err(|_| "attempt_session_invalid")?;
+    match crate::session_record::read(root, domain, &session) {
+        Ok(record) => Ok(Some((session, record))),
+        Err(crate::session_record::Error::Missing) => Ok(None),
+        Err(_) => Err("session_record_failed"),
+    }
+}
+pub(crate) fn earlier_workcell(
+    store: &Store,
+    prepared: &crate::session_preflight::Prepared,
+    root: &crate::workcell_paths::WorkcellRoot,
+    mode: &str,
+    base: &str,
+) -> Result<Option<Earlier>, &'static str> {
+    let Ok(bound) = root.bind_existing(prepared.domain(), prepared.task_id()) else {
+        return Ok(None);
+    };
+    let Some((session, record)) =
+        last_session(store, prepared.root(), prepared.domain(), prepared.task_id())?
+    else {
+        return Ok(None);
+    };
+    let work = &record["workcell"];
+    if work["path"].as_str().map(std::path::Path::new) != Some(bound.path())
+        || work["mode"] != mode
+        || work["base_commit"] != base
+    {
+        return Err("setup_failed");
+    }
+    let baseline = if mode == "copy" {
+        let path: plugness_types::ProjectPath =
+            format!(".plugness/state/sessions/{session}/baseline.json")
+                .parse()
+                .map_err(|_| "workcell_baseline_capture_failed")?;
+        crate::apply_backup::observe(
+            prepared.root(),
+            &path,
+            crate::workcell_diff::BASELINE_MAX_ENCODED_BYTES as u64,
+        )
+        .map_err(|_| "workcell_baseline_capture_failed")?
+        .ok_or("workcell_baseline_capture_failed")?
+    } else {
+        Vec::new()
+    };
+    Ok(Some(Earlier {
+        path: bound.path().to_owned(),
+        copy_manifest: Some(record["copy_manifest"].clone()).filter(|v| !v.is_null()),
+        baseline,
+    }))
+}
+/// A host that ended inside a step left work that no step has committed, and
+/// its conversation already reports that work as done. Commit it before the
+/// conversation continues, so that both agree and nothing is lost.
+pub(crate) fn recover_checkpoint(
+    store: &mut Store,
+    prepared: &crate::session_preflight::Prepared,
+    selection: &crate::session_resume::Selection,
+    record: &Value,
+    mode: &crate::session_finish::Mode<'_>,
+    clock: &dyn Clock,
+) -> Result<Value, &'static str> {
+    let session = selection.session_id();
+    let name: plugness_types::Name = session.parse().map_err(|_| "resume_session_invalid")?;
+    let workcell = std::path::Path::new(
+        record["workcell"]["path"].as_str().ok_or("resume_record_missing")?,
+    );
+    let path: plugness_types::ProjectPath =
+        format!(".plugness/state/sessions/{session}/checkpoint.json")
+            .parse()
+            .map_err(|_| "resume_checkpoint_invalid")?;
+    let previous = crate::apply_backup::observe(prepared.root(), &path, 65536)
+        .map_err(|_| "resume_checkpoint_invalid")?
+        .map(|b| plugness_ir::document::parse_unique_json(&b).map_err(|_| "resume_checkpoint_invalid"))
+        .transpose()?;
+    let last: u64 = store
+        .connection
+        .query_row(
+            "SELECT COALESCE(MAX(json_extract(payload,'$.step')),0) FROM trail WHERE domain=?1 AND session=?2 AND type='host_event' AND json_extract(payload,'$.event')='step_end'",
+            rusqlite::params![prepared.domain().as_str(), session],
+            |r| r.get(0),
+        )
+        .map_err(|_| "resume_checkpoint_invalid")?;
+    let step = last.max(previous.as_ref().and_then(|v| v["step"].as_u64()).unwrap_or(0)) + 1;
+    let (domain, task, attempt) = (prepared.domain(), prepared.task_id(), selection.attempt_id());
+    let failed = "resume_checkpoint_failed";
+    use crate::session_finish::Mode as Finish;
+    let checkpoint = match mode {
+        Finish::Copy => {
+            let volume = crate::session_volume::Volume::open(prepared.root(), domain, &name)
+                .map_err(|_| failed)?;
+            let manifest = volume.checkpoint_all(workcell, step).map_err(|_| failed)?;
+            json!({"mode":"copy","manifest_sha256":plugness_ir::canonical::hash(&manifest).map_err(|_| failed)?})
+        }
+        Finish::CopyGit { git, hooks } => {
+            let git = crate::session_copy_git::Git { runner: git, hooks };
+            let head = crate::session_copy_git::head(workcell, &git).map_err(|_| failed)?;
+            let made = crate::session_copy_git::checkpoint(
+                workcell, domain, task, attempt, step, head.as_deref(), &git,
+            )
+            .map_err(|_| failed)?;
+            json!({"mode":"copy_git","commit":made.commit,"tree":made.tree})
+        }
+        Finish::Git { base, git, hooks, .. } => {
+            let head = worktree_head(prepared.root(), workcell, git).map_err(|_| failed)?;
+            let made = crate::session_checkpoint_git::checkpoint_step(
+                workcell, prepared.root(), base, &head, domain, task, attempt, step, git, hooks,
+                Duration::from_secs(30),
+            )
+            .map_err(|_| failed)?;
+            json!({"mode":"git","commit":made.commit,"tree":made.tree})
+        }
+    };
+    let event = store
+        .append_masked_event(
+            domain,
+            &plugness_ir::trail_record::Event {
+                kind: "host_event".into(),
+                time: clock.now_ms()?,
+                session: Some(session.into()),
+                task: Some(task.into()),
+                attempt: Some(attempt.into()),
+                actor: "plugness".into(),
+                live_revision: 0,
+                payload: json!({"event":"step_end","step":step,"checkpoint":checkpoint,"recovered":true}),
+            },
+        )
+        .map_err(|_| failed)?;
+    let pointer = json!({"session":session,"domain":domain.as_str(),"attempt":attempt,"step":step,"checkpoint":checkpoint,"trail_seq":event["seq"]});
+    crate::private_state::write(
+        &prepared.root().join(path.as_str()),
+        &plugness_ir::canonical::to_vec(&pointer).map_err(|_| failed)?,
+        true,
+    )
+    .map_err(|_| failed)?;
+    Ok(pointer)
+}
+fn worktree_head(
+    root: &std::path::Path,
+    workcell: &std::path::Path,
+    git: &crate::git_process::Runner,
+) -> Result<String, Error> {
+    let args = ["-C".into(), workcell.as_os_str().to_owned(), "rev-parse".into(), "--verify".into(), "HEAD^{commit}".into()];
+    let out = git
+        .run(root, &args, Duration::from_secs(5), 4096)
+        .map_err(|_| Error("checkpoint_failed"))?;
+    Ok(String::from_utf8(out.stdout)
+        .map_err(|_| Error("checkpoint_failed"))?
+        .trim()
+        .to_owned())
 }

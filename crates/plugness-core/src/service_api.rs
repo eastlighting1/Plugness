@@ -39,6 +39,24 @@ pub fn ok(data: Value) -> Value {
 pub fn failure(reason: &str) -> Value {
     json!({"schema":1,"status":"error","data":{"reason":reason},"diagnostics":[]})
 }
+/// A refused task operation. Where nothing was submitted yet, the caller also
+/// learns how the task stands.
+pub(crate) fn task_failure(
+    store: &mut Store,
+    domain: &DomainId,
+    params: &Value,
+    reason: &str,
+) -> Value {
+    let mut out = failure(reason);
+    let task = params["task_id"].as_str().filter(|_| reason == "no_attempt");
+    let found = task.and_then(|task| Some((task, store.session_task(domain, task).ok()?)));
+    if let Some((task, found)) = found {
+        out["data"]["task_id"] = json!(task);
+        out["data"]["state"] = json!(found.state);
+        out["data"]["state_reason"] = json!(found.reason);
+    }
+    out
+}
 pub struct Service<'a> {
     pub root: &'a Path,
     pub store: &'a mut Store,
@@ -144,7 +162,47 @@ impl Service<'_> {
             };
             return match method {
                 "approval.list" => old.list(gate, Some(params)),
-                "approval.decide" => old.decide(gate, Some(params)),
+                "approval.decide" => {
+                    let mut decided = old.decide(gate, Some(params))?;
+                    let approved = params["decision"] == "approve" && decided["status"] != "error";
+                    if let (true, Some(id)) =
+                        (decided["status"] != "error", params["request_id"].as_str())
+                    {
+                        // The answer about an unknown write counts at once, also
+                        // when its session is gone.
+                        if let Some(task) = self
+                            .store
+                            .reconcile_request_task(self.domain, id)
+                            .map_err(|_| protocol(-32603, "internal_error"))?
+                        {
+                            let _ = crate::connector_service::recover(
+                                self.root, self.store, self.domain, &task, self.clock,
+                            );
+                        }
+                    }
+                    if let (true, Some(id)) = (approved, params["request_id"].as_str()) {
+                        let applied = crate::live_runtime::Service {
+                            root: self.root,
+                            store: self.store,
+                            domain: self.domain,
+                            clock: self.clock,
+                            secrets: self.secrets,
+                        }
+                        .apply_approved(id);
+                        match applied {
+                            None => {}
+                            Some(Ok(change)) => {
+                                decided["data"]["applied"] = json!(true);
+                                decided["data"]["revision"] = change["revision"].clone();
+                            }
+                            Some(Err(e)) => {
+                                decided["data"]["applied"] = json!(false);
+                                decided["data"]["reason"] = json!(e.0);
+                            }
+                        }
+                    }
+                    Ok(decided)
+                }
                 _ => old.serve_start(gate, Some(params)),
             };
         }
@@ -174,9 +232,43 @@ impl Service<'_> {
                 if e.0 == "invalid_params" {
                     Err(protocol(-32602, e.0))
                 } else {
-                    Ok(failure(e.0))
+                    let mut out = failure(e.0);
+                    if let Some(detail) = crate::live_runtime::take_detail() {
+                        for (name, value) in detail.as_object().into_iter().flatten() {
+                            out["data"][name] = value.clone();
+                        }
+                    }
+                    let code = match e.0 {
+                        "relaxation_beyond_start" => Some((
+                            "PLG-9045",
+                            "the change is looser than the start value; nothing was changed",
+                        )),
+                        "immutable_field" => Some((
+                            "PLG-9044",
+                            "this field cannot change while sessions run; edit the source and run plugness apply",
+                        )),
+                        _ => None,
+                    };
+                    if let Some((code, message)) = code {
+                        out["diagnostics"] =
+                            json!([{"code":code,"severity":"error","message":message}]);
+                    }
+                    Ok(out)
                 }
             });
+        }
+        // A library caller gets its session as soon as that runs. The command line
+        // keeps the session in its own process instead.
+        if gate.daemon().is_some() && matches!(method, "session.run" | "session.resume") {
+            return operator
+                .run(|| {
+                    if method == "session.run" {
+                        self.run_session(params, true)
+                    } else {
+                        self.reopen_session(params)
+                    }
+                })
+                .map_err(|_| protocol(-32012, "ipc_unauthorized"))?;
         }
         if method == "library.backend.admit" {
             return operator
@@ -226,7 +318,7 @@ impl Service<'_> {
     }
     pub fn operator_call(&mut self, method: &str, params: &Value) -> Result<Value, RpcError> {
         if method == "session.run" {
-            return self.run_session(params);
+            return self.run_session(params, false);
         }
         if method == "session.resume" {
             return self.resume_session(params);
@@ -269,10 +361,24 @@ impl Service<'_> {
                 crate::session_store::Error::InvalidInput => {
                     Err(protocol(-32602, "invalid_params"))
                 }
-                crate::session_store::Error::Rejected(r) => Ok(failure(r)),
+                crate::session_store::Error::Rejected(r) => Ok(task_failure(self.store, self.domain, params, r)),
                 crate::session_store::Error::NotFound => Ok(failure("not_found")),
                 _ => Err(protocol(-32603, "store_failed")),
             }),
+            "hub.send" => crate::multiagent::hub::operator_send(self.root, self.store, self.domain, params, self.clock)
+                .map(ok)
+                .or_else(|e| match e {
+                    crate::session_store::Error::InvalidInput => Err(protocol(-32602, "invalid_params")),
+                    crate::session_store::Error::Rejected(r) => Ok(failure(r)),
+                    _ => Err(protocol(-32603, "store_failed")),
+                }),
+            "task.submit" => crate::task_routing::submit(self.root, self.store, self.domain, params, self.clock)
+                .map(ok)
+                .or_else(|e| match e {
+                    crate::session_store::Error::InvalidInput => Err(protocol(-32602, "invalid_params")),
+                    crate::session_store::Error::Rejected(r) => Ok(failure(r)),
+                    _ => Err(protocol(-32603, "store_failed")),
+                }),
             "knowledge.build" => self.knowledge_build(params),
             "knowledge.search" => self.knowledge_operator(params),
             "watch.metrics" => self.watch_metrics(params),
@@ -298,7 +404,14 @@ impl Service<'_> {
                 .unwrap_or_else(failure))
             }
             "cache.purge" => self.purge(params),
-            "ledger.show" | "ledger.list" => self.ledger(method, params),
+            "ledger.show" => {
+                let mut result = self.ledger(method, params)?;
+                if result["status"] == "ok" {
+                    self.outcome(text(params, "task_id")?, &mut result["data"])?;
+                }
+                Ok(result)
+            }
+            "ledger.list" => self.ledger(method, params),
             "session.result" => self.session_result(params),
             _ => Err(protocol(-32601, "method_not_found")),
         }
@@ -324,11 +437,14 @@ pub fn agent_method(method: &str) -> bool {
             | "task.accept"
             | "task.request_changes"
             | "task.cancel"
+            | "task.control"
             | "task.report_done"
             | "hub.send"
+            | "link.call"
             | "note.append"
             | "knowledge.search"
             | "connector.call"
+            | "file.call"
             | "hook.decide"
     )
 }
@@ -490,7 +606,50 @@ pub fn serve_foreground_with_start(
     stop: &AtomicBool,
     on_start: impl FnOnce(&str, u32),
 ) -> Result<(), RpcError> {
-    serve_loop(root, domain, stop, on_start, None)
+    serve_loop(root, domain, stop, on_start, None, None)
+}
+/// The daemon of the command line: it also runs the queued tasks, each in a
+/// child process that measures its own host. `host` overrides the choice that
+/// otherwise follows from the Class of the Blueprint.
+pub fn serve_with_workers(
+    root: &Path,
+    domain: &DomainId,
+    stop: &AtomicBool,
+    host: Option<&str>,
+    on_start: impl FnOnce(&str, u32),
+) -> Result<(), RpcError> {
+    let owner = crate::worker_pool::owner("daemon").map_err(|reason| protocol(-32603, reason))?;
+    // Without a valid configuration the daemon still answers requests and
+    // keeps the last one that was applied.
+    let _ = crate::development_ops::activate(root);
+    let pool = crate::worker_pool::Pool::new(root, domain, owner, host.map(str::to_owned))
+        .map_err(|reason| protocol(-32603, reason))?;
+    serve_loop(root, domain, stop, on_start, None, Some(pool))
+}
+/// The applied configuration and its Operations values. Without exactly one
+/// Operations resource the documented defaults hold.
+fn applied(root: &Path, domain: &DomainId) -> (Value, Value) {
+    let Some(document) = crate::active_reference::read(root)
+        .ok()
+        .flatten()
+        .and_then(|id| crate::snapshot_store::load_artifacts(root, &id).ok())
+    else {
+        return (Value::Null, Value::Null);
+    };
+    let names: Vec<_> = document["resources"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|r| r["kind"] == "Operations")
+        .filter_map(|r| r["name"].as_str()?.parse().ok())
+        .collect();
+    let operations = match <[plugness_types::Name; 1]>::try_from(names) {
+        Ok([name]) => OperationsPin::bind(root, domain, name)
+            .and_then(|pin| pin.effective(root, domain))
+            .unwrap_or_default(),
+        Err(_) => Value::Null,
+    };
+    (document, operations)
 }
 /// Immutable scheduler identity. Live values are re-read at recovery and each P3 tick.
 /// Replaces the former unbound `Scheduler.operations: &Value` API: callers must
@@ -512,13 +671,35 @@ impl OperationsPin {
         Ok(pin)
     }
     pub fn effective(&self, root: &Path, domain: &DomainId) -> Result<Value, RpcError> {
-        use crate::backend::Adapter;
         let binding = plugness_platform::DirectoryBinding::open(root).map_err(|_| protocol(-32603, "project_invalid"))?;
         if domain != &self.domain || binding.path() != self.root {
             return Err(protocol(-32603, "scheduler_identity_mismatch"));
         }
-        let ir = crate::snapshot_store::load_artifacts(root, &self.snapshot)
+        effective_resource(root, domain, &self.snapshot, "Operations", &self.name)
+    }
+}
+/// The values of one resource that hold now: what was applied plus the live
+/// changes of this Domain.
+pub(crate) fn effective_resource(
+    root: &Path,
+    domain: &DomainId,
+    snapshot: &plugness_types::Sha256,
+    kind: &str,
+    name: &plugness_types::Name,
+) -> Result<Value, RpcError> {
+        let ir = crate::snapshot_store::load_artifacts(root, snapshot)
             .map_err(|_| protocol(-32603, "snapshot_invalid"))?;
+        effective_in(root, domain, &ir, kind, name)
+}
+/// The same for a snapshot that the caller already holds.
+pub(crate) fn effective_in(
+    root: &Path,
+    domain: &DomainId,
+    ir: &Value,
+    kind: &str,
+    name: &plugness_types::Name,
+) -> Result<Value, RpcError> {
+        use crate::backend::Adapter;
         let rows = ir["resources"].as_array().ok_or_else(|| protocol(-32603, "snapshot_invalid"))?;
         if !rows.iter().filter(|r| r["kind"] == "Project").any(|r| r["spec"]["domains"].as_array().is_some_and(|domains| domains.iter().any(|d| d["id"] == domain.as_str()))) {
             return Err(protocol(-32603, "domain_missing"));
@@ -529,22 +710,63 @@ impl OperationsPin {
         })).collect::<Result<Vec<_>, RpcError>>()?;
         let catalog = plugness_ir::live_binding::Catalog::compile(&resources)
             .map_err(|_| protocol(-32603, "snapshot_invalid"))?;
-        let resource = rows.iter().find(|r| r["kind"] == "Operations" && r["name"] == self.name.as_str())
-            .ok_or_else(|| protocol(-32603, "operations_missing"))?;
+        let resource = rows.iter().find(|r| r["kind"] == kind && r["name"] == name.as_str())
+            .ok_or_else(|| protocol(-32603, if kind == "Operations" { "operations_missing" } else { "resource_missing" }))?;
         let mut backend = crate::backend_live::Files::open(root).map_err(|_| protocol(-32603, "live_unreadable"))?;
         let document = backend.call(domain, "read", &serde_json::json!({"scope":"domain","id":domain.as_str()}),
             std::time::Instant::now() + std::time::Duration::from_secs(2))
             .map_err(|_| protocol(-32603, "live_unreadable"))?;
-        let prefix = format!("Operations/{}:", self.name.as_str());
+        let prefix = format!("{kind}/{}:", name.as_str());
         let values: std::collections::BTreeMap<String, Value> = serde_json::from_value(document["values"].clone()).map_err(|_| protocol(-32603, "live_invalid"))?;
-        // Domain controls and other consumers' resources are not Operations
-        // proposals. Validate this pin's complete set together against its schema.
+        // Domain controls and other resources have their own consumers. Validate
+        // the complete set of this one together against its schema.
         let values = values.into_iter().filter(|(key, _)| key.starts_with(&prefix)).collect();
         let effective = catalog.effective_values(&values, &Default::default()).map_err(|_| protocol(-32603, "live_invalid"))?;
-        let selected = effective.iter().filter_map(|(key, value)| key.strip_prefix(&prefix).map(|key| (key.to_owned(), value.value.clone()))).collect();
-        plugness_ir::schema::resource_schema("Operations").unwrap().apply_live_values(&resource["spec"], &selected)
+        let approved = approved_values(root, domain, &values);
+        let selected = effective.iter().filter_map(|(key, value)| key.strip_prefix(&prefix).map(|short| (short.to_owned(), if approved.contains(key) { values[key].clone() } else { value.value.clone() }))).collect();
+        plugness_ir::schema::resource_schema(kind).ok_or_else(|| protocol(-32603, "resource_missing"))?
+            .apply_live_values(&resource["spec"], &selected)
             .map_err(|_| protocol(-32603, "live_invalid"))
+}
+/// The live values that widen a limit and that an operator approved. Without a
+/// valid approval the value of the configuration stays in force.
+fn approved_values(
+    root: &Path,
+    domain: &DomainId,
+    values: &std::collections::BTreeMap<String, Value>,
+) -> std::collections::BTreeSet<String> {
+    let mut found = std::collections::BTreeSet::new();
+    if values.is_empty() {
+        return found;
     }
+    // Only the scope of the Domain counts here; no session has this name.
+    let document = "no-session".parse().ok().and_then(|nobody| {
+        let captured = crate::live_capture::capture(root, domain, &nobody).ok()?;
+        crate::live_inspection::inspect(&captured, domain, &nobody).ok()?.domain
+    });
+    let Some(document) = document else {
+        return found;
+    };
+    let asked: Vec<_> = values
+        .iter()
+        .filter_map(|(key, value)| Some((key, value, document.approvals.get(key)?)))
+        .collect();
+    if asked.is_empty() {
+        return found;
+    }
+    let Some(snapshot) = crate::active_reference::read(root).ok().flatten() else {
+        return found;
+    };
+    let Ok(mut store) = crate::sqlite_store::Store::open_readonly(root, domain, Default::default()) else {
+        return found;
+    };
+    for (key, value, id) in asked {
+        let subject = crate::live_runtime::subject(domain, snapshot.as_str(), None, key, value);
+        if id.parse().is_ok_and(|id| store.verify_live_change(domain, &id, &subject).is_ok()) {
+            found.insert(key.clone());
+        }
+    }
+    found
 }
 pub struct Scheduler<'a> {
     pub hosts: &'a mut dyn crate::multiagent::runtime::Hosts,
@@ -559,7 +781,7 @@ pub fn serve_foreground_with_hosts(
     on_start: impl FnOnce(&str, u32),
     scheduler: Scheduler<'_>,
 ) -> Result<(), RpcError> {
-    serve_loop(root, domain, stop, on_start, Some(scheduler))
+    serve_loop(root, domain, stop, on_start, Some(scheduler), None)
 }
 fn serve_loop(
     root: &Path,
@@ -567,6 +789,7 @@ fn serve_loop(
     stop: &AtomicBool,
     on_start: impl FnOnce(&str, u32),
     mut scheduler: Option<Scheduler<'_>>,
+    mut pool: Option<crate::worker_pool::Pool>,
 ) -> Result<(), RpcError> {
     let home = match std::env::var_os("PLUGNESS_HOME") {
         Some(p) => {
@@ -587,6 +810,10 @@ fn serve_loop(
     ));
     let mut dispatch_store = Store::open(root, domain, Default::default())
         .map_err(|_| protocol(-32603, "store_unavailable"))?;
+    if let Some(document) = crate::external_backend::active(root) {
+        crate::external_sync::prepare(root, &document, &mut dispatch_store, domain)
+            .map_err(|message| protocol(-32603, &format!("backend_unavailable: {message}")))?;
+    }
     // RT-REC-05: no readiness callback, accepted operation or claim may run
     // until all six recovery stages have completed successfully.
     struct RecoveryOwner<'a>(&'a mut dyn crate::multiagent::runtime::Hosts, &'a Path);
@@ -636,19 +863,29 @@ fn serve_loop(
             &mut RecoveryOwner(s.hosts, root),
         )
     } else {
+        let (_, operations) = applied(root, domain);
         crate::startup_recovery::run(
             root,
             &mut dispatch_store,
             domain,
             recovery_clock,
-            3,
+            operations["scale"]["retries"]["max"].as_u64().unwrap_or(3).max(1),
             &mut crate::startup_default::Owner { root },
         )
     };
-    recovered.map_err(|_| protocol(-32603, "PLG-9065 startup_recovery_failed"))?;
+    recovered.map_err(|error| match error {
+        crate::session_store::Error::Rejected(reason) => protocol(
+            -32603,
+            &format!("PLG-9065 startup_recovery_failed: {reason}"),
+        ),
+        _ => protocol(-32603, "PLG-9065 startup_recovery_failed"),
+    })?;
     on_start(server.endpoint_name(), std::process::id());
     let coordinator = crate::multiagent::runtime::Coordinator {
-        worker: format!("daemon-{}", std::process::id()),
+        worker: pool
+            .as_ref()
+            .map_or_else(|| format!("daemon-{}", std::process::id()), |p| p.owner().to_owned()),
+        parent: None,
     };
     let mut next_tick = std::time::Instant::now();
     let mut blocked_recorded = false;
@@ -663,10 +900,13 @@ fn serve_loop(
                 return;
             };
             let mut next = std::time::Instant::now();
+            let mut companion = crate::external_sync::Companion::new(root, domain);
             while !stop.load(Ordering::Acquire) && !watch_stop.load(Ordering::Acquire) {
                 if std::time::Instant::now() >= next {
                     if let Ok(now) = crate::ipc_runtime::unix_millis() {
                         let _ = crate::watch_runtime::tick(root, &mut store, domain, now);
+                        let _ = crate::watch_runtime::approvals(root, &mut store, domain, now, false);
+                        companion.tick(&mut store, now);
                     }
                     next = std::time::Instant::now() + std::time::Duration::from_secs(1);
                 }
@@ -690,19 +930,62 @@ fn serve_loop(
                             Ok(value) => value,
                             Err(error) => { failure = Some(error); break; }
                         };
+                        let open = (s.budget_open)()
+                            && crate::external_sync::dispatchable(root, &dispatch_store, domain);
                         if coordinator
                             .tick(
                                 &mut dispatch_store,
                                 domain,
                                 &operations,
                                 clock,
-                                (s.budget_open)(),
+                                open,
                                 s.hosts,
                             )
                             .is_err()
                         {
                             failure = Some(protocol(-32603, "scheduler_failed"));
                             break;
+                        }
+                    } else if let Some(pool) = pool.as_mut() {
+                        let (document, operations) = applied(root, domain);
+                        pool.configure(&document, &operations);
+                        let open = crate::worker_pool::budget_open(
+                            root,
+                            &mut dispatch_store,
+                            domain,
+                            &document,
+                            clock,
+                        ) && crate::external_sync::dispatchable(root, &dispatch_store, domain);
+                        // A busy Ledger or one damaged task must not end the
+                        // daemon. The next round tries again.
+                        let result = coordinator.tick(
+                            &mut dispatch_store,
+                            domain,
+                            &operations,
+                            clock,
+                            open,
+                            pool,
+                        );
+                        match result {
+                            Ok(_) => blocked_recorded = false,
+                            Err(error) if !blocked_recorded => {
+                                blocked_recorded = dispatch_store
+                                    .append_masked_event(
+                                        domain,
+                                        &plugness_ir::trail_record::Event {
+                                            kind: "delegation".into(),
+                                            time: clock,
+                                            session: None,
+                                            task: None,
+                                            attempt: None,
+                                            actor: "plugness".into(),
+                                            live_revision: 0,
+                                            payload: json!({"step":"dispatch_failed","reason":format!("{error:?}")}),
+                                        },
+                                    )
+                                    .is_ok();
+                            }
+                            Err(_) => (),
                         }
                     } else if !blocked_recorded {
                         let queued: u64 = dispatch_store
@@ -786,6 +1069,10 @@ fn serve_loop(
             }));
         }
         internal_stop.store(true, Ordering::Release);
+        // Their tasks return to the queue and continue under the next daemon.
+        if let Some(pool) = pool.as_mut() {
+            pool.close(&mut dispatch_store);
+        }
         if server.shutdown().is_err() {
             failure = Some(protocol(-32603, "daemon_shutdown_failed"));
         }

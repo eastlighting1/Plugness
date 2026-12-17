@@ -77,6 +77,7 @@ fn native_target_observations_enforce_workcell_readonly_and_custom_roots() {
         cwd: &workcell,
         workcell: &workcell,
         shared: None,
+        own: None,
     };
     let manifest = manifest(json!({"Tool":{"kind":"other","effect":"write"}}));
     let spec = blueprint(json!({}));
@@ -142,6 +143,7 @@ fn metadata_absence_and_port_denial_do_not_become_permissions() {
         cwd: &workcell,
         workcell: &workcell,
         shared: None,
+        own: None,
     };
     let manifest = manifest(json!({}));
     let spec = blueprint(json!({}));
@@ -196,6 +198,7 @@ fn shell_requires_both_supplied_runtime_guards_and_network_is_not_inferred() {
         cwd: &workcell,
         workcell: &workcell,
         shared: None,
+        own: None,
     };
     let manifest = manifest(json!({"Tool":{"kind":"shell","effect":"exec"}}));
     let spec = blueprint(json!({"shell":"on","fs":"read_only"}));

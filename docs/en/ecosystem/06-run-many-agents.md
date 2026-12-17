@@ -2,9 +2,7 @@
 
 > Languages: **English** | [한국어](../../user/ecosystem/06-run-many-agents.md) | [简体中文](../../zh-CN/ecosystem/06-run-many-agents.md)
 
-This chapter covers the core features and integration contracts for resident services handling continuous requests and environments where Agents across teams communicate with one another.
-
-> **Current public execution scope.** `plugness serve` runs IPC, startup recovery, approval-expiry/reconcile checks, and Watch. The automatic dispatch, scaling, and Hub consumption loop lives in the Rust `serve_foreground_with_hosts` path that takes a trusted host provider and is not yet wired to the public CLI. Queued tasks record `dispatch_blocked / trusted_host_measurement_required` and remain `queued`. The full flow below describes the integrated architecture with that provider connected; YAML alone does not activate it ([scheduler contract](../../design/contracts/scheduler-operations.md)).
+This chapter covers resident services handling continuous requests and environments where Agents across teams communicate with one another.
 
 ```text
 Request ─→ Intent Router ─→ Ledger(queued) ─→ Work Dispatcher ─→ Agent Instance
@@ -34,19 +32,36 @@ Agent ←── Agent Hub (routed by table, incl. cross-Domain) ──→ Agent
 
 ```powershell
 plugness serve
+plugness serve --host claude     # pin every session to one host
 ```
 
-Through the public API, you can enqueue a task by specifying its target Blueprint explicitly. This operation creates a task; it does not mean Agent execution has completed. `tasks.submit` for automatic routing is not a public operation—Router model classification, human review, and connecting an execution provider require separate integration.
+`serve` validates the configuration it will apply, then does the following until it is stopped.
+
+- It assigns queued tasks and starts host sessions. The host is chosen for each task by the Blueprint's Class ([Chapter 1](01-getting-started.md#choosing-a-host)).
+- It returns stalled sessions and interrupted tasks to the queue, delivers Hub messages, handles approval timeouts, and computes metrics and alarms.
+
+A session whose assignment time (lease) passed while the computer was asleep also returns to the queue and starts again in the same way.
+
+Submit tasks from another terminal or program.
+
+```powershell
+plugness task submit --text "Bug: shipping fee is charged three times" --done "Regression test added" --base-commit HEAD
+plugness task delegate --blueprint bugfixer --task-type bugfix --goal "Fix the duplicate shipping fee" --done "Regression test added" --base-commit HEAD
+```
+
+With `task submit`, the [Intent Router](#61-intent-router) chooses who handles the task. With `task delegate`, you choose directly. Both commands queue the task and end right away. See the result with `plugness ledger ls` and `plugness task collect`.
 
 ```ts
 import { Plugness } from "plugness";
 
 const plugness = await Plugness.open(".", {
-  domain: "devassist", executable: process.env.PLUGNESS_EXECUTABLE,
-}); // Set PLUGNESS_EXECUTABLE to the absolute path of the bundle executable.
+  domain: "devassist",
+  endpoint: process.env.PLUGNESS_ENDPOINT,   // address that serve prints when it starts
+  tokenPath: process.env.PLUGNESS_TOKEN,     // <project>/.plugness/state/run/operator.token
+});
 try {
   await plugness.tasks.delegate({
-    blueprint: "bugfixer", // Selected explicitly by caller; not auto-routed.
+    blueprint: "bugfixer",
     task_type: "bugfix",
     task: {goal: issue.title, inputs: [issue.url],
       done_criteria: ["regression test added", "all tests pass"], base_commit: issue.headSha},
@@ -58,7 +73,7 @@ try {
 
 **Intent Router selects the responsible Blueprint based on request content.** Selection proceeds through three stages; once an earlier stage matches, later stages are skipped.
 
-This section describes the core Router contract. Public `task delegate` does not invoke this Router. The operational flow below requires a service wired to handle `human_review` assignment and task creation.
+It is used for requests submitted with `plugness task submit`. `task delegate` names the Blueprint directly, so it does not go through the Router.
 
 ```yaml
 # .plugness/routes/devassist.yaml
@@ -88,7 +103,7 @@ spec:
 
 - Model classification output is constrained to the Blueprint names in `choices` plus `none`. Out-of-list values, malformed outputs, and classification failures are never accepted as selections.
 - If no stage matches, `on_no_match` applies:
-  - `human_review` (default): Places the request in the human review queue. At this point it is **not yet a Ledger task**. A task is created only after a human assigns a Blueprint or rejects it from the approval queue (`plugness approve --list`).
+  - `human_review` (default): Places the request in the human review queue. At this point it is **not yet a Ledger task**. It appears in the approval queue (`plugness approve --list`), and the task is created when a human assigns a Blueprint with `plugness approve apr-12 --blueprint bugfixer`. `plugness deny apr-12` discards the request.
   - `reject`: Rejects the request.
 - Both the selected Blueprint and the basis (stage and rule) are recorded.
 
@@ -149,7 +164,9 @@ spec:
 ### Behavior
 
 - Target Agent count = `min(max, ceil(queue_length / k))`—deterministic for a given queue length.
-- If no event occurs for `idle_timeout` after the last event, the session is stopped and the task is returned to the queue.
+- If no event occurs for `idle_timeout` after the last event, the session is stopped and the task is returned to the queue. Time spent waiting for delegated subtasks, waiting for human approval, or in a Connector call within its own `timeout` is not counted.
+- The task of a session stopped for no progress because it only repeated the same call also returns to the queue, up to the retry limit.
+- A Blueprint with a `handle` has one slot. The next task for the same Handle waits until the previous one is accepted. Blueprints that differ only in Handle, such as `fixer`, `fixer-01`, and `fixer-02`, can stand in for each other.
 - Once retries hit the limit, the task transitions to `failed`.
 - When Budget Guard signals exhaustion, Scaler stops new claims.
 
@@ -168,7 +185,7 @@ spec:
 ```
 
 ```yaml
-# FX Agent (excerpt) — no links: cannot call anyone
+# FX Agent (excerpt) — no links: this Agent cannot call anyone
 spec:
   handle: fx-rate@payments
 ```
@@ -180,6 +197,7 @@ spec:
 
 ### Behavior
 
+- An Agent with `links.allow` receives the `plugness_link` tool. In `to`, write a Blueprint name or a Handle. The called Agent runs a separate session with its own tools and boundaries, and the answer that passed Check comes back as the tool result. There is no separate acceptance. The call waits at most 5 minutes.
 - Links are directional: allowing A → B does not allow B → A.
 - Cycles in configuration (A → B → … → A) are validation errors (`PLG-6006`).
 - At runtime, the call chain travels with the message; if the same Handle reappears in the chain, the call is denied.
@@ -231,12 +249,15 @@ spec:
 - Unlisted routes, disallowed types, and cross-Domain messages with `cross_domain: false` are denied (`PLG-9009`).
 - Messages failing schema validation go to a dead-letter queue so they can be inspected rather than silently dropped.
 - When the queue is full, new messages are rejected (`PLG-9031`) so the sender knows.
+- If the Handle that receives a `question` has no running session, a session is started with a new task. That Agent's answer goes back to the asker as `submit`, and the task ends automatically when it passes Check. The Agent waiting for the answer uses no turns and continues its work when the answer arrives. If the answer does not arrive in time, the task ends in `failed(input_timeout)`.
 - Messages delivered to a receiving Agent pass through Input Shield (`applies_to: agent_message`).
 - The default queue is SQLite; swap it via `Project.backends.queue`.
 
 ```powershell
 plugness hub send --to settlement@payments --type question --payload '{"merchant":"M-2231","question":"Reason for settlement hold"}'
 ```
+
+Messages sent by a human come from `operator@<domain>`. To use this command, the routing table must have a route with `from: operator@payments, to: settlement@payments`.
 
 Agents send messages via the `plugness_hub_send` tool.
 
@@ -283,7 +304,7 @@ spec:
 
 - After each turn, cumulative cost is computed as `usage × pricing table`. If usage recording fails, execution does not proceed (`PLG-9051`).
 - Once a ceiling is exceeded, **the next turn does not start** (an in-progress turn is not cut off mid-flight). Scaler stops new claims.
-- With `on_exhausted: waiting`, the task enters `waiting(budget)` and resumes after an approved budget increase.
+- With `on_exhausted: waiting`, the task enters `waiting(budget_exhausted)` and resumes after an approved budget increase.
 - If a Blueprint's Class model is missing from the pricing table, validation fails (`PLG-6016`).
 - A delegated subtask's budget cannot exceed the delegator's remaining budget (`PLG-9052`).
 - If `Project.limits.budget` is set, every Budget must stay within it and every Blueprint must declare `budget` ([3.7](03-boundaries.md#37-projectlimits-organizational-baseline)).
@@ -293,10 +314,11 @@ spec:
 | Change | Tier | Reflection |
 |---|---|---|
 | Lowering ceiling | `tighten-only` | P2 |
-| Raising ceiling | `approval` | P2; raising without an approval ID fails with `PLG-9046` |
+| Raising ceiling | `approval` | P2. The command creates an approval request, and the change applies as soon as it is approved |
 
 ```powershell
-plugness live set "Budget/devassist-budget:spec.limits.day_usd" '"300"' --scope domain --id devassist --approval A-7712
+plugness live set "Budget/devassist-budget:spec.limits.day_usd" '"300"' --scope domain --id devassist
+plugness approve apr-77     # when approved, the value applies and waiting tasks continue
 ```
 
 ## 6.7 Agent Watch
@@ -326,7 +348,7 @@ spec:
 
 - Metric names and units are fixed per Plugness version. An unlisted metric name is a validation error (`PLG-4007`).
 - Alarms are fixed threshold rules. Because evaluation runs every 60 seconds, a `window` shorter than 60s emits a warning (`PLG-6029`).
-- Alarms and exports run from the **applied snapshot**; merely reading configuration does not activate them.
+- Alarms and exports run from the configuration that `plugness serve` activated when it started. If you change the configuration, restart `serve`.
 - Watch failures (such as export failures) never affect security decisions; failed exports buffer samples.
 - A project may have only one `Watch` resource (`PLG-6022`).
 
@@ -362,16 +384,20 @@ spec:
 | `scanner` | None | Output Shield external scanner |
 | `classifier` | None | Input Shield classifier |
 | `metrics` | Local | Agent Watch |
-| `notifier` | stdout | Approval and alarm notifications |
+| `notifier` | stdout of `serve` | Approval and alarm notifications |
 
 - Build adapters as `type: backend` Extensions and load them via `include` ([4.6](04-connect-outside.md#46-extension)).
 - Run the contract test before attaching an adapter:
 
 ```powershell
-plugness backend test index
-plugness backend test secret
+plugness backend test postgres-ledger
+plugness backend test vault-secrets
 ```
 
-This test verifies the adapter contract against an isolated temporary store; it does not certify host sandboxes or MCP transport.
+The name is the Extension name. This test verifies the adapter contract against an isolated temporary store and remembers its code hash. An adapter that has not passed the test, or whose code changed after it passed, is not used, and the session ends with the reason before it starts.
+
+- Declare an adapter with `mode: resident` and `protocol: 1`. One program may serve several interfaces.
+- A working example is in `examples/file-backend` in the repository. It is one program that implements every interface with files.
+- The local SQLite stays in use even when you attach a `ledger`, `queue`, `trail`, or `live` adapter. Local records are copied to the adapter in order, and if the adapter refuses them, the work does not proceed.
 
 **Live mutability:** `immutable`.

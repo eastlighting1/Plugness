@@ -38,6 +38,11 @@ fn read(root: &Path, relative: &Path, limit: usize) -> Result<Option<Vec<u8>>, E
                 // Reject the ancestor before that can look like absent Live.
                 return Err(Error::UnsafePath);
             }
+            // Windows cannot open a directory as a file. Report the same
+            // failure where the open itself succeeds.
+            Ok(metadata) if components.peek().is_none() && metadata.is_dir() => {
+                return Err(Error::ReadFailed);
+            }
             Ok(_) => (),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
             Err(_) => return Err(Error::ReadFailed),

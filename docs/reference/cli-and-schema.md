@@ -2,7 +2,7 @@
 
 Regenerate with `tools/spec/generate-m7-reference.py --executable PATH`.
 
-Source-derived draft; executable verification deferred. CLI source SHA-256: `99e1860a989d59d2aa27ee8e384ee1d4e5960fe8f0d5a4dcecf22300129087ca`.
+Executable SHA-256: `9b5380634471ed1ebc12cbadebfec4d853926f1f673df81d4c3dbc84bd726b46`.
 
 ## CLI
 
@@ -10,8 +10,8 @@ Source-derived draft; executable verification deferred. CLI source SHA-256: `99e
 Usage: plugness [--root DIR] [--json] [--domain ID] COMMAND
   init [--frontend NAME] [--preset NAME] [--force]
   validate [--frontend NAME] [--ir FILE] [--reproduce] [--set KEY=VALUE]... [--blueprint NAME]
-  plan --host claude|codex [--blueprint NAME] [--set KEY=VALUE]...
-  apply --host claude|codex [--blueprint NAME] [--yes] [--dry-run]
+  plan --host claude|codex [--ir FILE] [--blueprint NAME] [--set KEY=VALUE]...
+  apply --host claude|codex [--ir FILE] [--blueprint NAME] [--yes] [--dry-run]
   drift [--host claude|codex]
   fmt [FILE...] [--check] [--yes]
   migrate [FILE...] [--to VERSION] [--write] [--yes]
@@ -21,22 +21,26 @@ Usage: plugness [--root DIR] [--json] [--domain ID] COMMAND
   diff A B
   convert --to FRONTEND --out DIR
   doctor [--host claude|codex] [--probe] [--require L1|L2|L3]
-  run BLUEPRINT --brief FILE [--host claude|codex] [--golden ID] [--set KEY=VALUE]... [--timeout DURATION]
+  run BLUEPRINT --brief FILE [--host claude|codex] [--golden ID | --ir FILE] [--set KEY=VALUE]... [--timeout DURATION]
   shell-env claude|codex [--shell sh|powershell|cmd]
   trail verify [--domain ID] [--head sha256:HASH]
   trail query --domain ID [--type TYPE] [--session ID] [--task ID] [--from-seq N] [--limit N]
+  trail replay SESSION
   pack lock [--check]
   pack list | pack show NAME [--version N] | pack eject NAME [--version N]
   explain PLG-nnnn
   explain --rule RULE --session SESSION | explain --compile
-  serve | mcp
-  read OPERATION [--role NAME] [--snapshot HASH]
-  live get|set|history [--scope SCOPE] [--id ID]
-  control stop|pause|resume|steer|change-class SESSION [VALUE]
-  approve REQUEST [--reason TEXT] | approve --list | deny REQUEST
-  ledger ls | ledger show TASK
-  task delegate [OPTIONS] | task collect|cancel|accept|changes TASK [OPTIONS]
-  hub send --to HANDLE --type TYPE --payload JSON
+  run --resume SESSION [--timeout DURATION]
+  serve [--host claude|codex] | mcp
+  read role|effective_config|run_config|provenance|diagnostics|list [--role NAME] [--snapshot HASH] [--key PATH] [--kind KIND] [--phase PHASE]
+  live get [--scope SCOPE] [--id ID] | live set PATH JSON [--scope SCOPE] [--id ID] | live history [--scope SCOPE] [--id ID] [--limit N]
+  control stop|pause SESSION | control resume SESSION [--clear-steer ID] | control steer|change-class SESSION VALUE
+  approve REQUEST [--reason TEXT] [--blueprint NAME] | approve --list | deny REQUEST [--reason TEXT]
+  ledger ls [--state STATE] [--parent TASK] [--limit N] [--cursor CURSOR] | ledger show TASK
+  task submit --text TEXT [--task-type TYPE] [--input PATH]... [--done TEXT]... [--scope JSON] [--base-commit REV]
+  task delegate --blueprint NAME --task-type TYPE --goal TEXT [--input PATH]... [--done TEXT]... [--scope JSON] [--budget JSON] [--base-commit REV]
+  task collect|cancel TASK | task accept TASK --attempt ID --rationale TEXT | task changes TASK --mode MODE --changes JSON
+  hub send --to HANDLE --type TYPE --payload JSON|--payload-file FILE [--task TASK]
   cache purge [--blueprint NAME] [--older-than DURATION]
   knowledge build [NAME] | knowledge search QUERY [-k N] [--index-version VERSION]
   watch [--name METRIC]... [--window DURATION]
@@ -46,7 +50,7 @@ Usage: plugness [--root DIR] [--json] [--domain ID] COMMAND
   --help | --version
 ```
 
-Commands share `--root`, `--domain` and `--json`. The JSON envelope contains `schema`, `status`, `data` and `diagnostics`. `plan` is declarative; `doctor --probe` measures a host. `apply` changes host configuration; `validate` does not activate it. `run` requires the accepted applied configuration and current host evidence.
+Commands share `--root`, `--domain` and `--json`. The JSON envelope contains `schema`, `status`, `data` and `diagnostics`. `plan` is declarative; `doctor --probe` measures a host. `apply` changes host configuration; `validate` does not activate it. `run` and `serve` measure the selected host before they start a session; `run` does not need `apply`.
 
 ## Resource schemas
 
@@ -240,8 +244,6 @@ Commands share `--root`, `--domain` and `--json`. The JSON envelope contains `sc
 | `export` | `object` | False | `{}` |
 
 ## Diagnostics
-
-The catalogue below is transcribed from the current source contract; it is not a new executable validation result.
 
 | Code | Owner | Severity | Cause | Resolution |
 | --- | --- | --- | --- | --- |

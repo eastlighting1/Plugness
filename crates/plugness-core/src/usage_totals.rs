@@ -60,10 +60,31 @@ impl Store {
         clock: i64,
     ) -> Result<Totals, Error> {
         self.check_domain(domain).map_err(Error::Store)?;
+        self.settle_ended_turns(domain, task_id, clock);
         let tx = self
             .connection
             .transaction_with_behavior(TransactionBehavior::Deferred)?;
         let totals = read_in(&tx, domain, task_id, session_id, clock)?;
+        tx.commit()?;
+        Ok(totals)
+    }
+    /// Totals for a tool call that runs inside a host turn. That turn is still
+    /// open and has no cost yet, so it is left out and marks the totals as
+    /// estimated. The gate before the next turn counts it. Every other
+    /// incomplete row still fails closed.
+    pub fn usage_totals_during_turn(
+        &mut self,
+        domain: &DomainId,
+        task_id: &str,
+        session_id: &str,
+        clock: i64,
+    ) -> Result<Totals, Error> {
+        self.check_domain(domain).map_err(Error::Store)?;
+        self.settle_ended_turns(domain, task_id, clock);
+        let tx = self
+            .connection
+            .transaction_with_behavior(TransactionBehavior::Deferred)?;
+        let totals = read(&tx, domain, task_id, session_id, clock, true)?;
         tx.commit()?;
         Ok(totals)
     }
@@ -75,6 +96,16 @@ pub(crate) fn read_in(
     task_id: &str,
     session_id: &str,
     clock: i64,
+) -> Result<Totals, Error> {
+    read(tx, domain, task_id, session_id, clock, false)
+}
+fn read(
+    tx: &rusqlite::Transaction<'_>,
+    domain: &DomainId,
+    task_id: &str,
+    session_id: &str,
+    clock: i64,
+    skip_open_turns: bool,
 ) -> Result<Totals, Error> {
     if !id(task_id) || !id(session_id) || !(0..=MAX_SAFE_INTEGER).contains(&clock) {
         return Err(Error::InvalidInput);
@@ -104,7 +135,9 @@ pub(crate) fn read_in(
              AND typeof(u.session_id)='text' AND length(u.session_id) BETWEEN 1 AND 128
              AND instr(u.session_id,char(0))=0 AND u.session_id NOT GLOB '*[^A-Za-z0-9._:-]*'
              AND typeof(u.attempt_id)='text' AND length(u.attempt_id) BETWEEN 1 AND 128
-             AND instr(u.attempt_id,char(0))=0 AND u.attempt_id NOT GLOB '*[^A-Za-z0-9._:-]*',0)
+             AND instr(u.attempt_id,char(0))=0 AND u.attempt_id NOT GLOB '*[^A-Za-z0-9._:-]*',0),
+             u.ended IS NULL AND u.cost_micro_usd IS NULL AND (a.ended IS NULL OR a.ended>?5-60000)
+             AND a.attempt_id IS NOT NULL AND u.task_id=a.task_id AND u.session_id=a.session_id
              FROM usage u LEFT JOIN attempts a ON a.domain=u.domain AND a.attempt_id=u.attempt_id
              WHERE u.domain=?1",
     )?;
@@ -112,9 +145,19 @@ pub(crate) fn read_in(
         domain.as_str(),
         session_id,
         task_id,
-        MAX_SAFE_INTEGER
+        MAX_SAFE_INTEGER,
+        clock
     ])?;
     while let Some(row) = rows.next()? {
+        // Another task may be in the middle of a turn. Its cost counts as soon as
+        // that turn ends. An open turn of this task means a missing record.
+        if (skip_open_turns || !row.get::<_, bool>(3)?) && row.get::<_, bool>(6)? {
+            totals.domain.estimated = true;
+            totals.session.estimated |= row.get::<_, bool>(2)?;
+            totals.task.estimated |= row.get::<_, bool>(3)?;
+            totals.day.estimated |= row.get::<_, i64>(4)? == utc_day;
+            continue;
+        }
         if !row.get::<_, bool>(5)? {
             return Err(Error::InvalidRow);
         }

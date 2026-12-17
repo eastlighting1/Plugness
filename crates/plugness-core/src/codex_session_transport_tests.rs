@@ -24,7 +24,7 @@ fn dynamic_read_callback_round_trip_uses_registered_active_turn_and_result_forma
         let admitted = fixture.admitted();
         let (mut owner, _) = Owner::start_session(fixture.process(scenario), &admitted,
             "Read", "fixture-client", "1", WAIT).unwrap();
-        owner.enable_dynamic_tools(&json!([])).unwrap();
+        owner.enable_dynamic_tools(&crate::codex_file_tools::definitions()).unwrap();
         owner.start_thread(fixture.root.to_str().unwrap(), "m").unwrap();
         owner.receive(WAIT).unwrap().unwrap();
         fixture.start(&mut owner, &admitted, "synthetic committed input");
@@ -59,15 +59,15 @@ fn dynamic_completion_requires_a_registered_call_and_explicit_opt_in() {
     let admitted = fixture.admitted();
     let (mut owner, _) = Owner::start_session(fixture.process("started-first"), &admitted,
         "Read", "fixture-client", "1", WAIT).unwrap();
-    owner.enable_dynamic_tools(&json!([])).unwrap();
+    owner.enable_dynamic_tools(&crate::codex_file_tools::definitions()).unwrap();
     let error = owner.complete_dynamic_call(&Id::Integer(999), Ok(json!({"content":"forged"}))).unwrap_err();
     assert_eq!(error.cause, "dynamic_call_not_pending");
     assert!(owner.direct_child_reaped());
 
     let (mut owner, _) = Owner::start_session(fixture.process("started-first"), &admitted,
         "Read", "fixture-client", "1", WAIT).unwrap();
-    owner.enable_dynamic_tools(&json!([])).unwrap();
-    assert_eq!(owner.enable_dynamic_tools(&json!([])).unwrap_err().cause, "dynamic_configuration_state");
+    owner.enable_dynamic_tools(&crate::codex_file_tools::definitions()).unwrap();
+    assert_eq!(owner.enable_dynamic_tools(&crate::codex_file_tools::definitions()).unwrap_err().cause, "dynamic_configuration_state");
     assert!(owner.direct_child_reaped());
 }
 #[test]

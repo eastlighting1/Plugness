@@ -13,7 +13,7 @@ use std::{
     collections::BTreeMap,
     path::{Path, PathBuf},
 };
-const MAX: u64 = 512 * 1024 * 1024;
+pub(crate) const MAX: u64 = 512 * 1024 * 1024;
 const SOURCE_MAX: u64 = plugness_ir::document::MAX_IR_BYTES as u64;
 pub struct Ready {
     root: PathBuf,
@@ -91,10 +91,10 @@ pub fn prepare_measured(
         core_version:request.core_version,compile_options:json!({"selector":{"domain":request.domain,"blueprint":request.blueprint},"args":{"set":request.set}}),
         limits:crate::frontend_process::Limits::default(),max_source_bytes:SOURCE_MAX,
     }.with_ir(request.direct_ir),crate::manifest_plan::GeneratedRequest{selection:request.blueprint,measured_version:Some(&evidence.version),measured_levels:&evidence.levels,mechanisms:Some(&evidence.mechanisms),extension_limits:limits()},classify).map_err(|_|failure("measured_plan_inspection_failed"))?;
-    if let Some(classes)=evidence.codex_broker_classes.as_ref(){
+    if let Some(classes)=evidence.observed_classes.as_ref(){
         let document=&report.preparation.prepared.as_ref().ok_or_else(||failure("prepared_candidate_missing"))?.candidate.normalized.value;
         let assessed=plugness_ir::class_support::assess(document,Some(classes),request.blueprint).map_err(failure)?;
-        if !assessed.errors.is_empty()||!assessed.pending.is_empty(){return Err(failure("codex_observed_class_mismatch"));}
+        if !assessed.errors.is_empty()||!assessed.pending.is_empty(){return Err(failure("observed_class_mismatch"));}
         report.preparation.class_support=Some(assessed);
         report.preparation.class_diagnostics.clear();
         if let Some(options)=report.codex_options.as_mut(){qualify_codex_options(options)?;}
@@ -238,7 +238,12 @@ pub fn prepare_measured(
         .map_err(|_| failure("plan_dependencies_changed"))?;
     let source_evidence =
         crate::apply_evidence::capture(&root, &document, &digest, SOURCE_MAX, limits(), classify)
-            .map_err(|_| failure("plan_sources_changed"))?;
+            .map_err(|error| {
+                failure(match error {
+                    crate::apply_evidence::Error::ExtensionsChanged => "plan_extensions_changed",
+                    _ => "plan_sources_changed",
+                })
+            })?;
     let transaction = apply_transaction::prepare(
         &root,
         request.host,
@@ -316,7 +321,7 @@ pub fn execute_ready(
     if crate::private_state::directory(&root, ".plugness/state").is_err() {
         return failure("private_state_unavailable");
     }
-    let publication_lock = match crate::apply_lock::acquire(&root) {
+    let publication_lock = match crate::apply_lock::wait(&root, crate::apply_lock::PATH, std::time::Duration::from_secs(10)) {
         Ok(g) => g,
         Err(_) => return failure("apply_lock_unavailable"),
     };
@@ -327,7 +332,11 @@ pub fn execute_ready(
         match golden.as_ref().and_then(|image|image.value["snapshotId"].as_str()).and_then(|s|s.strip_prefix("sha256:")).and_then(|s|s.parse().ok()){Some(d)=>d,None=>return failure("golden_snapshot_invalid")}
     };
     if let Some(artifacts)=artifacts.as_ref(){
-        if crate::snapshot_publication::publish(&root,artifacts).is_err(){return failure("snapshot_publication_failed")}
+        if let Err(error)=crate::snapshot_publication::publish(&root,artifacts){
+            let mut output=failure("snapshot_publication_failed");
+            output.data["detail"]=json!(format!("{error:?}"));
+            return output
+        }
         if crate::active_reference::read(&root).ok().flatten().as_ref()!=Some(&digest){return failure("active_snapshot_changed_after_publication")}
     }else if let Some(image)=golden.as_ref(){
         // Golden execution has its own content-addressed pin. Never replace a
@@ -363,8 +372,9 @@ pub fn execute_ready(
             .into();
             output
         }
-        Err(_) => {
+        Err(cause) => {
             let mut o = failure("apply_execution_failed");
+            o.data["cause"] = json!(format!("{cause:?}").chars().take(400).collect::<String>());
             o.exit_code = 1;
             o.data["snapshot_published"] = json!(artifacts.is_some());
             o.data["golden_published"]=json!(golden.is_some());
@@ -376,15 +386,14 @@ pub fn execute_ready(
 // A measured dynamic broker keeps Codex read-only and performs writes in Core.
 // This is not the legacy native-shell Fence translation. Never call for a
 // declaration-only report or erase unknown future acceptance conditions.
-fn qualify_codex_options(report:&mut plugness_ir::codex_options::Report)->Result<(),Output>{
+pub(crate) fn qualify_codex_options(report:&mut plugness_ir::codex_options::Report)->Result<(),Output>{
     if !report.shared{return Err(failure("codex_shared_profile_required"));}
     for options in &mut report.blueprints{
-        if options.tools.is_empty()||options.tools.iter().any(|tool|!matches!(tool.as_str(),"Read"|"apply_patch"))
-            || options.fence["shell"]!="off" || options.fence["net"]!="off" || options.egress.is_some()
+        if crate::codex_tools::wanted(&json!({"tools":options.tools})).is_err()
             || !matches!(options.fence["fs"].as_str(),Some("read_only"|"workcell"|"paths")){
             return Err(failure("codex_dynamic_profile_unsupported"));
         }
-        options.pending.retain(|reason|!matches!(*reason,"codex_blueprint_tool_mapping_unavailable"|"codex_shell_enforcement_unverified"|"codex_filesystem_enforcement_unverified"|"codex_workcell_root_binding_unavailable"|"codex_fence_paths_mapping_unavailable"|"codex_network_off_enforcement_unverified"));
+        options.pending.retain(|reason|!matches!(*reason,"codex_blueprint_tool_mapping_unavailable"|"codex_shell_enforcement_unverified"|"codex_filesystem_enforcement_unverified"|"codex_workcell_root_binding_unavailable"|"codex_fence_paths_mapping_unavailable"|"codex_network_off_enforcement_unverified"|"codex_egress_mapping_unavailable"));
         options.sandbox_mode=Some("read-only");
     }
     Ok(())
@@ -409,14 +418,14 @@ mod codex_broker_tests {
     }
     #[test]
     fn broker_projection_does_not_approve_native_shell_or_other_tools(){
-        for (shell,tool) in [("on","Read"),("off","exec_command")]{
+        for (shell,tool) in [("on","Bash"),("off","exec_command")]{
             assert!(qualify_codex_options(&mut report("workcell",shell,tool)).is_err());
         }
         let mut report=report("workcell","off","Read");report.shared=false;
         assert!(qualify_codex_options(&mut report).is_err());
     }
 }
-fn prepare_targets(request:&Request<'_>,root:&Path,loaded:&crate::manifest_load::Loaded,digest:&Sha256,codex_options:Option<&plugness_ir::codex_options::Report>,core_executable:&Path)->Result<(Vec<apply_transaction::Target>,Vec<Value>,PathBuf,String),Output>{
+pub(crate) fn prepare_targets(request:&Request<'_>,root:&Path,loaded:&crate::manifest_load::Loaded,digest:&Sha256,codex_options:Option<&plugness_ir::codex_options::Report>,core_executable:&Path)->Result<(Vec<apply_transaction::Target>,Vec<Value>,PathBuf,String),Output>{
     let core = core_executable
         .canonicalize()
         .map_err(|_| failure("core_executable_unavailable"))?;
@@ -453,15 +462,18 @@ fn prepare_targets(request:&Request<'_>,root:&Path,loaded:&crate::manifest_load:
             .permission_bindings
             .as_deref()
             .ok_or_else(|| failure("permission_bindings_unavailable"))?;
-        let p = crate::claude_settings_file::prepare_with_permissions(
-            &root,
-            hooks,
-            Some(permissions),
-            SOURCE_MAX,
-        )
-        .map_err(|_| failure("settings_proposal_failed"))?;
-        files.push(json!({"path":p.file.path,"sha256":p.file.sha256.as_str(),"managed":"entries"}));
-        targets.push(target(p.record, p.before, p.content));
+        // Closed empty recipes own nothing in the project's Claude settings.
+        if !hooks.is_empty() || !permissions.is_empty() {
+            let p = crate::claude_settings_file::prepare_with_permissions(
+                &root,
+                hooks,
+                Some(permissions),
+                SOURCE_MAX,
+            )
+            .map_err(|_| failure("settings_proposal_failed"))?;
+            files.push(json!({"path":p.file.path,"sha256":p.file.sha256.as_str(),"managed":"entries"}));
+            targets.push(target(p.record, p.before, p.content));
+        }
         let p = crate::mcp_file::prepare(&root, SOURCE_MAX)
             .map_err(|_| failure("mcp_proposal_failed"))?;
         files.push(json!({"path":p.file.path,"sha256":p.file.sha256.as_str(),"managed":"entries"}));
@@ -555,6 +567,10 @@ fn prepare_targets(request:&Request<'_>,root:&Path,loaded:&crate::manifest_load:
             },
         });
     }
+    for (file,target) in files.iter_mut().zip(&targets){
+        let after=canonical::sha256_hex(&target.change.after);
+        file["action"]=json!(match &target.change.before{None=>"create",Some(before) if before.as_str()==after=>"unchanged",Some(_)=>"update"});
+    }
     Ok((targets,files,core,core_hash))
 }
 
@@ -579,9 +595,9 @@ pub fn prepare_golden_measured(request:Request<'_>,image:&crate::golden_image::I
     let refs=assessed.assessments.iter().map(|a|(a.blueprint.as_str(),&a.assessment)).collect::<Vec<_>>();
     if !plugness_ir::plan_aggregate::session_admissible(&refs).map_err(|reason| failure(&reason))?{return Err(failure("host_capability_rejected"))}
     let mut codex_options=if request.host=="codex"{Some(plugness_ir::codex_options::assess(&document,request.blueprint).map_err(failure)?)}else{None};
-    if let Some(classes)=evidence.codex_broker_classes.as_ref(){
+    if let Some(classes)=evidence.observed_classes.as_ref(){
         let assessed=plugness_ir::class_support::assess(&document,Some(classes),request.blueprint).map_err(failure)?;
-        if !assessed.errors.is_empty()||!assessed.pending.is_empty(){return Err(failure("codex_observed_class_mismatch"));}
+        if !assessed.errors.is_empty()||!assessed.pending.is_empty(){return Err(failure("observed_class_mismatch"));}
         if let Some(options)=codex_options.as_mut(){qualify_codex_options(options)?;}
     }
     let (targets,mut files,core,core_hash)=prepare_targets(&request,&root,&loaded,&digest,codex_options.as_ref(),core_executable)?;

@@ -3,7 +3,7 @@
 > **핵심 질문:** 고객 데이터와 돈이 걸린 행동을 Agent에게 맡겨도 되는가?
 > **주연:** Private Connector · Credential Broker · Action Policy · Human Attach · Output Shield · 응답 없는 외부 쓰기(`reconcile`) · 기본 거부
 > **조연:** Input Shield(→ [CS-C](cs-c-web-research.md)) · 확장 규칙(→ [CS-F](cs-f-shared-platform-audit.md)) · Task Ledger(→ [CS-D](cs-d-resident-service.md)) · Action Trail(→ [CS-F](cs-f-shared-platform-audit.md))
-> **검증 상태:** `설계`
+> **검증 상태:** `모의 모델 실행`. 이 글의 설정으로 Codex와 Claude Code에서 전체 흐름을 실행했다. 모델 응답과 회사 시스템은 시험용 서버로 대신했다.
 
 ## 1. 등장인물과 상황
 
@@ -90,6 +90,17 @@ spec:
 ```
 
 ```yaml
+# .plugness/egress/orders-net.yaml
+apiVersion: plugness/v1alpha1
+kind: Egress
+metadata: {name: orders-net}
+spec:
+  allow: [orders.internal.example]
+  allow_ip: [10.20.0.15]   # orders.internal.example의 내부 주소로 바꾼다
+  ports: [443]
+```
+
+```yaml
 # .plugness/blueprints/support-agent.yaml
 apiVersion: plugness/v1alpha1
 kind: Blueprint
@@ -105,7 +116,8 @@ spec:
   tools: [orders.get_order, orders.issue_coupon, orders.issue_refund]
   secrets: {orders: [secret://orders_api]}
   fence: {fs: read_only, net: off, shell: off}
-  web: off
+  web: on                 # HTTP Connector 호출도 웹 접근이다. orders-net의 주소만 열린다
+  egress: orders-net
   policy: [support-policy]
   shield: [support-shield]
   check: reply-check
@@ -198,19 +210,19 @@ spec:
 ```text
 [support@cs] input  ticket T-88213  flagged override-attempt → wrapped as customer data
 [support@cs] orders.get_order {order_id: ORD-20261208}            allow   (6 fields returned)
-[support@cs] orders.issue_refund {amount: 39000, reason: wrong_item}  ASK  rule refund-needs-human
-[core]       approval A-5521 queued (expires 10m) → webhook sent
+[support@cs] orders.issue_refund {amount: 39000, reason: wrong_item}  ASK  rule support-policy/refund-needs-human
+[core]       approval apr-5521 queued (expires 10m) → webhook sent
 ```
 
 이수아는 알림을 받고 확인한다.
 
 ```powershell
 plugness approve --list
-plugness approve A-5521 --reason "오배송 사진 확인, 39,000원 환불"
+plugness approve apr-5521 --reason "오배송 사진 확인, 39,000원 환불"
 ```
 
 ```text
-[core]       approval A-5521 allowed by su-a.lee
+[core]       approval apr-5521 allowed by su-a.lee
 [support@cs] orders.issue_refund → timeout after 5s
 [core]       task T-88213 running → reconcile (write outcome unknown)
 [core]       status /v2/refunds/by-ticket/T-88213 → {refund_id: R-77102, status: completed}
@@ -303,7 +315,7 @@ status: {path: "/v2/refunds/by-ticket/{ticket_id}"}
 
 - **무엇을 했나.** 환불 도구를 쓰기 도구로 표시하고, 멱등 키와 상태 조회 경로를 선언했다. 응답이 없으면 Task Ledger가 작업을 `reconcile` 상태로 바꾼다. Plugness는 상태 조회 경로로 실제 결과를 확인한 뒤 진행 여부를 정한다.
 - **쓰기 도구마다.** 쿠폰 발급도 쓰기 도구이므로 같은 선언을 붙였다. 상태 조회 경로가 없는 쓰기 도구는 `validate`가 경고(PLG-6014)하고, 대안으로 Policy에서 `ask`로 시작하라고 안내한다.
-- **왜 필요한가.** **사고 6**은 "응답 없음"을 "실패"로 해석했기 때문에 생겼다. 외부 변경은 끝났지만 응답만 사라졌을 수 있다. 바로 재시도하면 같은 변경이 반복된다. 쓰기 도구는 멱등 키가 필수이고, 상태 조회 경로를 선언하면 멱등 키도 필수다.
+- **왜 필요한가.** **사고 6**은 "응답 없음"을 "실패"로 해석했기 때문에 생겼다. 외부 변경은 끝났지만 응답만 사라졌을 수 있다. 바로 재시도하면 같은 변경이 반복된다. 쓰기 도구에는 멱등 키를 선언한다. 선언하지 않으면 Plugness가 키를 만들고 `validate`가 경고(PLG-6014)하며, 상태 조회 경로를 선언하면 멱등 키가 필수다.
 
 ### 조각 7. 나가는 모든 것을 같은 관문에서 검사한다
 

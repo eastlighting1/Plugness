@@ -47,6 +47,8 @@ fn recoverable_error(value:&Value,tracker:Option<&plugness_ir::codex_turn_state:
 
 pub(super) struct Runtime {
     owner: Owner<'static>,
+    tools: Arc<crate::codex_tools::Tools>,
+    running: Vec<crate::codex_tools::Running>,
     admitted: Arc<Admitted>,
     store: Store,
     context: Context,
@@ -59,10 +61,16 @@ pub(super) struct Runtime {
     applied: ObservedP2,
     progress: plugness_ir::no_progress::Tracker,
     usage: Option<Box<crate::usage_store::PendingUsage>>,
+    /// Token totals of the thread, as Codex reports them.
+    tokens: TokenCount,
     output: Option<Value>,
     waiting: BTreeMap<Id, Value>,
     turns: u64,
     steer_no: u64,
+    /// This host process has not yet received the inputs of its task.
+    first: bool,
+    /// The input of this call may have reached the host.
+    dispatched: bool,
     stop_grace: Duration,
 }
 fn diff_hash(path: &Path) -> Result<plugness_types::Sha256, Error> {
@@ -90,6 +98,9 @@ impl Runtime {
         process: Process,
         connection: Connection,
         native_dynamic: bool,
+        network: &[(String, String)],
+        // The name of the Workcell in the container that Codex runs in.
+        place: Option<&str>,
     ) -> Result<Self, Error> {
         // Keep the elapsed-time origin paired with the supplied fresh clock.
         // Thread startup and baseline hashing are part of elapsed runtime time.
@@ -164,25 +175,41 @@ impl Runtime {
             .session_task(prepared.domain(), prepared.task_id())
             .map_err(|_| fail("session_task_failed"))?
             .epoch;
+        let cwd = match place {
+            Some(place) => place,
+            None => workcell.to_str().ok_or_else(|| fail("workcell_encoding"))?,
+        };
         let baseline = admitted
-            .initial_thread_baseline(
-                workcell.to_str().ok_or_else(|| fail("workcell_encoding"))?,
-                &model,
-            )
+            .initial_thread_baseline(cwd, &model)
             .map_err(fail)?;
         let mut owner =
             Owner::adopt_initialized(process, connection, admitted.clone(), tool.clone())
                 .map_err(|_| fail("host_admission_failed"))?;
-        let cwd = workcell.to_str().ok_or_else(|| fail("workcell_encoding"))?;
         if native_dynamic {
             let blueprint=prepared.ir()["resources"].as_array().into_iter().flatten()
                 .find(|resource|resource["kind"]=="Blueprint"&&resource["name"]==prepared.blueprint().as_str())
                 .ok_or_else(||fail("dynamic_blueprint_missing"))?;
+            let mut definitions=crate::codex_tools::definitions(prepared.root(),prepared.ir(),&blueprint["spec"]).map_err(fail)?;
             let services=crate::codex_service_tools::definitions(&blueprint["spec"],
                 plugness_ir::tool_exposure::Session{role,task_bound:true}).map_err(fail)?;
-            owner.enable_dynamic_tools(&services).map_err(|_| fail("dynamic_tools_configuration"))?;
+            definitions.extend(services.as_array().into_iter().flatten().cloned());
+            owner.enable_dynamic_tools(&Value::Array(definitions)).map_err(|_| fail("dynamic_tools_configuration"))?;
         }
         let resumed_thread=resume.map(|session|store.connection.query_row("SELECT json_extract(payload,'$.thread_id') FROM trail WHERE domain=?1 AND session=?2 AND type='host_event' AND json_extract(payload,'$.type')='managed_thread_binding' AND json_extract(payload,'$.snapshot_id')=?3 ORDER BY seq DESC LIMIT 1",rusqlite::params![prepared.domain().as_str(),session,prepared.snapshot().as_str()],|r|r.get::<_,String>(0)).map_err(|_|fail("host_thread_binding_missing"))).transpose()?;
+        let resumed_thread=match resumed_thread {
+            Some(thread) if native_dynamic && !crate::codex_conversation::exists(prepared.root(),session,&thread).map_err(fail)? => {
+                // Nothing was said yet. The Ledger still decides whether an
+                // earlier write is unresolved.
+                let mut tracker=plugness_ir::codex_turn_state::Tracker::new(&thread).map_err(|_|fail("recovery_thread_identity"))?;
+                tracker.disconnect();
+                let nothing=plugness_ir::codex_turn_state::Observation{thread_id:thread,turn:None,items:vec![]};
+                if !crate::codex_recovery::reconcile(store,prepared.domain(),prepared.task_id(),session,clock,&mut tracker,nothing).map_err(fail)? {
+                    return Err(fail("recovery_write_pending"));
+                }
+                None
+            }
+            thread=>thread,
+        };
         if let Some(id)=resumed_thread.as_deref(){
             owner.reconcile_stored_thread(store,prepared.domain(),prepared.task_id(),session,id,cwd,clock).map_err(|e|fail(e.cause))?;
         }
@@ -250,8 +277,17 @@ impl Runtime {
                 |r| r.get(0),
             )
             .map_err(|_| fail("turn_count_failed"))?;
+        let tools = Arc::new(crate::codex_tools::Tools::new(
+            prepared.root().to_owned(),
+            admitted.clone(),
+            context.clone(),
+            crate::session_network::Reach::open(prepared, session, role).map_err(fail)?,
+            network.iter().find(|(key, _)| key == "HTTPS_PROXY").map(|(_, url)| url.clone()),
+        ));
         Ok(Self {
             owner,
+            tools,
+            running: Vec::new(),
             admitted,
             store: own_store,
             context,
@@ -264,10 +300,13 @@ impl Runtime {
             applied: baseline,
             progress: plugness_ir::no_progress::Tracker::new(diff_hash(workcell)?),
             usage: None,
+            tokens: TokenCount::default(),
             output: None,
             waiting: BTreeMap::new(),
             turns,
             steer_no: 0,
+            dispatched: false,
+            first: resumed_thread.is_none(),
             stop_grace: Duration::from_millis(
                 prepared.ir()["resources"]
                     .as_array()
@@ -288,6 +327,7 @@ impl Runtime {
         self.owner.direct_child_reaped()
     }
     pub(super) fn close(&mut self) -> Result<(), Error> {
+        self.tools.close();
         let stopped = self
             .admitted
             .pinned()
@@ -300,13 +340,14 @@ impl Runtime {
             self.owner.close_with_store(&mut self.store)
         };
         result.map_err(|_| fail("host_close_failed"))?;
-        self.finish_usage()
+        self.finish_usage(None)
     }
-    fn finish_usage(&mut self) -> Result<(), Error> {
+    /// Without a report the turn counts with a careful estimate.
+    fn finish_usage(&mut self, reported: Option<plugness_ir::budget::Tokens>) -> Result<(), Error> {
         if let Some(pending) = self.usage.take() {
             let now = self.now();
             self.store
-                .finish_usage(&self.context.domain, &pending, None, now, &[])
+                .finish_usage(&self.context.domain, &pending, reported, now, &[])
                 .map_err(|_| fail("usage_finish_failed"))?;
         }
         Ok(())
@@ -332,8 +373,26 @@ impl Runtime {
             .map_err(|_| fail("host_event_audit_failed"))?;
         Ok(())
     }
+    /// What the next turn will ask the service for. A running turn keeps its own.
+    pub(super) fn next_model(&self) -> Result<Option<(String, Option<String>)>, Error> {
+        if self.owner.tracker().is_some_and(|t| t.can_steer()) {
+            return Ok(None);
+        }
+        let view = self.admitted.pinned().read_turn_configuration().map_err(|_| fail("live_read_failed"))?;
+        Ok(Some((view.configuration().model().to_owned(), view.configuration().effort().map(str::to_owned))))
+    }
     pub(super) fn inject(&mut self, input: &str) -> Result<(), Error> {
+        let revision = |runtime: &Self| {
+            runtime.admitted.pinned().observe_runtime_p2().ok().map(|live| live.revision())
+        };
+        let before = revision(self);
+        self.dispatched = false;
         let result = self.inject_inner(input);
+        // A live change arrived before the input left. The caller reads the new
+        // state and tries again with the same host.
+        if result.is_err() && !self.dispatched && before.is_some() && revision(self) != before {
+            return Err(fail("live_changed"));
+        }
         if let Err(error) = &result {
             let _ = self.event(json!({"type":"input_delivery_failed","reason":error.reason}));
             let _ = self.close();
@@ -356,6 +415,7 @@ impl Runtime {
             return Err(fail("session_stopped"));
         }
         if self.owner.tracker().is_some_and(|t| t.can_steer()) {
+            self.dispatched = true;
             let attempt = self
                 .context
                 .attempt
@@ -417,62 +477,28 @@ impl Runtime {
             .ok_or_else(|| fail("attempt_required"))?;
         let task = task_owned.as_str();
         let attempt = attempt_owned.as_str();
-        let amendments = self
-            .store
-            .pending_amendments(&self.context.domain, task, attempt)
-            .map_err(|_| fail("amendment_read_failed"))?;
-        let hub_inputs = self
-            .store
-            .pending_hub_inputs(&self.context.domain, task, attempt)
-            .map_err(|_| fail("hub_input_read_failed"))?;
         let mut input = input.to_owned();
         if self.turns==0 {
             let files=crate::codex_native_runtime::workcell_file_inventory(&self.workcell).map_err(fail)?;
             input.push_str("\nCore-provided Workcell file names (read file content through Read):\n");
             input.push_str(&serde_json::to_string(&files).map_err(|_|fail("workcell_inventory_encoding"))?);
         }
-        for (_, text) in &hub_inputs {
-            let message: Value =
-                serde_json::from_str(text).map_err(|_| fail("hub_input_invalid"))?;
-            let source = message["from"]
-                .as_str()
-                .ok_or_else(|| fail("hub_input_invalid"))?;
-            let checked = self
-                .admitted
-                .pinned()
-                .inspect_external_input(
-                    &mut self.store,
-                    text.as_bytes(),
-                    plugness_ir::input_shield::Source::Agent(source),
-                    "hub-message",
-                    "application/json",
-                    clock,
-                    &[],
-                )
-                .map_err(fail)?;
-            input.push('\n');
-            input.push_str(&checked.delivery);
-        }
-        for amendment in amendments.iter().rev() {
-            self.steer_no = self
-                .steer_no
-                .checked_add(1)
-                .ok_or_else(|| fail("steer_counter_overflow"))?;
-            let id = format!("steer-{}", self.steer_no);
-            input = plugness_ir::turn_input::render(
-                &input,
-                view.revision().max(amendment.live_revision),
-                &[plugness_ir::turn_input::Directive {
-                    id: &id,
-                    text: &amendment.text,
-                    rev: amendment.live_revision,
-                    source: plugness_ir::turn_input::Source::MainAgent,
-                }],
-            )
-            .map_err(|_| fail("amendment_input_failed"))?
-            .input()
-            .to_owned();
-        }
+        let recipient = crate::turn_messages::Recipient {
+            domain: &self.context.domain,
+            task,
+            attempt,
+        };
+        let (input, delivered) = crate::turn_messages::compose(
+            &mut self.store,
+            self.admitted.pinned(),
+            &recipient,
+            input,
+            view.revision(),
+            &mut self.steer_no,
+            clock,
+            self.first,
+        )
+        .map_err(fail)?;
         let current = self
             .admitted
             .pinned()
@@ -528,6 +554,7 @@ impl Runtime {
         if checked.blocked() {
             return Err(fail("input_blocked"));
         }
+        self.dispatched = true;
         if self.admitted.pinned().budget().is_some() {
             let turn_no = self
                 .admitted
@@ -536,6 +563,7 @@ impl Runtime {
                 .map_err(|_| fail("turn_count_failed"))?
                 .started()
                 + 1;
+            self.tokens.start();
             self.usage = match self
                 .admitted
                 .pinned()
@@ -608,24 +636,21 @@ impl Runtime {
                 )
                 .map_err(|_| fail("config_applied_failed"))?;
         }
-        if let Some(last) = amendments.last() {
-            self.store
-                .acknowledge_amendments(
-                    &self.context.domain,
+        let now = self.now();
+        delivered
+            .acknowledge(
+                &mut self.store,
+                &crate::turn_messages::Recipient {
+                    domain: &self.context.domain,
                     task,
                     attempt,
-                    last.sequence,
-                    self.now(),
-                )
-                .map_err(|_| fail("amendment_ack_failed"))?;
-        }
-        if let Some((through, _)) = hub_inputs.last() {
-            self.store
-                .acknowledge_hub_inputs(&self.context.domain, task, attempt, *through)
-                .map_err(|_| fail("hub_input_ack_failed"))?;
-        }
+                },
+                now,
+            )
+            .map_err(fail)?;
         self.applied = current;
         self.turns += 1;
+        self.first = false;
         self.event(json!({"type":"managed_turn_start","turn":self.turns}))?;
         Ok(())
     }
@@ -684,26 +709,15 @@ impl Runtime {
                     .map_err(|_| fail("dynamic_call_not_registered"))?;
                 self.progress.observe_call(&call.tool, &call.arguments)
                     .map_err(|_| fail("progress_observation_failed"))?;
-                let clock = self.now();
-                let result = if matches!(call.tool.as_str(), "Read" | "apply_patch") {
-                    crate::codex_file_tools::execute(&self.admitted,
-                        &mut self.store, &self.context, &call.tool, &call.arguments, clock)
-                } else if plugness_ir::tool_exposure::MCP_TOOLS.contains(&call.tool.as_str()) {
-                    // The Owner accepts only session-registered dynamic names;
-                    // the service adapter independently resolves the compiled
-                    // catalog, authenticates this running session, and applies
-                    // its Gate/schema/role authority. No model-supplied identity
-                    // or direct operator service dispatch is accepted here.
-                    crate::codex_service_tools::execute(&self.root, &self.context.domain,
-                        &self.context.session, &call.tool, &call.arguments, clock)
-                } else {
-                    Err("dynamic_tool_not_in_compiled_catalog")
-                };
-                if matches!(result, Err("file_tool_audit" | "file_tool_publish")) {
-                    return Err(fail("dynamic_write_requires_reconciliation"));
+                if self.admitted.pinned().repeats(&self.progress)
+                    .map_err(|_| fail("live_read_failed"))? {
+                    return Err(fail("no_progress"));
                 }
-                self.owner.complete_dynamic_call(id, result)
-                    .map_err(|_| fail("dynamic_call_response_failed"))?;
+                let clock = self.now();
+                // The Owner accepts only names that this session registered. The
+                // executor decides and records each call on its own thread, so
+                // that a wait for a person does not hold up pause and stop.
+                self.running.push(self.tools.start(id.clone(), call, clock).map_err(fail)?);
                 Ok(HostEvent::Idle)
             }
             Message::Request { id, .. } => {
@@ -739,6 +753,10 @@ impl Runtime {
                     )
                     .map_err(|_| fail("host_event_audit_failed"))?;
                 match method.as_str() {
+                    "thread/tokenUsage/updated" => {
+                        self.tokens.update(&value["tokenUsage"]);
+                        Ok(HostEvent::Idle)
+                    }
                     "thread/compacted" => Ok(HostEvent::Compacted),
                     "item/completed" if value["item"]["type"] == "agentMessage" => {
                         let text = value["item"]["text"]
@@ -752,7 +770,7 @@ impl Runtime {
                         Ok(HostEvent::Idle)
                     }
                     "turn/completed" => {
-                        self.finish_usage()?;
+                        self.finish_usage(self.tokens.turn())?;
                         if value["turn"]["status"] != "completed" {
                             return Err(fail("turn_not_completed"));
                         }
@@ -778,8 +796,36 @@ impl Runtime {
             _ => Ok(HostEvent::Idle),
         }
     }
+    /// Returns the results of finished calls to Codex.
+    fn settle(&mut self) -> Result<(), Error> {
+        let mut index = 0;
+        while index < self.running.len() {
+            let result = match self.running[index].answer.try_recv() {
+                Err(std::sync::mpsc::TryRecvError::Empty) => {
+                    index += 1;
+                    continue;
+                }
+                Err(_) => return Err(fail("dynamic_tool_failed")),
+                Ok(result) => result,
+            };
+            let call = self.running.remove(index);
+            if matches!(result, Err("file_tool_audit" | "file_tool_publish")) {
+                return Err(fail("dynamic_write_requires_reconciliation"));
+            }
+            self.owner
+                .complete_dynamic_call(&call.id, result)
+                .map_err(|_| fail("dynamic_call_response_failed"))?;
+        }
+        Ok(())
+    }
     pub(super) fn next(&mut self, timeout: Duration) -> Result<HostEvent, Error> {
         let result = (|| {
+            self.settle()?;
+            let timeout = if self.running.is_empty() {
+                timeout
+            } else {
+                timeout.min(Duration::from_millis(50))
+            };
             for (id, input) in self.waiting.clone() {
                 self.decide(&id, input)?;
             }
@@ -790,7 +836,7 @@ impl Runtime {
             {
                 Poll::Idle => Ok(HostEvent::Idle),
                 Poll::Closed => {
-                    self.finish_usage()?;
+                    self.finish_usage(None)?;
                     Ok(HostEvent::Exited)
                 }
                 Poll::Message(m) => self.handle(m.as_ref()),
@@ -800,6 +846,79 @@ impl Runtime {
             let _ = self.close();
         }
         result
+    }
+}
+
+/// Codex reports running totals. The use of one turn is the difference.
+#[derive(Default)]
+struct TokenCount {
+    /// Input (with cached input), output, cache read and cache write.
+    total: Option<[u64; 4]>,
+    before: Option<[u64; 4]>,
+    updated: bool,
+}
+impl TokenCount {
+    fn read(value: &Value) -> Option<[u64; 4]> {
+        Some([
+            value["inputTokens"].as_u64()?,
+            value["outputTokens"].as_u64()?,
+            value["cachedInputTokens"].as_u64()?,
+            value["cacheWriteInputTokens"].as_u64().unwrap_or(0),
+        ])
+    }
+    fn start(&mut self) {
+        self.before = self.total;
+        self.updated = false;
+    }
+    fn update(&mut self, usage: &Value) {
+        let (Some(total), Some(last)) = (Self::read(&usage["total"]), Self::read(&usage["last"])) else {
+            return;
+        };
+        // A resumed thread starts with the total of its earlier turns.
+        self.before
+            .get_or_insert_with(|| std::array::from_fn(|i| total[i].saturating_sub(last[i])));
+        self.total = Some(total);
+        self.updated = true;
+    }
+    fn turn(&self) -> Option<plugness_ir::budget::Tokens> {
+        let (total, before) = (self.total?, self.before?);
+        if !self.updated || (0..4).any(|i| total[i] < before[i]) {
+            return None;
+        }
+        let [input, output, cache_read, cache_write] = std::array::from_fn(|i| total[i] - before[i]);
+        Some(plugness_ir::budget::Tokens {
+            input: input.saturating_sub(cache_read).saturating_sub(cache_write),
+            output,
+            cache_read,
+            cache_write,
+        })
+    }
+}
+#[cfg(test)]
+mod token_count_tests {
+    use super::*;
+    fn report(total: [u64; 3], last: [u64; 3]) -> Value {
+        let part = |v: [u64; 3]| json!({"inputTokens":v[0],"cachedInputTokens":v[1],"outputTokens":v[2],"reasoningOutputTokens":0,"totalTokens":v[0]+v[2]});
+        json!({"total":part(total),"last":part(last)})
+    }
+    #[test]
+    fn a_turn_counts_the_difference_and_cached_input_once() {
+        let mut count = TokenCount::default();
+        count.start();
+        assert!(count.turn().is_none());
+        count.update(&report([100, 0, 10], [100, 0, 10]));
+        count.update(&report([300, 90, 15], [200, 90, 5]));
+        let turn = count.turn().unwrap();
+        assert_eq!((turn.input, turn.cache_read, turn.output), (210, 90, 15));
+        count.start();
+        assert!(count.turn().is_none());
+        count.update(&report([310, 90, 16], [10, 0, 1]));
+        assert_eq!(count.turn().unwrap().input, 10);
+        // The first report of a resumed thread names its earlier turns too.
+        let mut resumed = TokenCount::default();
+        resumed.start();
+        resumed.update(&report([1000, 0, 50], [20, 0, 2]));
+        assert_eq!(resumed.turn().unwrap().input, 20);
     }
 }
 

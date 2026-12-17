@@ -44,6 +44,8 @@ pub struct Declaration {
     pub timeout: Duration,
     pub resident: bool,
     pub hash: String,
+    /// Names of environment variables that the process may see.
+    pub env: Vec<String>,
     root: PathBuf,
 }
 impl Declaration {
@@ -113,6 +115,12 @@ impl Declaration {
             timeout: Duration::from_millis(timeout),
             resident,
             hash,
+            env: spec["env"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|v| v.as_str().map(str::to_owned))
+                .collect(),
             root: root.canonicalize().map_err(|_| "extension_root")?,
         })
     }
@@ -133,6 +141,35 @@ fn code_hash(root: &Path, name: &plugness_types::Name) -> Result<String, &'stati
     .map(|v| v.sha256.to_string())
     .map_err(|_| "extension_hash_unavailable")
 }
+/// The operator declares `run` like a command line: `node`, or a path. A bare
+/// name is searched in the absolute PATH entries only, never in the project.
+/// Windows accepts an exact .exe name, not a script wrapper.
+pub(crate) fn program(name: &std::ffi::OsStr, root: &Path) -> Result<PathBuf, &'static str> {
+    let path = Path::new(name);
+    if path.is_absolute() {
+        return Ok(path.to_owned());
+    }
+    if path.components().count() != 1 {
+        let path = root.join(path).canonicalize().map_err(|_| "extension_spawn")?;
+        return if path.starts_with(root) { Ok(path) } else { Err("extension_spawn") };
+    }
+    let mut file = name.to_owned();
+    if cfg!(windows) && path.extension().is_none_or(|e| !e.eq_ignore_ascii_case("exe")) {
+        file.push(".exe");
+    }
+    std::env::split_paths(&std::env::var_os("PATH").unwrap_or_default())
+        .filter(|directory| directory.is_absolute())
+        .filter_map(|directory| directory.join(&file).canonicalize().ok())
+        .find(|found| found.is_file() && !found.starts_with(root))
+        .ok_or("extension_spawn")
+}
+/// Everything a configured program inherits. No credential variable is listed.
+pub(crate) fn base_environment() -> Vec<(OsString, OsString)> {
+    ["SystemRoot", "WINDIR", "PATH", "TEMP", "TMP", "LANG", "LC_ALL"]
+        .into_iter()
+        .filter_map(|key| std::env::var_os(key).map(|value| (key.into(), value)))
+        .collect()
+}
 type Job = (Vec<u8>, bool, mpsc::SyncSender<bool>);
 struct Process {
     child: ContainedChild,
@@ -146,20 +183,14 @@ impl Process {
             return Err("extension_hash_mismatch");
         }
         let slot = crate::backend_callback::Slot::acquire().map_err(|_| "extension_capacity")?;
-        let env = [
-            "SystemRoot",
-            "WINDIR",
-            "PATH",
-            "TEMP",
-            "TMP",
-            "LANG",
-            "LC_ALL",
-        ]
-        .into_iter()
-        .filter_map(|k| std::env::var_os(k).map(|v| (OsString::from(k), v)))
-        .collect::<Vec<_>>();
+        let mut env = base_environment();
+        for key in &d.env {
+            if let Some(value) = std::env::var_os(key) {
+                env.push((key.into(), value));
+            }
+        }
         let mut child =
-            ContainedChild::spawn_with_args(Path::new(&d.argv[0]), &d.argv[1..], &d.root, &env)
+            ContainedChild::spawn_with_args(&program(&d.argv[0], &d.root)?, &d.argv[1..], crate::agent_auth::native_path(&d.root), &env)
                 .map_err(|_| "extension_spawn")?;
         let mut stdin = child.stdin.take().ok_or("extension_stdin")?;
         let stdout = child.stdout.take().ok_or("extension_stdout")?;
@@ -473,4 +504,21 @@ pub fn callback(
     let value = callback_transport(request, timeout, function)?;
     validate_response(kind, &value)?;
     Ok(value)
+}
+
+#[cfg(test)]
+mod program_tests {
+    use super::*;
+    #[test]
+    fn a_bare_name_is_found_on_path_but_never_inside_the_project() {
+        let exe = if cfg!(windows) { "cmd" } else { "sh" };
+        let elsewhere = std::env::current_dir().unwrap().canonicalize().unwrap();
+        let found = program(std::ffi::OsStr::new(exe), &elsewhere).unwrap();
+        assert!(found.is_absolute() && found.is_file());
+        // The same executable is refused when its directory is the project.
+        let project = found.parent().unwrap();
+        assert!(program(std::ffi::OsStr::new(exe), project).is_err());
+        assert!(program(std::ffi::OsStr::new("plugness-no-such-program"), &elsewhere).is_err());
+        assert!(program(std::ffi::OsStr::new("../outside"), &elsewhere).is_err());
+    }
 }

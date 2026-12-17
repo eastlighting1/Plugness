@@ -1,9 +1,21 @@
 use std::io::Write;
 fn main() {
     let arguments: Vec<_> = std::env::args_os().skip(1).collect();
-    if arguments.first().is_some_and(|a|a=="--internal-claude-probe-hook"){
-        let result=if arguments.len()==4{arguments[2].to_str().zip(arguments[3].to_str()).ok_or("probe_arguments").and_then(|(nonce,tag)|plugness_core::claude_probe_hook::run(std::path::Path::new(&arguments[1]),nonce,tag))}else{Err("probe_arguments")};
-        std::process::exit(if result.is_ok(){0}else{1});
+    if arguments.len()==1 && arguments[0]=="--internal-task-worker" {
+        use std::io::Read;
+        let mut input = Vec::new();
+        let read = std::io::stdin().take(1024 * 1024).read_to_end(&mut input);
+        let out = plugness_core::task_work::worker(if read.is_ok() { &input } else { &[] });
+        let _ = writeln!(std::io::stdout(), "{}", serde_json::json!({"data":out.data,"diagnostics":out.diagnostics,"text":out.text}));
+        std::process::exit(i32::from(out.exit_code));
+    }
+    if arguments.len()==1 && arguments[0]=="--internal-session" {
+        use std::io::Read;
+        let mut input = Vec::new();
+        let read = std::io::stdin().take(1024 * 1024).read_to_end(&mut input);
+        let out = plugness_core::session_launch::child(if read.is_ok() { &input } else { &[] });
+        let _ = std::io::stdout().write_all(out.stdout.as_bytes());
+        std::process::exit(i32::from(out.exit_code));
     }
     if arguments.len()==1 && arguments[0]=="--internal-egress-worker" {
         std::process::exit(if plugness_core::egress_runtime::worker_main().is_ok(){0}else{1});

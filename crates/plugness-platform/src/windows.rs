@@ -598,6 +598,7 @@ impl DirectoryBinding {
             // SAFETY: validated local absolute path, NUL terminated, with a
             // trusted internal verbatim prefix. Parent handles remain alive.
             // No-follow exposes a reparse point itself for shape rejection.
+            // Write sharing as in PrivateDirectory::acquire.
             let raw = unsafe {
                 CreateFileW(
                     name.as_ptr(),
@@ -608,7 +609,7 @@ impl DirectoryBinding {
                         } else {
                             0
                         },
-                    FILE_SHARE_READ | if final_component { FILE_SHARE_WRITE } else { 0 },
+                    FILE_SHARE_READ | FILE_SHARE_WRITE,
                     ptr::null(),
                     OPEN_EXISTING,
                     FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS,
@@ -801,8 +802,11 @@ impl PrivateDirectory {
             }
             // SAFETY: each validated prefix is terminated and alive. No-follow
             // opens the final reparse point itself, which verify_shape rejects.
-            // Ancestors deny write/delete sharing. The private final directory
-            // permits write sharing for rename's internal open, but not delete.
+            // No component shares deletion, so none can be renamed or replaced.
+            // Write sharing is needed for the internal open of any rename inside
+            // the directory, also one by another process. It cannot turn an
+            // ancestor into a reparse point: that requires an empty directory,
+            // and every ancestor contains the next component, which is held.
             // Its verified DACL excludes other SIDs; same-SID changes excluded.
             let raw = unsafe {
                 CreateFileW(
@@ -810,7 +814,7 @@ impl PrivateDirectory {
                     FILE_LIST_DIRECTORY
                         | FILE_READ_ATTRIBUTES
                         | if final_component { READ_CONTROL } else { 0 },
-                    FILE_SHARE_READ | if final_component { FILE_SHARE_WRITE } else { 0 },
+                    FILE_SHARE_READ | FILE_SHARE_WRITE,
                     ptr::null(),
                     OPEN_EXISTING,
                     FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_BACKUP_SEMANTICS,
@@ -1239,6 +1243,22 @@ mod tests {
         fs::remove_file(home.join("broad")).unwrap();
         fs::remove_dir(home).unwrap();
         fs::remove_dir(root).unwrap();
+    }
+    #[test]
+    fn held_binding_permits_replacement_in_ancestors_but_not_their_rename() {
+        let root = std::env::temp_dir().join(format!("plugness-held-{}", std::process::id()));
+        let inner = root.join("state").join("inner");
+        std::fs::create_dir_all(&inner).unwrap();
+        let binding = DirectoryBinding::open(&inner).unwrap();
+        let (from, to) = (root.join("state/new"), root.join("state/current"));
+        std::fs::write(&to, b"old").unwrap();
+        std::fs::write(&from, b"new").unwrap();
+        std::fs::rename(&from, &to).unwrap();
+        assert_eq!(std::fs::read(&to).unwrap(), b"new");
+        assert!(std::fs::rename(root.join("state"), root.join("moved")).is_err());
+        assert!(std::fs::rename(&inner, root.join("state/moved")).is_err());
+        drop(binding);
+        std::fs::remove_dir_all(&root).unwrap();
     }
     #[test]
     fn replacement_preserves_delete_sharing_reader() {

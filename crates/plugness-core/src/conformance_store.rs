@@ -23,7 +23,7 @@ fn claim_order(p:&Value)->Result<Value,RpcError>{
     let operations=json!({"dispatch":{"max_concurrent":p.get("max_concurrent").cloned().unwrap_or(json!(100)),"lease":"10s","policies":p.get("policies").cloned().unwrap_or(json!([{"id":"default","blueprint":"worker","min_queue":1}]))}});
     let mut selected=Vec::new();for i in 0..=rows.len(){
         let lease=format!("lease-{i}");
-        let next=store.dispatch_next(&domain,&crate::multiagent::runtime::Dispatch{owner:"fixture",lease_id:&lease,clock:p["clock"].as_i64().unwrap_or(1000),operations:&operations,budget_open:p["budget_open"].as_bool().unwrap_or(true)}).map_err(internal)?;
+        let next=store.dispatch_next(&domain,&crate::multiagent::runtime::Dispatch{parent:None,owner:"fixture",lease_id:&lease,clock:p["clock"].as_i64().unwrap_or(1000),operations:&operations,budget_open:p["budget_open"].as_bool().unwrap_or(true)}).map_err(internal)?;
         match next{Some(task)=>selected.push(task.id),None=>break};
     }
     Ok(json!({"order":selected}))

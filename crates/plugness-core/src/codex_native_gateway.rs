@@ -16,6 +16,17 @@ const RESPONSES: &str = "/backend-api/codex/responses";
 const METADATA: [&str; 4] = ["/backend-api/wham/accounts/check", "/backend-api/wham/settings/user",
     "/backend-api/ps/plugins/installed", "/backend-api/ps/plugins/suggested/codex"];
 
+/// The model service. Another one is accepted only on this machine, for a local
+/// gateway: the account token must never go to an address from a variable.
+fn origin() -> Result<String, &'static str> {
+    let Some(value) = std::env::var("PLUGNESS_CODEX_UPSTREAM").ok().filter(|v| !v.is_empty()) else {
+        return Ok(ORIGIN.into());
+    };
+    value.strip_prefix("http://").and_then(|rest| rest.parse::<SocketAddr>().ok())
+        .filter(|address| address.ip().is_loopback() && address.port() != 0)
+        .map(|address| format!("http://{address}")).ok_or("codex_gateway_upstream_origin")
+}
+
 #[derive(Clone, Default, Debug)]
 pub struct Stats {
     pub observed_requests: u64,
@@ -39,15 +50,18 @@ impl Stats {
             "last_rejected_route":self.last_rejected_route,"rejected_routes":self.rejected_routes})
     }
 }
-struct State { gate: Gate, observed: Option<Inventory>, observed_request: Option<serde_json::Value>, active: bool, stats: Stats }
-struct Shared { state: Mutex<State>, changed: Condvar, stopped: AtomicBool }
+struct State { gate: Gate, observed: Option<Inventory>, observed_request: Option<serde_json::Value>,
+    /// Set by Core for a turn. Without an effort the model keeps its own default.
+    expected: Option<(String, Option<String>)>, probe: Option<serde_json::Value>, active: bool, stats: Stats }
+struct Shared { /// The same endpoint under its name in a container.
+    alias: Mutex<Option<String>>, state: Mutex<State>, changed: Condvar, stopped: AtomicBool }
 pub struct Gateway { address: SocketAddr, shared: Arc<Shared>, worker: Option<JoinHandle<()>> }
 impl Gateway {
     /// `authorization` is the exact Bearer value owned by the isolated Codex
     /// auth home. It is retained in zeroizing memory, never argv/logs/files.
     pub fn start(root: &Path, authorization: &str, timeout: Duration) -> Result<Self, &'static str> {
         if !authorization.starts_with("Bearer ") || authorization.len() < 23 || authorization.len() > 16384
-            || authorization.chars().any(char::is_control) || timeout.is_zero() || timeout > Duration::from_secs(300) {
+            || authorization.chars().any(char::is_control) || timeout.is_zero() || timeout > Duration::from_secs(900) {
             return Err("codex_gateway_configuration");
         }
         let root = root.canonicalize().map_err(|_| "codex_gateway_root")?;
@@ -55,7 +69,7 @@ impl Gateway {
         let listener = TcpListener::bind("127.0.0.1:0").map_err(|_| "codex_gateway_bind")?;
         listener.set_nonblocking(true).map_err(|_| "codex_gateway_bind")?;
         let address = listener.local_addr().map_err(|_| "codex_gateway_bind")?;
-        let shared = Arc::new(Shared { state: Mutex::new(State { gate: Gate::default(), observed: None, observed_request: None,
+        let shared = Arc::new(Shared { alias: Mutex::new(None), state: Mutex::new(State { gate: Gate::default(), observed: None, observed_request: None, expected: None, probe: None,
             active: false, stats: Stats::default() }), changed: Condvar::new(), stopped: AtomicBool::new(false) });
         let owned = shared.clone();
         let authorization = Zeroizing::new(authorization.to_owned());
@@ -79,6 +93,13 @@ impl Gateway {
             }
         }).map_err(|_| "codex_gateway_thread")?;
         Ok(Self { address, shared, worker: Some(worker) })
+    }
+    pub fn address(&self) -> SocketAddr { self.address }
+    /// Accept requests that name `origin`, the address inside a container.
+    pub fn serve_as(&self, origin: &str) -> Result<(), &'static str> {
+        let host = origin.strip_prefix("http://").ok_or("codex_gateway_configuration")?;
+        *self.shared.alias.lock().map_err(|_| "codex_gateway_poisoned")? = Some(host.into());
+        Ok(())
     }
     pub fn base_url(&self) -> String { format!("http://{}", self.address) }
     pub fn responses_url(&self) -> String { format!("{}/v1", self.base_url()) }
@@ -104,6 +125,21 @@ impl Gateway {
         if state.observed.as_ref() != Some(expected) { return Err("codex_gateway_admission_mismatch"); }
         state.gate.activate(&expected.endpoints, &expected.schema_sha256)?;
         state.active = true;
+        Ok(())
+    }
+    /// Before activation, answer the first request with these calls.
+    pub fn probe_calls(&self, calls: serde_json::Value) -> Result<(), &'static str> {
+        let mut state = self.shared.state.lock().map_err(|_| "codex_gateway_poisoned")?;
+        if state.active || state.observed.is_some() { return Err("codex_gateway_probe_state"); }
+        state.probe = Some(calls);
+        Ok(())
+    }
+    /// Core selected this model and effort for the next turn.
+    pub fn expect(&self, model: &str, effort: Option<&str>) -> Result<(), &'static str> {
+        let mut state = self.shared.state.lock().map_err(|_| "codex_gateway_poisoned")?;
+        if !state.active { return Ok(()); }
+        state.gate.expect_model(model);
+        state.expected = Some((model.into(), effort.map(str::to_owned)));
         Ok(())
     }
     pub fn stats(&self) -> Result<Stats, &'static str> {
@@ -213,12 +249,13 @@ fn read_request(stream: &mut TcpStream) -> Result<Request, &'static str> {
 }
 fn serve(stream: &mut TcpStream, address: SocketAddr, root: &Path, auth: &str, timeout: Duration, shared: &Shared) -> Result<(), &'static str> {
     let request = read_request(stream)?;
-    if request.headers.get("host").map(String::as_str) != Some(address.to_string().as_str()) { return Err("codex_gateway_host"); }
+    let host = request.headers.get("host").ok_or("codex_gateway_host")?;
+    if *host != address.to_string() && shared.alias.lock().map_err(|_| "codex_gateway_poisoned")?.as_ref() != Some(host) { return Err("codex_gateway_host"); }
     let supplied = request.headers.get("authorization").ok_or("codex_gateway_auth")?;
     if !bool::from(supplied.as_bytes().ct_eq(auth.as_bytes())) { return Err("codex_gateway_auth"); }
     let path = request.path.split('?').next().ok_or("codex_gateway_path")?;
     if request.method == "GET" && METADATA.contains(&path) {
-        let response = upstream(root, &request, &format!("{ORIGIN}{}", request.path), auth, timeout.min(Duration::from_secs(20)))?;
+        let response = upstream(root, &request, &format!("{}{}", origin()?, request.path), auth, timeout.min(Duration::from_secs(20)))?;
         {
             let mut state = shared.state.lock().map_err(|_| "codex_gateway_poisoned")?;
             state.stats.metadata_requests_forwarded += 1; state.stats.last_upstream_status = Some(response.status);
@@ -269,25 +306,47 @@ fn serve(stream: &mut TcpStream, address: SocketAddr, root: &Path, auth: &str, t
             state.observed_request = Some(selected);
         }
         state.stats.observed_requests += 1;
+        // A local answer, never a model: it asks for calls that must not work.
+        let probe = state.probe.take();
         shared.changed.notify_all();
         drop(state);
+        if let Some(calls) = probe {
+            return reply(stream, 200, "text/event-stream", calls_response(&calls).as_bytes());
+        }
         return reply(stream, 400, "application/json", br#"{"error":{"type":"invalid_request_error","message":"Plugness inventory observation complete; inference not forwarded"}}"#);
     }
     let mut forwarded = false;
     let expected_request = state.observed_request.clone();
+    let expected = state.expected.clone();
     let response = state.gate.dispatch("POST", "/v1/responses", None, &request.body,
         |bytes| {
             let parsed=plugness_ir::document::parse_unique_json(bytes).map_err(|_|"codex_gateway_json")?;
             let selected=serde_json::json!({"model":parsed["model"],"reasoning":{"effort":parsed["reasoning"]["effort"]}});
-            if expected_request.as_ref()!=Some(&selected) {return Err("codex_gateway_model_changed");}
+            let same=match &expected {
+                Some((model,effort))=>selected["model"]==model.as_str()&&effort.as_deref().is_none_or(|effort|selected["reasoning"]["effort"]==effort),
+                None=>expected_request.as_ref()==Some(&selected),
+            };
+            if !same {return Err("codex_gateway_model_changed");}
             forwarded = true;
-            upstream(root, &request, &format!("{ORIGIN}{RESPONSES}"), auth, timeout)
+            upstream(root, &request, &format!("{}{RESPONSES}", origin()?), auth, timeout)
         });
     if forwarded { state.stats.model_requests_forwarded += 1; }
     let response = response?;
     state.stats.last_upstream_status = Some(response.status);
     drop(state);
     reply(stream, response.status, &response.content_type, &response.body)
+}
+/// One finished Responses stream that consists of these function calls.
+fn calls_response(calls: &serde_json::Value) -> String {
+    let mut events = vec![serde_json::json!({"type":"response.created","response":{"id":"plugness-probe"}})];
+    for (index, call) in calls.as_array().into_iter().flatten().enumerate() {
+        events.push(serde_json::json!({"type":"response.output_item.done","output_index":index,"item":{
+            "type":"function_call","id":format!("fc_probe_{index}"),"call_id":call["id"],"name":call["name"],
+            "arguments":call["arguments"].to_string()}}));
+    }
+    events.push(serde_json::json!({"type":"response.completed","response":{"id":"plugness-probe","output":[],
+        "usage":{"input_tokens":0,"input_tokens_details":null,"output_tokens":0,"output_tokens_details":null,"total_tokens":0}}}));
+    events.iter().map(|event| format!("event: {}\ndata: {event}\n\n", event["type"].as_str().unwrap_or_default())).collect()
 }
 struct Response { status: u16, content_type: String, body: Zeroizing<Vec<u8>> }
 fn quote(value: &str) -> Result<String, &'static str> {
@@ -297,14 +356,16 @@ fn quote(value: &str) -> Result<String, &'static str> {
 fn upstream(root: &Path, request: &Request, url: &str, auth: &str, timeout: Duration) -> Result<Response, &'static str> {
     // The caller cannot supply an origin or a model destination. GET paths are
     // revalidated here at the sole upstream boundary, independently of dispatch.
+    let origin = origin()?;
+    let protocol = if origin == ORIGIN { "=https" } else { "=http" };
     let expected = match request.method.as_str() {
-        "POST" if request.path == "/v1/responses" => format!("{ORIGIN}{RESPONSES}"),
+        "POST" if request.path == "/v1/responses" => format!("{origin}{RESPONSES}"),
         "GET" if request.body.is_empty() && METADATA.contains(&request.path.split('?').next().unwrap_or(""))
-            && !request.path.contains(['#', '\r', '\n']) => format!("{ORIGIN}{}", request.path),
+            && !request.path.contains(['#', '\r', '\n']) => format!("{origin}{}", request.path),
         _ => return Err("codex_gateway_upstream_route"),
     };
     if url != expected { return Err("codex_gateway_upstream_origin"); }
-    let mut config = Zeroizing::new(format!("silent\nshow-error\nproto = \"=https\"\nmax-redirs = 0\nproxy = \"\"\nconnect-timeout = 10\nmax-time = {}\nmax-filesize = {}\nurl = {}\nrequest = {}\nwrite-out = \"\\n%{{http_code}}\\n%{{content_type}}\"\n",
+    let mut config = Zeroizing::new(format!("silent\nshow-error\nproto = \"{protocol}\"\nmax-redirs = 0\nproxy = \"\"\nconnect-timeout = 10\nmax-time = {}\nmax-filesize = {}\nurl = {}\nrequest = {}\nwrite-out = \"\\n%{{http_code}}\\n%{{content_type}}\"\n",
         timeout.as_secs_f64(), MAX_RESPONSE, quote(url)?, quote(&request.method)?));
     config.push_str(&format!("header = {}\nheader = \"Accept-Encoding: identity\"\nheader = \"Expect:\"\n", quote(&format!("Authorization: {auth}"))?));
     for (name, value) in &request.headers {

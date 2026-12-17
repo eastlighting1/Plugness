@@ -109,6 +109,44 @@ fn tick_inner(
     }
     Ok(())
 }
+/// Tells the configured target once about every approval that waits for a
+/// person. The notification carries no tool input: `approve --show` has it.
+pub fn approvals(
+    root: &Path,
+    store: &mut Store,
+    domain: &DomainId,
+    now: i64,
+    quiet: bool,
+) -> Result<(), &'static str> {
+    let waiting: Vec<(String, String, Option<String>, Option<String>, String, i64)> = {
+        let mut query = store
+            .connection
+            .prepare_cached("SELECT approval_id,kind,session_id,task_id,subject_summary,expires FROM approvals a WHERE domain=?1 AND status='pending' AND expires>?2 AND NOT EXISTS(SELECT 1 FROM notifications n WHERE n.domain=a.domain AND n.notification_id='approval:'||a.approval_id) ORDER BY requested,approval_id LIMIT 50")
+            .map_err(|_| "reader_failure")?;
+        query
+            .query_map(params![domain.as_str(), now], |r| {
+                Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?))
+            })
+            .and_then(|rows| rows.collect())
+            .map_err(|_| "reader_failure")?
+    };
+    if waiting.is_empty() {
+        return Ok(());
+    }
+    let document = crate::external_backend::active(root).ok_or("snapshot_invalid")?;
+    let project = crate::external_backend::project(&document).ok_or("project_missing")?;
+    let mut notifier = notifier(root, domain, project, quiet)?;
+    for (id, kind, session, task, summary, expires) in waiting {
+        let summary: String = format!("Approval {id} is waiting: {summary}").chars().take(500).collect();
+        let _ = notifier.call(
+            domain,
+            "notify",
+            &json!({"notification":{"id":format!("approval:{id}"),"kind":"approval_request","session":session.as_deref().unwrap_or("operator"),"summary":summary,"expires":expires,"ref":{"approval_id":id,"kind":kind,"task_id":task,"domain":domain.as_str()}}}),
+            Instant::now() + Duration::from_secs(5),
+        );
+    }
+    Ok(())
+}
 fn notifier(
     root: &Path,
     d: &DomainId,
@@ -116,6 +154,44 @@ fn notifier(
     query: bool,
 ) -> Result<crate::backend_notifier::Notifier, &'static str> {
     let store = Store::open(root, d, Default::default()).map_err(|_| "notifier_unavailable")?;
+    if let Some(document) = crate::external_backend::active(root)
+        .filter(|document| crate::external_backend::configured(document, "notifier").is_some())
+    {
+        struct Extension {
+            root: std::path::PathBuf,
+            domain: DomainId,
+            document: std::sync::Arc<Value>,
+        }
+        impl crate::backend_notifier::Delivery for Extension {
+            fn deliver(&mut self, line: &[u8], _: Instant) -> std::io::Result<()> {
+                let notification: Value =
+                    serde_json::from_slice(line).map_err(|_| std::io::ErrorKind::InvalidData)?;
+                let answer = crate::external_backend::call(
+                    &self.root,
+                    &self.document,
+                    "notifier",
+                    "notify",
+                    &self.domain,
+                    &json!({"notification":notification}),
+                )
+                .map_err(|_| std::io::ErrorKind::ConnectionAborted)?;
+                if answer["delivered"] == true {
+                    Ok(())
+                } else {
+                    Err(std::io::ErrorKind::ConnectionAborted.into())
+                }
+            }
+        }
+        return Ok(crate::backend_notifier::Notifier::with_delivery(
+            store,
+            vec![],
+            Box::new(Extension {
+                root: root.to_owned(),
+                domain: d.clone(),
+                document,
+            }),
+        ));
+    }
     match project["approvals"]["notify"].as_str().unwrap_or("stdout") {
         "stdout" if query => {
             struct Stderr;

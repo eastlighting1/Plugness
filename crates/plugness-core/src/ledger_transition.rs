@@ -414,6 +414,56 @@ impl Store {
         }
         Ok(recovery)
     }
+    /// The lease of this attempt ran out, because the computer slept or the
+    /// launcher stood still, and its host is confirmed to be gone. Nobody is at
+    /// fault, so the task waits for another attempt. A task that another launcher
+    /// took in the meantime is left alone.
+    pub fn release_lost_lease(
+        &mut self,
+        domain: &DomainId,
+        task_id: &str,
+        attempt: &str,
+        clock: i64,
+    ) -> Result<(), Error> {
+        let task = self.session_task(domain, task_id)?;
+        let active: Option<String> = self
+            .connection
+            .query_row(
+                "SELECT attempt_id FROM attempts WHERE domain=?1 AND task_id=?2 AND ended IS NULL",
+                params![domain.as_str(), task_id],
+                |r| r.get(0),
+            )
+            .optional()?;
+        if active.as_deref() != Some(attempt) {
+            return Ok(());
+        }
+        let clock = clock.max(task.updated);
+        let event = match task.state.as_str() {
+            "running" => Event::HostLost {
+                confirmed_absent: true,
+                max_attempts: task.attempt_count.saturating_add(1),
+                not_before: clock,
+            },
+            "waiting" => Event::WaitExpired { host_gone: true },
+            _ => return Ok(()),
+        };
+        let mut send = |event| {
+            self.ledger_transition(
+                domain,
+                &TransitionRequest {
+                    task_id,
+                    clock,
+                    actor: Actor::Core,
+                    event,
+                },
+            )
+        };
+        match send(event) {
+            Err(Error::Rejected("write_unresolved")) => send(Event::WriteUnconfirmed),
+            result => result,
+        }
+        .map(|_| ())
+    }
     pub fn ledger_transition(
         &mut self,
         domain: &DomainId,
@@ -533,7 +583,9 @@ pub(crate) fn transition_in(
                 return Err(reject("budget_closed"));
             }
             if expected == "approval" {
-                let approved:bool=tx.query_row("SELECT EXISTS(SELECT 1 FROM approvals WHERE domain=?1 AND task_id=?2 AND status='approved')",params![domain.as_str(),request.task_id],|r|r.get(0))?;
+                // A refused or expired question also ends the wait: the Agent gets the
+                // refusal of that call and goes on.
+                let approved:bool=tx.query_row("SELECT EXISTS(SELECT 1 FROM approvals WHERE domain=?1 AND task_id=?2 AND kind='ask' AND status!='pending') AND NOT EXISTS(SELECT 1 FROM approvals WHERE domain=?1 AND task_id=?2 AND kind='ask' AND status='pending' AND expires>?3)",params![domain.as_str(),request.task_id,request.clock],|r|r.get(0))?;
                 if !approved {
                     return Err(reject("approval_missing"));
                 }

@@ -1,4 +1,5 @@
 //! Core-owned Brief resolution, pure rendering and immutable session material.
+pub(crate) use plugness_ir::brief_render::valid_task_id;
 pub use plugness_ir::brief_render::{RenderError, render};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
@@ -7,6 +8,25 @@ use std::{fs, io::Read, path::Path};
 pub struct Error {
     pub code: &'static str,
     pub key_path: String,
+}
+impl Error {
+    pub fn message(&self) -> String {
+        let what = match (self.code, self.key_path.as_str()) {
+            ("PLG-1001", _) => "the Brief file cannot be read",
+            ("PLG-1002", _) => "the Brief file is not a regular file",
+            ("PLG-3107", "brief_file") => {
+                "the file is not a Brief. Write `apiVersion: plugness/v1alpha1`, `kind: Brief`, and a `spec` with `from` (the name of a Brief template) and `values`"
+            }
+            ("PLG-3114", "spec.from") => {
+                "`spec.from` is missing. Name the Brief template that this file fills in"
+            }
+            ("PLG-4003", _) => "`spec.from` does not name a Brief template of this configuration",
+            ("PLG-3106", _) => "`spec.values` is missing or has a value of the wrong type",
+            ("PLG-3105", _) => "a required value is missing",
+            _ => "the Brief is not valid",
+        };
+        format!("{}: {} ({})", self.code, what, self.key_path)
+    }
 }
 fn error(code: &'static str, key: impl Into<String>) -> Error {
     Error {
@@ -23,6 +43,9 @@ pub struct RenderedBrief {
     template_spec: Value,
 }
 impl RenderedBrief {
+    pub fn template_name(&self) -> &str {
+        self.template_name.as_str()
+    }
     /// Resolve a symbolic HEAD once, before session fingerprint/publication.
     /// The trusted caller obtains this commit from Git, not from Agent output.
     pub fn resolve_base_commit(&mut self, commit: &str) -> Result<(), Error> {
@@ -89,6 +112,38 @@ fn find<'a>(ir: &'a Value, name: &str) -> Result<&'a Value, Error> {
         .and_then(|a| a.iter().find(|r| r["kind"] == "Brief" && r["name"] == name))
         .map(|r| &r["spec"])
         .ok_or_else(|| error("PLG-4003", "spec.from"))
+}
+/// The core template of a delegated task. Its name cannot clash with a project
+/// Brief, because the document that carries it holds no project resource.
+const CONTRACT_TEMPLATE: &str = "{{#if task_type}}# Task type\n{{task_type}}\n{{/if}}# Task {{task_id}}\n# Goal\n{{goal}}\n# Done criteria\n{{#each done_criteria}}- {{this}}\n{{/each}}# Base commit\n{{base_commit}}\n# Inputs\n{{inputs}}\n# Scope\n{{scope}}\n";
+pub const CONTRACT_BRIEF: &str = "plugness-contract";
+/// What a stored contract says about its Brief. A task that began with a
+/// project Brief keeps that template; a delegated one uses the core template.
+/// The result is a document for `resolve`, whose instance is `CONTRACT_BRIEF`.
+pub fn from_contract(ir: &Value, task: &str, body: &Value) -> Result<Value, Error> {
+    let brief = |from: &str, template: &Value, values: Value| {
+        json!({"resources":[{"kind":"Brief","name":from,"spec":template},
+            {"kind":"Brief","name":CONTRACT_BRIEF,"spec":{"from":from,"values":values}}]})
+    };
+    if let Some(from) = body["brief"]["from"].as_str() {
+        let mut values = body["brief"]["values"].clone();
+        values["task_id"] = json!(task);
+        return Ok(brief(from, find(ir, from)?, values));
+    }
+    let text = |key: &str| match &body[key] {
+        Value::Null => json!("none"),
+        Value::String(s) => json!(s),
+        other => json!(other.to_string()),
+    };
+    let mut values = json!({"task_id":task,"goal":body["goal"],"done_criteria":body["done_criteria"],
+        "base_commit":body["base_commit"].as_str().unwrap_or("HEAD"),"inputs":text("inputs"),"scope":text("scope")});
+    if let Some(kind) = body["task_type"].as_str() {
+        values["task_type"] = json!(kind);
+    }
+    let template = json!({"template":CONTRACT_TEMPLATE,
+        "required":["task_id","goal","done_criteria","base_commit","inputs","scope"],
+        "optional":["task_type"],"types":{"done_criteria":"list"}});
+    Ok(brief("delegation", &template, values))
 }
 /// A runtime file is explicit external input, never a frontend include. Decode
 /// one bounded YAML document without aliases/tags; validate the same Brief form.
@@ -167,12 +222,7 @@ pub fn resolve(
             return Err(error("PLG-3106", format!("spec.values.{name}")));
         }
         let standard = match name.as_str() {
-            "task_id" => value.as_str().is_some_and(|s| {
-                (1..=64).contains(&s.len())
-                    && s.as_bytes()[0].is_ascii_alphanumeric()
-                    && s.bytes()
-                        .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
-            }),
+            "task_id" => value.as_str().is_some_and(valid_task_id),
             "goal" => value.as_str().is_some_and(|s| !s.is_empty()),
             "done_criteria" => value.as_array().is_some_and(|a| {
                 !a.is_empty() && a.iter().all(|v| v.as_str().is_some_and(|s| !s.is_empty()))

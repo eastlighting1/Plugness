@@ -39,6 +39,8 @@ pub struct Request<'a> {
     pub blueprint: &'a Name,
     pub brief: &'a Name,
     pub brief_file: Option<&'a Path>,
+    /// Brief document of a stored contract, from `brief_runtime::from_contract`.
+    pub contract: Option<&'a Value>,
     pub profile: &'a HostProfile,
     pub manifest_digest: &'a Sha256,
     pub configuration_digest: &'a Sha256,
@@ -93,6 +95,9 @@ impl Prepared {
     pub fn blueprint(&self) -> &Name {
         &self.blueprint
     }
+    pub fn blueprint_hash(&self) -> &str {
+        &self.blueprint_hash
+    }
     pub fn brief(&self) -> &brief_runtime::RenderedBrief {
         &self.brief
     }
@@ -144,6 +149,7 @@ impl Prepared {
         if let Some(workcell) = &input.workcell {
             if !matches!(workcell.mode, "copy" | "worktree" | "none")
                 || self.brief.values["base_commit"] != workcell.base_commit
+                    && (workcell.mode, workcell.base_commit) != ("copy", "none")
             {
                 return Err(error(4, "PLG-9060", "workcell fingerprint mismatch"));
             }
@@ -180,9 +186,8 @@ impl Prepared {
                 .flatten()
                 .filter_map(|t| t["name"].as_str())
                 .any(|t| {
-                    blueprint["tools"]
-                        .as_array()
-                        .is_some_and(|a| a.iter().any(|v| v == &format!("{name}__{t}")))
+                    let wire = format!("{name}__{t}");
+                    crate::connector_service::declared_name(blueprint, &wire).is_some()
                 });
             if !bound {
                 continue;
@@ -212,6 +217,14 @@ impl Prepared {
             object.insert("knowledge_index_version".into(), serde_json::json!(version));
         } else {
             object.remove("knowledge_index_version");
+        }
+        object.remove("price_table_version");
+        if let Some(version) = blueprint["budget"]
+            .as_str()
+            .and_then(|name| crate::knowledge_index::resource(&self.ir, "Budget", name).ok())
+            .and_then(|budget| budget["pricing"]["version"].as_str())
+        {
+            object.insert("price_table_version".into(), Value::String(version.into()));
         }
         if let Some(id) = &self.golden_id {
             object.insert("golden_id".into(), Value::String(id.clone()));
@@ -333,7 +346,11 @@ fn prepare_inner(request: Request<'_>, golden: Option<Value>) -> Result<Prepared
     {
         return Err(error(1, "PLG-4003", "Domain not allowed"));
     }
-    let brief = brief_runtime::resolve(&ir, request.brief.as_str(), request.brief_file)
+    let brief = brief_runtime::resolve(
+        request.contract.unwrap_or(&ir),
+        request.brief.as_str(),
+        request.brief_file,
+    )
         .map_err(|e| error(1, e.code, "Brief validation failed"))?;
     if !brief.values.get("task_id").is_some_and(Value::is_string) {
         return Err(error(1, "PLG-3105", "task_id missing"));

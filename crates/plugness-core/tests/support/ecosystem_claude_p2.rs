@@ -116,21 +116,47 @@ fn claude_p2_native_ack_audit_before_input_and_turn_count() {
     driver.stop().unwrap();
 }
 #[test]
-fn claude_p2_native_unsupported_effort_never_changes_host_or_sends_input() {
+fn claude_p2_native_effort_is_applied_and_confirmed_before_input() {
     let f = fixture();
     let mut driver = driver(&f, "success");
     let mut store = Store::open(&f.root, &f.domain, Default::default()).unwrap();
     let clock = FakeClock::new(1000).unwrap();
     let run = f.start(&mut store, &mut driver, &clock).unwrap();
     change_to(&f, &run.session, "deep");
-    assert_eq!(
-        driver.inject("never send").unwrap_err().reason,
-        "claude_effort_change_unsupported"
-    );
+    driver.inject("second").unwrap();
+    assert_eq!(result(&mut driver)["model"], "deep-model");
+    assert_eq!(driver.observed_effort(), Some("high"));
+    driver.inject("third").unwrap();
+    result(&mut driver);
     let trace: Vec<serde_json::Value> =
         serde_json::from_slice(&fs::read(f.root.join("claude-trace.json")).unwrap()).unwrap();
-    assert_eq!(trace.len(), 1);
-    assert_eq!(trace[0]["request"]["subtype"], "initialize");
+    let order: Vec<_> = trace
+        .iter()
+        .map(|v| v["request"]["subtype"].as_str().unwrap_or("user"))
+        .collect();
+    assert_eq!(
+        order,
+        ["initialize", "set_model", "apply_flag_settings", "get_settings", "user", "user"]
+    );
+    driver.stop().unwrap();
+}
+#[test]
+fn claude_p2_native_unconfirmed_effort_sends_no_input() {
+    for (mode, reason) in [
+        ("ignored-effort", "claude_effort_mismatch"),
+        ("reject-effort", "claude_effort_rejected"),
+    ] {
+        let f = fixture();
+        let mut driver = driver(&f, mode);
+        let mut store = Store::open(&f.root, &f.domain, Default::default()).unwrap();
+        let clock = FakeClock::new(1000).unwrap();
+        let run = f.start(&mut store, &mut driver, &clock).unwrap();
+        change_to(&f, &run.session, "deep");
+        assert_eq!(driver.inject("never send").unwrap_err().reason, reason);
+        let trace: Vec<serde_json::Value> =
+            serde_json::from_slice(&fs::read(f.root.join("claude-trace.json")).unwrap()).unwrap();
+        assert!(!trace.iter().any(|v| v["type"] == "user"));
+    }
 }
 #[test]
 fn claude_p2_native_live_turn_cap_stops_next_input() {

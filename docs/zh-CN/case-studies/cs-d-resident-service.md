@@ -5,9 +5,7 @@
 > **核心问题：** 如何运维一个无人值守的常驻 Agent 服务？
 > **主角：** Intent Router · Work Dispatcher · Agent Scaler · Task Ledger · Agent Handle · Budget Guard · Agent Watch · Backend 替换与库入口
 > **配角：** Agent Hub（→ [CS-F](cs-f-shared-platform-audit.md)） · Output Check（→ [CS-A](cs-a-first-agent-team.md)） · Human Attach（→ [CS-B](cs-b-customer-data.md)）
-> **验证状态：** `设计`
-
-> **当前支持边界。** 公开 `serve` 会运行 IPC、恢复与 Watch，但尚未接入自动分派 provider。本文中的自动路由与 worker 扩缩容日志代表内部 Router/Scheduler 接入受信任 host provider 后的服务目标，请注意与公开 API 创建待处理任务的示例加以区分（[指南 6](../ecosystem/06-run-many-agents.md)）。
+> **验证状态：** `模拟模型运行`。我们用本文的配置在 Codex 和 Claude Code 上运行了完整流程。模型响应和公司系统由测试服务器代替。未重现数百件请求的负载。
 
 ## 1. 人物与场景
 
@@ -135,21 +133,21 @@ spec:
 import { Plugness } from "plugness";
 
 const plugness = await Plugness.open("/srv/devassist", {
-  domain: "devassist", executable: process.env.PLUGNESS_EXECUTABLE,
-}); // 配置可执行文件绝对路径。Webhook 服务器关闭时调用 plugness.close()。
+  domain: "devassist",
+  endpoint: process.env.PLUGNESS_ENDPOINT, tokenPath: process.env.PLUGNESS_TOKEN, // 连接到运行中的 serve
+}); // Webhook 服务器关闭时调用 plugness.close()。
 
 export async function onIssueLabeled(issue: Issue) {
-  // 当前公开 API：需由调用方显式指定负责角色。此示例仅受理 bug 标签。
-  if (!issue.labels.includes("bug")) throw new Error("需要显式指定负责的 Blueprint");
-  return await plugness.tasks.delegate({
-    blueprint: "bugfixer", task_type: "bugfix",
-    task: {goal: issue.title + "\n" + issue.body, inputs: [issue.url],
-      base_commit: issue.headSha, done_criteria: ["Check passes"]},
+  // 负责角色由 Plugness 选择。若有 bug 标签，则一并发送任务类型。
+  return await plugness.tasks.submit({
+    text: issue.title + "\n" + issue.body,
+    ...(issue.labels.includes("bug") ? {task_type: "bugfix"} : {}),
+    inputs: [issue.url], base_commit: issue.headSha, done_criteria: ["Check passes"],
   });
 }
 ```
 
-该操作会创建一个带有 UUID 任务 ID 的 `queued` 任务。目前尚无自动路由的 `tasks.submit` API，仅凭上述代码不会触发下一节中的模型分类与执行。公开常驻进程可通过如下命令启动，但若未接入 worker provider，则不会自动分派任务：
+该操作会为 Intent Router 选定的负责角色创建一个 `queued` 任务，然后立即返回。实际执行由常驻进程完成。
 
 ```powershell
 plugness --root /srv/devassist serve
@@ -157,9 +155,9 @@ plugness --root /srv/devassist serve
 
 ### 3.2 运行与结果
 
-**周一 09:00~09:40，请求集中涌入。** 以下为接入 Router 与受信任 worker provider 后的服务设计日志，并非当前公开 `serve` 的实际输出（任务 ID 为便于阅读已作简化）。
+**周一 09:00~09:40，请求集中涌入。** 以下按时间顺序整理了当时发生的事情（任务 ID 为便于阅读已作简化）。
 
-**并发前提：** `bugfixer@devassist` 仅代表一个席位。要组建 12 席位池，需要像 `bugfixer-01@devassist`、`bugfixer-02@devassist` 这样为每个席位分别声明 Blueprint 和 Handle，并由集成分派器挑选空闲席位。仅靠上面展示的单个 Blueprint 无法启动 12 个并发会话。下方日志中的 `w-07` 等名称即指代这些彼此独立的席位。
+**并发前提：** `bugfixer@devassist` 仅代表一个席位。要组建 12 席位池，需要像 `bugfixer-01@devassist`、`bugfixer-02@devassist` 这样为每个席位分别声明 Blueprint 和 Handle。只要其余内容相同，分派器就会挑选空闲席位。仅靠上面展示的单个 Blueprint 无法启动 12 个并发会话。下方日志中的 `w-07` 等名称即指代这些彼此独立的席位。
 
 ```text
 09:00:12 router   iss-4410  task_type=bugfix               → bugfixer   (rule: task_type)
@@ -201,7 +199,7 @@ iss-4410  bugfix      bugfixer-07@devassist      running    1        $0.18
 16:05:41 scaler   target 0 new workers (budget exhausted)
 ```
 
-运行中的任务不会开启下一轮 turn，随即停止。日累计额度在 UTC 00:00（北京时间 08:00）进入新周期；之后只有在 task、session、Domain 累计上限同样允许的情况下，才会恢复新的 claim。已经处于 `waiting` 状态的任务仍受等待时限与恢复条件约束，并不会因为跨天就自动完成或必然恢复。
+运行中的任务不会开启下一轮 turn，随即停止。日累计额度在 UTC 00:00（韩国时间 09:00）进入新周期；之后只有在 task、session、Domain 累计上限同样允许的情况下，才会恢复新的 claim。已经处于 `waiting` 状态的任务仍受等待时限与恢复条件约束，并不会因为跨天就自动完成或必然恢复。
 
 ## 4. 深度拆解
 
@@ -296,7 +294,7 @@ backends:
 ```
 ```ts
 const plugness = await Plugness.open("/srv/devassist", {
-  domain: "devassist", executable: process.env.PLUGNESS_EXECUTABLE,
+  domain: "devassist", endpoint: process.env.PLUGNESS_ENDPOINT, tokenPath: process.env.PLUGNESS_TOKEN,
 });
 ```
 

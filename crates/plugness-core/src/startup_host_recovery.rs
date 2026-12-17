@@ -68,7 +68,9 @@ fn records(root: &Path, domain: &DomainId) -> Result<Vec<(PathBuf, Value)>, Erro
             .map_err(|_| rejected())?;
     let mut entries = vec![];
     let mut examined=0;
-    for entry in std::fs::read_dir(directory.path()).map_err(|_| rejected())? {
+    // Listed up front: adopting a copied record replaces its file.
+    let listed = std::fs::read_dir(directory.path()).map_err(|_| rejected())?.take(10001).collect::<Vec<_>>();
+    for entry in listed {
         examined+=1;
         if examined > 10000 {
             return Err(rejected());
@@ -80,10 +82,14 @@ fn records(root: &Path, domain: &DomainId) -> Result<Vec<(PathBuf, Value)>, Erro
             return Err(rejected());
         }
         let mut bytes = vec![];
-        directory
-            .open_file(&name)
-            .map_err(|_| rejected())?
-            .take(16385)
+        let (file, adopted) = match directory.open_file(&name) {
+            Ok(file) => (file, false),
+            Err(_) => {
+                adopt_finished(directory.path(), &name)?;
+                (directory.open_file(&name).map_err(|_| rejected())?, true)
+            }
+        };
+        file.take(16385)
             .read_to_end(&mut bytes)
             .map_err(|_| rejected())?;
         if bytes.len() > 16384 {
@@ -104,11 +110,31 @@ fn records(root: &Path, domain: &DomainId) -> Result<Vec<(PathBuf, Value)>, Erro
         {
             return Err(rejected());
         }
+        if adopted && v["terminated"] != true {
+            return Err(rejected());
+        }
         entries.push((entry.path(), v));
     }
     Ok(entries)
 }
-fn stop_record(path: &Path, value: &mut Value) -> Result<(), Error> {
+/// Copying a project drops the protected permissions of its records. A finished
+/// record is inert and is republished as a private file. An unfinished one may name a
+/// host that still belongs to the original project, so it stays refused.
+fn adopt_finished(directory: &Path, name: &str) -> Result<(), Error> {
+    let mut bytes = vec![];
+    plugness_platform::DirectoryBinding::open(directory)
+        .and_then(|binding| binding.open_source_file(name))
+        .and_then(|file| file.take(16385).read_to_end(&mut bytes))
+        .map_err(|_| rejected())?;
+    if bytes.len() > 16384
+        || plugness_ir::document::parse_unique_json(&bytes).map_err(|_| rejected())?["terminated"]
+            != true
+    {
+        return Err(rejected());
+    }
+    crate::private_state::write(&directory.join(name), &bytes, true).map_err(|_| rejected())
+}
+fn stop_record(root: &Path, path: &Path, value: &mut Value) -> Result<(), Error> {
     if value["terminated"] == true {
         return Ok(());
     }
@@ -119,6 +145,12 @@ fn stop_record(path: &Path, value: &mut Value) -> Result<(), Error> {
     };
     plugness_platform::process_identity::terminate(&identity, Duration::from_secs(5))
         .map_err(|_| Error::Rejected("host_shutdown_unconfirmed"))?;
+    crate::claude_container::reclaim(root, value["session"].as_str().unwrap())
+        .map_err(|_| Error::Rejected("host_shutdown_unconfirmed"))?;
+    // The killed run left its copy of the account file and the newest part of
+    // the conversation behind.
+    crate::codex_conversation::recover(root, value["session"].as_str().unwrap())
+        .map_err(Error::Rejected)?;
     value["terminated"] = json!(true);
     crate::private_state::write(
         path,
@@ -140,8 +172,9 @@ pub fn stop_orphans(
         let task = value["task"].as_str().unwrap().to_owned();
         let state = store.session_task(domain, &task)?;
         let owner_alive=plugness_platform::process_identity::capture(value["owner_pid"].as_u64().unwrap() as u32).map_err(|_|Error::Rejected("host_owner_observation_failed"))?.is_some_and(|observed|observed.birth==value["owner_birth"].as_str().unwrap());
-        if owner_alive && state.lease_expires.is_some_and(|expires|expires>clock) && value["terminated"]==false {continue}
-        stop_record(&path, &mut value)?;
+        // A delivered task holds no running lease: its living launcher keeps it.
+        if owner_alive && (state.state=="checking" || state.lease_expires.is_some_and(|expires|expires>clock)) && value["terminated"]==false {continue}
+        stop_record(root, &path, &mut value)?;
         if state.state == "claimed" {
             let tx = store
                 .connection
@@ -174,6 +207,69 @@ pub fn stop_orphans(
     }
     Ok(stopped.into_iter().collect())
 }
+/// Another launcher that is still alive finishes its own check and delivery.
+pub fn owner_alive(root: &Path, domain: &DomainId, task: &str) -> Result<bool, Error> {
+    for (_, value) in records(root, domain)? {
+        if value["task"] == task
+            && value["terminated"] == false
+            && plugness_platform::process_identity::capture(value["owner_pid"].as_u64().unwrap() as u32)
+                .map_err(|_| Error::Rejected("host_owner_observation_failed"))?
+                .is_some_and(|seen| seen.birth == value["owner_birth"].as_str().unwrap())
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+/// The dispatcher stopped the launcher of this task. Its host must be gone too
+/// before anyone claims the task again.
+pub fn stop_task(root: &Path, domain: &DomainId, task: &str) -> Result<(), Error> {
+    for (path, mut value) in records(root, domain)? {
+        if value["task"] == task {
+            stop_record(root, &path, &mut value)?;
+        }
+    }
+    Ok(())
+}
+/// True only when the launcher of the task no longer exists and its host is
+/// confirmed to be stopped. A living launcher keeps its task.
+pub fn owner_gone(root: &Path, domain: &DomainId, task: &str) -> Result<bool, Error> {
+    let mut gone = false;
+    for (path, mut value) in records(root, domain)? {
+        if value["task"] != task {
+            continue;
+        }
+        if value["terminated"] == true {
+            gone = true;
+            continue;
+        }
+        let alive = plugness_platform::process_identity::capture(value["owner_pid"].as_u64().unwrap() as u32)
+            .map_err(|_| Error::Rejected("host_owner_observation_failed"))?
+            .is_some_and(|seen| seen.birth == value["owner_birth"].as_str().unwrap());
+        if alive {
+            return Ok(false);
+        }
+        stop_record(root, &path, &mut value)?;
+        gone = true;
+    }
+    Ok(gone)
+}
+/// Returns a running task to the queue when the process that ran it was
+/// killed and nobody has noticed yet. A living owner keeps its task.
+pub fn recover_killed(
+    root: &Path,
+    store: &mut Store,
+    domain: &DomainId,
+    task: &str,
+) -> Result<(), Error> {
+    if !store.session_task(domain, task).is_ok_and(|t| t.state == "running")
+        || !owner_gone(root, domain, task)?
+    {
+        return Ok(());
+    }
+    let now = crate::ipc_runtime::unix_millis().map_err(|_| Error::Rejected("host_recovery_clock"))?;
+    recover_task(root, store, domain, task, now, plugness_ir::canonical::MAX_SAFE_INTEGER as u64)
+}
 pub fn recover_task(
     root: &Path,
     store: &mut Store,
@@ -181,6 +277,18 @@ pub fn recover_task(
     task: &str,
     clock: i64,
     max_attempts: u64,
+) -> Result<(), Error> {
+    recover_task_after(root, store, domain, task, clock, max_attempts, clock)
+}
+/// `retry_at` is the earliest time of the next attempt.
+pub fn recover_task_after(
+    root: &Path,
+    store: &mut Store,
+    domain: &DomainId,
+    task: &str,
+    clock: i64,
+    max_attempts: u64,
+    retry_at: i64,
 ) -> Result<(), Error> {
     let state = store.session_task(domain, task)?;
     use rusqlite::OptionalExtension;
@@ -192,7 +300,7 @@ pub fn recover_task(
                 .as_ref()
                 .is_some_and(|attempt| value["attempt"] == attempt.as_str())
         {
-            stop_record(&path, &mut value)?;
+            stop_record(root, &path, &mut value)?;
             found = true;
         }
     }
@@ -210,12 +318,12 @@ pub fn recover_task(
         "running" => Event::HostLost {
             confirmed_absent: true,
             max_attempts,
-            not_before: clock,
+            not_before: retry_at,
         },
         "waiting" => Event::WaitExpired { host_gone: true },
         "cancelling" => Event::HostTerminated {
             max_attempts,
-            not_before: clock,
+            not_before: retry_at,
         },
         _ => return Err(rejected()),
     };
@@ -242,5 +350,40 @@ pub fn recover_task(
             )
             .map(|_| ()),
         Err(e) => Err(e),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn copied_records_are_adopted_only_when_finished() {
+        let root = std::env::temp_dir().join(format!("plugness-owner-copy-{}", std::process::id()));
+        std::fs::create_dir(&root).unwrap();
+        struct Cleanup(PathBuf);
+        impl Drop for Cleanup {
+            fn drop(&mut self) {
+                let _ = std::fs::remove_dir_all(&self.0);
+            }
+        }
+        let root = root.canonicalize().unwrap();
+        let _cleanup = Cleanup(root.clone());
+        let domain: DomainId = "default".parse().unwrap();
+        let owners = root.join(".plugness/state/process-owners/default");
+        std::fs::create_dir_all(&owners).unwrap();
+        let path = owners.join("attempt.json");
+        let record = |terminated: bool| {
+            serde_json::to_vec(&json!({"owner_pid":1,"owner_birth":"b","schema":1,"domain":"default","task":"task","attempt":"attempt","session":"session","pid":1,"birth":"b","token":"a".repeat(64),"terminated":terminated})).unwrap()
+        };
+        // Twice: a refusal must not make the record look trusted next time.
+        std::fs::write(&path, record(false)).unwrap();
+        assert!(records(&root, &domain).is_err());
+        assert!(records(&root, &domain).is_err());
+        std::fs::remove_file(&path).unwrap();
+        // New files never carry the exact protected permissions by themselves.
+        std::fs::write(&path, record(true)).unwrap();
+        for _ in 0..2 {
+            assert_eq!(records(&root, &domain).unwrap().len(), 1);
+        }
     }
 }

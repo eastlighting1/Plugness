@@ -30,6 +30,7 @@ struct Environment<'a> {
     pub cwd: &'a Path,
     pub workcell: &'a Path,
     pub shared: Option<&'a Path>,
+    pub own: Option<PathBuf>,
     pub shield_flag: bool,
 }
 pub struct Pinned {
@@ -39,6 +40,8 @@ pub struct Pinned {
     config: Config,
     controls: Controls,
     extension_resources: std::collections::BTreeMap<String, serde_json::Value>,
+    /// The Project and its Extensions: what a replaced backend needs.
+    infrastructure: serde_json::Value,
     extension_runtimes:
         std::sync::Mutex<std::collections::BTreeMap<String, crate::extension_runtime::Runtime>>,
 }
@@ -208,6 +211,16 @@ impl Admitted {
     }
     pub(crate) fn workcell(&self) -> &Path { &self.workcell }
     pub(crate) fn allows_tool(&self, tool: &str) -> bool { self.pinned.config.port().contains(tool) }
+    /// The configured name of a function offered to Codex, if this session has it.
+    pub(crate) fn offered(&self, name: &str) -> Option<String> {
+        crate::codex_tools::declared(self.pinned.config.blueprint(), name)
+            .filter(|declared| self.allows_tool(declared))
+    }
+    #[cfg(windows)]
+    pub(crate) fn writable(&self) -> Result<Vec<plugness_types::ProjectPath>, &'static str> {
+        self.pinned.config.fence().writable().into_iter()
+            .map(|path| path.parse().map_err(|_| "fence_path_invalid")).collect()
+    }
     pub(crate) fn pinned(&self) -> &Pinned {
         &self.pinned
     }
@@ -229,10 +242,12 @@ impl Admitted {
         model: &str,
     ) -> Result<plugness_ir::runtime_p2::ObservedP2, &'static str> {
         if model != self.pinned.config.turn().model()
-            || Path::new(cwd)
-                .canonicalize()
-                .map_err(|_| "invalid_thread_cwd")?
-                != self.workcell
+            // In a container the Workcell has this one fixed name.
+            || cwd != crate::claude_container::WORK
+                && Path::new(cwd)
+                    .canonicalize()
+                    .map_err(|_| "invalid_thread_cwd")?
+                    != self.workcell
         {
             return Err("thread_snapshot_options_mismatch");
         }
@@ -500,6 +515,7 @@ impl Admitted {
             cwd: environment.cwd,
             workcell: &self.workcell,
             shared: self.shared.as_deref(),
+            own: self.pinned.own(self.shared.as_deref()),
             shield_flag: environment.shield_flag,
         }
     }
@@ -577,6 +593,7 @@ impl Admitted {
                             .is_some_and(|m| !m.is_empty())
                     {
                         let mut broker = crate::credential_broker::from_snapshot(
+                            self.pinned.origin(),
                             self.pinned.config.project(),
                             self.pinned.config.blueprint(),
                             &self.workcell,
@@ -628,6 +645,7 @@ impl Admitted {
                             &self.workcell,
                             &call.context.tool,
                             &call.context.tool_input,
+                            self.shared.as_deref(),
                         )
                         .map_err(|_| "delegation_scope_denied")?;
                     }
@@ -842,8 +860,71 @@ impl Admitted {
         if started.elapsed() >= timeout {
             return Err("decision_timeout");
         }
+        // Record first, then act: an adapter for the Trail has to hold the
+        // record before the permission leaves this function.
+        let mut result = result;
+        if let Ok(decision_entry::Recorded::Decision(
+            crate::decision_runtime::RecordedOutcome::Final(record),
+        )) = &mut result
+        {
+            if record.decision.decision == plugness_ir::decision::Level::Allow
+                && crate::external_sync::trail(
+                    &self.pinned.root,
+                    &self.pinned.infrastructure,
+                    store,
+                    &self.pinned.identity.domain,
+                    std::time::Duration::from_secs(1),
+                )
+                .is_err()
+            {
+                record.decision.decision = plugness_ir::decision::Level::Deny;
+                record.decision.reason = "trail_backend_unavailable".into();
+                record.diagnostic = Some("PLG-9005");
+                let _ = store.append_masked_event(
+                    &self.pinned.identity.domain,
+                    &plugness_ir::trail_record::Event {
+                        kind: "host_event".into(),
+                        time: crate::ipc_runtime::unix_millis().unwrap_or(0),
+                        session: Some(self.pinned.identity.session.as_str().into()),
+                        task: self.pinned.identity.task.clone(),
+                        attempt: None,
+                        actor: "plugness".into(),
+                        live_revision: 0,
+                        payload: serde_json::json!({"event":"decision_withheld","reason":"trail_backend_unavailable"}),
+                    },
+                );
+            }
+        }
         result
     }
+}
+/// The Domain whose `paths` hold the file of a Connector. A Connector outside
+/// every Domain's own directories belongs to the whole Project.
+fn domain_of(
+    document: &serde_json::Value,
+    origins: &serde_json::Value,
+    connector: &str,
+) -> Option<plugness_types::DomainId> {
+    let source = origins[format!("Connector/{connector}")]["spec.type"]["source"].as_str()?;
+    let project = document["resources"]
+        .as_array()?
+        .iter()
+        .find(|r| r["kind"] == "Project")?;
+    project["spec"]["domains"]
+        .as_array()?
+        .iter()
+        .find(|domain| {
+            domain["paths"].as_array().is_some_and(|paths| {
+                paths.iter().filter_map(serde_json::Value::as_str).any(|path| {
+                    source
+                        .strip_prefix(path.trim_end_matches('/'))
+                        .is_some_and(|rest| rest.starts_with('/'))
+                })
+            })
+        })?["id"]
+        .as_str()?
+        .parse()
+        .ok()
 }
 #[derive(Debug)]
 pub enum LoadError {
@@ -853,6 +934,28 @@ pub enum LoadError {
     Domain,
 }
 impl Pinned {
+    pub(crate) fn shared_area(&self) -> Result<Option<crate::shared_area::Area>, &'static str> {
+        crate::shared_area::Area::of(
+            &self.root,
+            &self.identity.domain,
+            self.config.blueprint_name(),
+            self.config.blueprint(),
+        )
+    }
+    /// Present before the first call, so that a read never depends on which
+    /// Agent started first.
+    fn shared_directory(&self) -> Result<Option<PathBuf>, &'static str> {
+        self.shared_area()?
+            .map(|area| area.create().map(|()| area.root()))
+            .transpose()
+    }
+    fn own(&self, shared: Option<&Path>) -> Option<PathBuf> {
+        shared?;
+        Some(self.shared_area().ok()??.own())
+    }
+    pub(crate) fn blueprint_name(&self) -> &str {
+        self.config.blueprint_name()
+    }
     pub(crate) fn delegation_target_in_domain(&self,target:&str)->bool{
         let Ok(document)=crate::session_snapshot::load_session(&self.root,&self.identity.domain,&self.identity.session,&self.digest) else{return false};
         let Some(resource)=document["resources"].as_array().and_then(|resources|resources.iter().find(|r|r["kind"]=="Blueprint"&&r["name"]==target)) else{return false};
@@ -866,7 +969,8 @@ impl Pinned {
         workcell: &Path,
         tool: &str,
     ) -> Result<Admitted, &'static str> {
-        let (name, operation) = tool.split_once("__").ok_or("not_in_port")?;
+        let wire = crate::connector_service::wire_name(tool).ok_or("not_in_port")?;
+        let (name, operation) = wire.split_once("__").ok_or("not_in_port")?;
         if !self.config.port().contains(tool) {
             return Err("not_in_port");
         }
@@ -892,6 +996,7 @@ impl Pinned {
         } else {
             "read"
         };
+        let owner = domain_of(&document, &snapshot_store::load_origins(&self.root, &self.digest)?, name);
         let mut admitted = self.service_projection(host, workcell)?;
         let mut source = admitted.manifest.replay_source().clone();
         source["profile"]["tools"] = serde_json::json!([tool]);
@@ -899,6 +1004,40 @@ impl Pinned {
         admitted.manifest =
             Manifest::from_value(&source).map_err(|_| "connector_manifest_invalid")?;
         admitted.manifest.mark_framework_connector(tool);
+        if let Some(owner) = owner {
+            admitted.manifest.mark_owner(tool, owner);
+        }
+        Ok(admitted)
+    }
+    /// One file tool that Core itself executes for a host without it. The
+    /// compiled host manifest supplies its metadata and path extractor.
+    pub(crate) fn core_file_projection(
+        self,
+        host: &str,
+        workcell: &Path,
+        tool: &str,
+    ) -> Result<Admitted, &'static str> {
+        if !self.config.port().contains(tool) {
+            return Err("not_in_port");
+        }
+        let mut admitted = self.service_projection(host, workcell)?;
+        let full = crate::manifest_yaml::decode(match host {
+            "claude" => include_bytes!("../../../hosts/claude.yaml"),
+            _ => return Err("invalid_host"),
+        })
+        .map_err(|_| "service_manifest_invalid")?;
+        let mut source = admitted.manifest.replay_source().clone();
+        source["profile"]["tools"] = serde_json::json!([tool]);
+        source["tool_metadata"] = serde_json::json!({tool:full["tool_metadata"][tool]});
+        source["input_extractors"] = full["input_extractors"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|extractor| extractor["tool"] == tool)
+            .cloned()
+            .collect();
+        admitted.manifest =
+            Manifest::from_value(&source).map_err(|_| "service_manifest_invalid")?;
         Ok(admitted)
     }
     /// Only the authenticated service facade may construct this projection.
@@ -922,12 +1061,13 @@ impl Pinned {
         if !workcell.is_absolute() {
             return Err("service_workspace_invalid");
         }
+        let shared = self.shared_directory()?;
         Ok(Admitted {
             input_admission: std::sync::Arc::new(()),
             pinned: self,
             manifest,
             workcell: workcell.to_path_buf(),
-            shared: None,
+            shared,
         })
     }
     /// The driver supplies an actually observed inventory. A successful set
@@ -974,7 +1114,8 @@ impl Pinned {
             Ok(path)
         };
         let workcell = directory(workspace.workcell)?;
-        let shared = workspace.shared.map(directory).transpose()?;
+        let own = self.shared_directory().map_err(AdmissionError::Invalid)?;
+        let shared = workspace.shared.or(own.as_deref()).map(directory).transpose()?;
         Ok(Admitted {
             input_admission: std::sync::Arc::new(()),
             pinned: self,
@@ -993,7 +1134,7 @@ impl Pinned {
         if identity
             .task
             .as_ref()
-            .is_some_and(|task| task.parse::<Name>().is_err())
+            .is_some_and(|task| !crate::brief_runtime::valid_task_id(task))
         {
             return Err(LoadError::Configuration("invalid_task_identity"));
         }
@@ -1029,7 +1170,7 @@ impl Pinned {
         if identity
             .task
             .as_ref()
-            .is_some_and(|t| t.parse::<Name>().is_err())
+            .is_some_and(|task| !crate::brief_runtime::valid_task_id(task))
         {
             return Err(LoadError::Configuration("invalid_task_identity"));
         }
@@ -1052,6 +1193,12 @@ impl Pinned {
             identity,
             config,
             controls: Controls::default(),
+            infrastructure: serde_json::json!({"resources":document["resources"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter(|r| r["kind"] == "Extension" || r["kind"] == "Project")
+                .collect::<Vec<_>>()}),
             extension_resources: document["resources"]
                 .as_array()
                 .into_iter()
@@ -1061,6 +1208,12 @@ impl Pinned {
                 .collect(),
             extension_runtimes: std::sync::Mutex::new(std::collections::BTreeMap::new()),
         })
+    }
+    fn origin(&self) -> crate::credential_broker::Origin<'_> {
+        crate::credential_broker::Origin {
+            root: &self.root,
+            document: &self.infrastructure,
+        }
     }
     pub fn snapshot_id(&self) -> &Sha256 {
         &self.digest
@@ -1082,6 +1235,7 @@ impl Pinned {
             cwd,
             workcell: workspace.workcell,
             shared: workspace.shared,
+            own: self.own(workspace.shared),
             shield_flag,
         };
         self.validate(&environment, call)?;
@@ -1263,10 +1417,7 @@ impl Pinned {
                 serde_json::to_string(output).map_err(|_| "invalid_output")?,
             )];
             for file in files {
-                targets.push((
-                    file.name.clone(),
-                    String::from_utf8(file.bytes.clone()).map_err(|_| "scanner_encoding")?,
-                ));
+                targets.extend(crate::shield_runtime::external_texts(file)?);
             }
             for (location, text) in targets {
                 let response=self.shield_extension("scanner",serde_json::json!({"domain":self.identity.domain.as_str(),"target":{"kind":"text","text":text},"context":{"secret_names":secrets.iter().map(|s|&s.name).collect::<Vec<_>>()}}),clock)?;
@@ -1352,6 +1503,7 @@ impl Pinned {
                     .ok_or("secret_workcell_invalid")?,
             );
             let mut broker = crate::credential_broker::from_snapshot(
+                self.origin(),
                 self.config.project(),
                 self.config.blueprint(),
                 workcell,
@@ -1476,6 +1628,9 @@ impl Pinned {
             .map_err(InputGateError::Store)?;
         Ok((input, result))
     }
+    pub(crate) fn root(&self) -> &Path {
+        &self.root
+    }
     pub fn observe_runtime_p2(
         &self,
     ) -> Result<plugness_ir::runtime_p2::ObservedP2, TurnConfigurationError> {
@@ -1494,6 +1649,23 @@ impl Pinned {
             &prepared.approved_keys,
         )
         .map_err(TurnConfigurationError::P2)
+    }
+    /// Whether the Agent repeated one call as often as its Check permits.
+    pub(crate) fn repeats(
+        &self,
+        tracker: &plugness_ir::no_progress::Tracker,
+    ) -> Result<bool, &'static str> {
+        if tracker.same_call_count() < 2 || self.config.turn().no_progress().is_none() {
+            return Ok(false);
+        }
+        let current = self.observe_runtime_p2().map_err(|_| "live_read_failed")?;
+        let effective = self
+            .config
+            .turn()
+            .effective_authorized(current.outcomes(), current.approved_keys())?;
+        Ok(effective
+            .no_progress()
+            .is_some_and(|limits| tracker.check(limits).same_call))
     }
     /// Read current Live and recorded task evidence to compute a pure plan.
     /// Separate read snapshots are not a dispatch transaction or host ACK.
@@ -1916,6 +2088,7 @@ impl Pinned {
                 cwd: environment.cwd,
                 workcell: environment.workcell,
                 shared: environment.shared,
+                own: environment.own.as_deref(),
             },
             web: self.config.web(),
             on_flag: self.config.on_flag(),

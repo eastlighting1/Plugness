@@ -1,11 +1,9 @@
 # CS-E 사흘짜리 마이그레이션 중 개입하기
 
 > **핵심 질문:** 실행 중인 Agent의 방향과 권한을 멈추지 않고 바꿀 수 있는가?
-> **주연:** Agent Control · Live Config(등급, 반영 시점, 축소 결합) · Working Context · Session Volume · 종료 요청과 늦은 결과 · Main 재시작과 소유권 · SDK별 반영 차이
+> **주연:** Agent Control · Live Config(등급, 반영 시점, 축소 결합) · Working Context · Session Volume · 종료 요청과 늦은 결과 · Main 재시작과 소유권 · 두 호스트의 같은 반영 시점
 > **조연:** Human Attach(→ [CS-B](cs-b-customer-data.md)) · Budget Guard(→ [CS-D](cs-d-resident-service.md)) · Agent Class(→ [CS-C](cs-c-web-research.md)) · Output Check의 무진전 감지(→ [CS-A](cs-a-first-agent-team.md)) · Agent Handle(→ [CS-D](cs-d-resident-service.md)) · Action Trail(→ [CS-F](cs-f-shared-platform-audit.md))
-> **검증 상태:** `설계`
-
-> **현재 지원 경계.** 공개 재개 API는 호스트 재개 provider에 아직 연결되지 않았다. Day 2의 Main 복구는 내부 lifecycle을 연결한 통합의 목표이며 현재 `plugness.resume` 성공 사례가 아니다. 실행 중인 세션의 일시 정지 해제(`control resume`)와 프로세스 중단 후 재개를 구분한다.
+> **검증 상태:** `모의 모델 실행`. 이 글의 설정으로 Codex와 Claude Code에서 전체 흐름을 실행했다. 모델 응답과 회사 시스템은 시험용 서버로 대신했다. 사흘 동안의 시간은 줄였다.
 
 ## 1. 등장인물과 상황
 
@@ -13,7 +11,7 @@
 
 구성은 이렇다. Main Agent(Claude)가 모듈 순서를 정하고 위임한다. 구현 Agent(Codex) 서너 개가 모듈 하나씩 맡아 고치고 테스트를 돌린다. 지민은 사흘 동안 계속 지켜볼 수 없다. 대신 **필요할 때 개입**할 수 있어야 한다.
 
-이 케이스는 사흘 동안 일어난 일을 시간순으로 따라간다. 등장하는 사람은 지민 외에 둘이다. 보안팀 **강태오**는 스테이징 DB 사고를 알려 온다. 같은 팀 개발자 **문성민**은 실수로 권한을 되돌리려 한다.
+이 케이스는 사흘 동안 일어난 일을 시간순으로 따라간다. 등장하는 사람은 지민 외에 둘이다. 보안팀 **강태오**는 스테이징 DB에서 진행 중인 데이터 이관을 알려 온다. 같은 팀 개발자 **문성민**은 실수로 권한을 되돌리려 한다.
 
 ## 2. Plugness 없이 하면
 
@@ -102,7 +100,7 @@ spec:
 
 `devtools.run_tests`와 `devtools.migrate_staging`은 위 Connector의 도구를 Blueprint에서 부르는 이름이다. 스테이징 DB를 바꾸는 마이그레이션은 처음부터 사람이 확인하도록 `ask`로 둔다.
 
-> **현재 빌드의 공백.** Command Connector의 도구 스키마에는 `idempotency`와 `status` 필드가 없다. 그래서 `write: true`인 `migrate_staging`에는 PLG-6014 경고가 남는다. 경고는 스냅샷 생성을 막지 않지만, 실행 결과가 불확실할 때 조정(reconcile)할 근거가 없다는 뜻이다. 경고의 힌트는 "Policy에서 `ask`로 시작하라"고 안내하지만, 아래처럼 `ask` 규칙을 두어도 현재 빌드에서는 경고가 사라지지 않는다. 이 케이스의 설정은 이 경고만 남기고 검증을 통과한다.
+> **Command 도구의 한계.** Command Connector의 도구에는 `idempotency`와 `status` 필드가 없다. 그래서 `write: true`인 `migrate_staging`에는 PLG-6014 경고가 남는다. 경고는 스냅샷 생성을 막지 않지만, 실행 결과가 불확실할 때 조정(reconcile)할 근거가 없다는 뜻이다. 그래서 아래처럼 `ask` 규칙을 두어 사람이 확인한다. 이 케이스의 설정은 이 경고만 남기고 검증을 통과한다.
 
 ```yaml
 # .plugness/policies/migrator-policy.yaml
@@ -117,7 +115,7 @@ spec:
     - {id: staging-ask,  tool: devtools.migrate_staging, decide: ask, reason: 스테이징 DB 변경은 리드가 확인한다}
 ```
 
- `module-check`는 `no_progress: {same_call: 3, idle_turns: 2}`를 가진다.
+`module-check`는 `no_progress: {same_call: 3, idle_turns: 2}`를 가진다.
 
 ### 3.2 사흘 동안 일어난 일
 
@@ -187,13 +185,13 @@ plugness control change-class s-mig-11 worker-strong
 
 ```text
 [control]  change-class s-mig-11 worker → worker-strong  requires approval (model/effort: approval)
-[approval] A-9031 queued (expires 2h)
+[approval] apr-9031 queued (expires 2h)
 ```
 
 지민 혼자 결정할 수 없다. 플랫폼 예산 담당인 팀장이 승인해야 한다. 팀장은 알림을 받고 승인한다.
 
 ```powershell
-plugness approve A-9031 --reason "settlement 모듈 한정, effort high 승인"
+plugness approve apr-9031 --reason "settlement 모듈 한정, effort high 승인"
 ```
 
 ```text
@@ -232,13 +230,11 @@ children   31 done · 3 running · 2 submitted (awaiting acceptance) · 1 cancel
 ```
 
 ```ts
-// 공개 API의 현재 동작 확인: 성공한 재개 예제가 아니다.
-// 복구 전 running이면 resume_not_queued,
-// 복구 후 queued에서 대상 선택에 성공해도 trusted_host_measurement_required.
+// 명령으로는 plugness run --resume s-lead
 const session = await plugness.resume({ task_id: "orm-mig" });
 ```
 
-다음 기록은 신뢰된 host provider를 연결한 내부 재개 lifecycle의 목표다. 실행 전 측정을 생략하거나 DB 상태를 손으로 바꿔 공개 API를 통과시키는 절차는 없다.
+Plugness는 끊긴 세션을 확인해 작업을 대기열로 돌려놓고, 저장된 대화와 Workcell에서 새 시도를 시작한다. 상주 서비스(`plugness serve`)로 운영한다면 이 명령 없이 스스로 이어 간다.
 
 ```text
 [core]  resume orm-mig from ledger session s-lead (checkpoint Day 2 23:02, commit 8a1f3c0)
@@ -304,14 +300,14 @@ rev 13 freeze-staging: deny    → 다음 호출부터 DENY
   - P2 다음 turn: 현재 turn이 끝난 뒤. Steering, Class 변경, pause가 여기 속한다.
   - P3 다음 주기: 배정기, Scaler 같은 세션 밖 계층의 다음 실행.
   - P4 다음 세션: 불변 항목 전부.
-- **SDK 차이.** 일반 Claude SDK의 hook 경로는 판정마다 Live Config를 읽는다. 일반 Codex SDK 내장 도구는 호출별 가로채기 대신 다음 turn 옵션 반영(P2)을 쓴다. 최신 Plugness Native 경로의 `Read`·`apply_patch`는 Core 관리 adapter를 통과하므로 일반 SDK 내장 도구와 구분한다. 이 표의 설계 계약이 실제 장기 실행·공개 resume의 검증 완료를 뜻하지 않는다.
-- **이 케이스의 선택.** 구현자는 Codex인데, 스테이징 차단은 3.2에서 **같은 turn 안에** 적용됐다. 구현자에게 셸을 주지 않고 필요한 명령만 Command Connector(`devtools`)로 노출했기 때문이다. Connector 호출은 Codex 프로세스 밖에서 판정되므로 P1이 적용된다. 셸 대신 Connector로 좁히면 Codex에서도 실행 중 통제 범위가 넓어진다.
+- **호스트 차이.** 반영 시점은 같다. Claude Code에서는 hook이, Codex에서는 Plugness가 제공하는 도구가 호출마다 Live Config를 읽는다.
+- **이 케이스의 선택.** 구현자는 Codex인데, 스테이징 차단은 3.2에서 **같은 turn 안에** 적용됐다. 구현자에게 셸을 주지 않고 필요한 명령만 Command Connector(`devtools`)로 노출했기 때문이다. 셸을 주었어도 명령마다 판정하지만, 도구 하나가 명령 하나이면 막을 대상을 이름으로 정확히 지정할 수 있다.
 
 ### 조각 5. 능력과 비용의 확대는 승인을 거친다
 
 ```powershell
 plugness control change-class s-mig-11 worker-strong
-plugness approve A-9031 --reason "..."
+plugness approve apr-9031 --reason "..."
 ```
 
 - **무엇을 했나.** Class 변경은 "승인" 등급이다. 요청은 Human Attach의 승인 큐에 들어가고, 승인 뒤 다음 turn에 반영된다. 승인자, 이유, 적용 revision이 Trail에 남는다. 예산 상한 증액도 같은 등급이다.

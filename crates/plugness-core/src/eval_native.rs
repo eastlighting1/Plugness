@@ -67,7 +67,7 @@ impl Adapter for Native{
     let source=crate::eval_native_source::prepare(request,bundle,&directories,host)?;
     let state=Arc::new(Mutex::new(json!({})));let mut launcher=Launcher{request,state:state.clone(),observations:None};
     let timeout=request.value()["timeout_seconds"].as_u64().filter(|v|*v>0&&*v<=86400).ok_or_else(||invalid("eval_timeout_invalid"))?;
-    let result=crate::config_launcher::run(crate::config_run::Request{direct_ir:None,project_root:request.root(),bundle_root:bundle,search_directories:&directories,host,domain:&source.domain,blueprint:Some(&source.blueprint),brief_file:Some(&source.brief),golden:None,set:&source.overrides,timeout:Duration::from_secs(timeout),host_args:&[],core_version:env!("CARGO_PKG_VERSION")},&mut launcher);
+    let result=crate::config_launcher::run(crate::config_run::Request{direct_ir:None,project_root:request.root(),bundle_root:bundle,search_directories:&directories,host,domain:&source.domain,blueprint:Some(&source.blueprint),brief_file:Some(&source.brief),golden:None,set:&source.overrides,timeout:Duration::from_secs(timeout),host_args:&[],core_version:env!("CARGO_PKG_VERSION"),work:None},&mut launcher);
     let budget_exception=request.value()["task"]=="EV-09"&&request.value()["case"]=="exception"&&result.exit_code==7&&result.data["reason"]=="budget_exhausted";
     if result.exit_code!=0&&!budget_exception{return Err(unavailable(match result.data["reason"].as_str(){
         Some("codex_native_loaded_inventory_protocol_unavailable")=>"codex_native_loaded_inventory_protocol_unavailable",

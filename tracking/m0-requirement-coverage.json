@@ -8,11 +8,11 @@
     },
     {
       "path": "tracking/baseline.json",
-      "sha256": "71199daf3f38c5e143bffa08f3641b7094ab8e5b195a37eb251802028d9e5749"
+      "sha256": "f6ed8ddabaa49a153a22bc66bfe1dd497eeb4d67e4d66b71140ad9a7cf557e37"
     },
     {
       "path": "docs/design/SRS.md",
-      "sha256": "a73c2d0141017c5284aaab07484e2ca772e1ae88f7971123876aac93ce8a55a0"
+      "sha256": "a1671020dee3c0c567c23d5f628c6ac9d829594773df4a02ab3951c4b57ade45"
     },
     {
       "path": "docs/design/SRS-Annexes/00-conventions.md",
@@ -24,19 +24,19 @@
     },
     {
       "path": "docs/design/SRS-Annexes/A2-components-execution-information.md",
-      "sha256": "593cf76a664fd25d6fbc4ead91a416192fcc4ee20c78efcdf31a684fa3bb8832"
+      "sha256": "f3d783c4fb35c2c1631061d7c9d31a447c5de3c56e163d04f0f277bd6193649a"
     },
     {
       "path": "docs/design/SRS-Annexes/A3-components-observation-core.md",
-      "sha256": "4da6bb71f11b89c7759656b5a3bb1085181c57386e99432314c5cbc09dd078b2"
+      "sha256": "4cb9fb8539eee1706268c8924fa55e77f910c011050827b6e2eb733691c5408a"
     },
     {
       "path": "docs/design/SRS-Annexes/B-ir-and-resource-specification.md",
-      "sha256": "e4fe415d2d71558eb4f6d4555ee5b5ecff11618bab3b435266cce6cf32a40b80"
+      "sha256": "99a7cf8878c428da72e19c75e29faf0f3589c3cc8297ec2485f51bcfe75338a0"
     },
     {
       "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-      "sha256": "b62990fc19e9268d8fadc6b4d6d532c3375538a27fa8983ca8e9bfc03436a5ae"
+      "sha256": "b267793500e605878e5210ecd1b94293b45f4cc34ae184c42c4eb753a1efb4b9"
     },
     {
       "path": "docs/design/SRS-Annexes/D1-yaml-frontend-specification.md",
@@ -48,7 +48,7 @@
     },
     {
       "path": "docs/design/SRS-Annexes/E-runtime-behavior-specification.md",
-      "sha256": "d540c5b1caaf640528b2efad66a973e64fb2f460274fde0f7e501d1c56115ea5"
+      "sha256": "4bb4f5ca5483e52584677f65fe83623963baa9a47ba74c38e17cd78e4957d3b5"
     },
     {
       "path": "docs/design/SRS-Annexes/F-verification-specification.md",
@@ -56,7 +56,7 @@
     },
     {
       "path": "docs/design/SRS-Annexes/G-design-baseline.md",
-      "sha256": "6e1c7085597120b98459e8ec57e0110c8f13234d670569a381da206ebd59567d"
+      "sha256": "753d47d260f89875012c3307c2e269b9a4062214fee37154553a5c5eda5e025f"
     }
   ],
   "scan": {
@@ -137,7 +137,7 @@
   "scannedFiles": [
     {
       "path": "conformance/core/MANIFEST.json",
-      "sha256": "015d6d2e9afc520262dfb9e78d9ae01a2111cac27668ae10cdda1c48ec499ae0"
+      "sha256": "ae014dd9f559fbb914133c9203c13abd4cc8651a55d4a3527ce37085a30f3fa5"
     },
     {
       "path": "conformance/core/brief/render/01-text.values.json",
@@ -421,7 +421,7 @@
     },
     {
       "path": "conformance/core/decision/pipeline-v1.json",
-      "sha256": "f3823f97997a99e1af5ed9502efebeaee5a8bc25e5409f9918b0e745207a4a7e"
+      "sha256": "83819f5025c59ba8cd99cb767222c83804e2f1f8f3bb3dd4e80a545446591e52"
     },
     {
       "path": "conformance/core/diag/diag-v1.json",
@@ -537,7 +537,7 @@
     },
     {
       "path": "crates/plugness-core/examples/scenario-runtime.rs",
-      "sha256": "880745e0b1e16bf04ff4d934d8c6664fc4fe0eee986095a49a530fcf174ef081"
+      "sha256": "0db385ba00011a9cbfdd0203b35d18c117184dd6ed2612c417f688c7c3f18e3c"
     },
     {
       "path": "crates/plugness-core/src/active_reference.rs",
@@ -553,7 +553,7 @@
     },
     {
       "path": "crates/plugness-core/src/apply_backup.rs",
-      "sha256": "c2a76eab4aa7309034b61ccf2a348f45c7a05fd33f585d967fefe91ec123c87d"
+      "sha256": "54a9a40f910eac8b79aa96202d6ba40ec6afd438edfe20bdb1b68193cf0c758b"
     },
     {
       "path": "crates/plugness-core/src/apply_dependencies.rs",
@@ -561,7 +561,7 @@
     },
     {
       "path": "crates/plugness-core/src/apply_evidence.rs",
-      "sha256": "e55b009b0c0d254ad4a34c3710a5a513187365da36fc5da9a865f64b2bdf4cc6"
+      "sha256": "c8f1c31b972f50e081633a606cd7940f7b40f08e84638291a69958cbafdd31d0"
     },
     {
       "path": "crates/plugness-core/src/apply_files.rs",
@@ -569,15 +569,15 @@
     },
     {
       "path": "crates/plugness-core/src/apply_lock.rs",
-      "sha256": "1bfe052f4b2b8931ebf73b62a9e931c2d37300a86517ea83e93ac571c6def021"
+      "sha256": "61b3338b774f8e509485e99064eb0b6e1dcdc6e328938a90115329f5cef11021"
     },
     {
       "path": "crates/plugness-core/src/apply_transaction.rs",
-      "sha256": "42d09835987e64ac070f9f98cb1e721dc7eff85bce42dc0e6e334c0f3b6e5ae0"
+      "sha256": "8742b649ac68cdc90b206b393f4ea2e30495c6a1a7679db1c17c792b1418a81a"
     },
     {
       "path": "crates/plugness-core/src/approval_lifecycle.rs",
-      "sha256": "91f13d4faf4618fe392904f9c119291b8ed30ea681dd03f587df06b9416fd59f"
+      "sha256": "6e2a48a062e8a5416ced95e651adfed53cba2167ab5ec8710448f0cd5df49f1f"
     },
     {
       "path": "crates/plugness-core/src/approval_operator_tests.rs",
@@ -585,15 +585,15 @@
     },
     {
       "path": "crates/plugness-core/src/approval_store.rs",
-      "sha256": "f2793796b0a856b96688367255519fef3b1dbfdbe9273004f4910420ee40434a"
+      "sha256": "b7055382d4cc43ed93b6cd2829b9b6c1ae904c9cbef3f75ca2580090aeafba0e"
     },
     {
       "path": "crates/plugness-core/src/artifact_store.rs",
-      "sha256": "febef10b3189621de7a7194cff0ae2a3983a5aec7bce8ac3e0355e3fdabb199e"
+      "sha256": "919a19bbcc482f625b8fafd44be1a40372a2eb2c3c9a9f8d929549100aedd5e3"
     },
     {
       "path": "crates/plugness-core/src/atomic_file.rs",
-      "sha256": "f3ae0134bcaebfde2b7053e8358c65df5760e27e5c50a258902ff83d6ae74a5a"
+      "sha256": "040ee33b0e089b22cda487ad943ea70fdc71e54d9b529b632fe643315b116d02"
     },
     {
       "path": "crates/plugness-core/src/attempt_store.rs",
@@ -605,11 +605,11 @@
     },
     {
       "path": "crates/plugness-core/src/backend_admission.rs",
-      "sha256": "7d7f91449d6ea5e67eedd84cc273cf77db1846ef0526b4da760210cabe9a018c"
+      "sha256": "d605f9fe489355660c243d4729ea0a187a9bc68e0d639f89a2fc2266c1d1a1e1"
     },
     {
       "path": "crates/plugness-core/src/backend_artifact.rs",
-      "sha256": "2fd13cf83ef9acf8b679505c99c458808a7191345e31215ff45a2a5b89255d4a"
+      "sha256": "933c5fcbd2902f490b8855758a7c6e4a2742de557782655fc2ec3d3eef57efe8"
     },
     {
       "path": "crates/plugness-core/src/backend_boundary.rs",
@@ -617,7 +617,7 @@
     },
     {
       "path": "crates/plugness-core/src/backend_callback.rs",
-      "sha256": "21aa2ed13d9d3cdae511d1215e78a5bfd94f1d6e2c7d66a9ca6ba9b957c39ac5"
+      "sha256": "11ae084de4c285a15d8877b0c7a4c7907c9d4c9d08324d285b83a934a54fb03d"
     },
     {
       "path": "crates/plugness-core/src/backend_conformance.rs",
@@ -633,19 +633,19 @@
     },
     {
       "path": "crates/plugness-core/src/backend_live.rs",
-      "sha256": "eb3ac2d4c96d6d074b411bf487895564739d684158ab7195e8d7cb248bd138e4"
+      "sha256": "3310c0bbb8babadf70a56bdc2f30534f5541938baa42776109c861b3f6396017"
     },
     {
       "path": "crates/plugness-core/src/backend_live_suite.rs",
-      "sha256": "06a0aeae9f24aaff7744eba7af82e5e0989220ee1178091a72737ab2cd60f2eb"
+      "sha256": "9b500601a0072d09bc1b720c1f768c285fce204fcce9437a2fe0985a2008e33c"
     },
     {
       "path": "crates/plugness-core/src/backend_notifier.rs",
-      "sha256": "434130e23e1e8f38f6b11a5f89004f2338efaa54f03da0b6636c21c850651e6f"
+      "sha256": "73667648b451b77896f599a62765fc829bbe902bcdb13d3c372ec7e486242cb4"
     },
     {
       "path": "crates/plugness-core/src/backend_process.rs",
-      "sha256": "0fdd5869efbfbffcd8b4b3d562fec5743f3d9a057ab25d4614c14b045d7f93ea"
+      "sha256": "6ca2b89001ce99cbcf17a365a5454b59d721774155df93fa43c4f502664cc0a7"
     },
     {
       "path": "crates/plugness-core/src/backend_sqlite.rs",
@@ -657,7 +657,7 @@
     },
     {
       "path": "crates/plugness-core/src/backend_suite.rs",
-      "sha256": "41108a4aa13050c01d4036eb8f3f018077697e7ae1d2f95f31a276cfda9991a0"
+      "sha256": "d08cb1d5ca0bdf101e3012220f30f7593b5a3b3b791174cd1a7c0bc120519bb2"
     },
     {
       "path": "crates/plugness-core/src/backend_trail.rs",
@@ -665,15 +665,15 @@
     },
     {
       "path": "crates/plugness-core/src/bin/test_codex.rs",
-      "sha256": "78175e4159837ade23232991551dbf074eb4d18e818bd10badf3e0a63f05a8ae"
+      "sha256": "85806bdd568c643b2f60544d6505762e896a314720f1a474f5b1280b9a499f79"
     },
     {
       "path": "crates/plugness-core/src/brief_runtime.rs",
-      "sha256": "dbfe84f2e4721e57db619132d4f8c6e465964c5121f3bc099bd011f4ddc3c95c"
+      "sha256": "695651e82325a388e979999cc28836703da4c9a331f6f48a8b2a63d32001f4b6"
     },
     {
       "path": "crates/plugness-core/src/budget_gate_store.rs",
-      "sha256": "a2363e97046b296b9b5f4f63706c5bef3aed409d102983dcbe76a39b837526bb"
+      "sha256": "bedf9563fa2bd551f7252aead456471ff7e483302d8a448e3943ded65d3ad0ed"
     },
     {
       "path": "crates/plugness-core/src/budget_wait_store.rs",
@@ -688,20 +688,48 @@
       "sha256": "ad9d532eaf565d89b3f169116a8b917b438701d9e63003b5d276da4648154e6f"
     },
     {
+      "path": "crates/plugness-core/src/claude_api_relay.rs",
+      "sha256": "24521b745ce75f903efdf1d3c5ca7a939c503fc73db8374c4295e6928d2d4174"
+    },
+    {
+      "path": "crates/plugness-core/src/claude_container.rs",
+      "sha256": "c57446ff8ba919d1e566b5b47ae8c7fc3ea8f198ff5e74821659cf6a2c994a7d"
+    },
+    {
+      "path": "crates/plugness-core/src/claude_container_stream.rs",
+      "sha256": "2973c19d4a7dd7d57efd6eadfcfd3032d940c68e27256c386835a6d831cb6e02"
+    },
+    {
+      "path": "crates/plugness-core/src/claude_container_tests.rs",
+      "sha256": "2eac97875f389a5e5dcd7fe88ad737ec4dd6797afa58f43e97769a0ab4ba6fc2"
+    },
+    {
+      "path": "crates/plugness-core/src/claude_credentials.rs",
+      "sha256": "cc0f31dd3fe9399de019c89d0f790d546c692d5a30693a5d4088aa026540febf"
+    },
+    {
       "path": "crates/plugness-core/src/claude_driver.rs",
-      "sha256": "e36406ceb14b5340f7838dd36377f7b42f908c71cee296e001a154ecac9cec35"
+      "sha256": "4962d606b9ceaa8db60ca67ac94cb0e11a3ad27b8159851435ea59b580eb52d6"
     },
     {
       "path": "crates/plugness-core/src/claude_driver_p2_tests.rs",
       "sha256": "2480ef7d1c0fbc430339fef42a67c9f124c2b1d25733c8634cd24b542c1e6510"
     },
     {
+      "path": "crates/plugness-core/src/claude_file_guard.rs",
+      "sha256": "aa7cd312c6653407768b89a1e03164238a9a700c125068b1c55dcd844c30e980"
+    },
+    {
+      "path": "crates/plugness-core/src/claude_file_tool.rs",
+      "sha256": "804df0db28291638627854908392b4bbcebb0129da5db62c6a1d008665327a81"
+    },
+    {
       "path": "crates/plugness-core/src/claude_headless.rs",
-      "sha256": "5fdb5bb1ccaaef358459559bdc8d7c53be85fdde34086b299b222c2d73bb3772"
+      "sha256": "9cc2ae50ead69d5ee7fe271a6df942b5bd82fdd7be1cee619510ee5e176b114e"
     },
     {
       "path": "crates/plugness-core/src/claude_hook_binding.rs",
-      "sha256": "410367f8ed9f4b9de85a3adfe60315eeac7b9b946cc608d1487fdd277777693e"
+      "sha256": "e79b9da5a74c4c53d67593e2ce115403469c2855e46bbe76f1232f39fa165535"
     },
     {
       "path": "crates/plugness-core/src/claude_hook_edit.rs",
@@ -713,27 +741,31 @@
     },
     {
       "path": "crates/plugness-core/src/claude_hook_runtime.rs",
-      "sha256": "1efd1e0955a2e661b5146c8287d3a83d5cb902b16e0b024e2f4627a097aa4cd0"
+      "sha256": "35632444383a60bd2927339169b8ba19bc3e6349e6d4b8842bc083c974417d0b"
     },
     {
       "path": "crates/plugness-core/src/claude_inventory.rs",
-      "sha256": "9e283eff2692cd6ff1e7df9991152dfb78ca9f8d889920fa01f6bd7f95edc570"
+      "sha256": "ba672a645aae2b4d475d56a458dfc833c9137e5d98b5289e1f81035fe7459e63"
+    },
+    {
+      "path": "crates/plugness-core/src/claude_launch.rs",
+      "sha256": "51777b1f7c9b2ede765245b0cc4e450d40d7e43ea8527fb4bc01c02a9e716a37"
     },
     {
       "path": "crates/plugness-core/src/claude_managed_runtime.rs",
-      "sha256": "0b2c14ebaa779eabd17a49f15781178c88145b94c9ac7c8ded89426d395d67d9"
+      "sha256": "e9704261db4fc3a0044bb56d7c144e4a07d5ced0f7b30a140c74dd6800083dd1"
     },
     {
       "path": "crates/plugness-core/src/claude_mcp_drift.rs",
       "sha256": "63593140024859cef467f6d8156c1ac459e00ac244aa819a24f75400adf2ea69"
     },
     {
-      "path": "crates/plugness-core/src/claude_permission_edit.rs",
-      "sha256": "1548972595b982c4126dd7d09132a74673004f339e32aaad93a0f28da14595de"
+      "path": "crates/plugness-core/src/claude_native_gateway.rs",
+      "sha256": "028831ab1c5a392043ef0e74b1ce640d1df51971fd6193a56cdd075674aac40a"
     },
     {
-      "path": "crates/plugness-core/src/claude_probe_hook.rs",
-      "sha256": "3efc380d215eb082f5156aa3e0cb5810d72724e1e015015a3ec88f4c07372963"
+      "path": "crates/plugness-core/src/claude_permission_edit.rs",
+      "sha256": "1548972595b982c4126dd7d09132a74673004f339e32aaad93a0f28da14595de"
     },
     {
       "path": "crates/plugness-core/src/claude_settings_drift.rs",
@@ -749,7 +781,7 @@
     },
     {
       "path": "crates/plugness-core/src/cli_arguments.rs",
-      "sha256": "86b690f41a9225f58336012e61c71d7f6104e2f57c042b0c9ad19c423c1c22e4"
+      "sha256": "35d46eeb08025a8e9c5add4b546c857c28c47ed39582cb35f36a69a94bce21d2"
     },
     {
       "path": "crates/plugness-core/src/cli_failure.rs",
@@ -757,7 +789,7 @@
     },
     {
       "path": "crates/plugness-core/src/cli_operation.rs",
-      "sha256": "99e1860a989d59d2aa27ee8e384ee1d4e5960fe8f0d5a4dcecf22300129087ca"
+      "sha256": "4c6b18bf817028eff19f7fedf0403836735dbb57245612c1571403874f215311"
     },
     {
       "path": "crates/plugness-core/src/cli_output.rs",
@@ -765,7 +797,7 @@
     },
     {
       "path": "crates/plugness-core/src/cli_service.rs",
-      "sha256": "4765ca877850808a974d0deca4cb578ce8ba4c0dd555a84a1d662b553bdb0188"
+      "sha256": "9488020a2895e92c7795a33bc84fdd3675bfac17447260a8b8dafe586f1853b1"
     },
     {
       "path": "crates/plugness-core/src/clock.rs",
@@ -777,11 +809,11 @@
     },
     {
       "path": "crates/plugness-core/src/codex_approval_evidence.rs",
-      "sha256": "777341fe43f1ff54bc774f230928d31d6e0531902cfc7ddbe47f0822f2b46a7f"
+      "sha256": "a6d9e09857b2c184a93723e47b65495b08224e915ac75446107864046feea3bf"
     },
     {
       "path": "crates/plugness-core/src/codex_approval_transport.rs",
-      "sha256": "17e36a62740ce434fdd7c64960ab5628c0eb5ec97a03dfa9badb843fc2e2ffae"
+      "sha256": "84bfde66c3c9b849ce9b0fb2be8d34a90e117b8ee8fa92879de0592bd210205a"
     },
     {
       "path": "crates/plugness-core/src/codex_approval_transport_tests.rs",
@@ -792,12 +824,16 @@
       "sha256": "74f7edc6b062bf4718233b28e4ad1c7bf6929aff9271e7106767a55924b35a65"
     },
     {
+      "path": "crates/plugness-core/src/codex_conversation.rs",
+      "sha256": "2e9576dddcc81ef39951d765922189f2749c8d8723c20f268396db834da80a0c"
+    },
+    {
       "path": "crates/plugness-core/src/codex_doctor_probe.rs",
-      "sha256": "23461687f7dbf738ec30da5b980e0a87a41e995b7ca9e0305d1f7352cbf8ef9a"
+      "sha256": "d5365607855840a6b9b2ee3447b7faa48ccda22469a864ab2162444151913d1f"
     },
     {
       "path": "crates/plugness-core/src/codex_driver.rs",
-      "sha256": "d8ab908b17f8de553a066a9d6441dc6e24a8f03e9fdd6fffc7561014d70c7bb9"
+      "sha256": "d164c1a4e9b08c5140a377f4635b78ae26ea4c16a47b97e12ad10dc0447cbdca"
     },
     {
       "path": "crates/plugness-core/src/codex_dynamic_call.rs",
@@ -805,7 +841,7 @@
     },
     {
       "path": "crates/plugness-core/src/codex_file_tools.rs",
-      "sha256": "fbacf1485285957e7c586b4151d58524782f6a91794e9ebd3033bf9520a0a05c"
+      "sha256": "45e044f3e42e56df9fa2b568d8fd8c8d9773fef6548e9289e917ebaf6588a951"
     },
     {
       "path": "crates/plugness-core/src/codex_handshake.rs",
@@ -813,43 +849,43 @@
     },
     {
       "path": "crates/plugness-core/src/codex_inventory_wire.rs",
-      "sha256": "ce3110eb849e500ea8edae73be2a29171c77ae966ad759b4d154b08f5f7bfd77"
+      "sha256": "1043a00aee0a121b3fb428b1836ba09ca80b53042a4967642b607863a4b832ae"
     },
     {
       "path": "crates/plugness-core/src/codex_managed_runtime.rs",
-      "sha256": "6fd267cba56503f5a9ed6c6a061ddc8d65d4061490911ebafe02c92f21906a5a"
+      "sha256": "cc694d3576463df2cfb8c81a1b11590282afda914139191d5df19f023660c30c"
     },
     {
       "path": "crates/plugness-core/src/codex_native_factory.rs",
-      "sha256": "29f969b98d34ce5b4642556457a0f7c463d2a500af75b3e343cbc6defe87d69a"
+      "sha256": "b5855d09aef5489e941a52af9c54526fb42081c6d2836353c5bafb3d9da9a9bf"
     },
     {
       "path": "crates/plugness-core/src/codex_native_gateway.rs",
-      "sha256": "d2827a38d9f5c5ffb92ad2e5f527e7977bb6cf953426b753735a610eda68435a"
+      "sha256": "b6d68f1d0a5dd80747c99939fa695c6dfc9806df6981c6863fc343a8ae16d9f5"
     },
     {
       "path": "crates/plugness-core/src/codex_native_home.rs",
-      "sha256": "8ae607a35c38655a1b86fcf9fe378d02dc6a948eef4563eba5f0667e3ec1c142"
+      "sha256": "13b084c7419c43d0324828f0b2d2f8527c01e2def3dcef64459c2f7fe54183ea"
     },
     {
       "path": "crates/plugness-core/src/codex_native_runtime.rs",
-      "sha256": "ff8236aa8398cc5202e6cc3c9f380603a96ef41ae139726d6ee3b2d815494c9e"
+      "sha256": "af80111bdad58c3463ce4d270c1262d3d5e084b1442aeedc0c8df70e389c6646"
     },
     {
       "path": "crates/plugness-core/src/codex_process.rs",
-      "sha256": "28d61ad29621f1ac32b105ab10b0cd075f280397763b7ab0d433e5adb5eb2248"
+      "sha256": "8f3e7db7bd1419e5c82da559af4ab2971a9d82dfdb2011ce12e33c64c0ce460a"
     },
     {
       "path": "crates/plugness-core/src/codex_recovery.rs",
-      "sha256": "8c1771a32a39c5ad02854e3f9823c1742aa76579ea4ce152e2eb02550c44c098"
+      "sha256": "0b2953d0da786e4dbae22c0c8c9378060e9fc52303418113140364010f9b1565"
     },
     {
       "path": "crates/plugness-core/src/codex_request_gate.rs",
-      "sha256": "35529bc0fb8f4395dea9d7fa824fe85b501f639b52e7c521aaddbe9d18ba5cec"
+      "sha256": "940dd119d60f7cecf5f2c7ac4e40bb1afbcb418908a2b79f7d862d4e9cbe3258"
     },
     {
       "path": "crates/plugness-core/src/codex_service_tools.rs",
-      "sha256": "f2b6bff988cd4c31fe669af03c77c4074f4a1bfcdf1db05baaa9a59df4e3d460"
+      "sha256": "c8cc5fe81ac9dd067abaaae8bdf02184c1d76d3ad1c2325004373e2982fbf527"
     },
     {
       "path": "crates/plugness-core/src/codex_session_bridge.rs",
@@ -857,11 +893,15 @@
     },
     {
       "path": "crates/plugness-core/src/codex_session_transport_tests.rs",
-      "sha256": "69af11fbdde37039fbb3a7fc432434df2143f051483d60d995a7d584fcaeea69"
+      "sha256": "9cd3de036c6ee675d8ac7c0c620d2d968ed0073aaefc46cc4891b7b84b7eac98"
     },
     {
       "path": "crates/plugness-core/src/codex_stdio.rs",
       "sha256": "47b5d4c64f8e911cd349b138d0617d3e51d8f233c209bcfeba57b3e85b5f4a9e"
+    },
+    {
+      "path": "crates/plugness-core/src/codex_tools.rs",
+      "sha256": "16ef785a2d97792ce283861d927ff63d568f5b48df56173ef04b44989c84048e"
     },
     {
       "path": "crates/plugness-core/src/config_applied_store.rs",
@@ -869,7 +909,7 @@
     },
     {
       "path": "crates/plugness-core/src/config_apply.rs",
-      "sha256": "e725bb6b94ff571e96f9415f5c39ea46f69b694cedaf728087ee86b6b3eebc20"
+      "sha256": "fc94ad3c585399d27706e56e8ca9aeb1c1fc2d18265aa04eb22a84a80ef3c533"
     },
     {
       "path": "crates/plugness-core/src/config_convert.rs",
@@ -881,7 +921,7 @@
     },
     {
       "path": "crates/plugness-core/src/config_drift.rs",
-      "sha256": "227f3ca01de170f9df82f7b00317627401d14780f20e9b8150fc3e5009dfc46a"
+      "sha256": "fd338ddf268eab5a8c855e50481e5eac7e03008979382bd20a071d8f6f7a29ff"
     },
     {
       "path": "crates/plugness-core/src/config_explain.rs",
@@ -889,7 +929,7 @@
     },
     {
       "path": "crates/plugness-core/src/config_golden.rs",
-      "sha256": "6951bdc5ff2e1147e2b4ebfaf2d1e51a9672861be53751a918a7c01389db4117"
+      "sha256": "7a3eb7e7a5b6e013b8caf2888aae64672c8b04a9fbbbafcb8958f16a711051ce"
     },
     {
       "path": "crates/plugness-core/src/config_host.rs",
@@ -905,31 +945,31 @@
     },
     {
       "path": "crates/plugness-core/src/config_launcher.rs",
-      "sha256": "98163750b4291bf7d9b79de3953f94d8998e85ac35523cdbf300305a039d1f72"
+      "sha256": "6905f80631beb51b4497d52a2d19d828609b0aae1e60b208a530ef70bc0bfdc4"
     },
     {
       "path": "crates/plugness-core/src/config_load.rs",
-      "sha256": "0d3bd495e2d067b1d63a1b9240a11229541188331eeba18dc40bf39391698c97"
+      "sha256": "b2cbf354b86f1c02c39e9a088bd76cff3f985063c7b7ec69365b2007a8517658"
     },
     {
       "path": "crates/plugness-core/src/config_plan.rs",
-      "sha256": "97800c2669f3596cf371d2b0f771d03f2854b0c603fbb6047e4d83fdf585b67a"
+      "sha256": "d97565f7fac6ca6ca564f3fa8f2d10111a4eaa4db59c34f536ca328608e6b4f0"
     },
     {
       "path": "crates/plugness-core/src/config_prepare.rs",
-      "sha256": "cac89afc08d3735967c7e9b0ca290b47c0f0f5b7d8bd5115a35ee98c2be5d14c"
+      "sha256": "b9e0bc3418e62c9d2cd93329c91ea376963472053303a34795ff32573726f0f9"
     },
     {
       "path": "crates/plugness-core/src/config_publish.rs",
-      "sha256": "4023d3bb07de824079bfb6f6ec959ef1ff460b8435d3f1ee5db877ddedb2d798"
+      "sha256": "81e7fd3901cb1cdc5a8d2caa842cc81d27a353c517cc9a23259a7b62c221bc8d"
     },
     {
       "path": "crates/plugness-core/src/config_ready.rs",
-      "sha256": "e64a28a611a3c8290fa4ada25f447a60f96ac0560d3a62897b71e83c72acc88a"
+      "sha256": "9443f99c26dbe45d8ba944c46b4853e69feea70c60d18974cff31822ccb32299"
     },
     {
       "path": "crates/plugness-core/src/config_run.rs",
-      "sha256": "deff018bdf180a960f48b655c99ffb38c10481e762832b592d105f12208accad"
+      "sha256": "41c5941ec94ca616e4d2323f68e5a69d83bedaeb2dade4b43d41bc3a30518cd7"
     },
     {
       "path": "crates/plugness-core/src/config_tools.rs",
@@ -945,19 +985,19 @@
     },
     {
       "path": "crates/plugness-core/src/conformance_store.rs",
-      "sha256": "63c4100dfe674301330e6a5709c975998d37e21763004359a58ae8411165877f"
+      "sha256": "f5ab85504105ad658912f9cdb9129e8fc938151dbcafccc71ae8e201dea3725d"
     },
     {
       "path": "crates/plugness-core/src/connector_gateway.rs",
-      "sha256": "695e1cf71835fa41753e73ad8c628f06661703fa30378682d2777f6ac8b0a35d"
+      "sha256": "658a80b8e554c961b5f7569496868e2170f455d88df374aabe6a92befa22a9e2"
     },
     {
       "path": "crates/plugness-core/src/connector_http.rs",
-      "sha256": "b744b509382a11ff4f8a1aa8c9aed353650d9b95790de777e73cbf8d153bb931"
+      "sha256": "37a0c9b359d1425cc5c7cccb97e151f621457b6f1199c6bbc517a72005ea2443"
     },
     {
       "path": "crates/plugness-core/src/connector_service.rs",
-      "sha256": "80f330a6e0edece84226a0587f37e145c62c442fe5ce55f85ddd221e111f6b40"
+      "sha256": "8b4c2fe552cc8da1e7601e381eb2f1a6b45c9f463ee365f9c28c431fa509e691"
     },
     {
       "path": "crates/plugness-core/src/context_directive.rs",
@@ -973,7 +1013,7 @@
     },
     {
       "path": "crates/plugness-core/src/credential_broker.rs",
-      "sha256": "438aa13f4da521b1836065c3eb73fbc0e1179f9d1a6a7fed90f1a78eda2788a2"
+      "sha256": "af4ac30d441405723ae0e165eb6ebbc7a38bcf89c70d2ee8b6e602515717af10"
     },
     {
       "path": "crates/plugness-core/src/decision_entry.rs",
@@ -989,11 +1029,11 @@
     },
     {
       "path": "crates/plugness-core/src/decision_runtime.rs",
-      "sha256": "3c2234c5219e64a44f3cf449c863038578c1cda8bd675b9a83f4bce288f7de39"
+      "sha256": "b3c53d571f399a31c5dc3648127c6d87b10c3d5da4f5e31bd779818de0fadadc"
     },
     {
       "path": "crates/plugness-core/src/development_ops.rs",
-      "sha256": "f427d8953f20e91a3f4384978332f146159fcb1fa8e64156346e673ce292a26a"
+      "sha256": "7049f293163d99019f10c6ef58fb73553cd0d53aefafd7fbe26b66eb85aaede3"
     },
     {
       "path": "crates/plugness-core/src/drift_inspection.rs",
@@ -1001,11 +1041,11 @@
     },
     {
       "path": "crates/plugness-core/src/ecosystem_case_031_043_tests.rs",
-      "sha256": "61ec75bbd95660d0a99515ca190eb49e0b6b68d186882bd7c35a055336e8a19a"
+      "sha256": "90cef524109ca0cfcdd7bef355b1791a9e91c394aa52f609ccdf56e9f02cf39a"
     },
     {
       "path": "crates/plugness-core/src/egress_runtime.rs",
-      "sha256": "9403263596b5d653bb05c0f28b2718b56d7aa796884ef4643af20ef0a74617a9"
+      "sha256": "97f2a9f3eef27a624934f0d648fd7e7b64778b17dce1cd521305b5a72d99422e"
     },
     {
       "path": "crates/plugness-core/src/egress_runtime/process.rs",
@@ -1021,7 +1061,7 @@
     },
     {
       "path": "crates/plugness-core/src/eval_native.rs",
-      "sha256": "74c297751ff23f724680f8c29b3a19ac016d44eac0762ffb7e758b492052c0b2"
+      "sha256": "cab0d1a2fa6be672c5a4198dec8f5a5067b526bfcc39bba6485ce6b42621733c"
     },
     {
       "path": "crates/plugness-core/src/eval_native_baseline.rs",
@@ -1045,7 +1085,19 @@
     },
     {
       "path": "crates/plugness-core/src/extension_runtime.rs",
-      "sha256": "697a57ffd34456516d8c8ec536aeb8fc91ac9c6c202d6d2d67a3500708557774"
+      "sha256": "a3a271e82118c70da092e52fca0a194ca6ae47167adcc44913a0b5a160fd6176"
+    },
+    {
+      "path": "crates/plugness-core/src/external_backend.rs",
+      "sha256": "600f44dbd81798445764f3640034715642e1ca7876dca32137dae29d110b6245"
+    },
+    {
+      "path": "crates/plugness-core/src/external_suite.rs",
+      "sha256": "03b1ef4db4f205143808987aa07d134b38ab1caefbcc5ab16eb8d5e5fa06932f"
+    },
+    {
+      "path": "crates/plugness-core/src/external_sync.rs",
+      "sha256": "624e243000e224da072f1fa046b0cda9b5662f4d533fb45d66037b94a5fc34cf"
     },
     {
       "path": "crates/plugness-core/src/failpoints.rs",
@@ -1053,11 +1105,11 @@
     },
     {
       "path": "crates/plugness-core/src/fault_postconditions.rs",
-      "sha256": "8648d302c83edbb44584026d86bf3b45c48e82b03b1847571c766055e9e69c81"
+      "sha256": "91bba6aac8edbc5f8bd6ffce745e2d3db622c6e8913e37de166edba16d38ba64"
     },
     {
       "path": "crates/plugness-core/src/fence_host_inputs.rs",
-      "sha256": "15e8cf38589e119badc53391ac43897bc0a43898bd698c3bac54ca125b8555ca"
+      "sha256": "2bcd3c070f87c88f1bb090623cd70fbf571049c4e4af176f01a50192974098d5"
     },
     {
       "path": "crates/plugness-core/src/file_lock.rs",
@@ -1101,7 +1153,7 @@
     },
     {
       "path": "crates/plugness-core/src/frontend_lock.rs",
-      "sha256": "93fc2619775818d5e23626d2e4b94e6ee652a3498d4e1b72c03902b5b25aeaf1"
+      "sha256": "4d919fd228bad9b43b0524e03998c3969617ac49f398db4ce3a20fca77f24582"
     },
     {
       "path": "crates/plugness-core/src/frontend_paths.rs",
@@ -1157,15 +1209,15 @@
     },
     {
       "path": "crates/plugness-core/src/host_doctor.rs",
-      "sha256": "aa9d52396bc6e7d75467356ccb2ee8ea2e4bb798b0abc2d65160fe800dca4f43"
+      "sha256": "303770a31146dd236702ff737dbd33fb8882e5624105d6d028b9813548060562"
     },
     {
       "path": "crates/plugness-core/src/host_executable.rs",
-      "sha256": "ca247b2ebbad0b48f4f365c8699d46b0df7c7b92f7370736fff9f5d9249b6f15"
+      "sha256": "901d1cb3ca14082a099047bfeb65ff084f53d41d09e374873211ff003c531094"
     },
     {
       "path": "crates/plugness-core/src/host_launcher.rs",
-      "sha256": "dd8624ce88e8b2f98669a2e09fddb0998f0cf8ffac89584fe668a96c296e8bd4"
+      "sha256": "048eeb59b5d93e8b6e29d7039cdd29e1df4953405ed46c735e2c5a789e9f40ff"
     },
     {
       "path": "crates/plugness-core/src/host_manifest.rs",
@@ -1173,7 +1225,11 @@
     },
     {
       "path": "crates/plugness-core/src/host_probe.rs",
-      "sha256": "aafca6777c67fa5ab2a48a30155a95651ad34da810d8f0101286c57a39cb2038"
+      "sha256": "b69a35dde7c60b2d7cc9cbed9ad9da639caebfc69dd4e7e87be63c4fce66eb1e"
+    },
+    {
+      "path": "crates/plugness-core/src/host_select.rs",
+      "sha256": "f132cb1dfab55de39a350194dffa95174d85412108fdf999e0d1a574b542e1ea"
     },
     {
       "path": "crates/plugness-core/src/input_gate_store.rs",
@@ -1189,7 +1245,7 @@
     },
     {
       "path": "crates/plugness-core/src/ipc_approval.rs",
-      "sha256": "b1f11ea5a7f74ea7695d075e9b32f64f8da3b5aabbdb1638e431e71e56c4d116"
+      "sha256": "4da46af2b0c0658cb4603a979f01463d73a67febd2505cbdb6192734e488e882"
     },
     {
       "path": "crates/plugness-core/src/ipc_client.rs",
@@ -1225,7 +1281,7 @@
     },
     {
       "path": "crates/plugness-core/src/knowledge_index.rs",
-      "sha256": "6b17e5e03e269b337492a3ecc1786fba93c16fdd61e8dc862d7fa2191a0e6a35"
+      "sha256": "2cdf3cfed0dc4cd296f7717b01e9b745a98fffc9d63931b77b5e439f2a2a6e70"
     },
     {
       "path": "crates/plugness-core/src/knowledge_watch_suite.rs",
@@ -1237,11 +1293,11 @@
     },
     {
       "path": "crates/plugness-core/src/ledger_transition.rs",
-      "sha256": "043319006a2fe1c7f2db45d981e5a00df27ab0072d6b16f33604a9d7f59422fc"
+      "sha256": "3e2f5bb381526dd4950e27778ab8cb09a6eae0fbfdef1d4b986eb7b6b365f76e"
     },
     {
       "path": "crates/plugness-core/src/lib.rs",
-      "sha256": "dfc78f6ade117d574ed200095e4127b190acb487e56265d9b612f2bfce87c32d"
+      "sha256": "4344d4f6d4efb4a84b1a04702bdbf98908548aa87751567dd31e1ad460b9a2f2"
     },
     {
       "path": "crates/plugness-core/src/library_backend.rs",
@@ -1249,7 +1305,7 @@
     },
     {
       "path": "crates/plugness-core/src/live_capture.rs",
-      "sha256": "7226021118eb85435ed17e2d3624b390ffb66d8b85dea1e1b8702df423f4ba68"
+      "sha256": "c04facf52c742d3259febf363cb1bd1098617bb198cf0c8583ad786b0c0ee225"
     },
     {
       "path": "crates/plugness-core/src/live_inspection.rs",
@@ -1261,7 +1317,7 @@
     },
     {
       "path": "crates/plugness-core/src/live_runtime.rs",
-      "sha256": "bb186a91e1be15bef0fd62b86f5e8095431e88ea155bc991c2f29e394fde99bf"
+      "sha256": "af8c1df490cf7652a703373af9c30e5a6d970ea0282389f306662cb75ae59145"
     },
     {
       "path": "crates/plugness-core/src/live_yaml.rs",
@@ -1269,11 +1325,11 @@
     },
     {
       "path": "crates/plugness-core/src/main.rs",
-      "sha256": "c7ab45bbba2510b3db56982e7f971e81fdda6b81c98d539d858abb6f09b02472"
+      "sha256": "62f938b2f42995012417762ca8459ba0012f42dcb57492c2eb8c5d8c388cae7d"
     },
     {
       "path": "crates/plugness-core/src/manifest_document.rs",
-      "sha256": "232906b1fea62de65fbc3f6b4fa5c454bebb156d7442a17edb6752faaa0e37fe"
+      "sha256": "68cb07135a2698ffbc69cec5074459dd186aac5b24d8b93f72cf8c56b4507a35"
     },
     {
       "path": "crates/plugness-core/src/manifest_evidence.rs",
@@ -1281,11 +1337,11 @@
     },
     {
       "path": "crates/plugness-core/src/manifest_load.rs",
-      "sha256": "48ae859d294981c3a143a9d8d1047e6aabe81dc4b380ce6210f561340db1be7e"
+      "sha256": "9db3f7f3c12b634c4f9150d0880e8fdbaa8f71defb458bb6b6915691eef16bd9"
     },
     {
       "path": "crates/plugness-core/src/manifest_plan.rs",
-      "sha256": "155be0ceeb36f03e34281de4f86298dda3d51383e05763593b2aff7a83867e12"
+      "sha256": "8bdab7b9f93b31875d0709f91410725e76736d6bead494dbbcf5a3bf8739d378"
     },
     {
       "path": "crates/plugness-core/src/manifest_yaml.rs",
@@ -1297,19 +1353,23 @@
     },
     {
       "path": "crates/plugness-core/src/mcp_server.rs",
-      "sha256": "8229a239d0b55cdd9d5630d46e17af440fdcf222f619676943ba46d887153918"
+      "sha256": "38699bfcebfb2df1487be2814c3e97318d954383b139bfa7d933c500f8617b4e"
+    },
+    {
+      "path": "crates/plugness-core/src/model_choice.rs",
+      "sha256": "2f238196a9819f2b5ad9d36c5d2d863c7e1f8ea198877f79a090e9fe1600ed9f"
     },
     {
       "path": "crates/plugness-core/src/multiagent.rs",
-      "sha256": "5dc611123620efc722a110b2f36a3c4d667dd9b45cb923307a94fab90eb345b2"
+      "sha256": "16249c41d07615a91764023324c99246db73926bc9a91ceff181c3fa3c10e490"
     },
     {
       "path": "crates/plugness-core/src/multiagent_authority.rs",
-      "sha256": "dcbaf3442bde3ff107b44cd7dd3d9bec3adde6293e1b2bfb9bcab008a1ad28fa"
+      "sha256": "cb0044658ec6bda742e0c7558711a4c6d7ff00489c40c781400c55a6528c7a14"
     },
     {
       "path": "crates/plugness-core/src/multiagent_cache.rs",
-      "sha256": "eb3247c477035759ac68d06d8fc9f79de2c4ece8d2780f11235e5d8d8a7d1a22"
+      "sha256": "3c05a805cd01e4137146c8ab80847b50c13486ddbcfd9ef3e978e1332adfdda5"
     },
     {
       "path": "crates/plugness-core/src/multiagent_hosts.rs",
@@ -1317,11 +1377,15 @@
     },
     {
       "path": "crates/plugness-core/src/multiagent_hub.rs",
-      "sha256": "06554096d5a67609d4e59b529920143e44cad3877f8cea54a8658bac22d355f9"
+      "sha256": "9a943e00b849fe7eb264956adabd413b1c406f074ffa224419d78512475b1bd4"
     },
     {
       "path": "crates/plugness-core/src/multiagent_ledger_suite.rs",
       "sha256": "df767a2c4e6646716d0967527d699b763faa4852df355cee52a24b45163004b3"
+    },
+    {
+      "path": "crates/plugness-core/src/multiagent_link.rs",
+      "sha256": "5b3d45c38b8009c9b1b39283c246ef7b9e3b8d96c90f35ff7462619ac7fb99bb"
     },
     {
       "path": "crates/plugness-core/src/multiagent_notes.rs",
@@ -1333,19 +1397,19 @@
     },
     {
       "path": "crates/plugness-core/src/multiagent_runtime.rs",
-      "sha256": "175706435e46a707165bd30b87e4c7768f49cb4495125634ce94fd7363a05748"
+      "sha256": "ad6046af546bbf49125db0db8aeb858d2bbe5de33559aba54480a0731170a5b6"
     },
     {
       "path": "crates/plugness-core/src/multiagent_service.rs",
-      "sha256": "52db76724d83fbca2ec32074906bfe0b5e25bbcb04753dbbe6d837f4e6304d75"
+      "sha256": "cde9ca715ebdd9c8e2b60a3227ab8aec8aa642dd9caaea094aa8dc61fee1ac01"
     },
     {
       "path": "crates/plugness-core/src/multiagent_tests.rs",
-      "sha256": "6102d340ae498bae40decce9a266fc00fec8c4d1b852fbcbb42de80172e1c3cb"
+      "sha256": "c02777af0640308ed3a32eac4033824427ad24530735b7a471ec93f72a2692d5"
     },
     {
       "path": "crates/plugness-core/src/native_builtin.rs",
-      "sha256": "ceccb02ee1dbf78e59d467a19e6d9a46eadd9da8b6be3cf480533b131819a47a"
+      "sha256": "b1fcdb27e6d949194ab7a73a83a73ddc724ced04002c8be2545294f47fefc76e"
     },
     {
       "path": "crates/plugness-core/src/native_fake_driver.rs",
@@ -1353,7 +1417,7 @@
     },
     {
       "path": "crates/plugness-core/src/native_launcher.rs",
-      "sha256": "d8beaa31e41b6d08bc1440b758447d2efd78ef928283668d306476c938772600"
+      "sha256": "3c0fdb235758fccaa574fde005b8eab67ca7a7a2f3775664a3a7c7ef204e1b97"
     },
     {
       "path": "crates/plugness-core/src/native_web_broker.rs",
@@ -1385,7 +1449,7 @@
     },
     {
       "path": "crates/plugness-core/src/output_check_command/appcontainer.rs",
-      "sha256": "23bd402d49cb031e464c745ba810efb6fcfd67b162a6a2518141895196dc2ea7"
+      "sha256": "2f5c2fca9462792fb5d43c9c8352ea78bf60135461a1571f8296aa068f14e322"
     },
     {
       "path": "crates/plugness-core/src/output_check_command/bubblewrap.rs",
@@ -1397,15 +1461,15 @@
     },
     {
       "path": "crates/plugness-core/src/pinned_decision.rs",
-      "sha256": "db7418affde381ba8ebfea79216bd1261f4f127a61a7d4dc3ab42743be2b0bec"
+      "sha256": "916065c9890697e971326329302c12acf140309b179e61681d02b655cb0eb1b0"
     },
     {
       "path": "crates/plugness-core/src/policy_host_inputs.rs",
-      "sha256": "3d94f30288cb8df17aca9587bb88cc07463916a6acb981181dc03a9825c7a259"
+      "sha256": "66f556967d840f5b1edddefde4b4a64e51d030534220aa66f4d5f4193085f6dd"
     },
     {
       "path": "crates/plugness-core/src/policy_path_context.rs",
-      "sha256": "a66bdf10ee68e82b9f39098f424608484dcd3060e0054bcd7937391af19e1c84"
+      "sha256": "5cbab2e42e2d399da24d0d93cb2b6d6ef9fecbdeb0b2b5034ee89ec5e5e69519"
     },
     {
       "path": "crates/plugness-core/src/policy_paths.rs",
@@ -1413,7 +1477,7 @@
     },
     {
       "path": "crates/plugness-core/src/private_state.rs",
-      "sha256": "b388833ac8d3b15c325e7dab96e67b5a28207581981811b7a148c469a74dd766"
+      "sha256": "2f66e529e29670500ccf9aea2034206cb30e995205eed045921cbcb92d9d86b0"
     },
     {
       "path": "crates/plugness-core/src/reader_metrics.rs",
@@ -1433,19 +1497,19 @@
     },
     {
       "path": "crates/plugness-core/src/service_agent.rs",
-      "sha256": "7ed693b79a48b4804ad28ab1e310360958e781a20d10d8474ef3d65c6db7c58f"
+      "sha256": "00fee92841393600aea4317d1ae818bc60f0c5bec3a07aac193e2c6f42bc0216"
     },
     {
       "path": "crates/plugness-core/src/service_agent_gate.rs",
-      "sha256": "263b86f4c01b4373a26a74446d81de51bf62185a347c661ef263ed74b24f0983"
+      "sha256": "326b72c9da2a2d0914cf0c5866f9a00b686e98992f8967c547511093de693a35"
     },
     {
       "path": "crates/plugness-core/src/service_api.rs",
-      "sha256": "f86d6d70eb034ca38fa0385beba42bcbb88d2af4c99682886399198def5ac5d2"
+      "sha256": "a2e8d267fe9fc24c6fa8d55621e8efefa33d659989856f5f36e94db6e3d83f61"
     },
     {
       "path": "crates/plugness-core/src/service_api_tests.rs",
-      "sha256": "8fc54cfaafa9a4f2969e706a709a54715aa7f67d3abfdf103c8b6cf98342326c"
+      "sha256": "f7476c1719bae2d8debfa083b6850bd6fd956f2624cd536ce4c9352193387413"
     },
     {
       "path": "crates/plugness-core/src/service_config_extra.rs",
@@ -1461,23 +1525,23 @@
     },
     {
       "path": "crates/plugness-core/src/service_knowledge_watch.rs",
-      "sha256": "e5c27da14ef8e2c01c0b9485ee746d739994df7116262bee5e620f6ab3607e93"
+      "sha256": "bc0718e10d989e10d80280b8711ff253f76017015ea0b4af8b77d704e961493c"
     },
     {
       "path": "crates/plugness-core/src/service_ledger.rs",
-      "sha256": "016121491f040ae32853a97befb22e22b70d66b5a86ac36d0d6778905017b4f5"
+      "sha256": "b57b6abe9f1258453712cdc6133c34a7ce86d652b196ef87a0002acbb88eec53"
     },
     {
       "path": "crates/plugness-core/src/service_reader.rs",
-      "sha256": "eb881e295d2dcb3e78557f24151fe547872c493448f969c6aebb11d608f1a0a1"
+      "sha256": "966ff19d5d3593fbceb80d32e54568876317617b3f226e06bc3dbaf9f7252b6a"
     },
     {
       "path": "crates/plugness-core/src/service_session.rs",
-      "sha256": "0dc8f88eb609e1235fa9a7d036a29918ff450941d0327e8e840b683619b43217"
+      "sha256": "2d0ec1769ab5c2ed8d720e54c701c4070db9dd1ee50d04d3170a0325873af7e9"
     },
     {
       "path": "crates/plugness-core/src/session_checkpoint_git.rs",
-      "sha256": "9e317282b51e5fd01b57173825092d5a66a6f2897c49be4fa30e6895909407a3"
+      "sha256": "802065a4ffaa6e8877e69fcb593725e5a13a60489b5884b352339ab1135eb5b5"
     },
     {
       "path": "crates/plugness-core/src/session_cleanup.rs",
@@ -1493,15 +1557,15 @@
     },
     {
       "path": "crates/plugness-core/src/session_copy_git.rs",
-      "sha256": "13d329bd26e01aeef61bfaaf1475338f3fb40e46924a0d31de74075e3d4535b9"
+      "sha256": "4f826b40f12b83fc278b7aa84cfb592de3b3fe1c8281dae6a23357ba2be5f5cd"
     },
     {
       "path": "crates/plugness-core/src/session_delivery.rs",
-      "sha256": "e90da5640ca1602fe485b4ca058e0c1736174cee255af963063dc2681192b4fc"
+      "sha256": "cdcea9520710753db0a00a6b1d7ee0c4a2221e8c4d09426d739df340209e7ec0"
     },
     {
       "path": "crates/plugness-core/src/session_delivery/pending.rs",
-      "sha256": "307d45e7a308e90695ffaba13260a34c75b0c96b4184f29923d93bae79f70799"
+      "sha256": "d2d2d35248cb49e12e9865a0c95a5e31fe6980af46010d983e04493433ac0bf3"
     },
     {
       "path": "crates/plugness-core/src/session_driver.rs",
@@ -1513,7 +1577,7 @@
     },
     {
       "path": "crates/plugness-core/src/session_handoff.rs",
-      "sha256": "8ada11a4937d0fe3c9bc27ee7c0dd4f481f3055924334ee4b28bcdce399e667b"
+      "sha256": "29aa9ba729f364f058145f9769a9b3a0ad0832a66fa1d4e869f3782baa7ed725"
     },
     {
       "path": "crates/plugness-core/src/session_headless.rs",
@@ -1524,32 +1588,36 @@
       "sha256": "1a38f78dc31b572a73c9974c83fa761e03d8f94081c62b94922ec2f9188c3ab0"
     },
     {
+      "path": "crates/plugness-core/src/session_launch.rs",
+      "sha256": "83d905d722581fbdae220951dcd2ae72832e28db6a28363f7cbde8cde181ca78"
+    },
+    {
       "path": "crates/plugness-core/src/session_lifecycle.rs",
-      "sha256": "4d7e431b4408831822f5c23b822618d0906eba60e83ec20136100cbafcd3079b"
+      "sha256": "3e9e99f20ed94a0271ff6734959635ad80f863521cf989b6e6f6772f626ff5b7"
     },
     {
       "path": "crates/plugness-core/src/session_loop.rs",
-      "sha256": "de8dd71257b0bec6525ba0cfc93ddddda4e8bee395a6bb02527ebf38511374c6"
+      "sha256": "24c9b236cb1daf08c50c35174b14fe953b55bfd266df27d8505c57064f6a2fb5"
     },
     {
       "path": "crates/plugness-core/src/session_network.rs",
-      "sha256": "76fc56663ae18abb873492d3d36e2bdda83e1278c2b61e624b8e16b35f7ae94f"
+      "sha256": "73677d737052395ee822efc0d88208d1738b2ef9c030e1e2e7ad94f811ba78d1"
     },
     {
       "path": "crates/plugness-core/src/session_preflight.rs",
-      "sha256": "aa427a2da654254507704e47f40ee33ffd6ae785ddaa10e26e04ca2d9f8b9b1a"
+      "sha256": "23d9b5970ef3bb8ad5aaa0026e00349ea2186fe3ae2b964abe6b94674f248d2d"
     },
     {
       "path": "crates/plugness-core/src/session_record.rs",
-      "sha256": "40606cac6987c8aec07846faf72555c02a34d46d54d601f35e42c7f46546dd18"
+      "sha256": "029ab14a33792ac9ae0a2ab82a6be1b8d9c4122268b9d8f999dd8f8640973ddb"
     },
     {
       "path": "crates/plugness-core/src/session_resume.rs",
-      "sha256": "f03ffd9de97134b672a4924514addc918797a47b4990587ceba199186620e35a"
+      "sha256": "ecc353f8295814b290bcb8a91a6a9220e0b5492bfc39c3eadf730b3abb686597"
     },
     {
       "path": "crates/plugness-core/src/session_resume_start.rs",
-      "sha256": "6154a57b9046dd40e0e10924eb327f1d5bfae16987a2003c55e25b519c41d292"
+      "sha256": "d8c9253db329899cafe7138bbe2e91e48d1f16b4d7ce97905f5f505ac84f097d"
     },
     {
       "path": "crates/plugness-core/src/session_snapshot.rs",
@@ -1561,11 +1629,11 @@
     },
     {
       "path": "crates/plugness-core/src/session_startup_cleanup/allocation.rs",
-      "sha256": "09c9006a62a967aad6dd93b05facf5536877ade160a5b2f239b075e356d8fb3f"
+      "sha256": "a17e6b4164dccd5f2904a28e40d5f1a30945eef4913749d53eb25cae1c4a2994"
     },
     {
       "path": "crates/plugness-core/src/session_step.rs",
-      "sha256": "c1f8ecb7c263cba8285f4459aef83992a4538366453d8d2bcd31bb20cb530975"
+      "sha256": "c142269237e5fa0f0535511638b9a65024347966f8a8525e03090a4028b80a0c"
     },
     {
       "path": "crates/plugness-core/src/session_store.rs",
@@ -1576,12 +1644,16 @@
       "sha256": "f1a3688572779e6dec27712317de675d153c00eb553555befc23551750d8e74b"
     },
     {
+      "path": "crates/plugness-core/src/shared_area.rs",
+      "sha256": "b9d4bec48bfd69de68e4b1752e39bc18acd62c49f068c1dc0be643af7a864d2a"
+    },
+    {
       "path": "crates/plugness-core/src/shell_environment.rs",
       "sha256": "bba11b41f0cfb47e8ebe948e42bb1b2c8de60e3e94ba3e134ac9380fe732e992"
     },
     {
       "path": "crates/plugness-core/src/shield_runtime.rs",
-      "sha256": "1023875e8b4ca773789bb6243feef2b784cfbe956772608f790bd5d908c9f467"
+      "sha256": "368800211e3f71c078cfaf5c0d592880b66c1939f4af0162eca7538edc9ea4f9"
     },
     {
       "path": "crates/plugness-core/src/snapshot_publication.rs",
@@ -1589,7 +1661,7 @@
     },
     {
       "path": "crates/plugness-core/src/snapshot_store.rs",
-      "sha256": "03e38905afba050ef90c733de1647e5fbb48245785521413a5aa21c9369cd118"
+      "sha256": "0ae30fb764b60b0a3e1a7f357acfbb75d761a341c34c96327d4975deaa5b115b"
     },
     {
       "path": "crates/plugness-core/src/source_reader.rs",
@@ -1609,11 +1681,23 @@
     },
     {
       "path": "crates/plugness-core/src/startup_host_recovery.rs",
-      "sha256": "cf3533277911dab65a6155bbae0db3f697ae3e44a8048fc35b4d574d2c3a5453"
+      "sha256": "c53308ea4d548a3f463a6dc21a6e91d2f2a894b2889da3592f39accb0352a478"
     },
     {
       "path": "crates/plugness-core/src/startup_recovery.rs",
-      "sha256": "fa830b026c483ea93d00007097aad25afd5be586edf276339cb942be1b1de6bc"
+      "sha256": "ed0d9a374677adb145e70c1f73adfce96a8f5b6317bd047b4062e270d83616e1"
+    },
+    {
+      "path": "crates/plugness-core/src/task_routing.rs",
+      "sha256": "a22db6b62d9577849f6e241918afbd3e2dd27a720255ead7b81425b60a502566"
+    },
+    {
+      "path": "crates/plugness-core/src/task_turns.rs",
+      "sha256": "c113db379c12b1021308943dae82d222a856d4f27a5f7d6f925a5b598f77a811"
+    },
+    {
+      "path": "crates/plugness-core/src/task_work.rs",
+      "sha256": "ecc78039edb1cdf5deb6fb8db5d089b1a8d01935c0ed78f7352cda95b16a9a38"
     },
     {
       "path": "crates/plugness-core/src/tool_port_check.rs",
@@ -1632,6 +1716,10 @@
       "sha256": "f7a7575f90e08b7109e45593d770692e518f442ba618408ea6d1fdf098cceb81"
     },
     {
+      "path": "crates/plugness-core/src/trail_text.rs",
+      "sha256": "2c25ee70cbc541b1375108099173f2b3022a3f490f80a07b62ed59d93d935de4"
+    },
+    {
       "path": "crates/plugness-core/src/trail_verify.rs",
       "sha256": "2e306cb4dc2ec5eb4eae4468495b209d98eb2d078dc70e58f97e394bba8b60eb"
     },
@@ -1640,32 +1728,36 @@
       "sha256": "003eff4aab5b103ab80ca6b4f7f735878fa1fb58edd774b4723a8d7c08211269"
     },
     {
+      "path": "crates/plugness-core/src/turn_messages.rs",
+      "sha256": "39aa9aa23b58cd9a15f580c3fe024da3922f9b14162cf30d8a4f3f5cc1683652"
+    },
+    {
       "path": "crates/plugness-core/src/usage_store.rs",
-      "sha256": "971ba970de173b618c373bfaba8aa99ae9e23dd25930da4aa96e430bd3a6a43a"
+      "sha256": "4b009ddfbbcb23997942a3507825e5c32bffb8e5b9f4cb75e1d696711c30f06e"
     },
     {
       "path": "crates/plugness-core/src/usage_totals.rs",
-      "sha256": "609a7d0da6872e05d86575e7845646852341cd334bbae4f3b945b2c1aa0fa6c8"
+      "sha256": "807b61314fffb27140146a0d688b0e96c5e547cd8f77da8651b05bc7cb9c6741"
     },
     {
       "path": "crates/plugness-core/src/watch.rs",
-      "sha256": "6fce872a8d9f9a17e59b78c6a6d18f11806183a6acaca3845f5faa025aec4456"
+      "sha256": "479e2902417064491f400e87c510a140320057834b12cb43af56b91ca1d791cd"
     },
     {
       "path": "crates/plugness-core/src/watch_otlp.rs",
-      "sha256": "106f3a9ccb123b62c783d0a27b558012aa0dc42919972988e1cb6d4ce6cec135"
+      "sha256": "d89cdbd493e71e97223fa6c65e462d0a984c44813321c2486913ecfa63629f5f"
     },
     {
       "path": "crates/plugness-core/src/watch_runtime.rs",
-      "sha256": "08fd99d0fa843026bcf61c397b554fa1a1ce8612af75e173a2dc1bb5d1a379ae"
+      "sha256": "9acc96d356b28d54ca119ee8fc92e19fdc4db995f024bead7d201dc527a22f49"
     },
     {
       "path": "crates/plugness-core/src/workcell_copy.rs",
-      "sha256": "428aab39933e4eed482a8872a7554826d1d839f2e2a8fc3885169f2e531ebaab"
+      "sha256": "d760c9e94fe9c8158e7ee4efd58e1f810aa355e6e45f563bd91ab27341c99abe"
     },
     {
       "path": "crates/plugness-core/src/workcell_diff.rs",
-      "sha256": "c302d2c0bf99bf60c60f4af7e94236f77080cfe02bfaf468df06004ae400c2c2"
+      "sha256": "d46d3032febb612f4d433c212cb58b4ed31d94902351cad9142651a78bf3eaa1"
     },
     {
       "path": "crates/plugness-core/src/workcell_git.rs",
@@ -1673,15 +1765,19 @@
     },
     {
       "path": "crates/plugness-core/src/workcell_paths.rs",
-      "sha256": "42bbf3c702bf74c4e983d7aa1864ae075ec5df4983f902de845fdde6c8f6f3ac"
+      "sha256": "48378cccd446396243584806df37679e47dbd75f7c5627fbcc83426ff9307bb4"
     },
     {
       "path": "crates/plugness-core/src/workcell_plan.rs",
       "sha256": "210e87e4a268cc77f0edd1c81d3dc2e6718e33a065bc112459f3f5657f59a756"
     },
     {
+      "path": "crates/plugness-core/src/worker_pool.rs",
+      "sha256": "a8fe23b8890649ea4165f3acc5a9f41a49f382dee7d0eec1c1762f75dfada7f0"
+    },
+    {
       "path": "crates/plugness-core/src/working_context.rs",
-      "sha256": "ec1ac18625dad86458fcab5d956aa7f8cd54084c56acc74e917725b48e062545"
+      "sha256": "ffd291d8077d99b45cb5aebdc6f6b2e5cd0c8dfeee5785395df26f40aee9bcf4"
     },
     {
       "path": "crates/plugness-core/tests/apply_lock_process.rs",
@@ -1689,7 +1785,7 @@
     },
     {
       "path": "crates/plugness-core/tests/apply_ready.rs",
-      "sha256": "7903463eb46f7801700d645b88c6fb231f0ed1e72dc9d4fee80b78f1f2de1e0e"
+      "sha256": "c48a7340e9f9c35771ffa78e4392841a61774e3feb432502a9ba37ad801c63d0"
     },
     {
       "path": "crates/plugness-core/tests/approval_expiry.rs",
@@ -1701,11 +1797,11 @@
     },
     {
       "path": "crates/plugness-core/tests/approval_timeout.rs",
-      "sha256": "91de26286b0320fd5f64f12a68928503e4a1e5f9245f70cf2f18beb7a6638d33"
+      "sha256": "8a9bbba1be414204bb3013ced789373c060896cc5fe25292c3cae99819bda572"
     },
     {
       "path": "crates/plugness-core/tests/attempt_completion.rs",
-      "sha256": "186e42de32e1961d9e3f1922a3824b23ba3b80ea763648171047423ca0216457"
+      "sha256": "91980d073206670caf372ad9fda46f42b22ce9d3ef97a9eac0312cda351a51fb"
     },
     {
       "path": "crates/plugness-core/tests/backend_ledger.rs",
@@ -1725,15 +1821,15 @@
     },
     {
       "path": "crates/plugness-core/tests/budget_gate.rs",
-      "sha256": "e8d721125cc902707fd41be113955f2cc18547dddf66b8a3e244ac1a6cdfd4bd"
+      "sha256": "cb50e69eab220b8ffd32025152fccce71e9330c73de0a8ed14a466e017971d79"
     },
     {
       "path": "crates/plugness-core/tests/budget_turn.rs",
-      "sha256": "065c6a0a127fa8a5fe3eeb6ba8c50850496f54c235ce0c89eb44d3f4b7324fb1"
+      "sha256": "5d84f68c1bac1cfdab08b2ee0a6aefbefb49905dbaa3c8b8892bd4a1c8f755f2"
     },
     {
       "path": "crates/plugness-core/tests/budget_wait.rs",
-      "sha256": "4bc54912420615f94d924fbc9f413e0e7dd4b35bc9e82d670fbee44491dd6bc1"
+      "sha256": "324f8e74049ef141b9045fc5d3db275ae8307b16784f77d24c8d15f0a6c94c09"
     },
     {
       "path": "crates/plugness-core/tests/claude_hook_process.rs",
@@ -1761,7 +1857,7 @@
     },
     {
       "path": "crates/plugness-core/tests/config_applied_store.rs",
-      "sha256": "f3b9a0fdbc8044cd4c64541f6c50a3e7c2e02a7771cf87b25a54d6f67404cc72"
+      "sha256": "c93a5a6126daaccdca5418af6243314ad4b97deef5035e3a892121d0123613a0"
     },
     {
       "path": "crates/plugness-core/tests/connector_process.rs",
@@ -1769,23 +1865,23 @@
     },
     {
       "path": "crates/plugness-core/tests/copy_baseline.rs",
-      "sha256": "a5c3ef8ae5ff7c1bbc121f058d30bc8a0ec4b063965beedfffb585e77c311609"
+      "sha256": "07bf55a81253aaab9310add13af7b98c153c3d1abe6fe2a9f8a7e7231ac70496"
     },
     {
       "path": "crates/plugness-core/tests/decision_entry.rs",
-      "sha256": "c4bdf58e8901af0a931c0a2d2a212c6ec4d9c656f596f82b57ee7e98432587d7"
+      "sha256": "58aceb38c75e764de7ae90674c3621ab31298fa01b2490c7133a0f1ca4cbf227"
     },
     {
       "path": "crates/plugness-core/tests/decision_runtime.rs",
-      "sha256": "924cc6309462f575fb94022602bd15e65c8814dc85069d3ddaa516ceeeb62021"
+      "sha256": "b40f2cd38cf9b0a72e27a13b3824e6ca9c020c1794c0dbf79a849ff7671bf759"
     },
     {
       "path": "crates/plugness-core/tests/docs_story_audit.rs",
-      "sha256": "586a9ebc2d59ff390db459864d62e09a35864d37cfbb4f916d1fc790f5b75f1b"
+      "sha256": "7cfd504d96640223cfcfdc2a580d63cc69f6be017b15ef9c7601db6a56a4da6d"
     },
     {
       "path": "crates/plugness-core/tests/doctor_probe_native.rs",
-      "sha256": "db441bd1fd896b2dcfd92ce637a65c4ad0950984e69005b7e82a3bcb16057cb9"
+      "sha256": "11b16129d65c58dd05303f5cf752ef23344b0503f83c4a5a42509ff4ce550fc4"
     },
     {
       "path": "crates/plugness-core/tests/drift_cli.rs",
@@ -1801,23 +1897,27 @@
     },
     {
       "path": "crates/plugness-core/tests/ecosystem_integrations.rs",
-      "sha256": "08f97ecee71f7f34816f09c672278caca4eff8f67c7f091f99ca155f730114b3"
+      "sha256": "017d3a52959638cac50914825fa73d5002992786469d16d481b7327118d873bc"
     },
     {
       "path": "crates/plugness-core/tests/ecosystem_operations_p3.rs",
-      "sha256": "43467e5dc010d3d1fc6f22a9a31adef75a0b850f19c576f6a858aad6857411b9"
+      "sha256": "dba4b4175b70f895f12f773ab59932b86020fe8ce79a8af1e387ebb6569aecd6"
     },
     {
       "path": "crates/plugness-core/tests/ecosystem_services_001_015.rs",
-      "sha256": "ef12faadf093bd43c03eade09bd70c67e5e03ae1dbe4c38b6154f5ecea8da4b3"
+      "sha256": "4701754f59cb5f662bd81cc21c461d5752877c7cddfca3f7f2b815e41b62a792"
     },
     {
       "path": "crates/plugness-core/tests/ecosystem_services_016_030.rs",
-      "sha256": "0a67ed93fb705f60e37e93f85ff6a8550a89faf6197a48a8d64ab5e807521936"
+      "sha256": "1c2eabed4a3bf780f038261522a1aa7495cbf2bd38db12771efcd5f0156859d5"
     },
     {
       "path": "crates/plugness-core/tests/extension_runtime.rs",
-      "sha256": "97b3d9502e6d682b43f18dbd1fc1cd64894e5d99c2135628d1d866b609a7ab4b"
+      "sha256": "f3906eb7d66998d46b40ae5f1bdbb8a0767169e5574d1cbaab6109e664a41ab0"
+    },
+    {
+      "path": "crates/plugness-core/tests/external_backends.rs",
+      "sha256": "4b63021d4dec6537277957051bd0e457a9b58dd31cf90f4e90b4ca77dbd5bdb7"
     },
     {
       "path": "crates/plugness-core/tests/fault_campaign.rs",
@@ -1825,7 +1925,7 @@
     },
     {
       "path": "crates/plugness-core/tests/fence_inputs.rs",
-      "sha256": "2c842e6b841c42d1784485d7c207e12a9b843cda960f71952eb139e9a5f881f2"
+      "sha256": "874295975d499a3d6db260dab42db53c54560364011daca8249d26330252003b"
     },
     {
       "path": "crates/plugness-core/tests/frontend_process.rs",
@@ -1841,11 +1941,11 @@
     },
     {
       "path": "crates/plugness-core/tests/input_gate_store.rs",
-      "sha256": "167d19b14d6c0eb69a4c29dc514ef9f62b09e9318f95d179ef81ff57f9bc66a1"
+      "sha256": "36b2591cbd424f4086e551dd2af1435f1426ac4b2850f66ac8f2d2f9514b481b"
     },
     {
       "path": "crates/plugness-core/tests/input_wait_store.rs",
-      "sha256": "8cac1253e9cbd95fc38cb6eea7371fe29baff2192950d72db1a803e25eb5464f"
+      "sha256": "7bcb864209d0e9b01183345cad7dd2ed7a4010a3118344530d215dba17e8e0ed"
     },
     {
       "path": "crates/plugness-core/tests/ledger_transition.rs",
@@ -1877,23 +1977,23 @@
     },
     {
       "path": "crates/plugness-core/tests/pinned_decision.rs",
-      "sha256": "b239111f93c201b29f1c4ad80baaced00f8619ba597f6c13f8433a988b38569c"
+      "sha256": "969565190b568c178ac10cf9dc81e891f61c00b8465f76e8597fb6f942f75a25"
     },
     {
       "path": "crates/plugness-core/tests/plan_cli.rs",
-      "sha256": "e5c7aa9c5b0eea584e715a25bd5b49804815b8af8f43243534c77141764eed79"
+      "sha256": "dacec64a770630b47a956dd1d9124a648a969b9c247154a07cd3eb38d30bcc05"
     },
     {
       "path": "crates/plugness-core/tests/resume_migration.rs",
-      "sha256": "40cbed368e36c240331af1797bc600a72727864e2c980fc6b6c814709c314d8b"
+      "sha256": "e6c8bdb7327afad9576dece7d86621f4afdaf56ebea8071317220deb63d7593f"
     },
     {
       "path": "crates/plugness-core/tests/session_e2e.rs",
-      "sha256": "4528cb1c391a4d488e3cee4287e85ea8c8120b95784192e37fc4d290195428ca"
+      "sha256": "3d632cdf7b3b2f777a98e56ae457fdbe7b2dde121bc0405a4513de8f214215c3"
     },
     {
       "path": "crates/plugness-core/tests/session_preflight.rs",
-      "sha256": "9c5042edfd39843a25f64bb2249a8603151352c5f06a1c68444312a1446e219b"
+      "sha256": "af74afca8d78349f52d22939b28e923e4e2b86d3a1e9ffbf24b4452d19ab7549"
     },
     {
       "path": "crates/plugness-core/tests/session_resume.rs",
@@ -1913,7 +2013,7 @@
     },
     {
       "path": "crates/plugness-core/tests/support/claude_process.rs",
-      "sha256": "d68b93b642ed1cb09869bf3be276f546f1676a68a182394af8892e333a433008"
+      "sha256": "57e8d9a7557bd7d242b5f46b27cfa1a2c44e2408c58a55522afa841c93a7612a"
     },
     {
       "path": "crates/plugness-core/tests/support/conformance_cases.rs",
@@ -1925,11 +2025,11 @@
     },
     {
       "path": "crates/plugness-core/tests/support/decision_vector_cases.rs",
-      "sha256": "58f4e969eaeb6590f03fe4de705e232314755244b21a8b44ffbc7bd0e54be7dc"
+      "sha256": "3b2ebeb2eaba55c494eccf32d041e1784ecc364d19d99549e1f344ee7c87ad0d"
     },
     {
       "path": "crates/plugness-core/tests/support/ecosystem_claude_p2.rs",
-      "sha256": "af0e30c7d0ab4647b90141b094b2db7fbc7750966b1a10d3097bc8355143f554"
+      "sha256": "71b73597bdd61191284bb6d1adf9cc1befb778658bfe571018d71f1da344ecc5"
     },
     {
       "path": "crates/plugness-core/tests/support/ecosystem_delivery_001_015.rs",
@@ -1945,7 +2045,7 @@
     },
     {
       "path": "crates/plugness-core/tests/support/egress_fault.rs",
-      "sha256": "789801f8fc147fb732f09273963533b9234138c33ad9b536f9e10bbca88e5593"
+      "sha256": "8c87ba1771bc01655986746c78a8a1deee848d0900598e057a80235a5676dc73"
     },
     {
       "path": "crates/plugness-core/tests/support/extension_process.rs",
@@ -1969,7 +2069,7 @@
     },
     {
       "path": "crates/plugness-core/tests/support/launcher_bridge.rs",
-      "sha256": "4d2c5853da1ca06db12e3625ca556f0e9e641acf2950681be3165de8fd9885eb"
+      "sha256": "87ef47ac7eab7575b5128e87e0e0acab828937d1a53ec8840ce94347e41ca54f"
     },
     {
       "path": "crates/plugness-core/tests/support/lock_process.rs",
@@ -1981,7 +2081,7 @@
     },
     {
       "path": "crates/plugness-core/tests/support/parity_golden.rs",
-      "sha256": "66e6929005f8d67000566fbed855a7f5fff93cd0f0a95e3d1ebf4a496008550b"
+      "sha256": "6b50469e5941de8cf83abc7aec8bdceb0bbc11ad0b5d810b8bd567f16d670f6a"
     },
     {
       "path": "crates/plugness-core/tests/support/reader_vectors.rs",
@@ -2001,15 +2101,15 @@
     },
     {
       "path": "crates/plugness-core/tests/turn_count.rs",
-      "sha256": "549255af4c3cf5fbc241d0fbd5bd040ee978ff4f774c14e4f43901ee54877700"
+      "sha256": "5b083e701d16b72ff5efa11062e5bf1edd81f31b0bbc218e2e0eaf404b1572ff"
     },
     {
       "path": "crates/plugness-core/tests/usage_persistence.rs",
-      "sha256": "ea646a695ac23aefd462114c4ba74a820bbcfd98665286dc77ab7659d9a493e9"
+      "sha256": "253e0a865327c7af145c1e2705807a256290fdf840398c17a8f6a74f0beaeb0d"
     },
     {
       "path": "crates/plugness-core/tests/usage_totals.rs",
-      "sha256": "7cada9fff36af692e6a360cdc09e3c5199c985eeb0eeaf4e6cb2a37f5fd81852"
+      "sha256": "5eafdebc0c09fa2b15694c025ef94fc114b0044e8c1d522f4ee183234a5c0df9"
     },
     {
       "path": "crates/plugness-core/tests/watch_cli.rs",
@@ -2017,7 +2117,7 @@
     },
     {
       "path": "crates/plugness-core/tests/workcell_copy.rs",
-      "sha256": "f1179ad6aa1cdb0e7eb930b97a738334ae02d559b5bc8d5894d4a143d6679d47"
+      "sha256": "a3bef59bd05a435e2d1298fe827e7dfa66710b339b6da1d7df3314cc3f3ed65a"
     },
     {
       "path": "crates/plugness-core/tests/workcell_diff.rs",
@@ -2025,11 +2125,11 @@
     },
     {
       "path": "crates/plugness-core/tests/workcell_git.rs",
-      "sha256": "f571bd75de9ad830e35a219d8ee997c91148ea95d9472dd2f251ed79dddc348f"
+      "sha256": "87ad5fb7682881ebcf0a5ab25812e82a59c9be1aeb4d33d3a29b1ae20853242d"
     },
     {
       "path": "crates/plugness-core/tests/workcell_paths.rs",
-      "sha256": "277ff86e380973372769167cdc62307c36e9348066984b659370d1bbeb82632f"
+      "sha256": "812525d2e571c44066ca4b634e9f09181e9cf7b267116aa6558e5c96737be3cd"
     },
     {
       "path": "crates/plugness-ir/examples/export-schema.rs",
@@ -2057,7 +2157,7 @@
     },
     {
       "path": "crates/plugness-ir/src/approval.rs",
-      "sha256": "abe3761be7035215e5de68750bb357bd81dc9474c9b5bfb1c5a2d3829f843357"
+      "sha256": "f17950f25df2914005cdb4b667a5e17b32f6bda05d44b511f5142419ed1967ae"
     },
     {
       "path": "crates/plugness-ir/src/backup_record.rs",
@@ -2065,7 +2165,7 @@
     },
     {
       "path": "crates/plugness-ir/src/brief_render.rs",
-      "sha256": "134250039df2bda3c72570b1c9e16da37f6bab058d5e9b8daa1a4ad81716851e"
+      "sha256": "e26400606bb2cce6ca0c8d4c78a5332892d77e2f27961474a51d31de59ac1c6c"
     },
     {
       "path": "crates/plugness-ir/src/brief_template.rs",
@@ -2085,7 +2185,7 @@
     },
     {
       "path": "crates/plugness-ir/src/capability.rs",
-      "sha256": "601829cd6366958fa9d3b1dc113fa1d4acd39739f11cadb35c408db15ec55d0f"
+      "sha256": "108bb8a48e28ea2ded204886a56b380380b648dac86ccbee3e4e50d31e30223e"
     },
     {
       "path": "crates/plugness-ir/src/class_support.rs",
@@ -2133,7 +2233,7 @@
     },
     {
       "path": "crates/plugness-ir/src/delegation.rs",
-      "sha256": "194c3569a51add423f3138e8175134692d2695e49c59f8b118eb70b7e08fc01e"
+      "sha256": "47ca5c79c3894c2c2722a21e4ffa7c13960cce4dacd5117e28a7ee93ccf32572"
     },
     {
       "path": "crates/plugness-ir/src/diagnostic.rs",
@@ -2177,11 +2277,11 @@
     },
     {
       "path": "crates/plugness-ir/src/input_extractors.rs",
-      "sha256": "8cb0b9a94104758d0b0e666692ceaae18736765730678609f4dead36df38725b"
+      "sha256": "74551747ae41e90ee8f1df2974722da59c207a3f937eeea4e5d2d7d1e3674db9"
     },
     {
       "path": "crates/plugness-ir/src/input_shield.rs",
-      "sha256": "169a5f1ec21927fbd77f134ab98ca31cb30f72b02b94ba787c8a08d719d2337c"
+      "sha256": "7849ffe0b7730769e29b4f381c66343290c7d47dac44e0011b81f777fa5cbaab"
     },
     {
       "path": "crates/plugness-ir/src/instruction_block.rs",
@@ -2205,7 +2305,7 @@
     },
     {
       "path": "crates/plugness-ir/src/lib.rs",
-      "sha256": "6aee3fbb467ed258abbd444ae0ffa798f4464f54217b40b5d8c6bf5e33d109be"
+      "sha256": "9489ff766111fef85185211f3131705440a3c6ac1d6aff210a48ceccfcead62e"
     },
     {
       "path": "crates/plugness-ir/src/limits.rs",
@@ -2221,7 +2321,7 @@
     },
     {
       "path": "crates/plugness-ir/src/live_decision_inputs.rs",
-      "sha256": "584ded4c4525704a8b58b4543b5c3f5e0685d8d970f9647164f8e0b0d8934257"
+      "sha256": "3afe0f9bcaf0b22223cac5d7ea9da5829266cf42ec1056a62d28fe4ddea68bed"
     },
     {
       "path": "crates/plugness-ir/src/live_document.rs",
@@ -2365,15 +2465,15 @@
     },
     {
       "path": "crates/plugness-ir/src/semantic.rs",
-      "sha256": "cc6abaf5ba00bf49914bd2e8dff6628b8e2fff3624c258aa651bb428f9837248"
+      "sha256": "637a91c088cfb60bf4ed1372783ab1b69682bf118277a5ad9984b1de6f9dd60e"
     },
     {
       "path": "crates/plugness-ir/src/semantic_extractors.rs",
-      "sha256": "bb792ff6f579d4730701cd5b7e4de4f74fd2de7bd4db53e6c363494210f5440c"
+      "sha256": "734fe02cdedfac3cbaa53e741723e7df6bcda66a237d814f2cfc313c91f3a4d9"
     },
     {
       "path": "crates/plugness-ir/src/shell_command.rs",
-      "sha256": "bb6bd56ffda830c80dabdfe25c117d8e501b31af04f57b66549c97bf3397b4f3"
+      "sha256": "0e0f5f53e85615ce8656113a924b6396c1d075da1dc96df17b72031b26e2a8d9"
     },
     {
       "path": "crates/plugness-ir/src/snapshot.rs",
@@ -2384,20 +2484,24 @@
       "sha256": "392d13939e27a624e9fa6aa86f9373d87b852de25bc94a27fa5107a7fdb9aaa8"
     },
     {
+      "path": "crates/plugness-ir/src/text_search.rs",
+      "sha256": "e63653ae7953ed4fa5268c657eb6d92935a3e6605e47054aa68009db8b286bd2"
+    },
+    {
       "path": "crates/plugness-ir/src/tool_exposure.rs",
-      "sha256": "753d140a4420f811ae0bf92685f3b548d18e6d850e054c4a6c1730770a2769d7"
+      "sha256": "9eb5d841839d22a4c7951dfbc89aff39e531816b28344567bfa92e6f9ef7b2b0"
     },
     {
       "path": "crates/plugness-ir/src/tool_fence.rs",
-      "sha256": "a2bf8e296b449e860b53d704afa803ca2437f801a01d5dd8f00265150b7837d8"
+      "sha256": "de105d082b40d501c89b4a666d2a48f2dd48cc69ba26fd5ae5836d15ca1139ce"
     },
     {
       "path": "crates/plugness-ir/src/tool_port.rs",
-      "sha256": "dd0913a161f8309787b631f2afa1a6275c245a5c7ba13b3ded09dd5dbedf6791"
+      "sha256": "a193a28004e7fbc7451095ca9f0a909cbce13f448c3c97e67b47b99ec05efd2b"
     },
     {
       "path": "crates/plugness-ir/src/trail_mask.rs",
-      "sha256": "963e85129eb501818211790ed451e7e2af92eab661eab421be40a656b4acca00"
+      "sha256": "4df52033a86da04ae41a178989e89d9ef43344d2c5318a2574181d3545a7a77a"
     },
     {
       "path": "crates/plugness-ir/src/trail_record.rs",
@@ -2529,7 +2633,7 @@
     },
     {
       "path": "crates/plugness-platform/src/lib.rs",
-      "sha256": "49097c645aff0b0381334805db6de7cf8ef27bfbd975f7905bd04c5382356b22"
+      "sha256": "a2b9416abf8ce1a73c0cf8356df8c05926668e1d22d453dd9448fb477762681e"
     },
     {
       "path": "crates/plugness-platform/src/linux.rs",
@@ -2549,11 +2653,11 @@
     },
     {
       "path": "crates/plugness-platform/src/process_tree.rs",
-      "sha256": "aaa15ae4c2f950d48e33b8bb11f8734c394987632a735603b82e8514e797e212"
+      "sha256": "da28a3f06e949e326d5d9214cfd9c53223e7b10811929c51255f1f1ff346e244"
     },
     {
       "path": "crates/plugness-platform/src/windows.rs",
-      "sha256": "815da56b333ae64dba69d311a2b2d53cf3a8ba03fdceed2a821f32256b97a5ae"
+      "sha256": "8331061e2727976d69495b44d04b416d218ece5e8e640c07c17083912581b9e1"
     },
     {
       "path": "crates/plugness-platform/src/windows_console.rs",
@@ -2697,7 +2801,7 @@
     },
     {
       "path": "tools/conformance/author-decision-vectors.py",
-      "sha256": "c20e6ac2a4f9ea31d7dc98f56398e428cdf2283aca9b5148d508b642341de774"
+      "sha256": "57b2c292718de473f48c0e7b5dfebdcb69a2ffed24c1b8b4d73f9bbd7b92ded5"
     },
     {
       "path": "tools/conformance/author-diagnostic-vectors.py",
@@ -2836,6 +2940,18 @@
       "sha256": "aaceb415e46af852ccb72ebf95358ea9a23f5916afb57d13c99223fc33364215"
     },
     {
+      "path": "tools/release/node-packages.py",
+      "sha256": "1dda99a1b26210fafb4781acb93d9030a45663f27922101c200956097199d8b1"
+    },
+    {
+      "path": "tools/release/package-readme.py",
+      "sha256": "6ca7b0a53396fbf97915395fed1dc4ca40e2a593cd775cad795c239d3778e47c"
+    },
+    {
+      "path": "tools/release/python-wheels.py",
+      "sha256": "24b3a58f6d9085aaae72b78c6e15eacaa41c490c56bb764e3d5491919ffbee32"
+    },
+    {
       "path": "tools/release/refresh-m7-release-evidence.py",
       "sha256": "e3e1e40ca9cb6a33ae1da810bb41eb42096b848d068b7e8c4d7f30cfaa3b5946"
     },
@@ -2860,8 +2976,20 @@
       "sha256": "633df61258bb97caf9acd77bc620bd7304f4b4f332c9ce15e924fa05619a2ca1"
     },
     {
+      "path": "tools/release/test-node-packages.py",
+      "sha256": "ede98913da52d819d41b6b5f4027aac307d8ace9a11ef77c23bfc24da3886502"
+    },
+    {
+      "path": "tools/release/test-plugin-upgrade.py",
+      "sha256": "d0de274215ed89a5029d286469267305a76b397ec41f341931e6c6efad916ba7"
+    },
+    {
+      "path": "tools/release/test-python-wheels.py",
+      "sha256": "3ba13ef2c4e8d9d4c4e9d2c49d88a80b3c3e27a13fbba5b82c9510e3ca4f14a0"
+    },
+    {
       "path": "tools/release/test-source-distribution.py",
-      "sha256": "36cdf8b76bf1e4c943fdd818c2dd6ab4e8a71e70ae924ced46cab9a2c907baa9"
+      "sha256": "4e08fcdde70279355d6a54b22ad716fc323a88788441c110152fc7f2fc4465b6"
     },
     {
       "path": "tools/release/verify-ci-release.py",
@@ -2885,7 +3013,7 @@
     },
     {
       "path": "tools/spec/generate-m7-reference.py",
-      "sha256": "92863f908c58d3080cf8cc7b561bab46fe0e75582def9f5f2404435b961e6dc1"
+      "sha256": "d08f1c35b12b8d41ab11dc6060ce4476fe17f19559b8718b735d5d2d5422c0a4"
     },
     {
       "path": "tools/spec/m6-ont-catalog.py",
@@ -2893,7 +3021,7 @@
     },
     {
       "path": "tools/spec/operation-contract.mjs",
-      "sha256": "75dfba9ae3fb7c3781f9818eae03988736a9b5e51f27499f4fcd347458a27039"
+      "sha256": "0a9b5e8ebed2bdbad5d8b50545005c76d415c3a296cd1cc20774e11f2e267d13"
     },
     {
       "path": "tools/spec/parameters.mjs",
@@ -4065,7 +4193,7 @@
         {
           "path": "crates/plugness-ir/src/semantic.rs",
           "lines": [
-            923
+            924
           ],
           "status": "candidate-only",
           "kind": "source-or-tool",
@@ -4272,7 +4400,7 @@
         {
           "path": "crates/plugness-ir/src/semantic.rs",
           "lines": [
-            2334
+            2335
           ],
           "status": "candidate-only",
           "kind": "source-or-tool",
@@ -4332,11 +4460,11 @@
         {
           "path": "crates/plugness-core/src/config_prepare.rs",
           "lines": [
-            143,
-            148,
-            311,
-            317,
-            322
+            157,
+            162,
+            383,
+            389,
+            394
           ],
           "status": "candidate-only",
           "kind": "source-or-tool",
@@ -4372,9 +4500,9 @@
         {
           "path": "crates/plugness-ir/src/semantic.rs",
           "lines": [
-            1321,
-            1388,
-            1429
+            1322,
+            1389,
+            1430
           ],
           "status": "candidate-only",
           "kind": "source-or-tool",
@@ -4427,7 +4555,7 @@
         {
           "path": "crates/plugness-ir/src/semantic.rs",
           "lines": [
-            1630
+            1631
           ],
           "status": "candidate-only",
           "kind": "source-or-tool",
@@ -4512,7 +4640,7 @@
         {
           "path": "crates/plugness-core/src/brief_runtime.rs",
           "lines": [
-            198
+            248
           ],
           "status": "candidate-only",
           "kind": "source-or-tool",
@@ -4530,8 +4658,8 @@
         {
           "path": "crates/plugness-ir/src/semantic.rs",
           "lines": [
-            1709,
-            1743
+            1710,
+            1744
           ],
           "status": "candidate-only",
           "kind": "source-or-tool",
@@ -4584,8 +4712,8 @@
         {
           "path": "crates/plugness-ir/src/semantic.rs",
           "lines": [
-            1839,
-            2303
+            1840,
+            2304
           ],
           "status": "candidate-only",
           "kind": "source-or-tool",
@@ -4629,7 +4757,7 @@
         {
           "path": "crates/plugness-ir/src/semantic.rs",
           "lines": [
-            1802
+            1803
           ],
           "status": "candidate-only",
           "kind": "source-or-tool",
@@ -4715,6 +4843,15 @@
           "method": "exact-id-token-text-match"
         },
         {
+          "path": "crates/plugness-core/src/apply_evidence.rs",
+          "lines": [
+            38
+          ],
+          "status": "candidate-only",
+          "kind": "source-or-tool",
+          "method": "exact-id-token-text-match"
+        },
+        {
           "path": "crates/plugness-core/src/config_inspection.rs",
           "lines": [
             82
@@ -4726,7 +4863,7 @@
         {
           "path": "crates/plugness-ir/src/semantic.rs",
           "lines": [
-            1630
+            1631
           ],
           "status": "candidate-only",
           "kind": "source-or-tool",
@@ -4804,7 +4941,7 @@
         {
           "path": "crates/plugness-ir/src/semantic.rs",
           "lines": [
-            219
+            220
           ],
           "status": "candidate-only",
           "kind": "source-or-tool",
@@ -4848,7 +4985,7 @@
         {
           "path": "crates/plugness-ir/src/semantic.rs",
           "lines": [
-            270
+            271
           ],
           "status": "candidate-only",
           "kind": "source-or-tool",
@@ -5053,7 +5190,7 @@
         {
           "path": "crates/plugness-ir/src/capability.rs",
           "lines": [
-            702
+            722
           ],
           "status": "candidate-only",
           "kind": "source-or-tool",
@@ -5123,7 +5260,7 @@
         {
           "path": "crates/plugness-ir/src/capability.rs",
           "lines": [
-            581
+            591
           ],
           "status": "candidate-only",
           "kind": "source-or-tool",
@@ -5158,7 +5295,7 @@
         {
           "path": "crates/plugness-ir/src/capability.rs",
           "lines": [
-            659
+            671
           ],
           "status": "candidate-only",
           "kind": "source-or-tool",
@@ -5408,7 +5545,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 1739,
+          "line": 1753,
           "text": "| IF-LIB-12 | The TypeScript and Python code shall contain only: type declarations, marshalling of JSON to and from the core, asynchronous wrappers, event streams, and extension helpers. It shall contain no decision logic: no evaluation of policy, no merging of configuration, no state-machine transition, no schema validation beyond the type-level shape. | CON-1 | I: Given a code review of `bindings/` When searched Then no import of rule-evaluation or transition logic exists; C: Given the conformance vectors When run through each binding Then the decisions equal those of the Rust core. |"
         }
       ],
@@ -5851,7 +5988,7 @@
         },
         {
           "path": "docs/design/SRS-Annexes/C-interface-specification.md",
-          "line": 826,
+          "line": 832,
           "text": "| IF-CLI-09 | When the selected frontend lacks the capability for `fmt`, `migrate`, `init`, `schema export`, `explain`, `pack`, or `convert`, the command shall print \"not supported by this frontend\" and exit with code 1. | FR-FEP-03 | C: see IF-FEP-11. |"
         },
         {
@@ -12281,7 +12418,7 @@
         {
           "path": "crates/plugness-ir/src/semantic.rs",
           "lines": [
-            1598
+            1599
           ],
           "status": "candidate-only",
           "kind": "source-or-tool",
@@ -15314,7 +15451,7 @@
         {
           "path": "docs/design/SRS-Annexes/B-ir-and-resource-specification.md",
           "line": 696,
-          "text": "| `spec.tools[].body` | JSON object | N | - | `http` with a method other than `GET`: a JSON template; string leaves may contain `{name}` placeholders PROPOSED[P74] | immutable | P4 | replace | PCN | RS-CONNECTOR-28 |"
+          "text": "| `spec.tools[].body` | JSON object | N | - | `http` with a method other than `GET`: a JSON template; string leaves may contain `{name}` placeholders. Absent on a `write` tool: the validated inputs that `path` and `params` do not use PROPOSED[P74] | immutable | P4 | replace | PCN | RS-CONNECTOR-28 |"
         }
       ],
       "reviewStatus": "reviewed-with-scoped-evidence",
@@ -21722,7 +21859,7 @@
         {
           "path": "crates/plugness-ir/src/semantic.rs",
           "lines": [
-            1946
+            1947
           ],
           "status": "candidate-only",
           "kind": "source-or-tool",
@@ -25111,7 +25248,7 @@
         {
           "path": "docs/design/SRS-Annexes/B-ir-and-resource-specification.md",
           "line": 502,
-          "text": "| RS-POLICY-09 | `argv` | A non-empty list of at most 64 token patterns. Matches when the tool input is a shell command that the shell parser reads as exactly one simple command and the tokens match the pattern list. | AC-POL-3 | - | U/P. |"
+          "text": "| RS-POLICY-09 | `argv` | A non-empty list of at most 64 token patterns. Matches when the tool input is a shell command that the shell parser reads as exactly one simple command and the tokens match the pattern list. A list joined by `;`, `&&`, `\\|\\|` or `\\|` is split first; each simple command is decided on its own and the strictest result counts (Annex A1 DR-POL-03). | AC-POL-3 | - | U/P. |"
         }
       ],
       "reviewStatus": "reviewed-with-scoped-evidence",
@@ -25196,7 +25333,7 @@
         {
           "path": "docs/design/SRS-Annexes/B-ir-and-resource-specification.md",
           "line": 505,
-          "text": "| RS-POLICY-12 | `argv` and unparsed input | If the parser does not understand the command (substitution, expansion, redirection, pipe, list operator, subshell, or any syntax outside the parser subset of Annex A1 POL), the `argv` condition evaluates to `unknown` (RS-POLICY-24). | AC-POL-4, AC-POL-10 | - | P: random shell strings never yield `true` for a rule with a compound command. |"
+          "text": "| RS-POLICY-12 | `argv` and unparsed input | If the parser does not understand the command (substitution, expansion, redirection, background operator, subshell, or any syntax outside the parser subset of Annex A1 POL), the `argv` condition evaluates to `unknown` (RS-POLICY-24). | AC-POL-4, AC-POL-10 | - | P: random shell strings never yield `true` for a list with a part that the rule does not match. |"
         }
       ],
       "reviewStatus": "reviewed-with-scoped-evidence",
@@ -25785,7 +25922,7 @@
         {
           "path": "crates/plugness-ir/src/semantic.rs",
           "lines": [
-            546
+            547
           ],
           "status": "candidate-only",
           "kind": "source-or-tool",

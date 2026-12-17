@@ -43,6 +43,8 @@ pub struct OperatorRequest<'a> {
 pub struct ListedApproval {
     pub request_id: String,
     pub session: String,
+    /// `blueprint@domain` of the Agent that asks.
+    pub handle: Option<String>,
     pub domain: String,
     pub tool: String,
     pub summary: String,
@@ -52,7 +54,7 @@ pub struct ListedApproval {
 }
 impl ListedApproval {
     pub fn to_value(&self) -> serde_json::Value {
-        json!({"request_id":self.request_id,"session":self.session,"domain":self.domain,
+        json!({"request_id":self.request_id,"session":self.session,"handle":self.handle,"domain":self.domain,
             "tool":self.tool,"summary":self.summary,"created":self.created,"expires":self.expires,
             "status":if self.status == Status::Timeout { "timed_out" } else { self.status.as_str() }})
     }
@@ -330,6 +332,7 @@ impl Store {
         session: Option<&Name>,
         subject: &serde_json::Value,
         summary: &str,
+        change: &serde_json::Value,
         clock: i64,
         ttl: i64,
     ) -> Result<String, Error> {
@@ -358,7 +361,7 @@ impl Store {
                 attempt: None,
                 actor: "plugness".into(),
                 live_revision: 0,
-                payload: json!({"approval_id":id.as_str(),"kind":"live_change","subject_digest":digest,"summary":summary,"expires":expires}),
+                payload: json!({"approval_id":id.as_str(),"kind":"live_change","subject_digest":digest,"summary":summary,"change":change,"expires":expires}),
             },
         )?;
         tx.commit()?;
@@ -440,10 +443,10 @@ impl Store {
             let mut bytes = 1024usize;
             for id in ids {
                 let current = loaded(&tx, domain, &id)?;
-                if current.record.kind == Kind::LiveChange {
+                if matches!(current.record.kind, Kind::LiveChange | Kind::Reconcile) {
                     if current.record.status != Status::Pending { verified_decision_in(&tx,domain,&current)?; }
                     let creation=trail_store::read_in(&tx,domain,current.record.id.sequence())?.ok_or(Error::Invalid("approval_audit_missing"))?;
-                    let row=ListedApproval{request_id:id,session:current.session.clone().unwrap_or_default(),domain:domain.as_str().into(),tool:"live_change".into(),summary:creation["payload"]["summary"].as_str().ok_or(Error::Invalid("invalid_summary"))?.into(),created:current.record.requested,expires:current.record.expires,status:current.record.status};
+                    let row=ListedApproval{handle:None,request_id:id,session:current.session.clone().unwrap_or_default(),domain:domain.as_str().into(),tool:if current.record.kind == Kind::LiveChange {"live_change"} else {"reconcile"}.into(),summary:creation["payload"]["summary"].as_str().ok_or(Error::Invalid("invalid_summary"))?.into(),created:current.record.requested,expires:current.record.expires,status:current.record.status};
                     bytes=bytes.checked_add(serde_json::to_vec(&row.to_value()).map_err(|_|Error::Invalid("approval_list_busy"))?.len()+1).ok_or(Error::Invalid("approval_list_busy"))?;
                     if bytes>plugness_ir::ipc_wire::MAX_LINE_BYTES{return Err(Error::Invalid("approval_list_busy"));}
                     rows.push(row);continue;
@@ -451,7 +454,7 @@ impl Store {
                 if current.record.kind == Kind::RouteReview {
                     if current.record.status != Status::Pending { verified_decision_in(&tx,domain,&current)?; }
                     let creation=trail_store::read_in(&tx,domain,current.record.id.sequence())?.ok_or(Error::Invalid("approval_audit_missing"))?;
-                    let row=ListedApproval{request_id:id,session:String::new(),domain:domain.as_str().into(),tool:"route_review".into(),summary:creation["payload"]["summary"].as_str().ok_or(Error::Invalid("invalid_summary"))?.into(),created:current.record.requested,expires:current.record.expires,status:current.record.status};
+                    let row=ListedApproval{handle:None,request_id:id,session:String::new(),domain:domain.as_str().into(),tool:"route_review".into(),summary:crate::task_routing::summary(&tx,domain,current.record.id.as_str()).map_or_else(||creation["payload"]["summary"].as_str().map(str::to_owned).ok_or(Error::Invalid("invalid_summary")),Ok)?,created:current.record.requested,expires:current.record.expires,status:current.record.status};
                     bytes+=serde_json::to_vec(&row.to_value()).map_err(|_|Error::Invalid("approval_list_busy"))?.len()+1;
                     if bytes>plugness_ir::ipc_wire::MAX_LINE_BYTES{return Err(Error::Invalid("approval_list_busy"));}
                     rows.push(row);continue;
@@ -482,7 +485,11 @@ impl Store {
                 if digest != current.record.subject_digest { return Err(Error::Invalid("decision_binding_mismatch")); }
                 let summary = creation["payload"]["summary"].as_str().ok_or(Error::Invalid("invalid_summary"))?;
                 approval::validate_summary(summary).map_err(Error::Invalid)?;
-                let row = ListedApproval { request_id:id, session:session.as_str().into(), domain:domain.as_str().into(), tool:tool.into(), summary:summary.into(), created:current.record.requested, expires:current.record.expires, status:current.record.status };
+                let handle = match current.task.as_deref() {
+                    Some(task) => tx.query_row("SELECT blueprint FROM tasks WHERE domain=?1 AND task_id=?2",params![domain.as_str(),task],|row|row.get::<_,String>(0)).optional()?.map(|blueprint|format!("{blueprint}@{}",domain.as_str())),
+                    None => None,
+                };
+                let row = ListedApproval { handle, request_id:id, session:session.as_str().into(), domain:domain.as_str().into(), tool:tool.into(), summary:summary.into(), created:current.record.requested, expires:current.record.expires, status:current.record.status };
                 bytes = bytes.checked_add(serde_json::to_vec(&row.to_value()).map_err(|_|Error::Invalid("approval_list_busy"))?.len()+1).ok_or(Error::Invalid("approval_list_busy"))?;
                 if bytes > plugness_ir::ipc_wire::MAX_LINE_BYTES { return Err(Error::Invalid("approval_list_busy")); }
                 rows.push(row);
@@ -657,6 +664,23 @@ impl Store {
                 Ok(outcome)
             })
             .map_err(Error::Unauthorized)?
+    }
+    /// The task whose unknown write this request is about.
+    pub(crate) fn reconcile_request_task(
+        &self,
+        domain: &DomainId,
+        id: &str,
+    ) -> Result<Option<String>, Error> {
+        use rusqlite::OptionalExtension;
+        Ok(self
+            .connection
+            .query_row(
+                "SELECT task_id FROM approvals WHERE domain=?1 AND approval_id=?2 AND kind='reconcile'",
+                params![domain.as_str(), id],
+                |row| row.get::<_, Option<String>>(0),
+            )
+            .optional()?
+            .flatten())
     }
     /// Runtime-owned callback cancellation. Binding prevents applying a stale
     /// callback to a different request. This API never returns an allow grant.

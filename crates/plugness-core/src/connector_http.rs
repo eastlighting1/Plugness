@@ -34,7 +34,8 @@ pub fn request(
     let (code,body)=execute(root,request,timeout)?;
     if request["status_probe"] == true {
         return if (200..300).contains(&code) {
-            Ok(json!({"applied":true}))
+            let body = serde_json::from_slice::<Value>(&body).unwrap_or(Value::Null);
+            Ok(json!({"applied":true,"body":body}))
         } else if code == 404 {
             Ok(json!({"applied":false}))
         } else {
@@ -42,7 +43,12 @@ pub fn request(
         };
     }
     if !(200..300).contains(&code) {
-        return Err("connector_http_status");
+        // A client error is a decision of the service, except the three that
+        // say nothing about an earlier copy of the same request.
+        let refused = request["write"] == true
+            && (400..500).contains(&code)
+            && ![408, 409, 425].contains(&code);
+        return Err(if refused { "connector_http_refused" } else { "connector_http_status" });
     }
     serde_json::from_slice(&body).map_err(|_| "connector_output_invalid")
 }
@@ -52,10 +58,11 @@ fn execute(root:&std::path::Path,request:&Value,timeout:Duration)->Result<(u16,V
         return Err("bound_value_rejected");
     }
     let mut config = zeroize::Zeroizing::new(format!(
-        "silent\nshow-error\nproto = \"=http,https\"\nmax-redirs = 0\nconnect-timeout = 10\nmax-time = {}\nmax-filesize = 134217728\nurl = {}\nrequest = {}\nwrite-out = \"\\n%{{http_code}}\"\n",
+        "silent\nshow-error\nproto = \"=http,https\"\nmax-redirs = 0\nconnect-timeout = 10\nmax-time = {}\nmax-filesize = 134217728\nurl = {}\nrequest = {}\nwrite-out = \"{}\\n%{{http_connect}}\\n%{{http_code}}\"\n",
         timeout.as_secs_f64(),
         quote(url)?,
-        quote(request["method"].as_str().unwrap_or("GET"))?
+        quote(request["method"].as_str().unwrap_or("GET"))?,
+        if request["describe"]==true {"\\n%{content_type}\\n%{redirect_url}"} else {""}
     ));
     // A private connector's fixed endpoint is explicitly privileged; Web clients use the proxy.
     config.push_str(&format!(
@@ -85,31 +92,73 @@ fn execute(root:&std::path::Path,request:&Value,timeout:Duration)->Result<(u16,V
         .collect();
     #[cfg(not(windows))]
     let environment = Vec::new();
-    let data = super::connector_gateway::run(
+    let (exit, mut data) = super::connector_gateway::run_coded(
         &executable()?,
         &["--disable".into(), "--config".into(), "-".into()],
         root,
         &environment,
         config.as_bytes(),
-        timeout,
-        134_217_732,
+        // Curl ends by itself first and says why.
+        timeout + Duration::from_secs(1),
+        134_217_740,
     )?;
-    let split = data
-        .iter()
-        .rposition(|b| *b == b'\n')
-        .ok_or("connector_output_invalid")?;
-    let code = std::str::from_utf8(&data[split + 1..])
-        .ok()
-        .and_then(|s| s.parse::<u16>().ok())
-        .ok_or("connector_output_invalid")?;
-    Ok((code,data[..split].to_vec()))
+    let mut number = || {
+        let split = data.iter().rposition(|b| *b == b'\n')?;
+        let line = data.split_off(split);
+        std::str::from_utf8(&line[1..]).ok()?.parse::<u16>().ok()
+    };
+    let code = number().ok_or("connector_output_invalid")?;
+    let tunnel = number().ok_or("connector_output_invalid")?;
+    // Core's own proxy answers before anything reaches the service.
+    let refusal = if tunnel >= 400 { tunnel } else if code >= 400 && proxy_refusal(&data) { code } else { 0 };
+    match refusal {
+        0 | 504 => (),
+        502 if tunnel == 0 && !unreachable(&data) => (),
+        502 => return Err("connector_unreachable"),
+        _ => return Err("egress_denied"),
+    }
+    match exit {
+        Some(0) => (),
+        // Name, connection or TLS failed, so no request was sent.
+        Some(5 | 6 | 7 | 35 | 60) => return Err("connector_unreachable"),
+        Some(28) => return Err("connector_timeout"),
+        _ => return Err("connector_exit"),
+    }
+    Ok((code, data))
+}
+fn proxy_refusal(body: &[u8]) -> bool {
+    body.len() < 1024
+        && serde_json::from_slice::<Value>(body)
+            .is_ok_and(|v| v["error"] == "plugness_egress_denied")
+}
+fn unreachable(body: &[u8]) -> bool {
+    serde_json::from_slice::<Value>(body).is_ok_and(|v| v["reason"] == "upstream_unreachable")
 }
 /// Native web broker transport, always explicitly proxied and never redirected.
 pub(crate) fn fetch(root:&std::path::Path,url:&str,proxy:&str,timeout:Duration)->Result<Value,&'static str>{
-    let (status,body)=execute(root,&json!({"url":url,"method":"GET","proxy":proxy}),timeout)?;
+    let page=page(root,url,proxy,timeout)?;
+    Ok(json!({"status":page.status,"body":page.body}))
+}
+pub(crate) struct Page {
+    pub status: u16,
+    pub media: String,
+    /// Where the answer sends the reader. It is never followed here: every
+    /// address needs its own decision.
+    pub redirect: Option<String>,
+    pub body: String,
+}
+pub(crate) fn page(root:&std::path::Path,url:&str,proxy:&str,timeout:Duration)->Result<Page,&'static str>{
+    let (status,mut body)=execute(root,&json!({"url":url,"method":"GET","proxy":proxy,"describe":true}),timeout)?;
+    let mut line=||->Result<String,&'static str>{
+        let at=body.iter().rposition(|b|*b==b'\n').ok_or("web_response_invalid")?;
+        let line=String::from_utf8(body.split_off(at)[1..].to_vec()).map_err(|_|"web_response_invalid")?;
+        Ok(line)
+    };
+    let redirect=line()?;
+    let media=line()?.to_ascii_lowercase();
     if body.len()>1024*1024{return Err("web_response_limit")}
     let body=String::from_utf8(body).map_err(|_|"web_response_not_text")?;
-    Ok(json!({"status":status,"body":body}))
+    Ok(Page{status,media,redirect:Some(redirect).filter(|s|!s.is_empty()),body})
 }
 pub fn evidence() -> Result<Value, &'static str> {
     let path = executable()?;

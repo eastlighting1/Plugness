@@ -21,7 +21,9 @@ try {
 }
 ```
 
-With `plugness-core` 0.1.5 and the `readonly` preset, `validate` can succeed while `plan` reports `PLG-6013`. The `limits/operator-deny-bash` rule checks `argv`, which Bash does not provide. Do not rely on this rule to block Bash.
+With `plugness-core` 0.1.5 and the `readonly` preset, `validate` can succeed while `plan` reports `PLG-6013`. The `limits/operator-deny-bash` rule checks `argv`, which Bash does not provide. Do not rely on this rule to block Bash. Later versions fix this.
+
+`PLUGNESS_CHECK_EXECUTABLES`: absolute path of a `check-executables.lock`. Set it before `Plugness.open` or the CLI starts to use Output Check `commands`. Without it, such a check is refused.
 
 ## Available Namespaces
 

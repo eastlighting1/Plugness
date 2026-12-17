@@ -102,11 +102,6 @@ impl Rules {
         if live.is_some_and(|live| live.caller != self.caller) {
             return deny("live_caller_mismatch");
         }
-        if !self.dispatch.contains(target)
-            || live.is_some_and(|live| !live.dispatch.contains(target))
-        {
-            return deny("not_in_dispatch");
-        }
         if !self.links.contains(target) || live.is_some_and(|live| !live.links.contains(target)) {
             return deny("link_not_allowed");
         }
@@ -152,7 +147,7 @@ mod tests {
             link_only
                 .evaluate("worker", &chain(&["caller"]), None)
                 .cause,
-            Some("not_in_dispatch")
+            None
         );
         let empty = Rules::compile("caller", &json!({"instructions":"test","tools":[]})).unwrap();
         assert!(!empty.evaluate("worker", &chain(&["caller"]), None).allowed);

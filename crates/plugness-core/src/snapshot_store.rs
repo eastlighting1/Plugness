@@ -81,6 +81,17 @@ pub fn load_artifacts(
         .map_err(LoadError::Integrity)
 }
 
+/// Where each value of a snapshot came from: `Kind/name` to key path to source.
+pub(crate) fn load_origins(project_root: &Path, digest: &Sha256) -> Result<serde_json::Value, &'static str> {
+    let directory = project_root.join(".plugness/state/snapshots");
+    let read = |name: String| read_bounded(&directory.join(name)).map_err(|_| "snapshot_invalid");
+    let snapshot = read(format!("{}.json", digest.as_str()))?;
+    let origin = read(format!("{}.origin.json", digest.as_str()))?;
+    snapshot::restore_with_sidecar(&snapshot, &origin, digest.as_str()).map_err(|_| "snapshot_invalid")?;
+    let mut sidecar = plugness_ir::document::parse_unique_json(&origin).map_err(|_| "snapshot_invalid")?;
+    Ok(sidecar["origins"].take())
+}
+
 /// Security-event admission checks the pinned generation and every source stat.
 /// This path never launches a frontend or replaces the active snapshot.
 pub fn check_hook_sources(project_root:&Path,digest:&Sha256)->Result<(),&'static str>{

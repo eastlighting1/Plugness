@@ -59,6 +59,7 @@ pub fn authorize_scope(
     workcell: &Path,
     tool: &str,
     input: &Value,
+    shared: Option<&Path>,
 ) -> Result<(), Error> {
     use plugness_ir::input_extractors::{Extracted, Extraction, Matcher};
     let raw: Option<String> = store
@@ -107,6 +108,13 @@ pub fn authorize_scope(
             crate::policy_paths::normalize(Path::new(&path), cwd)
                 .map_err(|_| Error::Rejected("scope_path_unknown"))?,
         );
+        // Its own rules apply there, and they are checked separately.
+        if shared.is_some_and(|shared| {
+            crate::policy_paths::normalize(shared, cwd)
+                .is_ok_and(|root| path.starts_with(&format!("{}/", fold(root).trim_end_matches('/'))))
+        }) {
+            continue;
+        }
         if !roots.iter().any(|root| {
             path == *root || path.starts_with(&format!("{}/", root.trim_end_matches('/')))
         }) {
@@ -178,6 +186,10 @@ pub fn authorize_shared(
         };
         if logical.starts_with(&compare_prefix) && !comparable.starts_with(&compare_prefix) {
             return Err(Error::Rejected("shared_path_escape"));
+        }
+        // Listing the Agent's own Domain shows it nothing that it may not read.
+        if !write && comparable == format!("{compare_prefix}{}", domain.as_str()) {
+            continue;
         }
         if comparable == compare_prefix.trim_end_matches('/') {
             return Err(Error::Rejected("fence"));

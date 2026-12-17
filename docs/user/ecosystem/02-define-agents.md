@@ -84,6 +84,7 @@ spec:
 - 세션은 Domain ID 없이 시작하지 않는다. CLI는 `--domain ID`로 지정하며 생략 시 프로젝트 기본 Domain을 해석한다. Node는 `Plugness.open(root, {domain, executable})` 또는 `{domain, endpoint, tokenPath}`로 연결한다. Node의 자체 실행 경로는 domain 생략 시 `default` 문자열을 넘기므로 프로젝트 Domain을 명시한다.
 - Workcell, Trail 레코드, Ledger 행, 산출물 키, Live Config 파일에 모두 Domain ID가 붙는다. Domain 없이 쓰려는 저장은 저장 계층이 거부한다(PLG-9022).
 - 판정 엔진은 모든 판정에서 **"요청 Domain = 대상 Domain"을 가장 먼저** 검사한다. 다르면 다른 규칙을 보기 전에 거부한다(PLG-9009).
+- Connector도 Domain에 속한다. 선언 파일이 한 Domain의 `paths` 안에 있으면 그 Domain의 Agent만 쓸 수 있다. 어느 Domain의 `paths`에도 속하지 않는 Connector는 공용이다.
 - Domain 사이의 교류는 Agent Hub의 라우팅 표에 `cross_domain: true`로 명시한 경로만 허용된다([6.5](06-run-many-agents.md#65-agent-hub)).
 
 **규칙.**
@@ -260,7 +261,7 @@ const session = await plugness.run({
 });
 ```
 
-기존 데몬에 연결할 때는 `executable` 대신 `endpoint`와 `tokenPath`를 명시한다. 라이브러리 사용이 끝나면 `await plugness.close()`로 연결을 정리한다. 공개 세션 재개는 아직 호스트 provider에 연결되지 않았다([8.6](08-audit-and-recover.md#86-중단에서-이어가기)).
+`run()`은 세션이 시작되면 바로 돌아온다. 결과가 나올 때까지 기다리지 않는다. `executable`을 생략하면 패키지에 든 실행 파일을 쓴다. 기존 데몬에 연결할 때는 `executable` 대신 `endpoint`와 `tokenPath`를 명시한다. 라이브러리 사용이 끝나면 `await plugness.close()`로 연결을 정리한다. 중단된 세션은 `plugness run --resume`이나 `plugness.resume()`으로 이어 간다([8.6](08-audit-and-recover.md#86-중단에서-이어가기)).
 
 **시작할 때 Plugness가 하는 일.**
 
@@ -293,8 +294,9 @@ spec:
 
 **동작.**
 
-- 경로는 `{root}/{domain}/{task_id}`로 고정된다.
-- `mode: auto`는 대상이 git 저장소면 git worktree를, 아니면 디렉터리 복사를 쓴다. 쓴 방식은 Run Fingerprint에 기록된다.
+- 경로는 `{root}/{domain}/{task_id}`로 고정된다. 프로젝트 안의 `root`는 `.gitignore`에 넣는다.
+- `mode: auto`는 대상이 git 저장소면 git worktree를, 아니면 디렉터리 복사를 쓴다. 쓴 방식은 Run Fingerprint에 기록된다. `mode: worktree`와 `mode: copy`로 직접 고를 수도 있다. git worktree에는 git 2.45.1 이상이 필요하다.
+- `copy`는 프로젝트 폴더의 지금 파일을 복사한다. `.git`, `.plugness/state`, `.plugness/generated/bin`은 복사하지 않는다. `.gitignore`에 걸린 파일은 복사한다. 전체가 64 MiB를 넘거나 240자보다 긴 경로가 있으면 세션을 시작하지 않고 이유를 알려 준다. 복사본에는 체크포인트용 저장소만 있으므로 `git log`에 이전 이력이 보이지 않는다. 세션이 시작할 때의 파일이 첫 커밋이고 단계가 끝날 때마다 커밋이 늘어나므로, `git status`와 `git diff`는 마지막 커밋 뒤에 바뀐 것만 보여 준다.
 - 기준 커밋은 Brief의 `base_commit`에서 받는다.
 - 세션이 끝나면 **diff를 Artifact Store에 저장한 다음** Workcell을 지운다. 순서가 고정이므로 결과물이 정리 과정에서 사라지지 않는다. 저장에 실패하면 지우지 않는다(PLG-9063).
 
@@ -323,11 +325,11 @@ spec:
 
 | 종류 | 형식 | 예 |
 |---|---|---|
-| 호스트 내장 도구 | 호스트의 도구 이름 | Claude Code: `Read`, `Write`, `Edit`, `MultiEdit`, `Grep`, `Glob`, `Bash`, `WebFetch`, `NotebookEdit` / Codex: `Read`, `apply_patch`, `PowerShell`, `cmd` |
+| 호스트 내장 도구 | 호스트의 도구 이름 | Claude Code: `Read`, `Write`, `Edit`, `MultiEdit`, `Grep`, `Glob`, `Bash`, `WebFetch`, `NotebookEdit` / Codex: `Read`, `Write`, `Edit`, `apply_patch`, `Grep`, `Glob`, `PowerShell`, `cmd`, `WebFetch` |
 | Connector 도구 | `<connector>.<tool>` | `orders.get_order`, `devtools.run_tests` |
 
 - 와일드카드는 쓸 수 없다(PLG-6002). 도구를 하나씩 적는다.
-- `validate`는 모든 호스트 도구의 합집합으로 이름을 검사한다. `plan`과 `apply`는 고른 호스트의 목록으로 다시 검사한다. 예를 들어 `Grep`은 Claude Code에는 있지만 Codex에는 없다.
+- `validate`는 모든 호스트 도구의 합집합으로 이름을 검사한다. `plan`과 `apply`는 고른 호스트의 목록으로 다시 검사한다. 예를 들어 `Bash`는 Claude Code에는 있지만 Codex에는 없다.
 - 셸 도구(`Bash`, `PowerShell`, `cmd`)를 넣으려면 `fence.shell`을 켜야 한다(PLG-6012). 인자 단위 통제가 필요하면 셸 대신 Command Connector로 필요한 명령만 노출한다([4.3](04-connect-outside.md#43-private-connector)).
 
 ### Plugness가 자동으로 주는 도구
@@ -347,6 +349,8 @@ spec:
 | `plugness_accept` | Main Agent | 〃 | 결과 수용 |
 | `plugness_request_changes` | Main Agent | 〃 | 수정 요청 |
 | `plugness_cancel` | Main Agent | 〃 | 하위 작업 취소 |
+| `plugness_control` | Main Agent | 〃 | 하위 세션 정지·재개·지시([7.4](07-intervene-live.md#74-agent-control)) |
+| `plugness_link` | 모두 | `links.allow`가 있음 | 다른 Agent를 불러 답을 받음([6.4](06-run-many-agents.md#64-agent-link)) |
 
 **동작.**
 

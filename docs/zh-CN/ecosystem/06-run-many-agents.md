@@ -2,9 +2,7 @@
 
 > 语言: [English](../../en/ecosystem/06-run-many-agents.md) | [한국어](../../user/ecosystem/06-run-many-agents.md) | **简体中文**
 
-本章介绍面向持续接收请求的常驻服务，以及多团队 Agent 相互协作场景的内核功能与接入契约。
-
-> **当前公开运行范围。** `plugness serve` 已运行 IPC、启动恢复、审批超时与 reconcile 巡检以及 Watch。自动分配、扩缩容与 Hub 消费循环位于接收受信任 host provider 的 Rust `serve_foreground_with_hosts` 路径中，尚未接入公开 CLI；存在待办任务时会记录 `dispatch_blocked / trusted_host_measurement_required` 并保留在 `queued` 状态。以下完整架构图展示的是接入该 provider 后的集成形态，无法仅凭 YAML 启用（见 [调度器契约](../../design/contracts/scheduler-operations.md)）。
+本章介绍持续接收请求的常驻服务，以及多个团队的 Agent 相互联系的环境。
 
 ```text
 请求 ─→ Intent Router ─→ Ledger(queued) ─→ Work Dispatcher ─→ Agent Instance
@@ -33,19 +31,36 @@ Agent ←── Agent Hub（按路由表中转，含跨 Domain）──→ Agent
 
 ```powershell
 plugness serve
+plugness serve --host claude     # 所有会话固定使用同一宿主
 ```
 
-通过公开 API 可以显式指定负责的 Blueprint 将任务写入队列；该操作仅表示创建任务，不代表 Agent 已执行完毕。用于自动路由的 `tasks.submit` 并非公开操作，Router 的模型分类、人工复核以及执行 provider 的接入需要单独集成。
+`serve` 先校验要应用的配置，然后在退出之前持续执行以下工作。
+
+- 分配待办任务并启动宿主会话。宿主按每个任务的 Blueprint 的 Class 决定（见[第 1 章](01-getting-started.md#选择宿主)）。
+- 将卡死的会话和中断的任务重新放回队列，投递 Hub 消息，处理审批超时，并计算指标和告警。
+
+如果计算机休眠后唤醒，导致会话的分配时间（lease）已过，该会话也会以同样方式回到队列并重新启动。
+
+任务从另一个终端或程序提交。
+
+```powershell
+plugness task submit --text "运费被收取三次的 bug" --done "添加回归测试" --base-commit HEAD
+plugness task delegate --blueprint bugfixer --task-type bugfix --goal "修复运费重复收取" --done "添加回归测试" --base-commit HEAD
+```
+
+`task submit` 由 [Intent Router](#61-intent-router) 选择负责的 Blueprint，`task delegate` 则直接指定。两条命令都在提交任务后立即结束。结果可用 `plugness ledger ls` 和 `plugness task collect` 查看。
 
 ```ts
 import { Plugness } from "plugness";
 
 const plugness = await Plugness.open(".", {
-  domain: "devassist", executable: process.env.PLUGNESS_EXECUTABLE,
-}); // PLUGNESS_EXECUTABLE 设置为所用 bundle 可执行文件的绝对路径。
+  domain: "devassist",
+  endpoint: process.env.PLUGNESS_ENDPOINT,   // serve 启动时输出的地址
+  tokenPath: process.env.PLUGNESS_TOKEN,     // <项目>/.plugness/state/run/operator.token
+});
 try {
   await plugness.tasks.delegate({
-    blueprint: "bugfixer", // 由调用方显式指定，不执行自动路由。
+    blueprint: "bugfixer",
     task_type: "bugfix",
     task: {goal: issue.title, inputs: [issue.url],
       done_criteria: ["regression test added", "all tests pass"], base_commit: issue.headSha},
@@ -57,7 +72,7 @@ try {
 
 **Intent Router 根据请求内容决定由哪个 Blueprint 承接。** 选择依据分为三级，前一级命中后不再走后一级。
 
-本节描述的是内核 Router 契约。公开 `task delegate` 不会调用该 Router；只有接入了包含 `human_review` 人工指派与任务创建的服务后，下述运维流程才能完整运转。
+它用于通过 `plugness task submit` 提交的请求。`task delegate` 直接指定负责的 Blueprint，因此不经过它。
 
 ```yaml
 # .plugness/routes/devassist.yaml
@@ -87,7 +102,7 @@ spec:
 
 - 模型分类的输出严格限定在 `choices` 中的 Blueprint 名称与 `none` 之间；列表外的值、格式错误或分类失败均不采纳。
 - 若三级都未命中，按 `on_no_match` 处理：
-  - `human_review`（默认）：送入人工复核队列。此时该请求**尚未成为 Ledger 任务**，待人工在审批队列（`plugness approve --list`）中指派负责人或驳回后，才会正式创建任务。
+  - `human_review`（默认）：送入人工复核队列。此时该请求**尚未成为 Ledger 任务。** 它会出现在审批队列（`plugness approve --list`）中，由人工执行 `plugness approve apr-12 --blueprint bugfixer` 指定负责的 Blueprint 后，才会创建任务。`plugness deny apr-12` 会丢弃该请求。
   - `reject`：直接拒绝。
 - 路由结果及命中依据（哪一级、哪条规则）均写入记录。
 
@@ -148,7 +163,9 @@ spec:
 ### 运行行为
 
 - 目标 Agent 数 = `min(max, ceil(队列长度 / k))`，相同队列长度始终得到确定结果。
-- 距上一事件超过 `idle_timeout` 无任何动静时，中止会话并将任务重新放回队列。
+- 距上一事件超过 `idle_timeout` 无任何动静时，中止会话并将任务重新放回队列。等待所委派子任务的时间、等待人工审批的时间，以及 Connector 调用在自身 `timeout` 之内所花的时间不计算在内。
+- 因只重复同一调用、无进展而被中止的会话，其任务在重试上限之内也会回到队列。
+- 配置了 `handle` 的 Blueprint 只有一个槽位。在前一个任务被验收之前，同一 Handle 的下一个任务会等待。如果设置 `fixer`、`fixer-01`、`fixer-02` 这样只有 Handle 不同的 Blueprint，它们可以相互替代。
 - 达到重试上限后任务转为 `failed`。
 - 当 Budget Guard 发出预算耗尽信号时，停止新的认领。
 
@@ -179,6 +196,7 @@ spec:
 
 ### 运行行为
 
+- 配置了 `links.allow` 的 Agent 会获得 `plugness_link` 工具。`to` 中填写 Blueprint 名称或 Handle。被调用的 Agent 以自己的工具和边界运行独立会话，通过 Check 的回答作为工具结果返回，无需另行验收。最长等待 5 分钟。
 - Link 具有方向性：允许 A → B 不代表允许 B → A。
 - 配置中若出现环路（A → B → … → A），校验直接报错（PLG-6006）。
 - 运行时消息会携带调用链，若同一 Handle 再次出现则直接拒绝。
@@ -230,12 +248,15 @@ spec:
 - 路由表外的路径、未放行的消息类型，以及 `cross_domain: false` 的跨 Domain 发送一律拒绝（PLG-9009）。
 - Schema 校验失败的消息会进入死信队列（dead-letter），不会静默丢弃，便于事后排查。
 - 队列已满时拒绝接收新消息（PLG-9031）并向发送方明确报错。
+- 如果收到 `question` 的 Handle 没有运行中的会话，则以新任务启动会话。该 Agent 的回答以 `submit` 返回给提问方，任务通过 Check 后自动结束。等待回答的 Agent 不消耗 turn，收到回答后继续工作。如果未在时限内收到回答，任务以 `failed(input_timeout)` 结束。
 - 投递给接收方 Agent 的消息会经过 Input Shield（`applies_to: agent_message`）。
 - 默认队列基于 SQLite，可通过 `Project.backends.queue` 替换。
 
 ```powershell
 plugness hub send --to settlement@payments --type question --payload '{"merchant":"M-2231","question":"结算挂起原因"}'
 ```
+
+人工发送的消息以 `operator@<domain>` 为来源。要使用此命令，路由表中必须有 `from: operator@payments, to: settlement@payments` 的路径。
 
 Agent 使用 `plugness_hub_send` 工具发送消息。
 
@@ -282,7 +303,7 @@ spec:
 
 - 每个 turn 结束时按“用量 × 单价表”累加费用；若用量记录失败，停止继续推进（PLG-9051）。
 - 一旦超出上限，**不再启动下一个 turn**（不会在 turn 执行到一半时硬切断），Scaler 也会暂停新认领。
-- 设为 `on_exhausted: waiting` 时任务转入 `waiting(budget)`，经审批提高预算后恢复。
+- 设为 `on_exhausted: waiting` 时任务转入 `waiting(budget_exhausted)`，预算变更获批后恢复。
 - Blueprint 所用 Class 的模型不在单价表中时报错（PLG-6016）。
 - 委派子任务时，子任务预算不得超过委派者剩余预算（PLG-9052）。
 - 若配置了 `Project.limits.budget`，所有 Budget 都必须在上限内，且所有 Blueprint 都必须声明 `budget`（见 [3.7](03-boundaries.md#37-projectlimits组织的底线)）。
@@ -292,10 +313,11 @@ spec:
 | 变更 | 等级 | 时机 |
 |---|---|---|
 | 下调上限 | 仅限收紧 | P2 |
-| 上调上限 | 需审批 | P2；缺少审批 ID 报 PLG-9046 |
+| 上调上限 | 需审批 | P2。命令会创建审批请求，批准后立即应用 |
 
 ```powershell
-plugness live set "Budget/devassist-budget:spec.limits.day_usd" '"300"' --scope domain --id devassist --approval A-7712
+plugness live set "Budget/devassist-budget:spec.limits.day_usd" '"300"' --scope domain --id devassist
+plugness approve apr-77     # 批准后应用该值，等待中的任务继续执行
 ```
 
 ## 6.7 Agent Watch
@@ -325,7 +347,7 @@ spec:
 
 - 指标名称与单位随 Plugness 版本固定，填写目录外的指标名报校验错误（PLG-4007）。
 - 告警采用固定阈值规则；评估周期为 60 秒，因此 `window` 短于 60 秒会报警告（PLG-6029）。
-- 告警与导出仅在**已应用（`apply`）的快照**上生效，仅读取配置不会激活。
+- 告警设置与导出按 `plugness serve` 启动时激活的配置运行。修改配置后请重新启动 `serve`。
 - Watch 故障（如导出失败）不会干扰安全判定，导出失败的样本会暂存于缓冲区。
 - 每个项目只能定义一个 Watch 资源（PLG-6022）。
 
@@ -361,16 +383,20 @@ spec:
 | `scanner` | 无 | Output Shield 外部扫描器 |
 | `classifier` | 无 | Input Shield 分类器 |
 | `metrics` | 本地 | Agent Watch |
-| `notifier` | 标准输出 | 审批请求与告警通知 |
+| `notifier` | `serve` 的标准输出 | 审批请求与告警通知 |
 
 - 适配器以 `type: backend` 的 Extension 实现，并通过 `include` 引入（见 [4.6](04-connect-outside.md#46-extension)）。
 - 正式接入前应先运行契约测试：
 
 ```powershell
-plugness backend test index
-plugness backend test secret
+plugness backend test postgres-ledger
+plugness backend test vault-secrets
 ```
 
-该测试在隔离的临时存储中检验适配器是否满足契约，并不用于认证宿主沙箱或 MCP 传输。
+名称为 Extension 名称。该测试在隔离的临时存储中检验适配器契约，并记住其代码哈希。未通过测试的适配器，或通过后代码发生变化的适配器不会被使用，会话会在启动前结束并给出原因。
+
+- 适配器以 `mode: resident`、`protocol: 1` 声明。一个程序可以承担多个接口。
+- 可运行的示例位于仓库的 `examples/file-backend`。它是一个用文件实现全部接口的程序。
+- 即使接入 `ledger`、`queue`、`trail`、`live` 适配器，仍会继续使用本地 SQLite。本地记录按顺序复制到适配器，如果适配器拒绝，任务不会继续推进。
 
 **运行时变更：** 不可变。

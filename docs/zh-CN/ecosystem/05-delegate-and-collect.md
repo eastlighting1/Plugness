@@ -27,7 +27,7 @@
 | [结果验收](#54-结果验收) | 由 Main Agent 决定是否接受通过检验的结果 |
 | [Artifact Store](#55-artifact-store) | 以不可变对象保存产物 |
 | [Working Context](#56-working-context) | 在上下文压缩后重新注入不可丢失的关键信息 |
-| [Session Volume](#57-session-volume) | 使中断的会话具备续跑基础 |
+| [Session Volume](#57-session-volume) | 使中断的会话可以继续 |
 | [Shared Workspace](#58-shared-workspace) | 供多个 Agent 共享读取的资料空间 |
 
 ## 5.1 Dispatch Table
@@ -63,11 +63,13 @@ spec:
 
 ### 运行行为
 
-- 配置了 `delegate` 表的 Blueprint 即成为 Main Agent，自动获得 `plugness_delegate`、`plugness_collect`、`plugness_accept`、`plugness_request_changes`、`plugness_cancel` 五个工具。未配置 `delegate` 表却在 `tools` 中手写委派工具会报错（PLG-6028）。
+- 配置了 `delegate` 表的 Blueprint 即成为 Main Agent，自动获得 `plugness_delegate`、`plugness_collect`、`plugness_accept`、`plugness_request_changes`、`plugness_cancel`、`plugness_control` 工具。未配置 `delegate` 表却在 `tools` 中手写委派工具会报错（PLG-6028）。
 - 每次委派都会核对委派表，不在表中的目标报 PLG-9019 拒绝。
 - **委派不得超越自身权限。** 若授予的范围、工具或预算超出委派者自身上限，直接拒绝（PLG-9027、PLG-9052）。
 - **Sub-agent 不可二次委派。** 若 Sub-agent 试图继续委派，会以 `depth_limit` 拒绝。委派层级固定为 Main Agent 单层；若需要 Agent 间直接调用，请使用 [Agent Link](06-run-many-agents.md#64-agent-link)。
-- 委派请求会渲染为 Brief，并在 Ledger 中创建一条 `queued` 状态的任务。
+- 委派请求会渲染为 Brief，并在 Ledger 中创建一条 `queued` 状态的任务。由 `plugness run` 启动的 Main，其子任务由该 `run` 执行，其他任务由 `plugness serve` 执行。
+- 委派之后，Main 在等待期间不消耗 turn。子任务状态变化时，Plugness 会注入通知，Main 继续工作。
+- 如需把前一个任务的产物作为后一个任务的输入，请在 `inputs` 中填写产物键（例如 `shop/shop-412.1/workcell.diff`）。Plugness 会核对内容并传给下级 Agent。
 
 ### 委派请求内容
 
@@ -89,7 +91,7 @@ plugness task delegate --blueprint implementer --task-type bugfix --goal "Charge
 
 **运行时变更：** 委派表的目标与 `tools` 仅限收紧，P1 生效，每次委派都会读取 Live Config；任务类型定义不可变。
 
-`task_type` 会完整保留在契约、Brief 与审计记录中。列表之外的类型、缺失类型或格式错误会在创建任务与查询缓存之前被拒绝，且无法通过修改契约变更类型。人工 CLI 调用是以运维人员权限直接创建待办任务的独立路径，不会代为检查 Main Agent 的委派表；委派表仅约束经认证的 Main Agent 调用。无论经由哪条路径，待办任务的实际执行均需要接入 [host provider](06-run-many-agents.md#60-启动常驻服务)。
+`task_type` 会完整保留在契约、Brief 与审计记录中。列表之外的类型、缺失类型或格式错误会在创建任务与查询缓存之前被拒绝，且无法通过修改契约变更类型。人工 CLI 调用是以运维人员权限直接创建待办任务的独立路径，不会代为检查 Main Agent 的委派表；委派表仅约束经认证的 Main Agent 调用。这样加入的任务由 [`plugness serve`](06-run-many-agents.md#60-启动常驻服务) 执行。
 
 ## 5.2 Task Ledger
 
@@ -111,8 +113,8 @@ queued → claimed → running → checking → done
 | `queued` | 等待分配 |
 | `claimed` | 已被分配器认领（lease 开始计时） |
 | `running` | Agent 正在执行 |
-| `checking` | 上报完成后正在执行 Output Check |
-| `waiting` | 等待人工审批、输入、预算或处于暂停状态，附带等待原因 |
+| `checking` | 上报完成后正在执行 Output Check，或已通过检查并等待验收 |
+| `waiting` | 等待人工审批、输入、预算或处于暂停状态。会同时记录等待原因（例如 `waiting(approval)`） |
 | `reconcile` | 正在核对 Connector 写入是否已实际生效 |
 | `cancelling` | 已发出取消请求，但尚未确认宿主进程终止 |
 | `done` / `failed` / `cancelled` | 终态 |
@@ -131,12 +133,13 @@ plugness ledger show shop-412
 ```
 
 ```text
-# 输出示例（仅用于展示格式）
-task     shop-412        state  checking        contract v2
-parent   shop-410        handle implementer@shop
-attempts a1 aborted (lost lease)   a2 submitted 10:42
-waiting  —
-check    pending (regression)
+task       722235dc-e393-4bfa-9890-2afeb7f67d5b   settlement@payments
+state      done (accepted by plugness)
+attempts   1
+           attempt-47269e7d8998d23d7ccc60b34c592d6b   submitted 2026-12-16T12:51:15.020Z   session s-9c34123f5592-54ab5684
+check      pass
+artifacts  payments/722235dc-e393-4bfa-9890-2afeb7f67d5b/workcell.diff
+cost       $0.00
 ```
 
 Agent 通过 `plugness_status` 只能查询自身任务及其委派的子任务。
@@ -208,11 +211,12 @@ spec:
 
 ```text
 plugness_collect(shop-412)
-→ {attempt_id: a2, state: checking, check: {result: pass}, stale: false,
-   submission: {summary: "..."}, artifacts: [{key: shop/shop-412/diff.patch, checksum: ...}],
+→ {attempt_id: attempt-47269e7d…, state: checking, check: {result: pass}, stale: false, late: false,
+   submission: {summary: "...", evidence: []},
+   artifacts: [{key: shop/shop-412/workcell.diff, checksum: sha256:…, version: "1"}],
    unchecked: ["performance under load"]}
 
-plugness_accept(shop-412, attempt_id: a2, rationale: "回归测试通过，审查者无阻塞性问题")
+plugness_accept(shop-412, attempt_id: attempt-47269e7d…, rationale: "回归测试通过，审查者无阻塞性问题")
 → {state: done}
 ```
 
@@ -234,7 +238,7 @@ plugness_request_changes(shop-412, mode: add, changes: {done_criteria: ["Add a r
 - 每次要求修改都会使契约版本号加 1，旧版本产出的结果自动变为 `stale`。
 - 修改请求同样不得超越委派者自身权限。
 
-CLI 对应命令为：`plugness task accept TASK --attempt a2 --rationale "..."`、`plugness task changes TASK --mode add --changes '{...}'`、`plugness task collect TASK`、`plugness task cancel TASK`。
+CLI 对应命令为：`plugness task accept TASK --attempt ATTEMPT --rationale "..."`、`plugness task changes TASK --mode add --changes '{...}'`、`plugness task collect TASK`、`plugness task cancel TASK`。尝试 ID 即 `task collect` 返回的 `attempt_id`。对尚无尝试的任务执行 `collect` 时，会返回 `no_attempt` 和当前状态。
 
 **自动验收。** 设为 `auto_accept: true` 时，通过 Check 后自动转入 `done`，仅适用于无需人工或 Main Agent 复核的机械性任务。
 
@@ -242,7 +246,7 @@ CLI 对应命令为：`plugness task accept TASK --attempt a2 --rationale "..."`
 
 ## 5.5 Artifact Store
 
-**Artifact Store 以对象形式持久化产物与长期文档**，包括 Workcell diff、报告与检查日志。
+**Artifact Store 以对象形式持久化产物与长期文档**，包括 Workcell diff、报告与检查日志。文件改动始终以 `workcell.diff` 为名保存。
 
 - 键名规范为 `{domain}/{task_id}/{name}`，不符合规范拒绝写入（PLG-9069）。
 - **写一次即不可覆盖**（PLG-9071），确保已验收的结果事后无法被篡改。
@@ -275,9 +279,7 @@ CLI 对应命令为：`plugness task accept TASK --attempt a2 --rationale "..."`
 
 ## 5.7 Session Volume
 
-> **当前支持边界。** 下文为内核层的存储与恢复契约。公开 `run --resume` / `plugness.resume` 目前会选定已保存的尝试，但尚未接通宿主续跑，因此会返回 `trusted_host_measurement_required`。请注意区分正在运行会话的 `control resume`（解除暂停）。切勿将真实模型续跑视为已上线能力。
-
-**Session Volume 保存单个会话的记录与工作文件**，用于支持中断后继续执行。
+**Session Volume 保存单个会话的记录与工作文件**，使中断的会话可以继续。
 
 - 恢复必须始终依据 **Ledger 中记录的会话 ID**，切勿从记忆或日志中随意拼凑 ID。
 - 每个阶段结束时都会在 Workcell 中留下 git commit，使断点清晰可辨。
@@ -286,10 +288,10 @@ CLI 对应命令为：`plugness task accept TASK --attempt a2 --rationale "..."`
 
 ```powershell
 plugness ledger show shop-412        # 查看保存的会话 ID
-plugness run --resume s-impl-0412     # 当前仅确认目标选择后返回 trusted_host_measurement_required
+plugness run --resume s-impl-0412     # 从之前的对话和 Workcell 继续
 ```
 
-完整的恢复流程见 [8.6](08-audit-and-recover.md#86-从中断中继续)。
+这与让已暂停的会话重新运行的 `plugness control resume` 不同。完整的恢复流程见 [8.6](08-audit-and-recover.md#86-从中断中继续)。
 
 **运行时变更：** 不可变。
 
@@ -304,15 +306,25 @@ spec:
 ```
 
 ```yaml
-# 撰写 Agent（节选）— 仅读取
+# 撰写 Agent（节选）— 读取笔记。自己的目录使用默认名称（Blueprint 名称）
 spec:
   shared: {path: shared/weekly}
 ```
 
+该区域按 Domain 划分，启动会话时会创建不存在的目录。
+
+```text
+shared/weekly/<domain>/common/            共同读取的资料，由人工放入
+shared/weekly/<domain>/agents/<名称>/     仅该 Agent 写入的目录，名称为 write_subdir
+shared/weekly/<domain>/notes/log.md       共享笔记，每行一个 JSON 条目
+```
+
+Agent 在文件工具中直接使用这些路径。在 Workcell 或容器内名称也相同。Shell 命令看不到该区域。
+
 | 字段 | 含义 |
 |---|---|
 | `path` | 共享区域路径 |
-| `write_subdir` | 允许该 Agent 写入的子目录；省略则只读 |
+| `write_subdir` | 允许该 Agent 写入的子目录。省略时使用 Blueprint 名称。`fence.fs: read_only` 的 Agent 不能写入 |
 | `notes` | 共享笔记文件名（单段路径名），配置后自动挂载 `plugness_note_append` 工具 |
 
 ### 规则

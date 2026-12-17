@@ -94,6 +94,9 @@ fn copies_binary_and_empty_directories_with_exact_canonical_manifest() {
     fs::create_dir(fixture.path.join("empty")).unwrap();
     fs::write(fixture.path.join("binary.dat"), [0, 255, 13, 10, 128]).unwrap();
     fs::write(fixture.path.join(".plugness/other"), b"retained").unwrap();
+    fs::create_dir_all(fixture.path.join(".plugness/generated/bin")).unwrap();
+    fs::write(fixture.path.join(".plugness/generated/bin/claude"), b"program").unwrap();
+    fs::write(fixture.path.join(".plugness/generated/kept"), b"kept").unwrap();
     fs::write(
         fixture.path.join(".plugness/state/excluded"),
         b"must not copy",
@@ -110,8 +113,12 @@ fn copies_binary_and_empty_directories_with_exact_canonical_manifest() {
     assert_eq!(fs::read(path.join(".plugness/other")).unwrap(), b"retained");
     assert!(path.join("empty").is_dir());
     assert!(!path.join(".plugness/state").exists());
+    assert!(!path.join(".plugness/generated/bin").exists());
+    assert!(path.join(".plugness/generated/kept").exists());
     let expected = json!({"schema":1,"workcell_mode":"copy","entries":[
         {"path":".plugness","kind":"directory"},
+        {"path":".plugness/generated","kind":"directory"},
+        {"path":".plugness/generated/kept","kind":"file","size":4,"sha256":hash(b"kept")},
         {"path":".plugness/other","kind":"file","size":8,"sha256":hash(b"retained")},
         {"path":"binary.dat","kind":"file","size":5,"sha256":hash(&[0,255,13,10,128])},
         {"path":"empty","kind":"directory"}

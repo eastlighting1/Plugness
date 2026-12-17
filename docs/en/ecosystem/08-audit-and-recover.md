@@ -46,8 +46,7 @@ plugness trail verify --domain payments
 ```
 
 ```text
-# example output (illustrative)
-trail payments: 1,284,551 records, seq 1..1284551, head sha256:7d0c…91aa
+trail payments: 49 records, seq 1..49, head sha256:77eb6b67c0f3f56d992324c233f99cd5b112173f893e5f32679d6686447a8bd7
 chain: ok
 ```
 
@@ -55,7 +54,7 @@ chain: ok
 - **Compare against an externally stored head.** A hash chain alone cannot detect a full rewrite of the store. Periodically record the head hash externally (ticket, audit system) and verify against it with `--head`:
 
   ```powershell
-  plugness trail verify --domain payments --head sha256:7d0c…91aa
+  plugness trail verify --domain payments --head sha256:77eb6b67…8bd7
   ```
 
 - Never edit corrupted records to make verification pass. Preserve the original evidence first, then recover.
@@ -69,6 +68,13 @@ plugness trail query --domain payments --session s-settle-0921 --type control
 plugness trail replay s-settle-0921
 ```
 
+```text
+seq 14  2026-12-16T11:43:10.622Z  decision           Write   ask        live_rev 0  rule rules/edit
+seq 15  2026-12-16T11:43:10.665Z  approval_request   apr-15  requested  live_rev 0  Review Write request: rule:rules/edit
+seq 16  2026-12-16T11:43:10.668Z  state_transition   running → waiting  live_rev 0  approval
+seq 17  2026-12-16T11:43:35.733Z  approval_decision  apr-15  timeout    live_rev 0  by plugness
+```
+
 | Filter | Meaning |
 |---|---|
 | `--domain` | Required; Domain to query |
@@ -76,7 +82,7 @@ plugness trail replay s-settle-0921
 | `--type` | Record type |
 | `--from-seq`, `--limit` | Range |
 
-`trail replay` recomputes a session's decisions from the stored snapshot ID, Live revisions, and inputs, and compares them against the log. It reports the count recomputed, any mismatches, and completeness (`full` or `digest_only`). Full recomputation from raw inputs is available only when `retention.payload: full`; otherwise it checks consistency of rule IDs and input hashes.
+`trail replay` recomputes a session's decisions from the stored snapshot ID, Live revisions, and inputs, and compares them against the log. It reports the count recomputed, any mismatches, and completeness (`full` or `digest_only`). Full recomputation from raw inputs is available only when `retention.payload: full`; otherwise it checks only the consistency of rule IDs and input hashes, and marks each decision as `skipped` with a reason.
 
 **Live mutability:** `immutable`.
 
@@ -103,12 +109,13 @@ plugness trail replay s-settle-0921
 When an audit asks "what was this Agent allowed to do back then?", inspect **the snapshot from execution time—not the current config**.
 
 ```powershell
+plugness trail query --domain payments --type session_start     # find the session's snapshot ID
 plugness read run_config --snapshot sha256:aa19…3e07
 plugness read effective_config --role settlement --snapshot sha256:aa19…3e07
 plugness live history --scope domain --id payments
 ```
 
-- `run_config` returns the pinned snapshot ID, Fingerprint hash, Live revisions applied so far, and per-control enforcement status.
+- `run_config` returns the list of sessions that ran with that snapshot (`runs`), plus the Fingerprint, starting Live revision, Workcell, and host of the most recent session.
 - `effective_config --snapshot` returns the merged configuration for that snapshot; later YAML edits never change its output.
 - `live history` shows Live changes with revision, actor, before/after values, and approval ID.
 - Inspect the rationale for a single decision with `explain`:
@@ -135,7 +142,8 @@ When a rule did not fire, the cause is one of three things: **different target**
 
 | Situation | Action |
 |---|---|
-| `waiting(budget)` | Resume after an approved budget increase |
+| `waiting(budget_exhausted)` | Raise the budget ceiling and approve it; the task then continues |
+| `queued` with `host_lost` or `lease_lost` | The process died or the computer slept for a long time. `serve` runs the task again, or continue it with `plugness run --resume SESSION` |
 | `waiting(approval)` | Review request ID and reason, then `approve` or `deny` |
 | `reconcile` | Verify using the existing idempotency key and status endpoint; **never resend with a new key** |
 | Output Check failure | Inspect results and unchecked items; request changes within retry limit |
@@ -156,7 +164,7 @@ spec:
 | `trail` | `365d` | Action Trail retention period |
 | `ledger` | `365d` | Task Ledger retention period |
 | `sessions` | `30d` | Session log and working file retention period |
-| `payload` | `redacted` | Storage format for raw inputs/outputs: `full`, `redacted`, `hash_only` |
+| `payload` | `redacted` | Storage format for raw inputs/outputs: `full` (raw), `redacted` (masked), `hash_only` (hash only) |
 
 - Match regulatory retention requirements where applicable.
 - `payload: full` stores raw payloads that may contain PII or secrets; use it only when strictly necessary.
@@ -165,13 +173,15 @@ spec:
 
 ### Resume
 
-The current public resume API extends only to selecting the resume target from the Ledger. The target must be a task that has recovered back to `queued`; a `running` task is rejected with `resume_not_queued`. Even when selection succeeds, no host resume provider is wired yet, so it returns `trusted_host_measurement_required` with `model_started: false`. The hash verification and Handle swap below describe the internal resume lifecycle contract with a trusted provider connected, not a successful public command.
-
 ```powershell
-plugness ledger show orm-mig.11      # check stored session ID and state
-plugness run --resume s-mig-11       # public path currently does not resume the host
+plugness ledger show orm-mig.11      # check session ID and state
+plugness run --resume s-mig-11       # continues from the previous conversation and Workcell
 ```
 
+`plugness serve` runs interrupted tasks again by itself, so it does not need this command. Use it when a task started with `plugness run` was interrupted. You can set a time limit with `--timeout`.
+
+- When `run` starts, it finds the interrupted session, returns the task to the queue, and continues it. If the previous process is still alive, it refuses with `resume_not_queued`.
+- The new attempt continues the previous conversation in the same Workcell. If the host cannot continue the conversation, a new conversation starts from the Brief and the Ledger summary.
 - Resume uses **only the session ID stored in the Ledger**.
 - The Blueprint hash is recomputed; if it differs, resume is rejected (`PLG-9067`). If the role definition changed, start a new attempt.
 - A `queued` task with no session ID cannot be resumed (`PLG-9066`); start a new attempt.
@@ -181,6 +191,7 @@ plugness run --resume s-mig-11       # public path currently does not resume the
 ### When the Main Agent Dies
 
 - Subtask states live in the Ledger and are not lost. A resumed Main Agent sees its subtasks again via `plugness_status`.
+- A task whose process died while it was waiting for human approval or for another Agent's answer becomes `failed(host_lost)`, because the waiting call cannot be brought back.
 - Late requests from the previous Main Agent are rejected due to an epoch mismatch (`PLG-9059`), preventing two Main Agents from coordinating the same task concurrently.
 
 ### Daemon and Storage

@@ -237,6 +237,31 @@ fn walk(
     }
     Ok(())
 }
+/// The stored evidence as the text that a reviewing Agent reads.
+pub fn readable(evidence: &[u8]) -> Option<String> {
+    let value: Value = serde_json::from_slice(evidence).ok()?;
+    if value["format"] != "plugness-workcell-diff-v1" {
+        return None;
+    }
+    let decode = |hex: &str| {
+        let bytes = (0..hex.len() / 2).filter_map(|i| u8::from_str_radix(hex.get(2 * i..2 * i + 2)?, 16).ok());
+        String::from_utf8(bytes.collect()).unwrap_or_else(|_| "(binary content)".into())
+    };
+    let mut text = value["gitBinaryPatchHex"].as_str().map(decode).unwrap_or_default();
+    for (key, section) in [("untracked", "new file"), ("changes", "changed file")] {
+        for item in value[key].as_array().into_iter().flatten() {
+            let path = item["path"].as_str().unwrap_or("?");
+            for (side, label) in [("before", "before"), ("after", "after")] {
+                if let Some(hex) = item[side]["contentHex"].as_str() {
+                    text.push_str(&format!("=== {section} {path} ({label})\n{}\n", decode(hex)));
+                } else if key == "changes" && item[side].is_null() {
+                    text.push_str(&format!("=== {section} {path} ({label}): absent\n"));
+                }
+            }
+        }
+    }
+    Some(text)
+}
 pub fn capture(root: &Path, max_bytes: usize) -> Result<Baseline, Error> {
     capture_mode(root, max_bytes, false)
 }

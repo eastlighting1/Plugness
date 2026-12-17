@@ -82,7 +82,14 @@ pub fn run(root: &Path, name: &str, interface: Option<&str>) -> Result<Value, &'
     ]
     .contains(&name)
     {
-        return crate::library_backend::test(root, name);
+        if crate::callback_registry::backend_registration(root, name).is_some() {
+            return crate::library_backend::test(root, name);
+        }
+        let document = match crate::development_ops::files(root) {
+            Ok(document) => document,
+            Err(reason) => crate::development_ops::document(root).map_err(|_| reason)?,
+        };
+        return crate::external_suite::run(root, &document, name, interface);
     }
     let interface = interface.unwrap_or(match name {
         "cache" => "CacheStore",

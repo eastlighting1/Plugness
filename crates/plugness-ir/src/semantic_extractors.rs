@@ -102,6 +102,18 @@ impl ExtractorTable {
 /// Run only after schema validation. Traverse conditions, not arbitrary scalar
 /// matcher payloads; negation does not create a missing input extractor.
 pub fn warnings(document: &Value, table: &ExtractorTable) -> Vec<Issue> {
+    warnings_for_host(document, table, &BTreeSet::new())
+}
+
+/// As `warnings`, except for rules on `unavailable` tools: known tools that the
+/// selected host does not offer. The decision pipeline refuses every call to
+/// such a tool before Policy runs, so its rules cannot silently fail to match.
+/// Callers must not put unrecognized (for example misspelled) names in the set.
+pub fn warnings_for_host(
+    document: &Value,
+    table: &ExtractorTable,
+    unavailable: &BTreeSet<String>,
+) -> Vec<Issue> {
     let mut warnings = Vec::new();
     let Some(resources) = document["resources"].as_array() else {
         return warnings;
@@ -122,6 +134,9 @@ pub fn warnings(document: &Value, table: &ExtractorTable) -> Vec<Issue> {
             let Some(tool) = rule["tool"].as_str() else {
                 continue;
             };
+            if unavailable.contains(tool) {
+                continue;
+            }
             let mut pending = vec![(&rule["match"], format!("{prefix}[{index}].match"))];
             while let Some((condition, path)) = pending.pop() {
                 for (matcher, known) in [
@@ -213,6 +228,19 @@ mod tests {
         let mut duplicate = document.clone();
         duplicate["resources"][0]["spec"]["tools"][1]["name"] = json!("status");
         assert!(planned_connector_extractors(&duplicate).is_err());
+    }
+
+    #[test]
+    fn only_listed_unavailable_tools_are_exempt() {
+        let document = json!({"resources":[{"kind":"Policy","name":"p","spec":{"rules":[
+            {"tool":"Bash","match":{"argv":["echo"]}},
+            {"tool":"Bsah","match":{"argv":["echo"]}}
+        ]}}]});
+        let table = ExtractorTable::default();
+        assert_eq!(warnings(&document, &table).len(), 2);
+        let found = warnings_for_host(&document, &table, &BTreeSet::from(["Bash".into()]));
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].path, "spec.rules[1].match.argv");
     }
 
     #[test]

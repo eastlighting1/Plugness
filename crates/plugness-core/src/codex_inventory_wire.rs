@@ -38,6 +38,11 @@ impl RequestGuard {
         Ok(Self { model, expected, closed: false })
     }
 
+    /// The session owner announces a model that its own Live decision selected.
+    /// The tools stay the same: another schema still closes this guard.
+    pub fn expect_model(&mut self, model: &str) {
+        self.model = model.into();
+    }
     /// Validate before forwarding the *same* bytes. This type never sends data
     /// and must not be used to authorize a reserialized or modified request.
     pub fn check(&mut self, bytes: &[u8]) -> Result<(), &'static str> {

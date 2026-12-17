@@ -167,7 +167,7 @@ impl Service<'_> {
         let params = params.and_then(Value::as_object).ok_or_else(invalid)?;
         if params
             .keys()
-            .any(|key| !matches!(key.as_str(), "request_id" | "decision" | "reason"))
+            .any(|key| !matches!(key.as_str(), "request_id" | "decision" | "reason" | "blueprint"))
         {
             return Err(invalid());
         }
@@ -189,6 +189,38 @@ impl Service<'_> {
         let operator = gate
             .operator()
             .map_err(|_| protocol(-32012, "ipc_unauthorized"))?;
+        if let Some(blueprint) = params.get("blueprint") {
+            let blueprint = blueprint.as_str().ok_or_else(invalid)?;
+            if !matches!(decision, OperatorDecision::Approve) || reason.is_some() {
+                return Err(invalid());
+            }
+            use crate::session_store::Error as Refused;
+            let chosen =
+                self.store
+                    .resolve_route(self.domain, id.as_str(), blueprint, &operator, self.clock);
+            return match chosen {
+                Ok(mut data) => {
+                    data["request_id"] = json!(id.as_str());
+                    Ok(json!({"schema":1,"status":"ok","data":data,"diagnostics":[]}))
+                }
+                Err(Refused::Rejected("not_authorized")) => {
+                    Err(protocol(-32012, "ipc_unauthorized"))
+                }
+                Err(Refused::Rejected("approval_invalid")) => operation_error("PLG-9042", &id),
+                Err(Refused::Rejected(reason)) => Ok(
+                    json!({"schema":1,"status":"error","data":{"reason":reason,
+                        "candidates":self.store.route_candidates(self.domain, id.as_str())},"diagnostics":[]}),
+                ),
+                Err(_) => operation_error("PLG-9041", &id),
+            };
+        }
+        if matches!(decision, OperatorDecision::Approve) {
+            // Only a Blueprint answers a routing request.
+            if let Some(candidates) = self.store.route_candidates(self.domain, id.as_str()) {
+                return Ok(json!({"schema":1,"status":"error","data":{"reason":"blueprint_required",
+                    "candidates":candidates},"diagnostics":[]}));
+            }
+        }
         let result = self.store.decide_approval_request(
             self.domain,
             &id,

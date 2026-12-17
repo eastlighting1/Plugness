@@ -41,15 +41,16 @@ pub fn assess(
         .extract(tool, Matcher::Argv, &parsed.decision_input());
     let raw = match manifest.extractors.format(tool, Matcher::Argv) {
         Some(plugness_ir::input_extractors::Format::PowerShellCommand) => {
-            shell_command::parse_powershell(command)
+            shell_command::parse_powershell_list(command)
         }
         Some(plugness_ir::input_extractors::Format::CmdCommand) => {
-            shell_command::parse_cmd(command)
+            shell_command::parse_cmd(command).map(|argv| vec![argv])
         }
-        _ => shell_command::parse(command),
+        _ => shell_command::parse_list(command),
     };
     match (raw, extracted) {
-        (Ok(raw), Extraction::Known(Extracted::Argv(argv))) if raw == argv => Ok(()),
+        (Ok(raw), Extraction::Known(Extracted::Argv(argv))) if raw == [argv.as_slice()] => Ok(()),
+        (Ok(raw), Extraction::Known(Extracted::Commands(commands))) if raw == commands => Ok(()),
         (Err(raw), Extraction::UnsupportedCommand(construct)) if raw.construct == construct => {
             Ok(())
         }

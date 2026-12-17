@@ -152,7 +152,9 @@ impl AskSubject<'_> {
             text(attempt)?;
         }
         if let Some(task) = self.task {
-            task.parse::<Name>().map_err(|_| "invalid_approval_task")?;
+            if !crate::brief_render::valid_task_id(task) {
+                return Err("invalid_approval_task");
+            }
         }
         if !matches!(self.role, "main" | "sub") {
             return Err("invalid_approval_role");

@@ -1,4 +1,5 @@
 //! Per-call credentials. Values are never formatted and are zeroed on drop.
+use plugness_ir::trail_mask::valid_secret_name as valid_name;
 use serde_json::Value;
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -16,26 +17,25 @@ pub struct EnvStore {
 impl EnvStore {
     pub fn new(names: impl IntoIterator<Item = String>) -> Result<Self, &'static str> {
         let names: BTreeSet<_> = names.into_iter().collect();
-        if names
-            .iter()
-            .any(|n| n.parse::<plugness_types::Name>().is_err())
-        {
+        if !names.iter().all(|name| valid_name(name)) {
             return Err("invalid_secret_name");
         }
         Ok(Self { names })
     }
+}
+pub(crate) fn environment_value(name: &str) -> Result<Zeroizing<String>, &'static str> {
+    std::env::var(name.to_ascii_uppercase().replace('-', "_"))
+        .map(Zeroizing::new)
+        .ok()
+        .filter(|value| !value.is_empty() && value.len() <= 65536)
+        .ok_or("secret_unavailable")
 }
 impl SecretStore for EnvStore {
     fn get(&mut self, name: &str) -> Result<Zeroizing<String>, &'static str> {
         if !self.names.contains(name) {
             return Err("secret_unavailable");
         }
-        let value = std::env::var(name.to_ascii_uppercase().replace('-', "_"))
-            .map_err(|_| "secret_unavailable")?;
-        if value.is_empty() || value.len() > 65536 {
-            return Err("secret_unavailable");
-        }
-        Ok(Zeroizing::new(value))
+        crate::claude_credentials::fetch(name).unwrap_or_else(|| environment_value(name))
     }
     fn list(&self) -> Result<Vec<String>, &'static str> {
         Ok(self.names.iter().cloned().collect())
@@ -121,7 +121,7 @@ impl Broker {
                     .as_str()
                     .and_then(|s| s.strip_prefix("secret://"))
                     .ok_or("invalid_secret_mapping")?;
-                if name.parse::<plugness_types::Name>().is_err() || names.iter().any(|n| n == name)
+                if !valid_name(name) || names.iter().any(|n| n == name)
                 {
                     return Err("invalid_secret_mapping");
                 }
@@ -202,7 +202,75 @@ impl Credentials {
     }
 }
 
+/// One secret outside a Blueprint mapping, for options of other backends.
+pub(crate) fn read_one(
+    root: &Path,
+    document: &Value,
+    name: &str,
+) -> Result<Zeroizing<String>, &'static str> {
+    let project = crate::external_backend::project(document).ok_or("project_missing")?;
+    store(Origin { root, document }, project, vec![name.to_owned()], &[root])?.get(name)
+}
+/// Says which secret of a Blueprint its store does not give, without the value.
+pub(crate) fn missing(root: &Path, document: &Value, blueprint: &str) -> Option<String> {
+    let spec = crate::knowledge_index::resource(document, "Blueprint", blueprint).ok()?;
+    let options = &crate::external_backend::project(document)?["backends"]["secret"];
+    let names: BTreeSet<&str> = spec["secrets"]
+        .as_object()?
+        .values()
+        .flat_map(|refs| refs.as_array().into_iter().flatten())
+        .filter_map(|r| r.as_str()?.strip_prefix("secret://"))
+        .collect();
+    let name = names
+        .into_iter()
+        .find(|name| read_one(root, document, name).is_err())?;
+    Some(if let Some(extension) = options["extension"].as_str() {
+        format!("the secret store \"{extension}\" gave no value for secret://{name}")
+    } else if options["options"]["type"] == "file" {
+        format!("the secret directory has no usable file for secret://{name}")
+    } else {
+        format!(
+            "set the environment variable {} for secret://{name} before starting",
+            name.to_ascii_uppercase().replace('-', "_")
+        )
+    })
+}
+/// Where the secret adapter of the Project is declared.
+#[derive(Clone, Copy)]
+pub struct Origin<'a> {
+    pub root: &'a Path,
+    pub document: &'a Value,
+}
+fn store(
+    origin: Origin<'_>,
+    project: &Value,
+    names: Vec<String>,
+    denied: &[&Path],
+) -> Result<Box<dyn SecretStore>, &'static str> {
+    if project["backends"]["secret"].get("extension").is_some() {
+        if !names.iter().all(|name| valid_name(name)) {
+            return Err("invalid_secret_name");
+        }
+        return Ok(Box::new(crate::external_backend::Secrets::new(
+            origin.root,
+            origin.document,
+            names,
+        )?));
+    }
+    let options = &project["backends"]["secret"]["options"];
+    Ok(match options["type"].as_str().unwrap_or("env") {
+        "env" => Box::new(EnvStore::new(names)?),
+        "file" => {
+            let directory = options["directory"]
+                .as_str()
+                .ok_or("secret_directory_required")?;
+            Box::new(FileStore::open(Path::new(directory), denied, names)?)
+        }
+        _ => return Err("secret_backend_unavailable"),
+    })
+}
 pub fn from_snapshot(
+    origin: Origin<'_>,
     project: &Value,
     blueprint: &Value,
     workcell: &Path,
@@ -221,24 +289,11 @@ pub fn from_snapshot(
                 .ok_or("invalid_secret_mapping")
         })
         .collect::<Result<_, _>>()?;
-    if project["backends"]["secret"].get("extension").is_some() {
-        return Err("secret_backend_unavailable");
+    let mut denied = vec![workcell];
+    if let Some(shared) = shared {
+        denied.push(shared);
     }
-    let options = &project["backends"]["secret"]["options"];
-    let backend: Box<dyn SecretStore> = match options["type"].as_str().unwrap_or("env") {
-        "env" => Box::new(EnvStore::new(names)?),
-        "file" => {
-            let directory = options["directory"]
-                .as_str()
-                .ok_or("secret_directory_required")?;
-            let mut denied = vec![workcell];
-            if let Some(shared) = shared {
-                denied.push(shared);
-            }
-            Box::new(FileStore::open(Path::new(directory), &denied, names)?)
-        }
-        _ => return Err("secret_backend_unavailable"),
-    };
+    let backend = store(origin, project, names, &denied)?;
     Broker::new(backend, mapping)
 }
 
@@ -254,6 +309,15 @@ mod tests {
         }
         fn list(&self) -> Result<Vec<String>, &'static str> {
             Ok(vec!["token".into()])
+        }
+    }
+    #[test]
+    fn documented_names_are_accepted_and_paths_are_not() {
+        for name in ["orders_api", "orders-api", "db2"] {
+            assert!(EnvStore::new([name.to_owned()]).is_ok(), "{name}");
+        }
+        for name in ["", "Orders", "../token", "a/b", "a.b", "a b", &"a".repeat(65)] {
+            assert!(EnvStore::new([name.to_owned()]).is_err(), "{name}");
         }
     }
     #[test]

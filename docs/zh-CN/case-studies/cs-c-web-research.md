@@ -5,7 +5,7 @@
 > **核心问题：** 如何在允许读取开放互联网的同时，防止内容污染与成本失控？
 > **主角：** Web Gate · Egress Proxy · 强制执行级别测量（`doctor`） · Input Shield · Knowledge Index · Result Cache · Shared Workspace · Agent Class
 > **配角：** Output Check（→ [CS-A](cs-a-first-agent-team.md)） · Budget Guard（→ [CS-D](cs-d-resident-service.md)） · Artifact Store（→ [CS-A](cs-a-first-agent-team.md)）
-> **验证状态：** `设计`
+> **验证状态：** `模拟模型运行`。我们用本文的配置在 Codex 和 Claude Code 上运行了完整流程。模型响应和公司系统由测试服务器代替。
 
 ## 1. 人物与场景
 
@@ -131,6 +131,8 @@ metadata: {name: scout-policy}
 spec:
   rules:
     - {id: fetch-research, tool: WebFetch, decide: allow}
+    - {id: search-wiki, tool: plugness_knowledge_search, decide: allow}
+    - {id: append-note, tool: plugness_note_append, decide: allow}
 ```
 
 ```yaml
@@ -142,6 +144,7 @@ spec:
   rules:
     - {id: writer-read, tool: Read, decide: allow}
     - {id: writer-write, tool: Write, decide: allow}
+    - {id: writer-wiki, tool: plugness_knowledge_search, decide: allow}
 ```
 
 联网放行仅适用于通过 Egress 检查的请求，文件写入也仅限于 writer 的 Workcell Fence 内部。若只声明工具列表而遗漏 Policy，则会触发默认拒绝。
@@ -204,17 +207,20 @@ plugness --root . doctor --host claude --probe --require L3
 ```
 
 ```text
-egress  measured L2 (proxy environment variables only)   required L3   FAIL
-        hint: run inside a container whose network policy only allows the egress proxy
-fence   measured L3   ok
+  scout-a
+    egress  measured L1 (permission callback only)   required L3     FAIL
+    fence   measured L1 (permission callback only)   required none     ok
+            hint: This Blueprint requires operating-system isolation (L2 or L3) … Build an image that contains Claude Code and set PLUGNESS_CLAUDE_IMAGE to its sha256 ID.
 ```
 
 ```text
 plugness run scout-a ...
-error PLG-9008 enforcement_below_required: egress L2 < L3 — session not started
+PLG-9008 enforcement_below_required: egress L1 < L3 — session not started
 ```
 
-夏恩改在团队公共执行服务器的容器中重新运行，`doctor` 报告 `egress measured L3`。
+夏恩指定一个包含 Claude Code 的容器镜像后重新运行，`doctor` 报告 `egress  measured L3 (container network policy)`。
+
+> 无需自己启动容器。指定 `PLUGNESS_CLAUDE_IMAGE`（Codex 为 `PLUGNESS_CODEX_IMAGE`）后，Plugness 会为每个会话在容器中运行宿主（见[第 1 章](../ecosystem/01-getting-started.md#用容器实现-l3-隔离)）。
 
 **② 周五下午执行。** 首先构建内部 Wiki 索引：
 
@@ -233,10 +239,10 @@ index_version 14   documents 312   chunks 2,904
 [scout-a@strategy] WebFetch https://ir.rival-a.example/news/1204     allow (egress)
 [scout-a@strategy] input  tool_result flagged embedded-instruction → wrapped [source=ir.rival-a.example]
 [scout-b@strategy] WebFetch https://rumor-board.example/thread/88    403 egress: host not in allowlist
-[scout-b@strategy] source-digest dart.fss.or.kr/…/20261209       cache HIT (age 2d)
-[scout-c@strategy] note_append (自己的 rival-c 共享笔记)               ok
-[core]                   wiki updated to index v15 (new sessions only)
+[core]             source-digest dart.fss.or.kr/…/20261209       cache HIT (age 2d) → done，未运行 Agent
+[scout-c@strategy] note_append (共享 notes/log.md)                      ok
 [writer@strategy]        knowledge index pinned v14
+[core]                   wiki updated to index v15 (new sessions only)
 [writer@strategy]        report_done → check report-check: 27 claims, 27 sources   ok
 ```
 
@@ -269,7 +275,7 @@ spec:
 
 - **做了什么。** 所有网络请求必须经过 Egress Proxy。不在白名单中的域名会收到 403，同时设置响应体积上限，所有请求都会记入 Action Trail。
 - **为什么需要。** **事故 1 和 2** 的来源失控，是因为没有约束访问目标；但如 **事故 3** 所示，单靠代理环境变量拦不住不配合的程序。
-- **强制执行级别。** Plugness 将强制执行级别划分为四个档位测量：L0 为无强制执行，L1 为 hook 中的 URL 检查，L2 为代理环境变量，L3 为网络层强制执行。由于 Blueprint 要求 L3，因此在 L2 环境下会话根本不会启动（见 3.2 ①）。启动的依据不是“应该已经限制住了”，而是“实测确实限制住了”。
+- **强制执行级别。** Plugness 将强制执行级别划分为四个档位测量：L0 为无强制执行，L1 为 hook 中的 URL 检查，L2 为代理环境变量，L3 为网络层强制执行。由于 Blueprint 要求 L3，因此在没有容器的环境下会话根本没有启动（见 3.2 ①）。启动的依据不是“应该已经限制住了”，而是“实测确实限制住了”。
 
 ### 片段 3：读进来的内容只是数据
 
@@ -303,7 +309,7 @@ spec:
   ttl: 6d
 ```
 
-- **做了什么。** 将单条来源的摘要（`source-digest`）存入 Result Cache。缓存键由 Blueprint 哈希、归一化输入、数据版本和 Plugness 版本共同计算哈希得出。
+- **做了什么。** 将单条来源的摘要（`source-digest`）存入 Result Cache。委派摘要任务时写明任务类型，例如 `plugness task delegate --blueprint scout-a --task-type source-digest --goal "…" --done "…"`。结果验收后即被保存；再次委派相同任务时，不运行 Agent，任务直接结束。缓存键由 Blueprint 哈希、归一化输入、数据版本和 Plugness 版本共同计算哈希得出。
 - **为什么需要。** 如 **事故 5** 所示，周期性任务往往包含大量重复工作。缓存**仅适用于只读任务**，因为缓存含写入操作的任务会跳过副作用。正因如此，scout 配置了 `fence.fs: read_only` 且没有文件写入工具，调研记录仅通过共享笔记工具（`plugness_note_append`）追加。若使用缓存的 Blueprint 不是只读的，`validate` 会直接拒绝（`PLG-6020`）。一旦修改 Blueprint，哈希随之改变，旧缓存不会串味。
 - **运维操作。** 如果得知某竞争对手更正了先前发布的新闻稿，只需执行 `plugness cache purge --blueprint scout-a`，下次查询就会重新拉取。
 
@@ -315,7 +321,7 @@ shared: {path: shared/weekly, write_subdir: rival-a, ...}       shared: {path: s
                                                               tools: [Read, Write]
 ```
 
-- **做了什么。** 调研 Agent 只能写入 Shared Workspace 中属于自己的子目录；声明 `shared` 后会自动附加笔记追加工具（`plugness_note_append`），且共享笔记仅支持追加。撰写 Agent 对共享区只读，在自己的 Workcell 中独自完成报告编写。
+- **做了什么。** 调研 Agent 只向 Shared Workspace 追加笔记，笔记汇集在 `shared/weekly/strategy/notes/log.md`。声明 `shared` 后会自动附加笔记追加工具（`plugness_note_append`），且共享笔记仅支持追加。撰写 Agent 从共享区读取笔记，在自己的 Workcell 中独自完成报告编写。
 - **为什么需要。** **事故 6** 是因为三名作者同时修改了同一个文件。按照 Ecosystem 设计建议，彼此独立的调研适合并行，而同一份文档应由单一作者负责成文。由于调研笔记不可删除或篡改，报告中的每一条论断都可以一路回溯到原始笔记。
 - **并行化的权衡。** 按竞争对手拆分的调研彼此独立，并行收益很大；相反，若把报告撰写拆开并行，统一文风和结论的协调成本反而高于收益。
 
@@ -346,4 +352,4 @@ claims:
 
 - Plugness 不负责鉴别信息真伪，白名单网站上的内容本身也可能出错。
 - 隐藏指令检测受限于正则模式与分类器的能力上限，因此必须配合“向撰写者关闭联网”和“收窄行为权限”的结构共同防护。
-- 网络隔离容器由项目方提供；Plugness 负责实测隔离是否存在，不存在则拒绝启动。
+- 容器镜像由项目方准备；Plugness 负责实测隔离是否存在，不存在则拒绝启动。

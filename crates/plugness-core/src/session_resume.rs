@@ -103,6 +103,23 @@ impl Store {
         domain: &DomainId,
         task_id: &str,
     ) -> Result<Selection, Error> {
+        self.select_resume(domain, task_id, None)
+    }
+    /// The same lookup for a dispatcher that has claimed the task already.
+    pub fn select_claimed_resume(
+        &mut self,
+        domain: &DomainId,
+        task_id: &str,
+        owner: &str,
+    ) -> Result<Selection, Error> {
+        self.select_resume(domain, task_id, Some(owner))
+    }
+    fn select_resume(
+        &mut self,
+        domain: &DomainId,
+        task_id: &str,
+        owner: Option<&str>,
+    ) -> Result<Selection, Error> {
         self.check_domain(domain).map_err(Error::Store)?;
         if !id(task_id) {
             return Err(Error::InvalidTaskId);
@@ -119,7 +136,15 @@ impl Store {
         if nul {
             return Err(Error::InvalidRow);
         }
-        if state != "queued" {
+        let claimed = match owner {
+            Some(owner) if state == "claimed" => tx.query_row(
+                "SELECT lease_owner=?3 FROM tasks WHERE domain=?1 AND task_id=?2",
+                params![domain.as_str(), task_id, owner],
+                |r| r.get::<_, Option<bool>>(0),
+            )? == Some(true),
+            _ => false,
+        };
+        if state != "queued" && !claimed {
             return Err(Error::NotQueued);
         }
         if !timestamp(epoch) {

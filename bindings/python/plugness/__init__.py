@@ -88,7 +88,15 @@ class Plugness:
                     loop = asyncio.get_running_loop()
                     reader = asyncio.StreamReader(limit=MAX_LINE)
                     protocol = asyncio.StreamReaderProtocol(reader)
-                    transport, _ = await loop.create_pipe_connection(lambda: protocol, endpoint)
+                    # A managed daemon may write its token before the pipe exists.
+                    while True:
+                        try:
+                            transport, _ = await loop.create_pipe_connection(lambda: protocol, endpoint)
+                            break
+                        except FileNotFoundError:
+                            if pg.child is None or pg.child.returncode is not None:
+                                raise
+                            await asyncio.sleep(0.02)
                     writer = asyncio.StreamWriter(transport, protocol, reader, loop)
                 else:
                     reader, writer = await asyncio.open_unix_connection(endpoint, limit=MAX_LINE)
@@ -171,6 +179,13 @@ class Plugness:
         if callback is not None:
             session.start_approvals(callback)
         return session
+    async def resume(self, params=None, *, onApproval=None, **fields):
+        request = {**(params or {}), **fields}
+        callback = request.pop('onApproval', onApproval)
+        session = Session(self, await self.call('session.resume', request))
+        if callback is not None:
+            session.start_approvals(callback)
+        return session
     def session(self, session_id):
         return Session(self, dict(session_id=session_id))
     async def events(self):
@@ -202,7 +217,15 @@ class Plugness:
             self.child.terminate()
             await self.child.wait()
         if self.home:
-            await asyncio.to_thread(shutil.rmtree, self.directory)
+            # A process that just ended may hold a file for a moment.
+            for _ in range(50):
+                try:
+                    await asyncio.to_thread(shutil.rmtree, self.directory)
+                    break
+                except FileNotFoundError:
+                    break
+                except OSError:
+                    await asyncio.sleep(0.1)
     async def __aenter__(self):
         return self
     async def __aexit__(self, *args):
@@ -246,7 +269,7 @@ def _method(method):
     async def call(self, params=None):
         return await self.call(method, params)
     return call
-for _name, _operation in {'drift':'config.drift','explain':'config.explain','diff':'config.diff','freeze':'config.freeze','convert':'config.convert','golden_verify':'golden.verify','resume':'session.resume','doctor':'doctor.run','serve':'serve.start'}.items():
+for _name, _operation in {'drift':'config.drift','explain':'config.explain','diff':'config.diff','freeze':'config.freeze','convert':'config.convert','golden_verify':'golden.verify','doctor':'doctor.run','serve':'serve.start'}.items():
     setattr(Plugness, _name, _method(_operation))
 
 class _Extensions:
@@ -393,9 +416,16 @@ class Session:
         return await self.pg.call('control.send', dict(session=self.id, command=command, **params))
     async def cancel(self):
         return await self.control.stop()
-    async def result(self, **params):
+    async def result(self, *, wait=True, timeout_ms=None, **params):
+        # Short questions keep the connection free for approvals and commands.
+        loop = asyncio.get_running_loop()
+        end = None if timeout_ms is None else loop.time() + timeout_ms / 1000
         try:
-            return await self.pg.call('session.result', dict(session_id=self.id, **params))
+            while True:
+                value = await self.pg.call('session.result', dict(session_id=self.id, **params, wait=False))
+                if not wait or value.get('final') or value.get('awaiting_acceptance') or (end is not None and loop.time() >= end):
+                    return value
+                await asyncio.sleep(0.2)
         except asyncio.CancelledError:
             await asyncio.shield(self.cancel())
             raise

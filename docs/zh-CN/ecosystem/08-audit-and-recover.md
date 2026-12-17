@@ -46,8 +46,7 @@ plugness trail verify --domain payments
 ```
 
 ```text
-# 输出示例（仅用于展示格式）
-trail payments: 1,284,551 records, seq 1..1284551, head sha256:7d0c…91aa
+trail payments: 49 records, seq 1..49, head sha256:77eb6b67c0f3f56d992324c233f99cd5b112173f893e5f32679d6686447a8bd7
 chain: ok
 ```
 
@@ -55,7 +54,7 @@ chain: ok
 - **与外部留存的 head 锚点比对。** 仅凭链条本身无法发现整库重写式篡改，因此应定期将 head 哈希同步到外部系统（工单、审计平台），校验时通过 `--head` 比对：
 
   ```powershell
-  plugness trail verify --domain payments --head sha256:7d0c…91aa
+  plugness trail verify --domain payments --head sha256:77eb6b67…8bd7
   ```
 
 - 切勿通过手动修补损坏记录来“通过校验”，应先封存原始证据再执行恢复。
@@ -69,6 +68,13 @@ plugness trail query --domain payments --session s-settle-0921 --type control
 plugness trail replay s-settle-0921
 ```
 
+```text
+seq 14  2026-12-16T11:43:10.622Z  decision           Write   ask        live_rev 0  rule rules/edit
+seq 15  2026-12-16T11:43:10.665Z  approval_request   apr-15  requested  live_rev 0  Review Write request: rule:rules/edit
+seq 16  2026-12-16T11:43:10.668Z  state_transition   running → waiting  live_rev 0  approval
+seq 17  2026-12-16T11:43:35.733Z  approval_decision  apr-15  timeout    live_rev 0  by plugness
+```
+
 | 过滤参数 | 含义 |
 |---|---|
 | `--domain` | 必填，待查询的 Domain |
@@ -76,7 +82,7 @@ plugness trail replay s-settle-0921
 | `--type` | 按记录类型筛选 |
 | `--from-seq`、`--limit` | 序号范围与条数 |
 
-`trail replay` 会依据记录中的快照 ID、Live revision 与输入重新计算该会话的所有判定，并与历史记录逐一比对，返回重算条数、差异清单与完整度（`full`·`digest_only`）。仅当 `retention.payload: full` 时才能基于原文做完整重算；其余模式下仅校验规则 ID 与输入哈希的一致性。
+`trail replay` 会依据记录中的快照 ID、Live revision 与输入重新计算该会话的所有判定，并与历史记录逐一比对，返回重算条数、差异清单与完整度（`full`·`digest_only`）。仅当 `retention.payload: full` 时才能基于原文做完整重算；其余模式下仅校验规则 ID 与输入哈希的一致性，并将各条判定标为 `skipped` 且附上原因。
 
 **运行时变更：** 不可变。
 
@@ -103,12 +109,13 @@ plugness trail replay s-settle-0921
 审计中若要回答“当时究竟允许这个 Agent 做什么？”，必须查看**运行当时绑定的快照**，而非当前仓库里的最新配置。
 
 ```powershell
+plugness trail query --domain payments --type session_start     # 查看会话的快照 ID
 plugness read run_config --snapshot sha256:aa19…3e07
 plugness read effective_config --role settlement --snapshot sha256:aa19…3e07
 plugness live history --scope domain --id payments
 ```
 
-- `run_config` 返回绑定到该次运行的快照 ID、Fingerprint 哈希、迄今生效的 Live revision 以及各项控制的应用状态。
+- `run_config` 返回以该快照运行的会话列表（`runs`），以及最近一次会话的 Fingerprint、启动时的 Live revision、Workcell 和宿主。
 - `effective_config --snapshot` 返回基于该快照的最终合并结果，事后修改 YAML 不会改变此查询结果。
 - Live 变更通过 `live history` 查看 revision、操作人、变更前后值与审批 ID。
 - 单条判定的命中原因可通过 `explain` 查询：
@@ -135,7 +142,8 @@ plugness live history --scope domain --id payments
 
 | 情形 | 处置方式 |
 |---|---|
-| `waiting(budget)` | 经审批调整预算后恢复 |
+| `waiting(budget_exhausted)` | 提高预算上限并批准后继续执行 |
+| `queued` 且带有 `host_lost` 或 `lease_lost` | 进程已终止，或计算机休眠时间过长。由 `serve` 重新执行，或用 `plugness run --resume SESSION` 继续 |
 | `waiting(approval)` | 核对请求 ID 与事由后执行 `approve` 或 `deny` |
 | `reconcile` | 凭原幂等键与状态接口核实；**切勿换新键重发** |
 | Output Check 失败 | 连同未检查项查看结果，在重试上限内要求修改 |
@@ -165,13 +173,15 @@ spec:
 
 ### 恢复会话
 
-公开恢复 API 当前的支持范围仅到从 Ledger 选定待恢复目标为止。目标必须是经启动恢复后处于 `queued` 状态的任务，`running` 状态任务会报 `resume_not_queued` 拒绝。即便选定成功，由于尚未接通宿主恢复 provider，仍会返回 `trusted_host_measurement_required` 与 `model_started: false`。下述哈希核验与 Handle 切换属于接入受信任 provider 后的内部恢复生命周期契约，不代表当前公开命令已可完成模型续跑。
-
 ```powershell
-plugness ledger show orm-mig.11      # 查看保存的会话 ID 与状态
-plugness run --resume s-mig-11       # 当前公开路径不会实际恢复宿主会话
+plugness ledger show orm-mig.11      # 查看会话 ID 与状态
+plugness run --resume s-mig-11       # 从之前的对话和 Workcell 继续
 ```
 
+`plugness serve` 会自行重新执行中断的任务，因此不需要此命令。它用于由 `plugness run` 启动的任务发生中断时。可用 `--timeout` 指定时限。
+
+- `run` 启动时会查找断开的会话，将任务放回队列并继续。如果之前的进程仍在运行，则以 `resume_not_queued` 拒绝。
+- 新的尝试在同一 Workcell 中接续之前的对话。如果宿主无法接续对话，则用 Brief 和 Ledger 摘要开始新对话。
 - 恢复只能使用 **Ledger 中保存的会话 ID**。
 - 重新计算 Blueprint 哈希若不一致，拒绝恢复（PLG-9067）；角色定义已变时应发起新的尝试。
 - 没有会话 ID 的 `queued` 任务无法恢复（PLG-9066），应以新尝试启动。
@@ -181,6 +191,7 @@ plugness run --resume s-mig-11       # 当前公开路径不会实际恢复宿�
 ### Main Agent 异常退出时
 
 - 子任务状态保存在 Ledger 中，不会随之丢失；恢复后的 Main Agent 可通过 `plugness_status` 重新查看名下所有子任务。
+- 在等待人工审批或其他 Agent 回答时进程终止的任务会变为 `failed(host_lost)`，因为等待中的调用无法恢复。
 - 旧 Main Agent 延迟到达的请求会因 epoch 不一致被拒绝（PLG-9059），避免两个 Main 同时操纵同一任务。
 
 ### 守护进程与存储

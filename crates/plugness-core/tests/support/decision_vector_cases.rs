@@ -71,7 +71,7 @@ fn stored_decision_pipeline_native_surfaces(){
   eprintln!("decision vector {}",vector["id"]);
   let web_origin=(category=="web").then(WebOrigin::new);
   let mut f=Fixture::new(None);f.profile.host="claude".into();let mut raw=plugness_core::snapshot_store::load_artifacts(&f.root,&f.digest).unwrap();
-  let tool=if category.ends_with("argv"){"Bash"}else if category=="web"&&case!="non-web-tool"{"WebFetch"}else if category=="delegation"{"plugness_delegate"}else if category=="shield"&&input["effect"]=="write"{"Write"}else if category=="port-fence"&&(case.contains("write")||case.starts_with("paths-")){"Write"}else{"Read"};
+  let tool=if category.ends_with("argv"){"Bash"}else if category=="web"&&case!="non-web-tool"{"WebFetch"}else if category=="delegation"{if matches!(case,"depth-at-limit"|"depth-over-limit"){"plugness_link"}else{"plugness_delegate"}}else if category=="shield"&&input["effect"]=="write"{"Write"}else if category=="port-fence"&&(case.contains("write")||case.starts_with("paths-")){"Write"}else{"Read"};
   spec(&mut raw,"Blueprint","worker")["tools"]=json!([tool]);f.profile.tools.insert(tool.into());
   let start=input["start"].as_str().unwrap_or(if category=="extension"&&case=="relax-attempt"{"deny"}else{"allow"});
   let mut selected=json!({"id":"selected","tool":tool,"decide":start});if let Some(condition)=input.get("condition"){selected["match"]=condition.clone();}
@@ -117,6 +117,8 @@ fn stored_decision_pipeline_native_surfaces(){
    // no chain field is supplied in the request or trusted from host JSON.
    store.create_session_task(&f.domain,"origin-task",&"origin".parse().unwrap(),now).unwrap();
    let db=rusqlite::Connection::open(f.root.join(plugness_core::sqlite_store::PATH)).unwrap();db.execute("UPDATE tasks SET parent_task_id='origin-task' WHERE domain=?1 AND task_id='task-1'",[f.domain.as_str()]).unwrap();
+   // An Agent Link keeps its callers in the contract of the called task.
+   if tool=="plugness_link"{db.execute("INSERT INTO task_contracts(domain,task_id,version,body,brief,created) VALUES(?1,'task-1',1,?2,'{}',?3) ON CONFLICT(domain,task_id,version) DO UPDATE SET body=excluded.body",rusqlite::params![f.domain.as_str(),json!({"link":{"chain":["origin"]}}).to_string(),now]).unwrap();}
   }
   fs::create_dir_all(run.workcell.join("src")).unwrap();fs::write(run.workcell.join("src/a.txt"),b"fixture").unwrap();fs::write(run.workcell.join("src/a.bin"),b"fixture").unwrap();fs::write(run.workcell.join("input.txt"),b"fixture").unwrap();
   if category=="path"&&matches!(case,"symlink-in"|"symlink-out"|"junction-in"|"junction-out"|"directory-link-in"|"directory-link-out"){
@@ -140,7 +142,7 @@ fn stored_decision_pipeline_native_surfaces(){
   let mut tool_input=input.get("input").cloned().unwrap_or(json!({}));for key in ["command","path","url"]{if let Some(v)=input.get(key){tool_input[key]=v.clone();}}
   if vector["id"]=="decision/boolean-001"{tool_input["private_test_value"]=json!("sensitive-person@example.invalid");}
   if category=="shield"&&input["effect"]=="write"{tool_input["path"]=json!("src/a.txt");}
-  if category=="web"{tool_input["url"]=json!(web_origin.as_ref().unwrap().url());}if category=="delegation"{tool_input["blueprint"]=json!(if case=="cycle"{"worker"}else if case=="target-absent"{"absent"}else{"target"});}
+  if category=="web"{tool_input["url"]=json!(web_origin.as_ref().unwrap().url());}if category=="delegation"{tool_input["blueprint"]=json!(if case=="cycle"{"worker"}else if case=="target-absent"{"absent"}else{"target"});if tool=="plugness_link"{tool_input=json!({"to":"target","input":{}});}}
   if category=="port-fence"{tool_input["path"]=json!(if matches!(case,"outside-write"|"paths-excluded"){ "../outside.txt" }else{"src/a.txt"});if case=="absent-tool"{actual_tool="Absent".into();}if case=="case-sensitive-tool"{actual_tool=actual_tool.to_lowercase();}}
   if category=="stage0"{let mut p=json!({"scope":input["stop_scope"],"key_path":"control.stop","value":true});if input["stop_scope"]=="session"{p["id"]=json!(run.session);}live(&f.root,&mut store,&f.domain,now,p.clone()).unwrap();if input["clear"]==true{p["value"]=json!(false);assert_eq!(live(&f.root,&mut store,&f.domain,now+1,p).unwrap_err().0,"relaxation_beyond_start");}}
   if category=="live-strictness"{if let Some(level)=input.get("live"){let result=live(&f.root,&mut store,&f.domain,now,json!({"scope":"session","id":run.session,"key_path":"Policy/read-only:spec.rules","value":[{"id":"selected","tool":actual_tool,"decide":level}]}));if let Err(e)=result{assert_eq!(e.0,"relaxation_beyond_start");}}}

@@ -66,14 +66,14 @@ Use `plugness explain PLG-nnnn` for full details. The tables below collect the c
 | `PLG-6011` | Overlapping Domain paths | Separate paths |
 | `PLG-6012` | Shell tool listed while `shell: off` | Align both settings |
 | `PLG-6013` | Rule conditions on an input field the tool lacks | Check the `arg` pointer |
-| `PLG-6014` | Write tool missing `idempotency` / `status` (warning) | Declare them (Command Connectors currently lack these fields) |
+| `PLG-6014` | Write tool missing `idempotency` / `status` (warning) | Declare them for `http` and `sql`. Command Connectors have no way to declare them, so set the tool to `ask` |
 | `PLG-6015` | Duplicate or malformed Handle | Fix the Handle |
 | `PLG-6016` | Class model missing from Budget pricing table | Add it to `pricing.models` |
 | `PLG-6017` | Undeclared Brief variable | Declare it in `required` / `optional` |
 | `PLG-6018` | IP address in Egress `allow` | Move to `allow_ip` |
 | `PLG-6019` | `lease` shorter than 3× `heartbeat` | Increase `lease` |
 | `PLG-6020` | Blueprint using Cache is not read-only | Remove Cache or set read-only |
-| `PLG-6021` | Extension missing `code_sha256` (warning) | Pin the code hash |
+| `PLG-6021` | Extension missing `code_sha256` (warning) / differs from the actual code (error) | Check the code and pin the hash |
 | `PLG-6022` | More than one Operations or Watch resource | Merge into a single resource |
 | `PLG-6023` | Dispatch Table tool missing from target Blueprint | Match target's `tools` |
 | `PLG-6024` | `vector` / `hybrid` search without index Backend | Switch to `keyword` or attach Backend |
@@ -131,8 +131,6 @@ Use `plugness explain PLG-nnnn` for full details. The tables below collect the c
 | `PLG-9072` | Deletion of session-pinned Knowledge version rejected |
 | `PLG-9073` | Shared notes hash chain broken |
 
-> In the current build, `plugness explain` returns `unknown_code` for some codes such as `PLG-9008` and `PLG-9009`. The codes exist in the error catalog with the meanings shown above.
-
 ## C. Plugness Tools Provided to Agents
 
 These tools are attached automatically based on conditions without being listed in a Blueprint's `tools`. Listing them manually in `tools` is an error.
@@ -146,6 +144,8 @@ These tools are attached automatically based on conditions without being listed 
 | `plugness_knowledge_search` | `knowledge` configured | Search Knowledge Index |
 | `plugness_note_append` | `shared.notes` configured | Append to shared notes |
 | `plugness_delegate`, `plugness_collect`, `plugness_accept`, `plugness_request_changes`, `plugness_cancel` | Main Agent (has `delegate` table) | Delegation and acceptance |
+| `plugness_control` | Main Agent | Pause, resume, and instruct child sessions. Accepted only when `control.issuers` includes `main_agent` |
+| `plugness_link` | `links.allow` configured | Calls another Agent and gets its answer |
 
 Connector tools are named `<connector>.<tool>` (e.g., `orders.issue_refund`).
 
@@ -173,10 +173,10 @@ project/
 
 | Area | Commands |
 |---|---|
-| Config | `validate`, `plan`, `doctor`, `apply`, `explain`, `diff` |
-| Execution | `run <blueprint> --brief <file>`; `run --resume` currently stops at target selection, and `serve` has no public worker provider wired ([6.0](06-run-many-agents.md#60-starting-the-resident-service), [8.6](08-audit-and-recover.md#86-resuming-after-interruption)) |
+| Config | `validate`, `plan`, `doctor`, `apply`, `drift`, `explain`, `diff` |
+| Execution | `run <blueprint> --brief <file>`, `run --resume <session>`, `serve` ([6.0](06-run-many-agents.md#60-starting-the-resident-service), [8.6](08-audit-and-recover.md#86-resuming-after-interruption)) |
 | Query | `read list · role · effective_config · provenance · diagnostics · run_config` |
-| Tasks | `task delegate · collect · accept · changes · cancel`, `ledger ls · show` |
+| Tasks | `task submit · delegate · collect · accept · changes · cancel`, `ledger ls · show` |
 | Intervention | `live get · set · history`, `control stop · pause · resume · steer · change-class`, `approve`, `deny` |
 | Connections | `hub send`, `knowledge build · search`, `backend test` |
 | Audit | `trail verify · query · replay`, `watch` |

@@ -3,9 +3,9 @@
 > **핵심 질문:** Agent 팀을 처음 믿고 맡기려면 무엇을 고정해야 하는가?
 > **주연:** Agent Blueprint · Boot Brief · Workcell · Tool Port · Tool Fence · Dispatch Table · Output Check · Reader
 > **조연:** Artifact Store · Output Shield(→ [CS-B](cs-b-customer-data.md)) · `doctor`(→ [CS-C](cs-c-web-research.md)) · Run Fingerprint(→ [CS-F](cs-f-shared-platform-audit.md))
-> **검증 상태:** 단일 구현자 흐름은 `실제 실행`([기록](../../development/case-studies/codex-native-managed-run.md), [예제 프로젝트](../../../examples/harness-code-project/README.md)). Main·검토자를 더한 팀 구성과 아래 로그는 `설계`. 설정의 `validate` 통과는 팀 실행이나 host admission 성공을 뜻하지 않는다. 출력의 digest는 예시이며 설정 변경에 따라 달라진다.
+> **검증 상태:** `모의 모델 실행`. 이 글의 설정으로 Codex와 Claude Code에서 전체 흐름을 실행했다. 모델 응답과 회사 시스템은 시험용 서버로 대신했다. 단일 구현자 흐름은 Codex의 실제 모델로도 실행했다([기록](../../development/case-studies/codex-native-managed-run.md), [예제 프로젝트](../../../examples/harness-code-project/README.md)).
 
-> **팀 구성의 실행 전제.** 아래 예제는 모든 역할을 Codex 도구·Class에 맞춘 설계다. 역할별로 Claude/Codex를 자동 선택하는 기능은 이 YAML에 없다. 공개 `serve`의 worker provider 연결도 아직 없으므로 단일 구현자 성공을 팀 전체 실행 성공으로 읽지 않는다. `dist/m7-windows-x64-validated`의 오래된 host manifest는 이 구성의 L3 요구를 충족하지 못한다. 실제 단일 실행은 위 실행 기록의 로컬 acceptance bundle을 사용했으며, 요구 수준을 낮추어 이 차이를 우회하지 않는다.
+> **실행 전제.** `fence: L3`를 요구하므로 컨테이너 이미지가 필요하다([1장](../ecosystem/01-getting-started.md#컨테이너로-l3-격리하기)). 호스트는 Class의 모델로 정해진다. `gpt-…`는 Codex, `claude-…`는 Claude Code다. Claude Code에서 실행하려면 세 Class의 `model`을 Claude 모델로 바꾸면 된다. 도구 이름 `apply_patch`는 그대로 두어도 Claude Code의 편집 도구로 연결된다.
 
 ## 1. 등장인물과 상황
 
@@ -282,18 +282,21 @@ plugness --root . doctor --host codex --probe --require L3
 ```
 
 ```text
-host codex 0.175.0 (allowed ≥0.175.0)
-fence   measured L3 (OS sandbox)   required L3   ok
-config  snapshot sha256:c5b8…6d9  ok
+host codex 0.177.4 (allowed ≥0.175.0)
+  reviewer
+    egress  measured L3 (container network policy)   required L1     ok
+    fence   measured L3 (container)   required L3     ok
+    policy  measured L2 (decided by Plugness)   required none     ok
+  config  sha256:c5b8…6d9
 ```
 
-**④ 팀 실행 설계.** 아래 명령과 기록은 worker provider를 연결하고 모든 역할의 admission을 통과한 통합의 목표다. 현재 공개 CLI의 팀 실행 성공 기록이 아니다. 지금 재현할 수 있는 단일 구현자 실행은 머리말의 실제 실행 기록을 따른다.
+**④ 팀 실행.** 명령 하나로 Main을 시작한다. 하위 Agent는 Main이 맡길 때 같은 명령이 이어서 시작한다.
 
 ```powershell
 plugness --root . run main --brief tasks/shipping-fee.yaml --host codex
 ```
 
-아래는 한 번의 실행에서 나올 만한 흐름이다. 문장은 매번 다르다.
+아래는 한 번의 실행에서 일어나는 일을 정리한 것이다. 순서와 문장은 매번 다르다.
 
 ```text
 [lead@shop]        task shop-412 started (snapshot c5b8…, fingerprint fp-2c80…)
@@ -309,7 +312,7 @@ plugness --root . run main --brief tasks/shipping-fee.yaml --host codex
 [reviewer@shop]    report_done → verdict approve, 1 finding, 2 unchecked items
 [lead@shop]        accept shop-412.1
 [core]             shop-412.1 checking → done (accepted)
-[core]             artifact shop/shop-412.1/patch.diff  sha256:91be…
+[core]             artifact shop/shop-412.1/workcell.diff  sha256:91be…
 [core]             workcell .workcells/shop/shop-412.1 removed
 ```
 
@@ -323,14 +326,15 @@ plugness --root . ledger show shop-412.1
 task       shop-412.1   bugfix   implementer@shop
 state      done (accepted by lead@shop)
 attempts   1
-check      code-check   regression exit 0
-artifacts  shop/shop-412.1/patch.diff   shop/shop-412.1/check.json
-review     shop-412.2   verdict approve
-           finding:   invoice_total에 음수 수량 방어가 없음 (이번 범위 밖)
-           unchecked: 무료배송 임계값 정책, 해외배송 요율
+           attempt-47269e7d…   submitted 2026-12-11T01:42:07.318Z   session s-5a1c…
+check      pass
+artifacts  shop/shop-412.1/workcell.diff
+cost       $0.42
 ```
 
-서연이 받은 것은 "고쳤습니다"라는 말이 아니다. 패치, 검사 결과, 검토 의견, 검토하지 않은 범위가 하나의 작업 ID에 묶여 있다. 원본 저장소 병합은 서연이 직접 결정한다.
+검토자의 의견과 검토하지 않은 범위는 `plugness task collect shop-412.2`로 본다.
+
+서연이 받은 것은 "고쳤습니다"라는 말이 아니다. 패치, 검사 결과, 검토 의견, 검토하지 않은 범위가 작업 ID로 이어져 있다. 원본 저장소 병합은 서연이 직접 결정한다.
 
 ## 4. 톺아보기
 
@@ -377,7 +381,7 @@ tools: [Read, apply_patch]
 ```
 
 - **무엇을 했나.** Tool Port를 명시적 배열로 선언했다. 와일드카드는 거부된다. 세션이 시작되면 Plugness는 **실제로 로드된 도구 목록**을 이 선언과 비교하고, 다르면 시작하지 않는다.
-- **Plugness 도구는 자동으로 붙는다.** `tools`에는 호스트 내장 도구와 `<connector>.<tool>`만 적는다. 역할에 필요한 Plugness 도구는 Plugness가 더한다. 모든 역할에 `plugness_read`, `plugness_report_done`, `plugness_status`, `plugness_hub_send`가 붙는다. `delegate`가 있는 Main에는 `plugness_delegate`, `plugness_collect`, `plugness_accept`, `plugness_request_changes`가 붙는다. 하위 Agent에는 위임 도구가 없으므로 재위임할 수 없다.
+- **Plugness 도구는 자동으로 붙는다.** `tools`에는 호스트 내장 도구와 `<connector>.<tool>`만 적는다. 역할에 필요한 Plugness 도구는 Plugness가 더한다. 모든 역할에 `plugness_read`, `plugness_report_done`, `plugness_status`, `plugness_hub_send`가 붙는다. `delegate`가 있는 Main에는 `plugness_delegate`, `plugness_collect`, `plugness_accept`, `plugness_request_changes`, `plugness_cancel`, `plugness_control`이 붙는다. 하위 Agent에는 위임 도구가 없으므로 재위임할 수 없다.
 - **왜 필요한가.** 선언과 실제가 어긋나는 일은 흔하다. 예를 들어 사용자 전역 설정의 MCP 서버가 몰래 붙는 경우다. 비교 단계가 없으면 "선언했으니 안전하다"고 착각하게 된다.
 
 ### 조각 5. 검토자는 고칠 수 없다 — 지침이 아니라 집행으로
@@ -390,7 +394,7 @@ on_unavailable: reject_assignment
 
 - **무엇을 했나.** 검토자의 파일 접근을 읽기 전용으로 막고, 그 제한이 OS 수준(L3)으로 집행되기를 요구했다. 집행할 수 없으면 배정 자체를 거부한다.
 - **왜 필요한가.** **사고 1**의 원인은 "고치지 마라"가 지침이었다는 데 있다. 지침은 모델에게 기대를 전할 뿐이다. Plugness는 측정한 집행 수준이 요구보다 낮으면 프롬프트 문장으로 조용히 대체하지 않고 세션을 시작하지 않는다. 3.3의 `doctor`가 이 측정을 미리 보여준다.
-- **호스트 선택.** 이 예제는 세 역할 모두 Codex로 고정했다. 실제 격리 수준은 버전·실행 경로별 실측으로 확인한다. 호스트를 혼합하려면 역할별 host provider 선택을 별도로 구현·검증해야 한다. SDK 내장 도구와 Core 관리 adapter의 차이는 [CS-E](cs-e-live-intervention.md)에서 다룬다.
+- **호스트 선택.** 이 예제의 세 역할은 모두 Codex다. 역할마다 Class를 따로 두고 모델을 바꾸면 호스트를 섞을 수 있다. 격리 수준은 호스트마다 `doctor`로 잰다.
 
 ### 조각 6. 누구에게 무엇을 맡길 수 있는지 표로 정한다
 

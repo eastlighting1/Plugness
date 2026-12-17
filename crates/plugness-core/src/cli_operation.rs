@@ -11,6 +11,18 @@ use std::{
     path::{Path, PathBuf},
 };
 
+/// The reason comes first: the list of commands alone does not say what is wrong.
+fn explained(json_mode: bool, reason: &str) -> Output {
+    let mut output = cli_output::usage(json_mode, SYNOPSIS);
+    output.stderr = format!("error: {reason}\n{}", output.stderr);
+    output
+}
+fn no_project(json_mode: bool) -> Output {
+    explained(
+        json_mode,
+        "no Plugness project in this directory or above it; go to the project, name it with --root DIR, or create one with `plugness init`",
+    )
+}
 pub const SYNOPSIS: &str = r#"Usage: plugness [--root DIR] [--json] [--domain ID] COMMAND
   init [--frontend NAME] [--preset NAME] [--force]
   validate [--frontend NAME] [--ir FILE] [--reproduce] [--set KEY=VALUE]... [--blueprint NAME]
@@ -29,18 +41,22 @@ pub const SYNOPSIS: &str = r#"Usage: plugness [--root DIR] [--json] [--domain ID
   shell-env claude|codex [--shell sh|powershell|cmd]
   trail verify [--domain ID] [--head sha256:HASH]
   trail query --domain ID [--type TYPE] [--session ID] [--task ID] [--from-seq N] [--limit N]
+  trail replay SESSION
   pack lock [--check]
   pack list | pack show NAME [--version N] | pack eject NAME [--version N]
   explain PLG-nnnn
   explain --rule RULE --session SESSION | explain --compile
-  serve | mcp
-  read OPERATION [--role NAME] [--snapshot HASH]
-  live get|set|history [--scope SCOPE] [--id ID]
-  control stop|pause|resume|steer|change-class SESSION [VALUE]
-  approve REQUEST [--reason TEXT] | approve --list | deny REQUEST
-  ledger ls | ledger show TASK
-  task delegate [OPTIONS] | task collect|cancel|accept|changes TASK [OPTIONS]
-  hub send --to HANDLE --type TYPE --payload JSON
+  run --resume SESSION [--timeout DURATION]
+  serve [--host claude|codex] | mcp
+  read role|effective_config|run_config|provenance|diagnostics|list [--role NAME] [--snapshot HASH] [--key PATH] [--kind KIND] [--phase PHASE]
+  live get [--scope SCOPE] [--id ID] | live set PATH JSON [--scope SCOPE] [--id ID] | live history [--scope SCOPE] [--id ID] [--limit N]
+  control stop|pause SESSION | control resume SESSION [--clear-steer ID] | control steer|change-class SESSION VALUE
+  approve REQUEST [--reason TEXT] [--blueprint NAME] | approve --list | deny REQUEST [--reason TEXT]
+  ledger ls [--state STATE] [--parent TASK] [--limit N] [--cursor CURSOR] | ledger show TASK
+  task submit --text TEXT [--task-type TYPE] [--input PATH]... [--done TEXT]... [--scope JSON] [--base-commit REV]
+  task delegate --blueprint NAME --task-type TYPE --goal TEXT [--input PATH]... [--done TEXT]... [--scope JSON] [--budget JSON] [--base-commit REV]
+  task collect|cancel TASK | task accept TASK --attempt ID --rationale TEXT | task changes TASK --mode MODE --changes JSON
+  hub send --to HANDLE --type TYPE --payload JSON|--payload-file FILE [--task TASK]
   cache purge [--blueprint NAME] [--older-than DURATION]
   knowledge build [NAME] | knowledge search QUERY [-k N] [--index-version VERSION]
   watch [--name METRIC]... [--window DURATION]
@@ -58,6 +74,80 @@ fn output(json_mode: bool, exit: u8, data: Value, diagnostics: Vec<Value>, text:
         },
         stderr: format!("output rendering failed: {reason}\n"),
     })
+}
+/// What `fmt`, `migrate`, `schema export`, `freeze`, `golden verify`, `diff`
+/// and `convert` did, for people.
+fn operation_text(data: &Value) -> String {
+    let text = |value: &Value| value.as_str().map_or_else(|| value.to_string(), str::to_owned);
+    let mut lines = Vec::new();
+    if let Some(id) = data["golden_id"].as_str() {
+        lines.push(format!("Golden {id}"));
+    }
+    if let Some(id) = data["snapshot_id"].as_str() {
+        lines.push(format!("Snapshot {id}"));
+    }
+    if let Some(path) = data["path"].as_str() {
+        lines.push(format!("Written to {path}"));
+    }
+    for change in data["changes"].as_array().into_iter().flatten() {
+        let name = format!("{}/{}", text(&change["kind"]), text(&change["name"]));
+        match change["change"].as_str() {
+            Some("changed") => {
+                lines.push(format!("  changed  {name} {}", text(&change["key_path"])));
+                match (change["before"].as_array(), change["after"].as_array()) {
+                    // Of two lists, only the entries that differ.
+                    (Some(before), Some(after)) => {
+                        let (before, after) = (
+                            before.iter().filter(|v| !after.contains(v)).collect::<Vec<_>>(),
+                            after.iter().filter(|v| !before.contains(v)).collect::<Vec<_>>(),
+                        );
+                        if before.is_empty() && after.is_empty() {
+                            lines.push("             (other order or number of entries)".into());
+                        }
+                        lines.extend(before.iter().map(|v| format!("           - {v}")));
+                        lines.extend(after.iter().map(|v| format!("           + {v}")));
+                    }
+                    _ => {
+                        lines.push(format!("           - {}", change["before"]));
+                        lines.push(format!("           + {}", change["after"]));
+                    }
+                }
+            }
+            Some(kind) if change["key_path"] == "spec" => lines.push(format!("  {kind:<7}  {name}")),
+            Some(kind) => {
+                let value = if kind == "added" { &change["after"] } else { &change["before"] };
+                lines.push(format!("  {kind:<7}  {name} {} {value}", text(&change["key_path"])));
+            }
+            None => {}
+        }
+    }
+    match data["equal"].as_bool() {
+        Some(true) => lines.push("No difference.".into()),
+        Some(false) => lines.push("The configuration is different.".into()),
+        None => {}
+    }
+    for file in data["files"].as_array().into_iter().flatten() {
+        if let Some(path) = file.as_str() {
+            lines.push(format!("  {path}"));
+            continue;
+        }
+        let state = match (file["state"].as_str(), file["changed"].as_bool()) {
+            (Some("unchanged"), _) | (None, Some(false) | None) => continue,
+            (Some(state), _) => state,
+            (None, Some(true)) => "would change",
+        };
+        lines.push(format!("  {state:<12}  {}", text(&file["path"])));
+    }
+    if data["changed_paths"].as_array().is_some_and(Vec::is_empty) {
+        lines.push("All files are up to date.".into());
+    }
+    if let Some(path) = data["backup"].as_str() {
+        lines.push(format!("Backup: {path}"));
+    }
+    if lines.is_empty() {
+        lines.push("Done.".into());
+    }
+    lines.join("\n")
 }
 fn failure(json_mode: bool, exit: u8, reason: &str) -> Output {
     output(json_mode, exit, json!({"reason":reason}), vec![], reason)
@@ -184,7 +274,7 @@ pub fn run_with_launcher(
     }
     let mut args = match cli_arguments::parse(arguments) {
         Ok(args) => args,
-        Err(_) => return cli_output::usage(json_mode, SYNOPSIS),
+        Err(error) => return explained(json_mode, error.reason),
     };
     // A direct IR project need not have a YAML or Turtle root marker.
     if args.root.is_none() && std::env::var_os("PLUGNESS_ROOT").is_none()
@@ -220,7 +310,7 @@ pub fn run_with_launcher(
             let env_root = std::env::var_os("PLUGNESS_ROOT").map(PathBuf::from);
             let root = match project_root(&cwd, args.root.as_deref(), env_root.as_deref()) {
                 Ok(v) => v,
-                Err(_) => return cli_output::usage(args.json, SYNOPSIS),
+                Err(_) => return no_project(args.json),
             };
             match crate::shell_environment::render(&root, &host, &shell) {
                 Ok((data, text)) => output(args.json, 0, data, vec![], &text),
@@ -243,7 +333,7 @@ pub fn run_with_launcher(
             let env_root = std::env::var_os("PLUGNESS_ROOT").map(PathBuf::from);
             let root = match project_root(&cwd, args.root.as_deref(), env_root.as_deref()) {
                 Ok(v) => v,
-                Err(_) => return cli_output::usage(args.json, SYNOPSIS),
+                Err(_) => return no_project(args.json),
             };
             let ir_path = match ir_source(&root, args.direct_ir) {
                 Ok(path) => path,
@@ -266,6 +356,21 @@ pub fn run_with_launcher(
                 Ok(v) => v,
                 Err(_) => return failure(args.json, 1, "frontend search path invalid"),
             };
+            let domain = run_domain(&root, args.domain.as_deref());
+            let host = host.unwrap_or_else(|| {
+                crate::host_select::for_run(&crate::host_select::Source {
+                    root: &root,
+                    bundle,
+                    directories: &directories,
+                    domain: &domain,
+                    blueprint: blueprint.as_deref(),
+                    set: &set,
+                    direct_ir: ir_path.as_ref(),
+                    golden: golden.as_deref(),
+                })
+                .unwrap_or("claude")
+                .into()
+            });
             let report = crate::config_launcher::run(
                 crate::config_run::Request {
                     direct_ir: ir_path.as_ref(),
@@ -273,7 +378,7 @@ pub fn run_with_launcher(
                     bundle_root: bundle,
                     search_directories: &directories,
                     host: &host,
-                    domain: args.domain.as_deref().unwrap_or("default"),
+                    domain: &domain,
                     blueprint: blueprint.as_deref(),
                     brief_file: brief.as_deref(),
                     golden: golden.as_deref(),
@@ -283,6 +388,7 @@ pub fn run_with_launcher(
                     }),
                     host_args: &host_args,
                     core_version: env!("CARGO_PKG_VERSION"),
+                    work: None,
                 },
                 launcher,
             );
@@ -306,7 +412,7 @@ pub fn run_with_launcher(
             let env_root = std::env::var_os("PLUGNESS_ROOT").map(PathBuf::from);
             let root = match project_root(&cwd, args.root.as_deref(), env_root.as_deref()) {
                 Ok(v) => v,
-                Err(_) => return cli_output::usage(args.json, SYNOPSIS),
+                Err(_) => return no_project(args.json),
             };
             let executable = match std::env::current_exe() {
                 Ok(v) => v,
@@ -332,7 +438,9 @@ pub fn run_with_launcher(
             {
                 let hosts: Vec<_> = host
                     .as_deref()
-                    .map_or_else(|| vec!["claude", "codex"], |h| vec![h]);
+                    .map_or_else(|| crate::host_doctor::needed(&root), |h| vec![h]);
+                let domain = run_domain(&root, args.domain.as_deref());
+                let extensions = crate::host_doctor::extensions(&root);
                 let reports: Vec<_> = hosts
                     .into_iter()
                     .map(|host| {
@@ -342,10 +450,12 @@ pub fn run_with_launcher(
                             search_directories: &directories,
                             host,
                             probe,
+                            domain: &domain,
+                            require,
                         })
                     })
                     .collect();
-                let health = match args.domain.as_deref().unwrap_or("default").parse() {
+                let health = match domain.parse() {
                     Ok(domain) => crate::trail_health::inspect(&root, &domain),
                     Err(_) => {
                         json!({"state":"unknown","trail_unavailable":null,"reason":"invalid_domain"})
@@ -353,23 +463,36 @@ pub fn run_with_launcher(
                 };
                 let frontend_health = crate::frontend_doctor::inspect(&root, bundle, &directories);
                 let exit = reports.iter().map(|r| r.exit_code).max().unwrap_or(4).max(
-                    if health["trail_unavailable"] == true || frontend_health["compatible"] != true
+                    if health["trail_unavailable"] == true
+                        || frontend_health["compatible"] != true
+                        || extensions["status"] == "failing"
                     {
                         4
                     } else {
                         0
                     },
                 );
-                let frontend_text = format!(
-                    "Host diagnostic observations completed. Frontend compatibility: {}",
-                    frontend_health
-                );
+                let mut lines: Vec<String> = reports.iter().map(|r| r.text.clone()).collect();
+                for entry in extensions["entries"].as_array().into_iter().flatten() {
+                    lines.push(format!(
+                        "extension {} {} ({}; runs without a sandbox)",
+                        entry["name"].as_str().unwrap_or_default(),
+                        entry["code_sha256"].as_str().map_or("unreadable".into(), |h| format!("sha256:{h}")),
+                        entry["state"].as_str().unwrap_or_default()
+                    ));
+                }
+                lines.push(format!(
+                    "frontends {}",
+                    if frontend_health["compatible"] == true { "ok" } else { "FAIL" }
+                ));
+                lines.push(format!("trail {}", health["state"].as_str().unwrap_or("unknown")));
+                let text = lines.join("\n");
                 return output(
                     args.json,
                     exit,
-                    json!({"hosts":reports.into_iter().map(|r|r.data).collect::<Vec<_>>(),"required_level":require.map(|r|format!("{r:?}")),"failpoints":crate::failpoints::enabled(),"test_support":crate::clock::test_support(),"trail_health":health,"frontends":frontend_health}),
+                    json!({"hosts":reports.into_iter().map(|r|r.data).collect::<Vec<_>>(),"required_level":require.map(|r|format!("{r:?}")),"failpoints":crate::failpoints::enabled(),"test_support":crate::clock::test_support(),"trail_health":health,"frontends":frontend_health,"extensions":extensions}),
                     vec![],
-                    &frontend_text,
+                    &text,
                 );
             }
             let operation = match command {
@@ -391,13 +514,16 @@ pub fn run_with_launcher(
                 },
                 operation,
             ) {
-                Ok(report) => output(
-                    args.json,
-                    report.exit_code,
-                    report.data,
-                    report.diagnostics,
-                    "Configuration operation completed.",
-                ),
+                Ok(report) => {
+                    let text = operation_text(&report.data);
+                    output(
+                        args.json,
+                        report.exit_code,
+                        report.data,
+                        report.diagnostics,
+                        &text,
+                    )
+                }
                 Err(error) => output(
                     args.json,
                     error.exit_code,
@@ -455,7 +581,7 @@ pub fn run_with_launcher(
             });
             let root = match project_root(&cwd, explicit, env_root.as_deref()) {
                 Ok(v) => v,
-                Err(_) => return cli_output::usage(args.json, SYNOPSIS),
+                Err(_) => return no_project(args.json),
             };
             let executable = match std::env::current_exe() {
                 Ok(v) => v,
@@ -506,13 +632,16 @@ pub fn run_with_launcher(
                         && matches!(answer.trim().to_ascii_lowercase().as_str(), "y" | "yes")
                 },
             ) {
-                Ok(report) => output(
-                    args.json,
-                    report.exit_code,
-                    report.data,
-                    report.diagnostics,
-                    "Frontend operation completed.",
-                ),
+                Ok(report) => {
+                    let text = operation_text(&report.data);
+                    output(
+                        args.json,
+                        report.exit_code,
+                        report.data,
+                        report.diagnostics,
+                        &text,
+                    )
+                }
                 Err(error) => output(
                     args.json,
                     error.exit_code,
@@ -530,7 +659,7 @@ pub fn run_with_launcher(
             let env_root = std::env::var_os("PLUGNESS_ROOT").map(PathBuf::from);
             let root = match project_root(&cwd, args.root.as_deref(), env_root.as_deref()) {
                 Ok(v) => v,
-                Err(_) => return cli_output::usage(args.json, SYNOPSIS),
+                Err(_) => return no_project(args.json),
             };
             let executable = match std::env::current_exe() {
                 Ok(v) => v,
@@ -600,7 +729,7 @@ pub fn run_with_launcher(
                 let env_root = std::env::var_os("PLUGNESS_ROOT").map(PathBuf::from);
                 let root = match project_root(&cwd, args.root.as_deref(), env_root.as_deref()) {
                     Ok(root) => root,
-                    Err(_) => return cli_output::usage(args.json, SYNOPSIS),
+                    Err(_) => return no_project(args.json),
                 };
                 let executable = match std::env::current_exe() {
                     Ok(path) => path,
@@ -663,7 +792,7 @@ pub fn run_with_launcher(
             let env_root = std::env::var_os("PLUGNESS_ROOT").map(PathBuf::from);
             let root = match project_root(&cwd, args.root.as_deref(), env_root.as_deref()) {
                 Ok(root) => root,
-                Err(_) => return cli_output::usage(args.json, SYNOPSIS),
+                Err(_) => return no_project(args.json),
             };
             let selected = args
                 .domain
@@ -693,12 +822,7 @@ pub fn run_with_launcher(
             .and_then(|mut store| store.query_trail(&domain, &query));
             match result {
                 Ok(page) => {
-                    let mut text = page
-                        .records
-                        .iter()
-                        .map(|record| serde_json::to_string(record).expect("JSON value"))
-                        .collect::<Vec<_>>()
-                        .join("\n");
+                    let mut text = crate::trail_text::records(&page.records);
                     if !page.complete {
                         text.push_str("\nMore records available; continue from the last seq + 1.");
                     }
@@ -719,7 +843,7 @@ pub fn run_with_launcher(
             let env_root = std::env::var_os("PLUGNESS_ROOT").map(PathBuf::from);
             let root = match project_root(&cwd, args.root.as_deref(), env_root.as_deref()) {
                 Ok(root) => root,
-                Err(_) => return cli_output::usage(args.json, SYNOPSIS),
+                Err(_) => return no_project(args.json),
             };
             let selected = args
                 .domain
@@ -738,24 +862,7 @@ pub fn run_with_launcher(
             match crate::trail_verify::inspect(&root, domain.as_ref(), head.as_ref()) {
                 Ok(data) => {
                     let ok = data["ok"] == true;
-                    let text = data["domains"]
-                        .as_array()
-                        .unwrap()
-                        .iter()
-                        .map(|item| {
-                            format!(
-                                "{}: {} records; {}{}",
-                                item["domain"].as_str().unwrap(),
-                                item["records"],
-                                item["cause"].as_str().unwrap_or("ok"),
-                                item["first_mismatch_seq"]
-                                    .as_u64()
-                                    .map(|seq| format!(" at seq {seq}"))
-                                    .unwrap_or_default()
-                            )
-                        })
-                        .collect::<Vec<_>>()
-                        .join("\n");
+                    let text = crate::trail_text::chains(data["domains"].as_array().unwrap());
                     let text = if text.is_empty() {
                         if ok {
                             "no stored Trail domains"
@@ -781,7 +888,7 @@ pub fn run_with_launcher(
             let env_root = std::env::var_os("PLUGNESS_ROOT").map(PathBuf::from);
             let root = match project_root(&cwd, args.root.as_deref(), env_root.as_deref()) {
                 Ok(root) => root,
-                Err(_) => return cli_output::usage(args.json, SYNOPSIS),
+                Err(_) => return no_project(args.json),
             };
             let result = crate::config_drift::inspect(&root, host.as_deref());
             output(
@@ -804,7 +911,7 @@ pub fn run_with_launcher(
             let env_root = std::env::var_os("PLUGNESS_ROOT").map(PathBuf::from);
             let root = match project_root(&cwd, args.root.as_deref(), env_root.as_deref()) {
                 Ok(root) => root,
-                Err(_) => return cli_output::usage(args.json, SYNOPSIS),
+                Err(_) => return no_project(args.json),
             };
             let domain = match args.domain {
                 Some(value) => Some(value),
@@ -855,8 +962,21 @@ pub fn run_with_launcher(
                 core_version: env!("CARGO_PKG_VERSION"),
             };
             let result = match apply {
-                Some(options) => crate::config_apply::inspect(request, options),
-                None => crate::config_plan::inspect(request),
+                Some(options) => crate::config_apply::apply(request, options, &mut |proposal| {
+                    use std::io::{IsTerminal, Write};
+                    if args.json
+                        || !std::io::stdin().is_terminal()
+                        || !std::io::stderr().is_terminal()
+                    {
+                        return false;
+                    }
+                    eprint!("{proposal}Write these files? [y/N] ");
+                    let _ = std::io::stderr().flush();
+                    let mut answer = String::new();
+                    std::io::stdin().read_line(&mut answer).is_ok()
+                        && matches!(answer.trim().to_ascii_lowercase().as_str(), "y" | "yes")
+                }),
+                None => crate::config_apply::plan(request),
             };
             output(
                 args.json,
@@ -880,7 +1000,7 @@ pub fn run_with_launcher(
             let env_root = std::env::var_os("PLUGNESS_ROOT").map(PathBuf::from);
             let root = match project_root(&cwd, args.root.as_deref(), env_root.as_deref()) {
                 Ok(root) => root,
-                Err(_) => return cli_output::usage(args.json, SYNOPSIS),
+                Err(_) => return no_project(args.json),
             };
             let domain = match args.domain {
                 Some(value) => Some(value),
@@ -914,18 +1034,11 @@ pub fn run_with_launcher(
             let Some(bundle) = executable.parent() else {
                 return failure(args.json, 1, "installation directory unavailable");
             };
-            let mut tools = BTreeSet::new();
-            let mut known_tools = false;
-            for host in ["claude", "codex"] {
-                if bundle.join(format!("hosts/{host}.yaml")).exists() {
-                    let loaded = match crate::manifest_load::load(bundle, host) {
-                        Ok(value) => value,
-                        Err(_) => return failure(args.json, 3, "bundled host manifest invalid"),
-                    };
-                    tools.extend(loaded.manifest.profile.tools);
-                    known_tools = true;
-                }
-            }
+            let (tools, extractors, known_tools) = match crate::manifest_load::authoring(bundle) {
+                Ok(Some((tools, extractors))) => (tools, Some(extractors), true),
+                Ok(None) => (BTreeSet::new(), None, false),
+                Err(_) => return failure(args.json, 3, "bundled host manifest invalid"),
+            };
             let ir_path = match ir_source(&root, ir) {
                 Ok(path) => path,
                 Err(3) => return failure(args.json, 3, "IR file unavailable"),
@@ -967,7 +1080,7 @@ pub fn run_with_launcher(
                 },
                 &tools,
                 &plugness_ir::semantic::ToolClasses::default(),
-                None,
+                extractors.as_ref(),
                 crate::extension_code::Limits {
                     max_entries: 10000,
                     max_bytes: 64 * 1024 * 1024,
@@ -1033,5 +1146,43 @@ pub fn run_with_launcher(
                 }
             }
         }
+    }
+}
+
+/// `--domain`, then PLUGNESS_DOMAIN, then the Project's default Domain. When the
+/// configuration cannot answer, the command itself reports what is wrong with it.
+fn run_domain(root: &std::path::Path, explicit: Option<&str>) -> String {
+    match explicit {
+        Some(domain) => domain.into(),
+        None => crate::cli_service::resolve_domain(root, None)
+            .map_or_else(|_| "default".into(), |domain| domain.as_str().into()),
+    }
+}
+#[cfg(test)]
+mod operation_text_tests {
+    use super::*;
+    #[test]
+    fn people_see_what_an_operation_found_and_wrote() {
+        assert_eq!(
+            operation_text(&json!({"changed_paths":["a.yaml"],"files":[
+                {"changed":true,"path":"a.yaml","summary":null},
+                {"changed":false,"path":"b.yaml","summary":null}],"written":false})),
+            "  would change  a.yaml"
+        );
+        assert_eq!(
+            operation_text(&json!({"changed_paths":[],"files":[],"written":false})),
+            "All files are up to date."
+        );
+        assert_eq!(
+            operation_text(&json!({"golden_id":"sha256:ab","snapshot_id":"sha256:cd","path":"g.json"})),
+            "Golden sha256:ab\nSnapshot sha256:cd\nWritten to g.json"
+        );
+        assert_eq!(
+            operation_text(&json!({"equal":false,"changes":[
+                {"kind":"Project","name":"demo","key_path":"spec.x","change":"changed","before":1,"after":2},
+                {"kind":"Policy","name":"p","key_path":"spec.rules","change":"changed","before":["a","b"],"after":["b","c"]},
+                {"kind":"Policy","name":"q","key_path":"spec","change":"removed","before":{},"after":null}]})),
+            "  changed  Project/demo spec.x\n           - 1\n           + 2\n  changed  Policy/p spec.rules\n           - \"a\"\n           + \"c\"\n  removed  Policy/q\nThe configuration is different."
+        );
     }
 }

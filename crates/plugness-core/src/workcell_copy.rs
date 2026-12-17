@@ -30,6 +30,8 @@ pub enum Error {
     Io(io::Error),
     InvalidLimits,
     InvalidName,
+    /// This path cannot be recorded: longer than a `ProjectPath`, or not portable.
+    Path(String),
     Overlap,
     NotEmpty,
     LimitExceeded,
@@ -59,20 +61,27 @@ impl CopiedWorkcell {
     }
 }
 struct Capture {
+    left_out: Vec<String>,
     limits: Limits,
     discovered: usize,
     bytes: u64,
     entries: Vec<Value>,
 }
+fn inside(source: &Path, destination: &Path, left_out: &[String]) -> io::Result<bool> {
+    for out in left_out {
+        let out = source.join(out);
+        if out.is_dir() && plugness_platform::path_within(destination, &out)? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+/// The state of the project and the programs that `apply` installed are not
+/// part of the work. A program is tens of megabytes in each Workcell.
 fn excluded(path: &str) -> bool {
-    #[cfg(windows)]
-    {
-        path.eq_ignore_ascii_case(".plugness/state") || path.eq_ignore_ascii_case(".git")
-    }
-    #[cfg(not(windows))]
-    {
-        path == ".plugness/state" || path == ".git"
-    }
+    [".plugness/state", ".plugness/generated/bin", ".git"]
+        .iter()
+        .any(|out| path == *out || cfg!(windows) && path.eq_ignore_ascii_case(out))
 }
 /// Populate a fresh reservation. Errors leave partial contents for explicit
 /// recovery, never delete/retry/relabel it ready. Source files are held against
@@ -82,6 +91,16 @@ pub fn populate(
     workcell: EmptyWorkcell,
     source: &Path,
     limits: Limits,
+) -> Result<CopiedWorkcell, Error> {
+    populate_without(workcell, source, limits, &[])
+}
+/// `left_out` names directories that are no source: the one that Agents share,
+/// which changes while they work, and the Workcells of other Agents.
+pub fn populate_without(
+    workcell: EmptyWorkcell,
+    source: &Path,
+    limits: Limits,
+    left_out: &[String],
 ) -> Result<CopiedWorkcell, Error> {
     if limits.max_entries == 0
         || limits.max_bytes == 0
@@ -97,7 +116,8 @@ pub fn populate(
             && !plugness_platform::path_within(
                 destination.path(),
                 &source.path().join(".plugness").join("state"),
-            )?)
+            )?
+            && !inside(source.path(), destination.path(), left_out)?)
     {
         return Err(Error::Overlap);
     }
@@ -109,6 +129,7 @@ pub fn populate(
         return Err(Error::NotEmpty);
     }
     let mut capture = Capture {
+        left_out: left_out.to_vec(),
         limits,
         discovered: 0,
         bytes: 0,
@@ -146,8 +167,15 @@ impl Capture {
             } else {
                 format!("{relative}/{name}")
             };
-            if excluded(&path) {
+            if excluded(&path)
+                || self.left_out.iter().any(|out| {
+                    *out == path || cfg!(windows) && out.eq_ignore_ascii_case(&path)
+                })
+            {
                 continue;
+            }
+            if path.parse::<plugness_types::ProjectPath>().is_err() {
+                return Err(Error::Path(path));
             }
             self.discovered = self.discovered.checked_add(1).ok_or(Error::LimitExceeded)?;
             if self.discovered > self.limits.max_entries {

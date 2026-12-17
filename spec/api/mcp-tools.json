@@ -235,6 +235,42 @@
     }
   },
   {
+    "name": "plugness_control",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_id",
+        "command"
+      ],
+      "properties": {
+        "task_id": {
+          "type": "string"
+        },
+        "command": {
+          "enum": [
+            "stop",
+            "pause",
+            "resume",
+            "steer",
+            "change-class"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "class": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]{1,64}$"
+        },
+        "clear_steer": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
     "name": "plugness_report_done",
     "inputSchema": {
       "type": "object",
@@ -386,13 +422,14 @@
       "properties": {
         "to": {
           "type": "string",
-          "pattern": "^[a-z0-9-]+@[a-z0-9-]+$"
+          "pattern": "^[a-z0-9-]+@[a-z0-9-]+$",
+          "description": "Handle of the receiving Agent, such as settlement@payments"
         },
         "type": {
-          "enum": [
-            "question",
-            "progress"
-          ]
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "question: ask and get the answer as a message; submit: answer a question that you received; progress: tell something without an answer"
         },
         "payload": {
           "type": "object"
@@ -419,6 +456,28 @@
           "minimum": 1,
           "maximum": 50,
           "default": 5
+        }
+      }
+    }
+  },
+  {
+    "name": "plugness_link",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "to",
+        "input"
+      ],
+      "properties": {
+        "to": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+(@[a-z0-9-]+)?$",
+          "description": "Blueprint name or Handle of an Agent in links.allow"
+        },
+        "input": {
+          "type": "object",
+          "description": "The request. The answer comes back as the result of this call"
         }
       }
     }

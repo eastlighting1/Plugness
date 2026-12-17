@@ -2,10 +2,10 @@
 
 > 语言: [English](../../en/case-studies/cs-f-shared-platform-audit.md) | [한국어](../../user/case-studies/cs-f-shared-platform-audit.md) | **简体中文**
 
-> **核心问题：** 如何用统一标准约束多个团队的 Agent，并在事后证明一切合规？
+> **核心问题：** 如何用统一标准约束多个团队的 Agent，并在事后证明发生过什么？
 > **主角：** Agent Domain · 配置合并顺序与 `Project.limits` · 扩展规则 · Agent Link · Agent Hub · Action Trail · Run Fingerprint
 > **配角：** Reader（→ [CS-A](cs-a-first-agent-team.md)） · Credential Broker（→ [CS-B](cs-b-customer-data.md)） · Egress Proxy（→ [CS-C](cs-c-web-research.md)） · Live Config（→ [CS-E](cs-e-live-intervention.md)） · Artifact Store（→ [CS-A](cs-a-first-agent-team.md)）
-> **验证状态：** `设计`
+> **验证状态：** `模拟模型运行`。我们用本文的配置在 Codex 和 Claude Code 上运行了完整流程。模型响应和公司系统由测试服务器代替。
 
 ## 1. 人物与场景
 
@@ -57,10 +57,10 @@ spec:
     max_turns: 120
     link_depth: 2
     requires: {fence: L3, egress: L3, policy: L2}
-    net: {web: off, allow: [api.pg-partner.example, api.fx-provider.example], max_response_bytes: 1048576}
+    net: {allow: [api.pg-partner.example, api.fx-provider.example, settle.internal.example], max_response_bytes: 1048576}
     deny_rules:
       - {id: no-raw-sql-export, tool: Bash, decide: deny,
-         match: {argv: [{any: [pg_dump, mysqldump]}]}, reason: 禁止导出原始数据库转储}
+         match: {argv: [{any: [pg_dump, mysqldump]}, "**"]}, reason: 禁止导出原始数据库转储}
   requires:
     hosts: {codex: {min: 0.175.0}}
   retention: {trail: 1825d, ledger: 1825d, sessions: 90d, payload: redacted}
@@ -99,6 +99,8 @@ spec:
   domains: [payments]
   tools: [settle.get_status, settle.get_hold_reason]
   secrets: {settle: [secret://settle_db_ro]}
+  web: on               # Connector 的 HTTP 调用同样经过 Egress
+  egress: settle-net    # 仅允许 settle.internal.example、api.pg-partner.example
   links:
     allow: [{to: fx-rate}]
     max_depth: 2
@@ -115,9 +117,21 @@ spec:
   domains: [payments]
   tools: [fx.get_rate]
   secrets: {fx: [secret://fx_api]}
+  web: on
   egress: fx-net
   fence: {fs: read_only, net: egress, shell: off}
   # 无 links：fx-rate 不可调用任何其他 Agent
+```
+
+```yaml
+# teams/payments/agents/settle-net.yaml — fx-net 格式相同
+apiVersion: plugness/v1alpha1
+kind: Egress
+metadata: {name: settle-net}
+spec:
+  allow: [settle.internal.example, api.pg-partner.example]
+  max_response_bytes: 1048576
+  requires: L3
 ```
 
 ```yaml
@@ -202,7 +216,8 @@ plugness trail verify --domain payments
 ```
 
 ```text
-trail payments  records 1,284,551  chain ok  head sha256:c03e…71fa
+trail payments: 1284551 records, seq 1..1284551, head sha256:c03e…71fa
+chain: ok
 ```
 
 其次，调出该任务当时实际发生的一切：
@@ -212,11 +227,11 @@ plugness trail query --domain payments --task sup-77120 --limit 50
 ```
 
 ```text
-seq 902114  tool_decision  settle.get_status         allow  rule read-status   live_rev 41
-seq 902115  tool_decision  settle.get_hold_reason    allow  rule read-hold     live_rev 41
-seq 902118  link_call      settlement → fx-rate      ok     depth 1
-seq 902121  hub_message    settlement → support-bot  submit  payload sha256:9ab2…
-seq 902122  delivery       artifact payments/sup-77120/answer.json  sha256:51e0…
+seq 902114  2026-12-03T05:12:40.114Z  decision    settle.get_status       allow   live_rev 41  rule payments-policy/read-status
+seq 902115  2026-12-03T05:12:41.020Z  decision    settle.get_hold_reason  allow   live_rev 41  rule payments-policy/read-hold
+seq 902118  2026-12-03T05:12:43.871Z  delegation  settlement → fx-rate    link    live_rev 41  depth 1
+seq 902121  2026-12-03T05:12:58.402Z  message     submit                          live_rev 41  {"summary":"…"}
+seq 902122  2026-12-03T05:12:58.467Z  artifact    payments/sup-77120/workcell.diff  put  live_rev 41  sha256:e3b0c44298fc
 ```
 
 最后，还原当时的配置与运行环境：
@@ -229,18 +244,18 @@ plugness --json read effective_config --role settlement --snapshot sha256:aa19�
 ```json
 {
   "plugness_version": "0.1.0",
-  "host": "claude",
+  "host": {"name": "claude", "binary_version": "2.1.186"},
   "blueprint_hash": "sha256:5d0c…",
   "snapshot_id": "sha256:aa19…3e07",
   "extension_code_hashes": {"after-hours-write": "sha256:77f1…"},
   "connector_code_hashes": {"settle": "sha256:0b4e…", "fx": "sha256:e912…"},
   "live_revision_at_start": 39,
   "price_table_version": "2026-12",
-  "measured_levels": {"fence": "L3", "egress": "L3", "policy": "L2"}
+  "measured_levels": {"FNC": "L3", "EGR": "L3", "POL": "L2"}
 }
 ```
 
-尹佳蓝拿到了完整证据链：“这条答复正是在这套规则、这份代码和这份配置下产生的，且全部记录未经篡改。”
+以上仅摘录 `fingerprint` 部分。尹佳蓝由此得到了依据：“这条答复正是在这套规则、这份代码和这份配置下产生的，且记录未经篡改。”
 
 **④ 密钥泄露事故。** 南宫善通报合作 PG 密钥疑似泄露，贤宇在不中断任何 Agent 的情况下完成处置：
 
@@ -319,7 +334,7 @@ retention: {trail: 1825d, payload: redacted}
 backends: {trail: {extension: worm-trail-store}}
 ```
 
-- **做了什么。** Action Trail 仅支持追加，记录之间通过哈希链串联，且每条记录都写明该次判定使用的 Live Config revision。在 Claude 中，于 `PreToolUse` 阶段先落盘记录再放行。日志保留 5 年，载荷以脱敏形式存储，底层接入公司 WORM（一次写入多次读取）存储适配器。
+- **做了什么。** Action Trail 仅支持追加，记录之间通过哈希链串联，且每条记录都写明该次判定使用的 Live Config revision。两个宿主都是先记录再放行。日志保留 5 年，载荷以脱敏形式存储，底层接入公司 WORM（一次写入多次读取）存储适配器。
 - **为什么需要。** `trail verify` 正面回答了 **事故 5** 的质询（“如何证明未被篡改”）——只要有一条记录被改动，哈希链就会断裂。因为遵循“先记录再执行”，绝不会存在没有留下记录的行为；若记录写入失败，动作本身就不会执行。
 
 ### 片段 7：随时还原当天的真实配置
@@ -330,7 +345,7 @@ plugness read effective_config --role settlement --snapshot sha256:aa19…3e07
 ```
 
 - **做了什么。** 每次会话都会留下 Run Fingerprint，记录 Plugness/SDK/CLI 版本、Blueprint 哈希、合并后配置哈希、扩展代码与 Connector 代码哈希、启动时的 Live Config revision、单价表版本以及实测的强制执行级别。Reader 支持按**该次运行锁定的快照**（而非最新配置）回查。
-- **为什么需要。** **事故 6** 是因为 Git 只知道“声明过什么配置”，而 Fingerprint 与快照查询能还原“当时实际生效了什么配置”。Agent 的输出具有非确定性，不可能重新生成一字不差的答复，但平台可以确凿证明“该结果始终产生于同一套合规边界之内”。
+- **为什么需要。** **事故 6** 是因为 Git 只知道“声明过什么配置”，而 Fingerprint 与快照查询能还原“当时实际生效了什么配置”。Agent 的输出具有非确定性，不可能重新生成一字不差的答复，但可以证明“结果始终产生于同一边界之内”。
 
 ### 片段 8：事故响应无需停机，朝收紧方向即时处置
 

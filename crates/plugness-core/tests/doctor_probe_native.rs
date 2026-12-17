@@ -64,9 +64,15 @@ fn native_cli_doctor_routes_probe_without_promoting_declaration_to_evidence() {
         bundle.join(if cfg!(windows) { "codex.exe" } else { "codex" }),
     )
     .unwrap();
-    std::fs::copy(
+    // The synthetic Codex reports an older version than the real profile takes.
+    let profile = std::fs::read_to_string(
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../hosts/codex.yaml"),
+    )
+    .unwrap();
+    assert!(profile.contains("min: 0.175.0"));
+    std::fs::write(
         bundle.join("hosts/codex.yaml"),
+        profile.replace("min: 0.175.0", "min: 0.118.0"),
     )
     .unwrap();
     let result = std::process::Command::new(core)

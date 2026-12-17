@@ -38,7 +38,7 @@ spec:
 
 - `plugness watch --name plugness.queue.length --window 15m`으로 지표와 알람 상태를 조회합니다(`--name` 반복 지정 가능).
 - 데몬은 요청 워커와 독립적으로 Watch를 실행합니다. OTLP 내보내기는 opt-in이며, 전송 실패 시 샘플을 버퍼에 보관하고 보안 판정에는 영향을 주지 않습니다.
-- 설정된 알람과 내보내기는 `apply`된 활성 스냅샷에서 동작합니다. 인덱스 빌드나 설정 조회만으로는 Watch 규칙이 활성화되지 않습니다.
+- 알람과 내보내기는 `plugness serve`가 실행 중일 때 동작하며, `serve`가 시작할 때 읽은 설정을 씁니다. 인덱스 빌드나 설정 조회만으로는 Watch 규칙이 활성화되지 않습니다.
 
 ## 4. 네트워크, Egress와 Private Connector
 
@@ -63,7 +63,8 @@ spec:
 복구 원칙:
 - **손상된 Action Trail을 수정해 검증을 통과시키지 않습니다.** 마지막 신뢰 가능한 외부 head와 비교하고 복구 전에 원본 증거를 보존합니다.
 - 세션의 스냅샷, Run Fingerprint, 호스트, Brief 지문을 함께 보존하면 당시 실행 구성을 정확히 재구성할 수 있습니다.
-- 예산 대기는 승인된 예산 변경 후 재개합니다. Approval은 요청 ID와 사유를 확인한 뒤 `plugness approve` 또는 `plugness deny`로 처리합니다.
+- 중단된 세션은 `plugness run --resume SESSION`으로 이어갑니다.
+- `waiting`은 실패가 아닙니다. 괄호 안의 사유(`approval`, `input`, `budget_exhausted`, `paused`)를 해결하면 재개합니다. 예산 대기는 승인된 예산 변경 후 재개합니다. Approval은 요청 ID와 사유를 확인한 뒤 `plugness approve` 또는 `plugness deny`로 처리합니다.
 - 강제 종료 뒤 남은 Knowledge pin은 보수적으로 유지됩니다. 사용 중인 스냅샷, Workcell, SQLite DB, lock 파일을 임의 삭제하지 말고 프로세스 종료와 소유권을 먼저 확인한 뒤 보존·정리 정책을 적용합니다.
 - `plugness backend test index|metrics|secret|scanner`로 기본 어댑터를 격리된 임시 저장소에서 점검할 수 있습니다. 프로덕션 bundle에서는 fault injection이 비활성화됩니다(`doctor --json`으로 확인).
 

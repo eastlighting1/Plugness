@@ -5,7 +5,7 @@ use crate::{
 };
 use serde_json::{Value, json};
 use std::{
-    collections::BTreeSet,
+    collections::{BTreeMap, BTreeSet},
     path::{Path, PathBuf},
 };
 pub struct Context<'a> {
@@ -40,12 +40,10 @@ pub(crate) fn checked(
     root: &Path,
     explicit: Option<&str>,
 ) -> Result<Box<config_publish::Checked>, Failure> {
-    let mut tools = BTreeSet::new();
-    for host in ["claude", "codex"] {
-        let loaded = crate::manifest_load::load(context.bundle, host)
-            .map_err(|_| fail(3, "host_manifest_unavailable"))?;
-        tools.extend(loaded.manifest.profile.tools);
-    }
+    let (tools, extractors) = crate::manifest_load::authoring(context.bundle)
+        .ok()
+        .flatten()
+        .ok_or_else(|| fail(3, "host_manifest_unavailable"))?;
     match config_publish::check(
         config_load::Request {
             project_root: root,
@@ -62,7 +60,7 @@ pub(crate) fn checked(
         },
         &tools,
         &Default::default(),
-        None,
+        Some(&extractors),
         crate::extension_code::Limits {
             max_entries: 10000,
             max_bytes: 64 * 1024 * 1024,
@@ -132,6 +130,8 @@ fn local_path(value: &str) -> Result<plugness_types::ProjectPath, Failure> {
         .map_err(|_| fail(2, "destination_must_be_project_relative"))
 }
 pub fn image(context: &Context<'_>, id: &str) -> Result<golden_image::Image, Failure> {
+    let named = format!("sha256:{id}");
+    let id = if id.parse::<plugness_types::Sha256>().is_ok() { named.as_str() } else { id };
     let (path, expected) = if let Some(hash) = id.strip_prefix("sha256:") {
         hash.parse::<plugness_types::Sha256>()
             .map_err(|_| fail(2, "invalid_golden_id"))?;
@@ -170,10 +170,7 @@ pub fn run(context: Context<'_>, operation: Operation) -> Result<Report, Failure
     if let Operation::Diff { left, right } = &operation {
         let a = diff_document(&context, left)?;
         let b = diff_document(&context, right)?;
-        let av = &a["resources"];
-        let bv = &b["resources"];
-        let mut changes = Vec::new();
-        diff_values("resources", av, bv, &mut changes);
+        let changes = diff_resources(&a, &b);
         return Ok(Report {
             diagnostics: vec![],
             exit_code: 0,
@@ -377,10 +374,15 @@ pub fn run(context: Context<'_>, operation: Operation) -> Result<Report, Failure
 fn diff_document(context: &Context<'_>, input: &str) -> Result<Value, Failure> {
     match image(context, input) {
         Ok(image) => return Ok(image.value["ir"].clone()),
-        Err(error) if error.reason == "golden_not_found" && input.starts_with("sha256:") => (),
+        Err(error)
+            if error.reason == "golden_not_found"
+                && input
+                    .trim_start_matches("sha256:")
+                    .parse::<plugness_types::Sha256>()
+                    .is_ok() => {}
         Err(error) => return Err(error),
     }
-    let hash = input.strip_prefix("sha256:").unwrap();
+    let hash = input.trim_start_matches("sha256:");
     let read = |suffix: &str| -> Result<Vec<u8>, Failure> {
         let path = local_path(&format!(".plugness/state/snapshots/{hash}.{suffix}"))?;
         crate::apply_backup::observe(context.root, &path, golden_image::MAX_BYTES as u64)
@@ -390,21 +392,68 @@ fn diff_document(context: &Context<'_>, input: &str) -> Result<Value, Failure> {
     plugness_ir::snapshot::restore_with_sidecar(&read("json")?, &read("origin.json")?, hash)
         .map_err(|_| fail(3, "snapshot_integrity_failed"))
 }
-fn diff_values(path: &str, a: &Value, b: &Value, out: &mut Vec<Value>) {
+/// `{kind, name, key_path, change, before, after}` of each difference. Where a
+/// value was written (`origin`) is not a difference.
+fn diff_resources(a: &Value, b: &Value) -> Vec<Value> {
+    let index = |document: &Value| -> BTreeMap<(String, String), Value> {
+        document["resources"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|resource| {
+                let part = |key: &str| resource[key].as_str().unwrap_or_default().to_owned();
+                ((part("kind"), part("name")), resource["spec"].clone())
+            })
+            .collect()
+    };
+    let (a, b) = (index(a), index(b));
+    let mut changes = Vec::new();
+    for id in a.keys().chain(b.keys()).collect::<BTreeSet<_>>() {
+        diff_values(id, "spec", a.get(id), b.get(id), &mut changes);
+    }
+    changes
+}
+fn diff_values(
+    id: &(String, String),
+    path: &str,
+    a: Option<&Value>,
+    b: Option<&Value>,
+    out: &mut Vec<Value>,
+) {
     if a == b {
         return;
     }
-    if let (Some(a), Some(b)) = (a.as_object(), b.as_object()) {
-        let keys: BTreeSet<_> = a.keys().chain(b.keys()).collect();
-        for key in keys {
-            diff_values(
-                &format!("{path}.{key}"),
-                a.get(key).unwrap_or(&Value::Null),
-                b.get(key).unwrap_or(&Value::Null),
-                out,
-            );
+    if let (Some(Value::Object(a)), Some(Value::Object(b))) = (a, b) {
+        for key in a.keys().chain(b.keys()).collect::<BTreeSet<_>>() {
+            diff_values(id, &format!("{path}.{key}"), a.get(key), b.get(key), out);
         }
-    } else {
-        out.push(json!({"path":path,"before":a,"after":b}));
+        return;
+    }
+    let change = match (a, b) {
+        (None, _) => "added",
+        (_, None) => "removed",
+        _ => "changed",
+    };
+    out.push(json!({"kind":id.0,"name":id.1,"key_path":path,"change":change,"before":a,"after":b}));
+}
+#[cfg(test)]
+mod diff_tests {
+    use super::*;
+    #[test]
+    fn a_difference_names_the_resource_and_the_field() {
+        let a = json!({"resources":[
+            {"kind":"Policy","name":"p","origin":{"x":1},"spec":{"rules":[1]}},
+            {"kind":"Project","name":"demo","origin":{"x":1},"spec":{"classes":{"standard":{"max_turns":20}}}}]});
+        let b = json!({"resources":[
+            {"kind":"Project","name":"demo","origin":{"x":2},"spec":{"classes":{"standard":{"max_turns":17}},"default_domain":"ops"}}]});
+        assert_eq!(
+            diff_resources(&a, &b),
+            [
+                json!({"kind":"Policy","name":"p","key_path":"spec","change":"removed","before":{"rules":[1]},"after":null}),
+                json!({"kind":"Project","name":"demo","key_path":"spec.classes.standard.max_turns","change":"changed","before":20,"after":17}),
+                json!({"kind":"Project","name":"demo","key_path":"spec.default_domain","change":"added","before":null,"after":"ops"}),
+            ]
+        );
+        assert!(diff_resources(&a, &a).is_empty());
     }
 }

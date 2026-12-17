@@ -5,9 +5,9 @@
 > **Core question:** What must be locked down before trusting an Agent team for the first time?
 > **Lead roles:** Agent Blueprint · Boot Brief · Workcell · Tool Port · Tool Fence · Dispatch Table · Output Check · Reader
 > **Supporting roles:** Artifact Store · Output Shield (→ [CS-B](cs-b-customer-data.md)) · `doctor` (→ [CS-C](cs-c-web-research.md)) · Run Fingerprint (→ [CS-F](cs-f-shared-platform-audit.md))
-> **Verification status:** The single-implementer flow is a `Verified run` ([run record](../../development/case-studies/codex-native-managed-run.md), [example project](../../../examples/harness-code-project/README.md)). The team setup adding Main and Reviewer, as well as the logs below, are `Design`. Passing `validate` on a configuration does not imply team execution or host admission success. Digests in the output are examples and change when the configuration changes.
+> **Verification status:** `Mock-model run`. The whole flow was run on Codex and Claude Code with the configuration in this document. Model responses and company systems were replaced by test servers. The single-implementer flow was also run with a real model on Codex ([run record](../../development/case-studies/codex-native-managed-run.md), [example project](../../../examples/harness-code-project/README.md)).
 
-> **Execution prerequisites for the team setup.** The example below is a design aligned with Codex tools and Classes across all roles. This YAML does not automatically pick Claude vs. Codex per role. Because public `serve` does not yet wire a worker provider, do not read a single-implementer success as a full-team execution success. The older host manifest in `dist/m7-windows-x64-validated` does not satisfy this configuration's L3 requirement. The actual single run used the local acceptance bundle from the run record above rather than lowering the required level to work around the gap.
+> **Execution prerequisites.** The configuration requires `fence: L3`, so a container image is needed ([Chapter 1](../ecosystem/01-getting-started.md#l3-isolation-in-a-container)). The host follows from the model of the Class: `gpt-…` is Codex and `claude-…` is Claude Code. To run on Claude Code, change the `model` of the three Classes to Claude models. The tool name `apply_patch` can stay as it is, and it is connected to Claude Code's edit tool.
 
 ## 1. Characters and Situation
 
@@ -284,18 +284,21 @@ plugness --root . doctor --host codex --probe --require L3
 ```
 
 ```text
-host codex 0.175.0 (allowed ≥0.175.0)
-fence   measured L3 (OS sandbox)   required L3   ok
-config  snapshot sha256:c5b8…6d9  ok
+host codex 0.177.4 (allowed ≥0.175.0)
+  reviewer
+    egress  measured L3 (container network policy)   required L1     ok
+    fence   measured L3 (container)   required L3     ok
+    policy  measured L2 (decided by Plugness)   required none     ok
+  config  sha256:c5b8…6d9
 ```
 
-**4. Team execution design.** The command and trace below represent the target integration once a worker provider is wired and all roles pass admission. They are not a record of a successful team run on the current public CLI. To reproduce the currently working single-implementer run, follow the verified run record linked at the top.
+**4. Team execution.** One command starts Main. The same command then starts each Sub-agent when Main delegates to it.
 
 ```powershell
 plugness --root . run main --brief tasks/shipping-fee.yaml --host codex
 ```
 
-Below is an illustrative flow for a single run. Exact wording varies from run to run.
+Below is a summary of what happens in one run. Order and wording vary from run to run.
 
 ```text
 [lead@shop]        task shop-412 started (snapshot c5b8…, fingerprint fp-2c80…)
@@ -311,7 +314,7 @@ Below is an illustrative flow for a single run. Exact wording varies from run to
 [reviewer@shop]    report_done → verdict approve, 1 finding, 2 unchecked items
 [lead@shop]        accept shop-412.1
 [core]             shop-412.1 checking → done (accepted)
-[core]             artifact shop/shop-412.1/patch.diff  sha256:91be…
+[core]             artifact shop/shop-412.1/workcell.diff  sha256:91be…
 [core]             workcell .workcells/shop/shop-412.1 removed
 ```
 
@@ -325,14 +328,15 @@ plugness --root . ledger show shop-412.1
 task       shop-412.1   bugfix   implementer@shop
 state      done (accepted by lead@shop)
 attempts   1
-check      code-check   regression exit 0
-artifacts  shop/shop-412.1/patch.diff   shop/shop-412.1/check.json
-review     shop-412.2   verdict approve
-           finding:   invoice_total has no guard against negative quantity (out of scope here)
-           unchecked: free-shipping threshold policy, international shipping rates
+           attempt-47269e7d…   submitted 2026-12-11T01:42:07.318Z   session s-5a1c…
+check      pass
+artifacts  shop/shop-412.1/workcell.diff
+cost       $0.42
 ```
 
-What Seoyeon receives is not a bare "I fixed it." The patch, check results, review notes, and unchecked scope are all bound to a single task ID. Seoyeon decides whether to merge into the main repository.
+See the reviewer's notes and the unchecked scope with `plugness task collect shop-412.2`.
+
+What Seoyeon receives is not a bare "I fixed it." The patch, check results, review notes, and unchecked scope are linked by task IDs. Seoyeon decides whether to merge into the main repository.
 
 ## 4. Walkthrough
 
@@ -379,7 +383,7 @@ tools: [Read, apply_patch]
 ```
 
 - **What was done.** Tool Port is declared as an explicit array; wildcards are rejected. When a session starts, Plugness compares the **actually loaded tool list** against this declaration and refuses to start if they differ.
-- **Plugness tools are attached automatically.** List only host built-in tools and `<connector>.<tool>` in `tools`. Plugness adds its own tools according to role: every role receives `plugness_read`, `plugness_report_done`, `plugness_status`, and `plugness_hub_send`. A Main with `delegate` also receives `plugness_delegate`, `plugness_collect`, `plugness_accept`, and `plugness_request_changes`. Sub-agents do not receive delegation tools, so they cannot re-delegate.
+- **Plugness tools are attached automatically.** List only host built-in tools and `<connector>.<tool>` in `tools`. Plugness adds its own tools according to role: every role receives `plugness_read`, `plugness_report_done`, `plugness_status`, and `plugness_hub_send`. A Main with `delegate` also receives `plugness_delegate`, `plugness_collect`, `plugness_accept`, `plugness_request_changes`, `plugness_cancel`, and `plugness_control`. Sub-agents do not receive delegation tools, so they cannot re-delegate.
 - **Why it is needed.** Declared tools and loaded tools drift easily—for example, when an MCP server from a user's global config sneaks in. Without the startup comparison, teams mistake a declaration for enforcement.
 
 ### Piece 5. The Reviewer Cannot Edit—By Enforcement, Not Suggestion
@@ -392,7 +396,7 @@ on_unavailable: reject_assignment
 
 - **What was done.** The reviewer's filesystem access is locked to `read_only`, requiring OS-level enforcement (L3). If L3 cannot be enforced, the assignment is rejected outright.
 - **Why it is needed.** **Incident 1** happened because "do not edit" was just a prompt instruction, which only conveys an expectation to the model. When measured enforcement falls below the required level, Plugness refuses to start the session instead of silently falling back to prompt wording. Running `doctor` in Section 3.3 surfaces that measurement beforehand.
-- **Host selection.** This example pins all three roles to Codex. Actual isolation levels are confirmed by measurement per host version and execution path. Mixing hosts requires implementing and verifying per-role host provider selection separately. The difference between SDK built-in tools and Core-managed adapters is covered in [CS-E](cs-e-live-intervention.md).
+- **Host selection.** All three roles in this example are Codex. Give each role its own Class and change the model to mix hosts. Measure the isolation level of each host with `doctor`.
 
 ### Piece 6. Fix Who Can Delegate What in a Table
 

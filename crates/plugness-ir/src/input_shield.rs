@@ -263,7 +263,7 @@ impl Shield {
                 escape(&tag),
                 escape(reference),
                 result.digest.as_str(),
-                escape(body)
+                delimited(body)
             ));
         }
         Ok(result)
@@ -310,6 +310,34 @@ fn sniff(text: &str, mime: &str) -> bool {
         "text/plain" | "text/markdown" => true,
         "application/json" => serde_json::from_str::<Value>(text).is_ok(),
         _ => false,
+    }
+}
+/// Only the delimiters change, so that file content keeps its exact characters
+/// and an edit of it can match.
+fn delimited(body: &str) -> String {
+    let mut text = String::with_capacity(body.len());
+    let mut rest = body;
+    while let Some(at) = rest.find('<') {
+        let (before, tail) = rest.split_at(at);
+        text.push_str(before);
+        let name = tail[1..].strip_prefix('/').unwrap_or(&tail[1..]);
+        let ours = name
+            .get(.."plugness-".len())
+            .is_some_and(|head| head.eq_ignore_ascii_case("plugness-"));
+        text.push_str(if ours { "&lt;" } else { "<" });
+        rest = &tail[1..];
+    }
+    text.push_str(rest);
+    text
+}
+#[cfg(test)]
+mod delimiter_tests {
+    #[test]
+    fn only_delimiters_are_changed() {
+        assert_eq!(
+            super::delimited("a < b && \"c\" <plugness-data x> </PLUGNESS-data> </p>"),
+            "a < b && \"c\" &lt;plugness-data x> &lt;/PLUGNESS-data> </p>"
+        );
     }
 }
 fn escape(value: &str) -> String {

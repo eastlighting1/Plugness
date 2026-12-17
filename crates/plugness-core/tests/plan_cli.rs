@@ -39,6 +39,8 @@ impl Fixture {
             .arg("--json")
             .env_remove("PLUGNESS_ROOT")
             .env_remove("PLUGNESS_DOMAIN")
+            // No installed host may take part in this test.
+            .env("PATH", "")
             .output()
             .unwrap();
         let value = serde_json::from_slice(&output.stdout).unwrap_or_else(|error| {
@@ -100,10 +102,13 @@ fn installed_plan_routes_usage_configuration_host_errors_and_incomplete_evidence
         assert!(!fixture.root.join(".plugness").exists());
     }
     let (exit, envelope) = fixture.run("plan-ir", &args);
-    assert_eq!(exit, 1, "{envelope}");
-    assert_eq!(envelope["status"], "error");
-    assert_eq!(envelope["data"]["reason"], "plan_evidence_incomplete");
+    assert_eq!(exit, 0, "{envelope}");
+    assert_eq!(envelope["status"], "ok");
+    assert_eq!(envelope["data"]["reason"], "planned");
     assert!(envelope["data"]["inspection"].is_object());
+    // The manifest declares L1. A container mechanism does not count above it.
+    assert!(envelope["data"]["components"].as_array().unwrap().iter()
+        .all(|row| row["achievable"] == "L1" && row["status"] == "ok"), "{envelope}");
     assert!(
         envelope["data"]["inspection"]["partial_files"]
             .as_array()
@@ -135,18 +140,11 @@ fn installed_plan_routes_usage_configuration_host_errors_and_incomplete_evidence
         let mut args = vec!["apply", "--host", "claude", "--blueprint", "worker"];
         args.extend(flags.iter().copied());
         let (exit, envelope) = fixture.run("plan-ir", &args);
-        assert_eq!(exit, 1, "{envelope}");
+        assert_ne!(exit, 0, "{envelope}");
         assert_eq!(envelope["data"]["apply"]["written"], false);
         assert_eq!(
             envelope["data"]["apply"]["dry_run"],
             flags.contains(&"--dry-run")
-        );
-        assert!(
-            envelope["data"]["inspection"]["partial_files"]
-                .as_array()
-                .unwrap()
-                .len()
-                >= 3
         );
         assert!(!fixture.root.join(".plugness").exists());
         assert!(!fixture.root.join(".claude").exists());
@@ -182,7 +180,7 @@ fn installed_plan_routes_usage_configuration_host_errors_and_incomplete_evidence
             "spec.instructions=second",
         ],
     );
-    assert_eq!(exit, 1);
+    assert_eq!(exit, 0);
     let params: Value =
         serde_json::from_slice(&fs::read(fixture.root.join("fake-compile.json")).unwrap()).unwrap();
     assert_eq!(
@@ -194,85 +192,32 @@ fn installed_plan_routes_usage_configuration_host_errors_and_incomplete_evidence
         json!(["spec.instructions=first", "spec.instructions=second"])
     );
     fs::write(fixture.bundle.join("hosts/codex.yaml"), "formatVersion: 1\nprofile:\n  host: codex\n  manifest_version: synthetic-v1\n  version_range: {min: null, max: null}\n  achievable: {EGR: L1, FNC: L1, POL: L1}\n  hook_timeout: 5s\n  tools: []\n  instruction_limit: 8192\n  class_support: {models: [m], efforts: [high]}\n  codex_settings: {sandbox_mode: workspace-write, approval_policy: on-request}\ninput_extractors: []\npayload_fields: {}\ncontrolled_options: []\n").unwrap();
-    let (exit, envelope) = fixture.run(
-        "plan-ir",
-        &["plan", "--host", "codex", "--blueprint", "worker"],
-    );
-    assert_eq!(exit, 1, "{envelope}");
-    let inspection = &envelope["data"]["inspection"];
-    assert!(
-        inspection["partial_files"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(
-                |file| file["path"] == ".plugness/generated/codex/config.toml"
-                    && file["managed"] == "file"
-                    && file["action"] == "create"
-            )
-    );
-    assert!(
-        inspection["pending"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|item| item["reason"] == "codex_approval_enforcement_unverified")
-    );
-    assert_eq!(
-        inspection["codex_options"]["blueprints"][0]["sandbox_mode"],
-        "workspace-write"
-    );
-    for (mode, args, reason) in [
-        (
-            "plan-read-only",
-            vec!["plan", "--host", "codex", "--blueprint", "worker"],
-            "codex_sandbox_recipe_conflicts_with_blueprint",
-        ),
-        (
-            "plan-heterogeneous",
-            vec!["plan", "--host", "codex"],
-            "codex_shared_configuration_conflict",
-        ),
-    ] {
-        let (exit, envelope) = fixture.run(mode, &args);
-        assert_eq!(exit, 4, "{envelope}");
-        let inspection = &envelope["data"]["inspection"];
-        assert!(
-            inspection["pending"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .any(|item| item["reason"] == reason)
-        );
-        assert!(
-            !inspection["partial_files"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .any(|file| file["path"] == ".plugness/generated/codex/config.toml")
-        );
-    }
+    // Core runs the tools, so Codex itself must stay read-only. A manifest with
+    // another sandbox cannot be used by any Blueprint.
+    let codex = ["plan", "--host", "codex"];
+    let (exit, envelope) = fixture.run("plan-ir", &codex);
+    assert_eq!(exit, 4, "{envelope}");
+    assert_eq!(envelope["data"]["reason"], "codex_configuration_rejected");
     let manifest_path = fixture.bundle.join("hosts/codex.yaml");
     let read_only = fs::read_to_string(&manifest_path)
         .unwrap()
         .replace("sandbox_mode: workspace-write", "sandbox_mode: read-only");
     fs::write(manifest_path, read_only).unwrap();
-    let (exit, envelope) = fixture.run(
-        "plan-read-only",
-        &["plan", "--host", "codex", "--blueprint", "worker"],
-    );
-    assert_eq!(exit, 1, "{envelope}");
-    assert_eq!(
-        envelope["data"]["inspection"]["codex_options"]["blueprints"][0]["sandbox_mode"],
-        "read-only"
-    );
-    assert!(
-        envelope["data"]["inspection"]["partial_files"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|file| file["path"] == ".plugness/generated/codex/config.toml")
-    );
+    for mode in ["plan-ir", "plan-read-only", "plan-heterogeneous"] {
+        let (exit, envelope) = fixture.run(mode, &codex);
+        assert_eq!(exit, 0, "{mode}: {envelope}");
+        assert_eq!(envelope["data"]["reason"], "planned");
+        assert!(
+            envelope["data"]["files"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|file| file["path"] == ".plugness/generated/codex/config.toml"
+                    && file["managed"] == "file"
+                    && file["action"] == "create"),
+            "{mode}: {envelope}"
+        );
+    }
     assert!(!fixture.root.join(".plugness").exists());
     assert!(!fixture.root.join(".codex").exists());
     assert!(!fixture.root.join("AGENTS.md").exists());

@@ -16,6 +16,7 @@ impl Service<'_> {
             if p["wait"] == false
                 || value["status"] == "error"
                 || value["data"]["final"] == true
+                || value["data"]["awaiting_acceptance"] == true
                 || p["timeout_ms"]
                     .as_u64()
                     .is_some_and(|n| started.elapsed() >= std::time::Duration::from_millis(n))
@@ -26,7 +27,7 @@ impl Service<'_> {
         }
     }
     pub(super) fn resume_session(&mut self, p: &Value) -> Result<Value, RpcError> {
-        strict(p, &["session_id", "task_id"], &[])?;
+        strict(p, &["session_id", "task_id", "timeout"], &[])?;
         if p.get("session_id").is_some() == p.get("task_id").is_some() {
             return Err(protocol(-32602, "invalid_params"));
         }
@@ -48,6 +49,9 @@ impl Service<'_> {
                 Err(_) => return Err(protocol(-32603, "store_failed")),
             }
         };
+        if crate::startup_host_recovery::recover_killed(self.root, self.store, self.domain, &task).is_err() {
+            return Ok(failure("resume_recovery_failed"));
+        }
         let selected = match self.store.select_session_resume(self.domain, &task) {
             Ok(v) => v,
             Err(e) => {
@@ -65,13 +69,99 @@ impl Service<'_> {
         {
             return Ok(failure("resume_not_latest"));
         }
-        // Selection is never host admission. The measured resume lifecycle accepts
-        // a trusted Prepared+Driver, which request JSON cannot manufacture.
-        Ok(
-            json!({"schema":1,"status":"error","data":{"reason":"trusted_host_measurement_required","session_id":selected.session_id(),"task_id":selected.task_id(),"model_started":false},"diagnostics":[]}),
+        let timeout = match p.get("timeout") {
+            None => None,
+            Some(v) => Some(std::time::Duration::from_millis(
+                v.as_str()
+                    .and_then(|v| v.parse::<plugness_types::Duration>().ok())
+                    .ok_or_else(|| protocol(-32602, "invalid_params"))?
+                    .as_millis(),
+            )),
+        };
+        // The stored session names the host. Its launch is measured again and
+        // request data supplies no evidence for it.
+        let stored = match crate::task_work::Stored::load(self.root, self.store, self.domain, &task) {
+            Ok(stored) => stored,
+            Err(_) => return Ok(failure("task_contract_missing")),
+        };
+        let out = crate::task_work::execute(
+            self.root,
+            self.domain,
+            &stored,
+            Some(selected.host()),
+            timeout,
+            crate::config_run::Work::Resume { task: &task },
         )
+        .map_err(|reason| protocol(-32603, reason))?;
+        Ok(json!({"schema":1,"status":if out.exit_code==0{"ok"}else{"error"},"data":out.data,"diagnostics":out.diagnostics,"exit_code":out.exit_code}))
     }
-    pub(super) fn run_session(&mut self, p: &Value) -> Result<Value, RpcError> {
+    /// Continue a task for a library caller. A daemon may have continued it
+    /// already; then the caller gets that session.
+    pub(super) fn reopen_session(&mut self, p: &Value) -> Result<Value, RpcError> {
+        strict(p, &["session_id", "task_id", "timeout"], &[])?;
+        if p.get("session_id").is_some() == p.get("task_id").is_some() {
+            return Err(protocol(-32602, "invalid_params"));
+        }
+        let task = if p.get("task_id").is_some() {
+            text(p, "task_id")?.to_owned()
+        } else {
+            match self.store.connection.query_row(
+                "SELECT task_id FROM attempts WHERE domain=?1 AND session_id=?2",
+                rusqlite::params![self.domain.as_str(), text(p, "session_id")?],
+                |r| r.get::<_, String>(0),
+            ) {
+                Ok(task) => task,
+                Err(rusqlite::Error::QueryReturnedNoRows) => return Ok(failure("session_not_found")),
+                Err(_) => return Err(protocol(-32603, "store_failed")),
+            }
+        };
+        let begun = std::time::Instant::now();
+        let mut tried = false;
+        loop {
+            if crate::startup_host_recovery::recover_killed(self.root, self.store, self.domain, &task).is_err() {
+                return Ok(failure("resume_recovery_failed"));
+            }
+            if let Some(session) =
+                crate::session_launch::current(self.store, self.root, self.domain, &task)
+            {
+                return Ok(ok(session));
+            }
+            let state = match self.store.session_task(self.domain, &task) {
+                Ok(found) => found.state,
+                Err(_) => return Ok(failure("task_not_found")),
+            };
+            // The dispatcher of this daemon takes a queued task within moments.
+            let waited = begun.elapsed();
+            let starting = matches!(state.as_str(), "claimed" | "running" | "waiting" | "checking");
+            if state == "queued" && !tried && waited > std::time::Duration::from_secs(8) {
+                tried = true;
+                let mut args = vec![
+                    "--json".to_owned(),
+                    "--root".into(),
+                    self.root.to_string_lossy().into_owned(),
+                    "--domain".into(),
+                    self.domain.as_str().into(),
+                    "run".into(),
+                    "--resume".into(),
+                    task.clone(),
+                ];
+                if let Some(timeout) = p.get("timeout") {
+                    args.extend(["--timeout".into(), timeout.as_str().unwrap_or_default().into()]);
+                }
+                let started = crate::session_launch::launch(self.root, &args)
+                    .map_err(|reason| protocol(-32603, reason))?;
+                if started["data"]["reason"] != "resume_not_queued" {
+                    return Ok(started);
+                }
+                continue;
+            }
+            if !(starting || state == "queued") || waited > std::time::Duration::from_secs(180) {
+                return Ok(failure("resume_not_queued"));
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+    }
+    pub(super) fn run_session(&mut self, p: &Value, separate: bool) -> Result<Value, RpcError> {
         strict(
             p,
             &[
@@ -81,6 +171,7 @@ impl Service<'_> {
                 "host",
                 "golden",
                 "set",
+                "timeout",
                 "epoch",
             ],
             &["blueprint"],
@@ -129,8 +220,18 @@ impl Service<'_> {
                 OsString::from("--json"),
                 OsString::from("--root"),
                 self.root.as_os_str().to_owned(),
+                OsString::from("--domain"),
+                OsString::from(self.domain.as_str()),
             ];
             argv.extend(args.into_iter().map(OsString::from));
+            if separate {
+                let argv = argv
+                    .iter()
+                    .map(|a| a.to_string_lossy().into_owned())
+                    .collect::<Vec<_>>();
+                return crate::session_launch::launch(self.root, &argv)
+                    .map_err(|reason| protocol(-32603, reason));
+            }
             let out = crate::cli_operation::run(argv);
             serde_json::from_str(&out.stdout)
                 .map_err(|_| protocol(-32603, "operation_output_invalid"))

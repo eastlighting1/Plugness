@@ -73,6 +73,7 @@ fn usable(metadata: &fs::Metadata) -> bool {
     }
 }
 fn candidates(directory: &Path, host: &str) -> Vec<PathBuf> {
+    #[cfg_attr(not(windows), allow(unused_mut))]
     let mut paths = vec![directory.join(if cfg!(windows) { format!("{host}.exe") } else { host.into() })];
     // npm's Windows command is a script shim. Resolve the known native package
     // layout without evaluating that script or consulting PATHEXT. The normal

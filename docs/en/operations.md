@@ -38,7 +38,7 @@ spec:
 
 - Query stored metrics and alarm states with `plugness watch --name plugness.queue.length --window 15m` (repeat `--name` for multiple metrics).
 - The daemon evaluates Watch independently of request workers. OTLP export is opt-in; export failures buffer samples and never alter security decisions.
-- Configured alarms and exports activate from the applied snapshot; merely building an index or reading configuration does not activate Watch rules.
+- Alarms and exports run while `plugness serve` is running, with the configuration that `serve` read when it started. Merely building an index or reading configuration does not activate Watch rules.
 
 ## 4. Network, Egress & Private Connectors
 
@@ -63,7 +63,8 @@ Follow this sequence when investigating a failure:
 Recovery principles:
 - **Never edit a corrupted Action Trail** to make verification pass; compare against the last trusted external head and preserve original evidence before recovery.
 - Preserve the session's snapshot, Run Fingerprint, host, and Brief digests to reconstruct the exact execution configuration.
-- Budget waits resume after an approved budget update. Resolve approvals via `plugness approve` / `plugness deny` after verifying request ID and reason.
+- Continue an interrupted session with `plugness run --resume SESSION`.
+- `waiting` is not a failure. The task resumes when you resolve the reason in parentheses (`approval`, `input`, `budget_exhausted`, `paused`). Budget waits resume after an approved budget update. Resolve approvals via `plugness approve` / `plugness deny` after verifying request ID and reason.
 - After an abrupt stop, remaining Knowledge pins are retained conservatively. Do not manually delete active snapshots, Workcells, SQLite databases, or lock files—verify process exit and ownership first, then apply retention/cleanup policies.
 - Validate default backend adapters in isolated scratch storage with `plugness backend test index|metrics|secret|scanner`. Production bundles disable fault injection (`doctor --json` reports test/failpoint support and last Trail write health).
 

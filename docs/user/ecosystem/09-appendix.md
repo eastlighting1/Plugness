@@ -64,14 +64,14 @@
 | PLG-6011 | Domain 경로가 겹침 | 경로를 나눈다 |
 | PLG-6012 | 셸 도구가 있는데 `shell: off` | 둘을 맞춘다 |
 | PLG-6013 | 도구에 없는 입력으로 조건을 씀 | `arg` pointer를 확인한다 |
-| PLG-6014 | 쓰기 도구에 `idempotency`·`status`가 없음 (경고) | 선언한다. Command Connector는 현재 선언 수단이 없다 |
+| PLG-6014 | 쓰기 도구에 `idempotency`·`status`가 없음 (경고) | `http`·`sql`은 선언한다. Command Connector에는 선언 수단이 없으므로 `ask`로 둔다 |
 | PLG-6015 | Handle 중복·형식 오류 | Handle을 고친다 |
 | PLG-6016 | Class 모델의 단가가 Budget에 없음 | `pricing.models`에 추가 |
-| PLG-6017 | Brief 변수 미선언 | `variables`에 선언 |
+| PLG-6017 | Brief 변수 미선언 | `required`나 `optional`에 선언 |
 | PLG-6018 | Egress 허용 항목이 IP | `allow_ip`로 옮긴다 |
 | PLG-6019 | lease가 heartbeat의 3배보다 짧음 | lease를 늘린다 |
 | PLG-6020 | 캐시를 쓰는 Blueprint가 읽기 전용이 아님 | 캐시를 빼거나 읽기 전용으로 |
-| PLG-6021 | Extension에 `code_sha256`이 없음 (경고) | 해시를 고정한다 |
+| PLG-6021 | Extension에 `code_sha256`이 없음 (경고) / 실제 코드와 다름 (오류) | 코드를 확인하고 해시를 고정한다 |
 | PLG-6022 | Operations·Watch가 둘 이상 | 하나로 합친다 |
 | PLG-6023 | 위임 표의 도구가 대상 Blueprint에 없음 | 대상의 `tools`에 맞춘다 |
 | PLG-6024 | `vector`·`hybrid` 검색에 인덱스 Backend가 없음 | `keyword`로, 또는 Backend 연결 |
@@ -129,8 +129,6 @@
 | PLG-9072 | 세션이 고정한 Knowledge 버전 삭제 거부 |
 | PLG-9073 | 공유 노트 해시 체인 끊김 |
 
-> 현재 빌드의 `plugness explain`은 PLG-9008, 9009 등 일부 코드에 `unknown_code`를 돌려준다. 코드 자체는 오류 카탈로그에 있으며, 뜻은 위 표와 같다.
-
 ## C. Agent가 받는 Plugness 도구
 
 Blueprint의 `tools`에 적지 않아도 조건에 따라 자동으로 붙는다. `tools`에 직접 적으면 오류다.
@@ -144,6 +142,8 @@ Blueprint의 `tools`에 적지 않아도 조건에 따라 자동으로 붙는다
 | `plugness_knowledge_search` | `knowledge` 설정 | Knowledge Index 검색 |
 | `plugness_note_append` | `shared.notes` 설정 | 공유 노트에 추가 |
 | `plugness_delegate`, `plugness_collect`, `plugness_accept`, `plugness_request_changes`, `plugness_cancel` | Main Agent (`delegate` 표 있음) | 위임과 수용 |
+| `plugness_control` | Main Agent | 하위 세션 정지·재개·지시. `control.issuers`에 `main_agent`가 있을 때만 받아들여진다 |
+| `plugness_link` | `links.allow` 설정 | 다른 Agent를 불러 답을 받는다 |
 
 Connector 도구의 이름은 `<connector>.<tool>`이다(예: `orders.issue_refund`).
 
@@ -171,10 +171,10 @@ project/
 
 | 영역 | 명령 |
 |---|---|
-| 설정 | `validate`, `plan`, `doctor`, `apply`, `explain`, `diff` |
-| 실행 | `run <blueprint> --brief <file>`; `run --resume`은 현재 대상 선택까지만, `serve`는 공개 worker provider 미연결 ([6.0](06-run-many-agents.md#60-상주-서비스-시작), [8.6](08-audit-and-recover.md#86-중단에서-이어가기)) |
+| 설정 | `validate`, `plan`, `doctor`, `apply`, `drift`, `explain`, `diff` |
+| 실행 | `run <blueprint> --brief <file>`, `run --resume <session>`, `serve` ([6.0](06-run-many-agents.md#60-상주-서비스-시작), [8.6](08-audit-and-recover.md#86-중단에서-이어가기)) |
 | 조회 | `read list·role·effective_config·provenance·diagnostics·run_config` |
-| 작업 | `task delegate·collect·accept·changes·cancel`, `ledger ls·show` |
+| 작업 | `task submit·delegate·collect·accept·changes·cancel`, `ledger ls·show` |
 | 개입 | `live get·set·history`, `control stop·pause·resume·steer·change-class`, `approve`, `deny` |
 | 연결 | `hub send`, `knowledge build·search`, `backend test` |
 | 감사 | `trail verify·query·replay`, `watch` |

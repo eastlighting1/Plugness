@@ -16,6 +16,82 @@
 
 생성된 파일은 편집 가능한 출발점입니다. `validate`는 선언의 정합성을 확인하고, `plan --host HOST`는 호스트 실측과 `apply` 전에 필요한 통제 수준을 보여 줍니다. 예제가 정상 컴파일된다고 해서 실제 호스트가 해당 강제 수준을 충족한다는 뜻은 아니므로 실행 전에 생성된 Blueprint와 참조를 반드시 확인하세요.
 
+## Codex에서 프리셋 쓰기
+
+`starter`, `readonly`, `reviewer`, `shield-basic`은 도구를 바꾸지 않아도 두 호스트에서 `plan`을 통과합니다. Codex로 실행할 때는 아래 `classes`처럼 Class의 모델을 Codex 모델로 지정하세요.
+
+`code-worker`, `net-closed`, `multi-agent`는 Agent에 `Bash` 도구를 줍니다. Codex에는 `Bash`가 없으므로 `plan --host codex`가 `PLG-4001`을 보고합니다. Windows에서는 `PowerShell`로 바꾸고 셸 규칙을 추가하세요.
+
+```yaml
+# .plugness/blueprints/coder.yaml
+apiVersion: plugness/v1alpha1
+kind: Blueprint
+metadata: {name: coder}
+spec:
+  use: [plugness:pack/code-worker@1]
+  tools: [PowerShell, Read, Write]
+  policy: [code-worker-policy, codex-shell]
+  instructions: |
+    Fix the code so that the tests of the repository pass.
+```
+
+```yaml
+# .plugness/policies/codex-shell.yaml
+apiVersion: plugness/v1alpha1
+kind: Policy
+metadata: {name: codex-shell}
+spec:
+  rules:
+    - {id: git-readonly, tool: PowerShell, match: {argv: [git, {any: [status, diff, log]}, "**"]}, decide: allow}
+    - {id: ask-other, tool: PowerShell, decide: ask, reason: "Other shell commands need a human approval."}
+```
+
+```yaml
+# plugness.yaml (spec)
+  classes:
+    standard: {model: gpt-6.2-sol, effort: medium, max_turns: 40}
+  workcell: {mode: copy}
+```
+
+- `policy`는 팩의 목록을 대체합니다. 팩의 `code-worker-shell-ask`는 `Bash`만 다루므로 `validate`가 쓰이지 않는 Policy라고 알립니다(`PLG-6009`, 경고).
+- `mode: copy`를 쓰면 Codex sandbox 안에서도 `git`이 동작합니다. git worktree는 저장소 데이터가 sandbox 밖에 있습니다.
+- `net-closed`는 `offline-worker.yaml`을, `multi-agent`는 `agents.yaml`의 `worker` 역할을 바꿉니다.
+
+Ontology 표기에서는 Blueprint의 `core#Bash`를 `core#PowerShell`로 바꾸고 다음을 추가합니다. `PROJECT`는 Project 이름입니다. 팩이 이미 `https://example.org/pack/class#standard`를 쓰므로 Class에는 별도 IRI를 줍니다.
+
+```turtle
+# .plugness/onto/policies/codex-shell.ttl
+@prefix ex: <https://example.org/pack#> .
+@prefix plg: <https://plugness.dev/onto/core#> .
+
+ex:codex-shell a plg:Policy ;
+    plg:rulesOrdered ( ex:git-readonly ex:ask-other ) .
+ex:git-readonly a plg:Rule ;
+    plg:ruleId "git-readonly" ;
+    plg:appliesTo plg:PowerShell ;
+    plg:match [ plg:argv ( "git" [ plg:anyOf ( "status" "diff" "log" ) ] "**" ) ] ;
+    plg:decide plg:Allow .
+ex:ask-other a plg:Rule ;
+    plg:ruleId "ask-other" ;
+    plg:appliesTo plg:PowerShell ;
+    plg:decide plg:Ask ;
+    plg:reason "Other shell commands need a human approval." .
+```
+
+```turtle
+# .plugness/onto/blueprints/coder.ttl
+<https://example.org/pack#coder> <https://plugness.dev/onto/core#policies> ( "code-worker-policy" "codex-shell" ) .
+```
+
+```turtle
+# plugness.onto.ttl
+@prefix plg: <https://plugness.dev/onto/core#> .
+<https://example.org/pack/project#PROJECT> plg:workcellMode "copy" ;
+    plg:hasClass <https://example.org/PROJECT/class#standard> .
+<https://example.org/PROJECT/class#standard> a plg:Class ;
+    plg:model "gpt-6.2-sol" ; plg:effort "medium" ; plg:maxTurns 40 .
+```
+
 ## 양쪽 프런트엔드 동등성 검증
 
 `node tools/product-tests/test-m7-examples.mjs BUNDLE`을 실행하면 7개 프리셋 전체를 YAML과 Ontology 양쪽으로 초기화·컴파일하고, provenance를 제외한 정규화 리소스 배열이 완전히 일치하는지 검사합니다.

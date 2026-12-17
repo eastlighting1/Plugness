@@ -51,7 +51,7 @@ impl Port {
         if !project.is_object() {
             return Err("invalid_project_spec");
         }
-        let exposure = BlueprintExposure::from_spec(blueprint)?;
+        let exposure = BlueprintExposure::from_spec(blueprint)?.with_project(project);
         let declared = names(
             blueprint["tools"]
                 .as_array()

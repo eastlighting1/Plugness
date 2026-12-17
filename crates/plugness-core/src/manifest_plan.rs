@@ -174,6 +174,7 @@ fn inspect_inner(
             let inventory =
                 plugness_ir::tool_exposure::BlueprintExposure::from_spec(&resource["spec"])
                     .map_err(Error::Evidence)?
+                    .with_document(&normalized.value)
                     .plan_inventory();
             tool_inventory.insert(name.to_owned(), inventory);
             if let Some(block) = &instruction_block {

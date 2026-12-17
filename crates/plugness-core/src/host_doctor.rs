@@ -11,6 +11,9 @@ pub struct Request<'a> {
     pub search_directories: &'a [PathBuf],
     pub host: &'a str,
     pub probe: bool,
+    pub domain: &'a str,
+    /// The level that EGR and FNC must reach for every Blueprint.
+    pub require: Option<plugness_types::Level>,
 }
 pub struct Output {
     pub exit_code: u8,
@@ -75,6 +78,280 @@ pub fn inspect_with_probe_cache(
         "Host diagnostics use fresh binary/configuration-bound probe observations.".into();
     output
 }
+const LEVELS: [(&str, &str); 3] = [("EGR", "egress"), ("FNC", "fence"), ("POL", "policy")];
+/// The configuration in force, or the files of a Project that never ran.
+fn configuration(root: &Path) -> Option<(Value, plugness_types::Sha256)> {
+    if let Ok(Some(active)) = crate::active_reference::read(root) {
+        let document = crate::snapshot_store::load_artifacts(root, &active).ok()?;
+        return Some((document, active));
+    }
+    let document = crate::development_ops::files(root).ok()?;
+    let id = plugness_ir::snapshot::candidate(&document).ok()?.id;
+    Some((document, id.strip_prefix("sha256:")?.parse().ok()?))
+}
+/// The hosts that the Blueprints of this Project need, or all of them when the
+/// configuration does not say.
+pub fn needed(root: &Path) -> Vec<&'static str> {
+    let both = vec!["claude", "codex"];
+    let Some((document, _)) = configuration(root) else {
+        return both;
+    };
+    let mut found = Vec::new();
+    for row in document["resources"].as_array().into_iter().flatten().filter(|r| r["kind"] == "Blueprint") {
+        match crate::host_select::for_blueprint(&document, row["name"].as_str().unwrap_or_default()) {
+            Some(host) if !found.contains(&host) => found.push(host),
+            Some(_) => (),
+            None => return both,
+        }
+    }
+    if found.is_empty() { both } else { found }
+}
+/// The check that a run of this Blueprint makes before it starts, without a
+/// model request. Each launch profile, and so the evidence, is its own.
+fn qualify(
+    request: &Request<'_>,
+    host: &crate::host_launcher::Prepared,
+    document: &Value,
+    snapshot: &plugness_types::Sha256,
+) -> Value {
+    let all: Vec<&str> = document["resources"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|r| r["kind"] == "Blueprint")
+        .filter_map(|r| r["name"].as_str())
+        .collect();
+    // A Blueprint whose model belongs to the other host runs here only when
+    // the operator names this host. Then it is measured if no other one is.
+    let mut names = all.clone();
+    names.retain(|name| {
+        crate::host_select::for_blueprint(document, name).is_none_or(|h| h == request.host)
+    });
+    if names.is_empty() {
+        names = all;
+    }
+    let rows: Vec<Value> = names
+        .iter()
+        .take(16)
+        .map(|name| {
+            let mut row = blueprint(request, host, document, snapshot, name);
+            row["blueprint"] = json!(name);
+            row
+        })
+        .collect();
+    let passed = !rows.is_empty() && rows.iter().all(|row| row["status"] == "qualified");
+    json!({"status":if passed {"qualified"} else {"unavailable"},"snapshot":format!("sha256:{}", snapshot.as_str()),
+        "blueprints":rows,"not_measured":names.iter().skip(16).collect::<Vec<_>>(),
+        "reason":if names.is_empty() {json!("no_blueprint_for_host")} else {Value::Null}})
+}
+fn blueprint(
+    request: &Request<'_>,
+    host: &crate::host_launcher::Prepared,
+    document: &Value,
+    snapshot: &plugness_types::Sha256,
+    name: &str,
+) -> Value {
+    let unavailable = |reason: &str, needed: &std::collections::BTreeMap<String, plugness_types::Level>| {
+        json!({"status":"unavailable","reason":reason,"required_levels":shown(needed),
+            "advice":crate::claude_container::advice(reason, request.host)})
+    };
+    let mut needed: std::collections::BTreeMap<String, plugness_types::Level> =
+        match plugness_ir::capability::required_levels(document, name) {
+            Ok(levels) => levels
+                .into_iter()
+                .filter_map(|(name, level)| level.map(|level| (name.to_owned(), level)))
+                .collect(),
+            Err(_) => return unavailable("native_required_levels_invalid", &Default::default()),
+        };
+    if let Some(level) = request.require {
+        for component in ["EGR", "FNC"] {
+            let entry = needed.entry(component.into()).or_insert(level);
+            *entry = (*entry).max(level);
+        }
+    }
+    let Ok(manifest) = crate::manifest_load::load(request.bundle_root, request.host) else {
+        return unavailable("host_manifest_unavailable", &needed);
+    };
+    let measured = if request.host == "claude" {
+        crate::claude_launch::Profile::select(document, name).and_then(|profile| {
+            let (container, refused) = contained(crate::claude_container::select(&profile, &needed));
+            let seen = crate::claude_inventory::observe(
+                host, &manifest, snapshot, &profile, container.as_ref(),
+                std::time::Duration::from_secs(60),
+            )?;
+            Ok((seen.report(), container.is_some(), refused))
+        })
+    } else {
+        codex(request, host, document, snapshot, name, &needed, manifest)
+    };
+    let (mut row, container, refused) = match measured {
+        Ok(found) => found,
+        Err(reason) => return unavailable(reason, &needed),
+    };
+    let os = if container { plugness_types::Level::L3 } else { plugness_types::Level::L1 };
+    let levels = std::collections::BTreeMap::from([
+        ("EGR", os),
+        ("FNC", os),
+        ("POL", plugness_types::Level::L2),
+    ]);
+    let below = needed.iter().any(|(component, level)| levels.get(component.as_str()).is_none_or(|l| l < level));
+    row["host"] = json!(request.host);
+    row["mechanism"] = json!(if container { "container" } else { "permission_callback" });
+    row["measured_levels"] = json!(levels.iter().map(|(k, v)| (k.to_string(), json!(format!("{v:?}")))).collect::<serde_json::Map<_, _>>());
+    row["required_levels"] = shown(&needed);
+    row["status"] = json!(if below || refused.is_some() { "below_required" } else { "qualified" });
+    if let Some(reason) = refused {
+        row["reason"] = json!(reason);
+        row["advice"] = json!(crate::claude_container::advice(reason, request.host));
+    }
+    row
+}
+fn shown(levels: &std::collections::BTreeMap<String, plugness_types::Level>) -> Value {
+    Value::Object(levels.iter().map(|(k, v)| (k.clone(), json!(format!("{v:?}")))).collect())
+}
+/// Without a usable container the host itself is still measured.
+fn contained(
+    selected: Result<Option<crate::claude_container::Engine>, &'static str>,
+) -> (Option<crate::claude_container::Engine>, Option<&'static str>) {
+    match selected {
+        Ok(engine) => (engine, None),
+        Err(reason) => (None, Some(reason)),
+    }
+}
+#[allow(clippy::too_many_arguments)]
+fn codex(
+    request: &Request<'_>,
+    host: &crate::host_launcher::Prepared,
+    document: &Value,
+    snapshot: &plugness_types::Sha256,
+    name: &str,
+    needed: &std::collections::BTreeMap<String, plugness_types::Level>,
+    manifest: crate::manifest_load::Loaded,
+) -> Result<(Value, bool, Option<&'static str>), &'static str> {
+    let spec = crate::knowledge_index::resource(document, "Blueprint", name)?;
+    let wanted = crate::codex_tools::wanted(spec)?;
+    let (mut container, mut refused) = contained(crate::claude_container::select_codex(needed));
+    // Core runs these in its own Windows sandbox, whose level is not measured.
+    if container.is_some() && wanted.iter().any(|tool| crate::codex_tools::COMMANDS.contains(&tool.as_str())) {
+        (container, refused) = (None, Some("codex_container_shell_unmeasured"));
+    }
+    let blueprint: plugness_types::Name = name.parse().map_err(|_| "codex_blueprint_missing")?;
+    let candidate = crate::native_launcher::Candidate {
+        request: crate::config_run::Request {
+            project_root: request.project_root,
+            direct_ir: None,
+            bundle_root: request.bundle_root,
+            search_directories: request.search_directories,
+            host: "codex",
+            domain: request.domain,
+            blueprint: Some(name),
+            brief_file: None,
+            golden: None,
+            set: &[],
+            timeout: std::time::Duration::from_secs(60),
+            host_args: &[],
+            core_version: env!("CARGO_PKG_VERSION"),
+            work: None,
+        },
+        document: document.clone(),
+        snapshot: snapshot.clone(),
+        manifest,
+        host: crate::host_launcher::Prepared {
+            executable: host.executable.clone(),
+            executable_sha256: host.executable_sha256.clone(),
+            version: host.version.clone(),
+            arguments: vec![],
+        },
+        brief: blueprint.clone(),
+        blueprint,
+    };
+    let seen = crate::codex_native_runtime::qualify(&candidate, container.as_ref())?;
+    if !seen.has_tools(&wanted) {
+        return Err("codex_qualification_tool_mismatch");
+    }
+    let row = json!({"version":host.version,"tools":wanted,"container_image":container.as_ref().map(|c|c.image().to_owned()),
+        "operating_system_isolation_measured":container.is_some(),"upstream_requests_forwarded":0});
+    Ok((row, container.is_some(), refused))
+}
+/// One readable line for each component of each Blueprint.
+pub fn summary(data: &Value) -> String {
+    let word = |value: &Value| value.as_str().unwrap_or("none").to_owned();
+    let mut lines = vec![format!(
+        "host {} {} ({})",
+        word(&data["host"]),
+        word(&data["observed_version"]),
+        if data["version_in_range"] == true { "supported version" } else { "outside the supported versions" }
+    )];
+    if data["probe_requested"] != true {
+        lines.push("  nothing was measured; add --probe".into());
+    }
+    for row in data["native_inventory"]["blueprints"].as_array().into_iter().flatten() {
+        lines.push(format!("  {}", word(&row["blueprint"])));
+        if row["measured_levels"].is_object() {
+            for (component, label) in LEVELS {
+                let (measured, required) =
+                    (word(&row["measured_levels"][component]), word(&row["required_levels"][component]));
+                let passed = required == "none" || measured >= required;
+                let how = match (component, row["mechanism"] == "container") {
+                    ("POL", _) => "decided by Plugness",
+                    (_, true) => "container",
+                    _ => "permission callback only",
+                };
+                lines.push(format!(
+                    "    {label:<7} measured {measured} ({how})   required {required:<4}   {}",
+                    if passed { "ok" } else { "FAIL" }
+                ));
+            }
+        } else {
+            lines.push(format!("    not measured: {}   FAIL", word(&row["reason"])));
+        }
+        if let Some(advice) = row["advice"].as_str() {
+            lines.push(format!("            hint: {advice}"));
+        }
+    }
+    if let Some(reason) = data["native_inventory"]["reason"].as_str().filter(|_| data["probe_requested"] == true) {
+        lines.push(format!("  not measured: {reason}"));
+    }
+    if let Some(snapshot) = data["native_inventory"]["snapshot"].as_str() {
+        lines.push(format!("  config  {snapshot}"));
+    }
+    lines.join("\n")
+}
+/// Extension code runs with the rights of Plugness and without a sandbox, so
+/// its exact identity is part of every diagnosis.
+pub fn extensions(root: &Path) -> Value {
+    let Some((document, _)) = configuration(root) else {
+        return json!({"status":"unknown","reason":"configuration_unavailable","entries":[]});
+    };
+    let Ok(report) = crate::extension_code::inspect(
+        root,
+        &document,
+        crate::extension_code::Limits { max_entries: 10000, max_bytes: 64 * 1024 * 1024 },
+        |_, bytes| std::str::from_utf8(bytes).is_ok() && !bytes.contains(&0),
+    ) else {
+        return json!({"status":"failing","reason":"extension_code_unreadable","entries":[]});
+    };
+    let mut failing = false;
+    let entries: Vec<Value> = document["resources"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|r| r["kind"] == "Extension")
+        .map(|r| {
+            let name = r["name"].as_str().unwrap_or_default();
+            let pinned = r["spec"]["code_sha256"].as_str();
+            let found = report.hashes.get(name).map(|hash| hash.sha256.clone());
+            let state = match (&found, pinned) {
+                (None, _) => "unreadable",
+                (Some(found), Some(pinned)) if pinned.trim_start_matches("sha256:") != found => "code_changed",
+                _ => "ok",
+            };
+            failing |= state != "ok";
+            json!({"name":name,"type":r["spec"]["type"],"code_sha256":found,"pinned_sha256":pinned,"state":state,"sandbox":false})
+        })
+        .collect();
+    json!({"status":if failing {"failing"} else {"ok"},"entries":entries})
+}
 pub fn inspect(request: Request<'_>) -> Output {
     let failure = |reason: &'static str, exit_code| Output {
         exit_code,
@@ -113,29 +390,66 @@ pub fn inspect(request: Request<'_>) -> Output {
     } else {
         json!({"status":"unavailable","reason":if request.probe {"probe_adapter_unsupported"} else {"probe_not_requested"}})
     };
-    let native_inventory=if request.probe&&request.host=="claude"&&in_range {
-        match (crate::host_launcher::executable_digest(&executable),crate::active_reference::read(request.project_root)) {
-            (Ok(hash),Ok(Some(snapshot)))=>{
-                let host=crate::host_launcher::Prepared{executable:executable.clone(),executable_sha256:hash,version:version.clone(),arguments:vec![]};
-                match crate::claude_inventory::observe(&host,&manifest,&snapshot,&request.project_root.join(".plugness/state/check-sandboxes"),std::time::Duration::from_secs(10)){
-                    Ok(observed)=>observed.report(),Err(reason)=>json!({"status":"unavailable","reason":reason,"approval_measured":false})
-                }
-            },_=>json!({"status":"unavailable","reason":"inventory_bound_snapshot_unavailable","approval_measured":false})
+    let native_inventory = if request.probe && in_range {
+        match (
+            crate::host_launcher::executable_digest(&executable),
+            configuration(request.project_root),
+        ) {
+            (Ok(digest), Some((document, snapshot))) => qualify(
+                &request,
+                &crate::host_launcher::Prepared {
+                    executable: executable.clone(),
+                    executable_sha256: digest,
+                    version: version.clone(),
+                    arguments: vec![],
+                },
+                &document,
+                &snapshot,
+            ),
+            _ => json!({"status":"unavailable","reason":"configuration_unavailable"}),
         }
-    }else{json!({"status":"unavailable","reason":"inventory_adapter_not_selected"})};
+    } else {
+        json!({"status":"unavailable","reason":"inventory_adapter_not_selected"})
+    };
     let profile = &manifest.manifest.profile;
+    let blueprints: Vec<&Value> =
+        native_inventory["blueprints"].as_array().into_iter().flatten().collect();
+    let complete = !blueprints.is_empty()
+        && blueprints.iter().all(|row| row["measured_levels"].is_object());
+    let passed = native_inventory["status"] == "qualified";
+    // The weakest Blueprint speaks for the host.
+    let weakest = |component: &str, field: &str, low: bool| {
+        let all = blueprints.iter().filter_map(|row| row[field][component].as_str());
+        if low { all.min() } else { all.max() }.map(str::to_owned)
+    };
     let rows:Vec<_> = profile.achievable.iter().map(|(component,level)| {
         let mechanisms = profile.mechanisms.as_ref().and_then(|m|m.get(component)).cloned().unwrap_or_default();
-        json!({"component":component,"declared_level":format!("{level:?}"),"measured_level":null,
-            "status":"failing","mechanisms":mechanisms.into_iter().map(|name|json!({"mechanism":name,"state":"declared_only","reason":"trusted_probe_adapter_unavailable"})).collect::<Vec<_>>()})
+        let measured = complete.then(|| weakest(component, "measured_levels", true)).flatten();
+        let below = blueprints.iter().any(|row| {
+            row["required_levels"][component].as_str().is_some_and(|required| row["measured_levels"][component].as_str().is_none_or(|l| l < required))
+        });
+        let used = |name: &str| blueprints.iter().any(|row| row["mechanism"] == name);
+        json!({"component":component,"declared_level":format!("{level:?}"),"measured_level":measured,
+            "required_level":weakest(component, "required_levels", false),
+            "status":if measured.is_some() && !below {"passing"} else {"failing"},"mechanisms":mechanisms.into_iter().map(|name|
+                if complete && used(&name) {json!({"mechanism":name,"state":"measured"})}
+                else {json!({"mechanism":name,"state":"declared_only","reason":if request.probe {"not_used_by_this_configuration"} else {"probe_not_requested"}})}).collect::<Vec<_>>()})
     }).collect();
-    Output {exit_code:if in_range {4} else {5},data:json!({"host":request.host,"executable":executable,"observed_version":version,
+    let diagnostics = if complete && passed {
+        json!([])
+    } else if complete {
+        json!([{"code":"PLG7010","reason":"required_host_level_unavailable"}])
+    } else {
+        json!([{"code":"PLG7010","reason":"trusted_probe_adapter_unavailable"}])
+    };
+    let data = json!({"host":request.host,"executable":executable,"observed_version":version,
         "version_in_range":in_range,"manifest_version":profile.manifest_version,"manifest_sha256":manifest.sha256.as_str(),
         "native_probe":native_probe,"native_inventory":native_inventory,"probe_requested":request.probe,"model_requests_issued":0,"network_observation":"unavailable","components":rows,
-        "diagnostics":[{"code":"PLG7010","reason":"trusted_probe_adapter_unavailable"}],
+        "diagnostics":diagnostics,
         "unmanaged_session_scan":{"status":"unavailable","reason":"host_session_discovery_adapter_unavailable"},
-        "residual_risk":[{"risk":"self_approval","reason":"operator_boundary_not_measured"}]}),
-        text:"Host version observed; enforcement controls remain unavailable until trusted probes pass.".into()}
+        "residual_risk":[{"risk":"self_approval","reason":"operator_boundary_not_measured"}]});
+    let text = summary(&data);
+    Output { exit_code: if !in_range { 5 } else if passed { 0 } else { 4 }, data, text }
 }
 
 /// Session discovery adapters supply exact host-native identifiers; matching

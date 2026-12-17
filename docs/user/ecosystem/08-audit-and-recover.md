@@ -44,8 +44,7 @@ plugness trail verify --domain payments
 ```
 
 ```text
-# 출력 예시 (형태 설명용)
-trail payments: 1,284,551 records, seq 1..1284551, head sha256:7d0c…91aa
+trail payments: 49 records, seq 1..49, head sha256:77eb6b67c0f3f56d992324c233f99cd5b112173f893e5f32679d6686447a8bd7
 chain: ok
 ```
 
@@ -53,7 +52,7 @@ chain: ok
 - **외부에 보관한 head와 비교한다.** 저장소 전체를 다시 쓴 변조는 체인만으로는 알 수 없다. 주기적으로 head 해시를 외부(티켓, 감사 시스템)에 남기고 `--head`로 대조한다.
 
   ```powershell
-  plugness trail verify --domain payments --head sha256:7d0c…91aa
+  plugness trail verify --domain payments --head sha256:77eb6b67…8bd7
   ```
 
 - 손상된 기록을 고쳐서 검증을 통과시키지 않는다. 원본 증거를 보존한 뒤 복구한다.
@@ -67,6 +66,13 @@ plugness trail query --domain payments --session s-settle-0921 --type control
 plugness trail replay s-settle-0921
 ```
 
+```text
+seq 14  2026-12-16T11:43:10.622Z  decision           Write   ask        live_rev 0  rule rules/edit
+seq 15  2026-12-16T11:43:10.665Z  approval_request   apr-15  requested  live_rev 0  Review Write request: rule:rules/edit
+seq 16  2026-12-16T11:43:10.668Z  state_transition   running → waiting  live_rev 0  approval
+seq 17  2026-12-16T11:43:35.733Z  approval_decision  apr-15  timeout    live_rev 0  by plugness
+```
+
 | 필터 | 뜻 |
 |---|---|
 | `--domain` | 필수. 조회할 Domain |
@@ -74,7 +80,7 @@ plugness trail replay s-settle-0921
 | `--type` | 레코드 종류 |
 | `--from-seq`, `--limit` | 범위 |
 
-`trail replay`는 한 세션의 판정을 저장된 스냅샷 ID, Live revision, 입력으로 다시 계산해서 기록과 비교한다. 결과는 다시 계산한 수, 불일치 목록, 완전성(`full`·`digest_only`)이다. 입력 원문까지 다시 계산하는 완전한 재현은 `retention.payload: full`일 때만 되고, 그 밖에는 규칙 ID와 입력 해시의 일관성만 확인한다.
+`trail replay`는 한 세션의 판정을 저장된 스냅샷 ID, Live revision, 입력으로 다시 계산해서 기록과 비교한다. 결과는 다시 계산한 수, 불일치 목록, 완전성(`full`·`digest_only`)이다. 입력 원문까지 다시 계산하는 완전한 재현은 `retention.payload: full`일 때만 되고, 그 밖에는 규칙 ID와 입력 해시의 일관성만 확인하고, 각 판정을 `skipped`와 이유로 표시한다.
 
 **실행 중 변경:** 불변.
 
@@ -101,12 +107,13 @@ plugness trail replay s-settle-0921
 감사에서 "그때 이 Agent에게 무엇이 허용되어 있었나?"를 물을 때는 **현재 설정이 아니라 실행 시점의 스냅샷**을 봐야 한다.
 
 ```powershell
+plugness trail query --domain payments --type session_start     # 세션의 스냅샷 ID 확인
 plugness read run_config --snapshot sha256:aa19…3e07
 plugness read effective_config --role settlement --snapshot sha256:aa19…3e07
 plugness live history --scope domain --id payments
 ```
 
-- `run_config`는 실행에 고정된 스냅샷 ID, Fingerprint 해시, 지금까지 반영한 Live revision, 통제별 적용 상태를 돌려준다.
+- `run_config`는 그 스냅샷으로 실행한 세션의 목록(`runs`)과 가장 최근 세션의 Fingerprint, 시작할 때의 Live revision, Workcell, 호스트를 돌려준다.
 - `effective_config --snapshot`은 그 스냅샷 기준의 병합 결과다. 이후 YAML을 고쳐도 결과가 바뀌지 않는다.
 - Live 변경은 `live history`에서 revision, 수행자, 이전·이후 값, 승인 ID로 본다.
 - 판정 하나의 근거는 `explain`으로 본다.
@@ -133,7 +140,8 @@ plugness live history --scope domain --id payments
 
 | 상황 | 처리 |
 |---|---|
-| `waiting(budget)` | 승인된 예산 변경 뒤 재개한다 |
+| `waiting(budget_exhausted)` | 예산 상한을 올리고 승인하면 이어서 실행된다 |
+| `queued`에 `host_lost` 또는 `lease_lost` | 프로세스가 죽었거나 컴퓨터가 오래 잠들었다. `serve`가 다시 실행하거나 `plugness run --resume SESSION`으로 잇는다 |
 | `waiting(approval)` | 요청 ID와 사유를 확인하고 `approve`·`deny` |
 | `reconcile` | 기존 idempotency key와 상태 조회로 확인한다. **새 키로 다시 보내지 않는다** |
 | Output Check 실패 | 미검사 항목과 함께 결과를 보고, 재시도 한도 안에서 수정을 요청한다 |
@@ -163,13 +171,15 @@ spec:
 
 ### 재개
 
-공개 재개 API의 현재 지원 범위는 Ledger에서 재개 대상을 고르는 단계까지다. 대상은 복구를 거쳐 `queued`가 된 작업이어야 하며, `running` 작업은 `resume_not_queued`로 거부된다. 선택에 성공해도 호스트 재개 provider가 연결되지 않아 `trusted_host_measurement_required`, `model_started: false`를 반환한다. 아래의 해시 검증·Handle 교체는 신뢰된 provider를 연결한 내부 재개 lifecycle의 계약이며 공개 명령의 성공을 뜻하지 않는다.
-
 ```powershell
-plugness ledger show orm-mig.11      # 저장된 세션 ID와 상태 확인
-plugness run --resume s-mig-11       # 현재 공개 경로는 호스트를 재개하지 않는다
+plugness ledger show orm-mig.11      # 세션 ID와 상태 확인
+plugness run --resume s-mig-11       # 이전 대화와 Workcell에서 이어 간다
 ```
 
+`plugness serve`는 중단된 작업을 스스로 다시 실행하므로 이 명령이 필요 없다. `plugness run`으로 시작한 작업이 중단됐을 때 쓴다. 시한은 `--timeout`으로 줄 수 있다.
+
+- `run`은 시작할 때 끊긴 세션을 찾아 작업을 대기열로 돌려놓고 이어 간다. 이전 프로세스가 아직 살아 있으면 `resume_not_queued`로 거부한다.
+- 새 시도는 같은 Workcell에서 이전 대화를 이어 받는다. 호스트가 대화를 이어 줄 수 없으면 Brief와 Ledger의 요약으로 새 대화를 시작한다.
 - 재개는 **Ledger에 저장된 세션 ID**로만 한다.
 - Blueprint 해시를 다시 계산해서 다르면 재개를 거부한다(PLG-9067). 역할 정의가 바뀌었다면 새 시도를 시작한다.
 - 세션 ID가 없는 `queued` 작업은 재개할 수 없다(PLG-9066). 새 시도로 시작한다.
@@ -179,6 +189,7 @@ plugness run --resume s-mig-11       # 현재 공개 경로는 호스트를 재�
 ### Main Agent가 죽었을 때
 
 - 하위 작업의 상태는 Ledger에 있으므로 사라지지 않는다. 재개한 Main은 `plugness_status`로 자기 하위 작업을 다시 본다.
+- 사람의 승인이나 다른 Agent의 답을 기다리던 중에 프로세스가 죽은 작업은 `failed(host_lost)`가 된다. 기다리던 호출을 되살릴 수 없기 때문이다.
 - 이전 Main의 요청이 늦게 도착하면 epoch가 달라 거부된다(PLG-9059). 두 Main이 같은 작업을 동시에 조정하지 않는다.
 
 ### 데몬과 저장소

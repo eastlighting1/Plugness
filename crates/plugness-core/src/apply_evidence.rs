@@ -33,13 +33,18 @@ pub struct Seal {
     extension_limits: extension_code::Limits,
     max_source_bytes: u64,
     active: Option<Sha256>,
+    frozen: bool,
 }
-fn pinned(report: &extension_code::Report) -> bool {
+/// A missing pin is only a warning (CHK-6021): the seal itself holds the hash of
+/// the code that was seen. A Golden image has no authoring sources to fall back
+/// on, so there every extension needs its pin.
+fn usable(report: &extension_code::Report, frozen: bool) -> bool {
     report.failures.is_empty()
-        && report
-            .pins
-            .iter()
-            .all(|pin| matches!(pin.status, PinStatus::Matched { .. }))
+        && report.pins.iter().all(|pin| match pin.status {
+            PinStatus::Matched { .. } => true,
+            PinStatus::Unpinned { .. } => !frozen,
+            _ => false,
+        })
 }
 pub fn capture(
     root: &Path,
@@ -77,7 +82,7 @@ fn capture_inner(root:&Path,document:&Value,expected:&Sha256,max_source_bytes:u6
     }
     let extensions = extension_code::inspect(&root, &document, extension_limits, classify)
         .map_err(Error::Evidence)?;
-    if !pinned(&extensions) {
+    if !usable(&extensions, frozen) {
         return Err(Error::ExtensionsChanged);
     }
     if active_reference::read(&root).map_err(Error::Active)? != active {
@@ -92,6 +97,7 @@ fn capture_inner(root:&Path,document:&Value,expected:&Sha256,max_source_bytes:u6
         extension_limits,
         max_source_bytes,
         active,
+        frozen,
     })
 }
 impl Seal {
@@ -112,7 +118,7 @@ impl Seal {
         let extensions =
             extension_code::inspect(&self.root, &self.document, self.extension_limits, classify)
                 .map_err(Error::Evidence)?;
-        if !pinned(&extensions) || extensions.hashes != self.extension_hashes {
+        if !usable(&extensions, self.frozen) || extensions.hashes != self.extension_hashes {
             return Err(Error::ExtensionsChanged);
         }
         if active_reference::read(&self.root).map_err(Error::Active)? != self.active {
@@ -229,7 +235,7 @@ mod tests {
         ));
     }
     #[test]
-    fn extension_code_must_be_pinned_and_remain_identical() {
+    fn extension_code_must_remain_identical_and_an_image_needs_a_pin() {
         let root = Root::new();
         fs::write(root.0.join("config.yaml"), b"source").unwrap();
         fs::create_dir_all(root.0.join("plugness_ext/rule")).unwrap();
@@ -237,10 +243,14 @@ mod tests {
         let mut value = value();
         value["resources"].as_array_mut().unwrap().push(json!({"kind":"Extension","name":"rule","spec":{"type":"rule","run":["python","main.py"],"timeout":"1s","protocol":1}}));
         let (document, id) = normalized(&value);
+        let seal = capture(&root.0, &document, &id, 4096, limits(), |_, _| true).unwrap();
+        seal.recheck(|_, _| true).unwrap();
+        fs::write(root.0.join("plugness_ext/rule/main.py"), b"other\n").unwrap();
         assert!(matches!(
-            capture(&root.0, &document, &id, 4096, limits(), |_, _| true),
+            seal.recheck(|_, _| true),
             Err(Error::ExtensionsChanged)
         ));
+        fs::write(root.0.join("plugness_ext/rule/main.py"), b"pass\n").unwrap();
         let code =
             extension_code::hash_tree(&root.0, &"rule".parse().unwrap(), limits(), |_, _| true)
                 .unwrap();

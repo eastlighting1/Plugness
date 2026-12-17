@@ -70,12 +70,12 @@ pub struct HostEvidence {
     pub(crate) mechanisms: BTreeMap<String, Vec<plugness_ir::capability::MechanismEvidence>>,
     pub(crate) expires_at: u64,
     pub(crate) captured_at: u64,
-    pub(crate) codex_broker_classes: Option<plugness_ir::class_support::Inventory>,
+    pub(crate) observed_classes: Option<plugness_ir::class_support::Inventory>,
 }
 impl HostEvidence {
     pub(crate) fn capture_codex_runtime(host:&crate::host_launcher::Prepared,manifest:&crate::manifest_load::Loaded,snapshot:&plugness_types::Sha256,observed:&crate::codex_native_factory::Observed,required:&BTreeMap<String,Level>,now:u64)->Result<Self,&'static str>{
         observed.recheck(host,manifest,snapshot)?;
-        if !crate::codex_native_factory::supported_requirements(required){return Err("codex_native_component_probe_unavailable");}
+        if !crate::codex_native_factory::supported_requirements(required,observed.isolation().is_some()){return Err("codex_native_component_probe_unavailable");}
         let mut cache=Cache::default();let mut runtime=Vec::new();
         for control in ["configuration_isolation","launcher_attach","tool_inventory"]{
             let key=Key{host:manifest.manifest.profile.host.clone(),host_version:host.version.clone(),executable_sha256:host.executable_sha256.clone(),manifest_version:manifest.manifest.profile.manifest_version.clone(),manifest_sha256:manifest.sha256.as_str().into(),blueprint_sha256:snapshot.as_str().into(),mechanism:"runtime".into(),control:control.into()};
@@ -94,26 +94,75 @@ impl HostEvidence {
         }
         let mut adapter=GatewayProbe{key:egress_key.clone(),observed:Some(observed.egress())};
         cache.probe(&mut adapter,egress_key.clone(),now,900_000);
-        let requirements=BTreeMap::from([("runtime".into(),runtime),("EGR".into(),vec![egress_key])]);
+        struct Refusal(Observation);
+        impl Adapter for Refusal {
+            fn supports(&self,key:&Key)->bool{key.mechanism=="core_broker"&&matches!(key.control.as_str(),"forbidden_call"|"argument_decision")}
+            fn exercise(&mut self,_:&Key)->Result<Observation,&'static str>{Ok(self.0.clone())}
+        }
+        let mut requirements=BTreeMap::from([("runtime".to_owned(),runtime)]);
+        for (component,control,level) in [("FNC","forbidden_call",Level::L1),("POL","argument_decision",Level::L2)]{
+            let key=Key{control:control.into(),..egress_key.clone()};
+            cache.probe(&mut Refusal(observed.refusal(level)),key.clone(),now,900_000);
+            requirements.insert(component.into(),vec![key]);
+        }
+        requirements.insert("EGR".into(),vec![egress_key.clone()]);
+        if let Some(isolation)=observed.isolation() {
+            struct Container(Observation);
+            impl Adapter for Container {
+                fn supports(&self,key:&Key)->bool{key.mechanism=="container"&&key.control=="forbidden_effect"}
+                fn exercise(&mut self,_:&Key)->Result<Observation,&'static str>{Ok(self.0.clone())}
+            }
+            let key=Key{mechanism:"container".into(),control:"forbidden_effect".into(),..egress_key};
+            cache.probe(&mut Container(isolation),key.clone(),now,900_000);
+            for component in ["EGR","FNC"]{requirements.insert(component.into(),vec![key.clone()]);}
+        }
         let mut evidence=Self::capture_required(&cache,host,manifest,snapshot,&requirements,required,now)?;
-        evidence.codex_broker_classes=Some(observed.classes().clone());
+        evidence.observed_classes=Some(observed.classes().clone());
         Ok(evidence)
     }
-    /// Runtime qualification is a positive native process observation, not a
-    /// fabricated forbidden-action experiment. Its typed evidence is created
-    /// only after isolated Claude startup, actual callback and inventory agree.
+    /// The qualification child attempted every forbidden call itself. Levels
+    /// above application enforcement (L1) need the container's own probe.
     pub(crate) fn capture_claude_runtime(host:&crate::host_launcher::Prepared,manifest:&crate::manifest_load::Loaded,snapshot:&plugness_types::Sha256,observed:&crate::claude_inventory::Observed,required:&BTreeMap<String,Level>,now:u64)->Result<Self,&'static str>{
         observed.recheck(host,manifest,snapshot)?;
-        if !observed.runtime_qualified(){return Err("claude_runtime_qualification_missing");}
-        // No component enforcement fact is inferred from runtime qualification.
-        // Positive capabilities require native forbidden-effect/approval probes.
-        if required.values().any(|level|*level>Level::L0){return Err("claude_native_component_probe_protocol_unavailable");}
+        let isolation=observed.isolation();
+        if !crate::claude_inventory::supported_requirements(required,isolation.is_some()){return Err("claude_native_component_probe_unavailable");}
         let mut cache=Cache::default();let mut runtime=Vec::new();
         for control in ["configuration_isolation","launcher_attach","tool_inventory"]{
             let key=Key{host:manifest.manifest.profile.host.clone(),host_version:host.version.clone(),executable_sha256:host.executable_sha256.clone(),manifest_version:manifest.manifest.profile.manifest_version.clone(),manifest_sha256:manifest.sha256.as_str().into(),blueprint_sha256:snapshot.as_str().into(),mechanism:"runtime".into(),control:control.into()};
             cache.entries.insert(key.clone(),Measurement{state:State::Measured,level:Some(Level::L0),observed_at:now});runtime.push(key);
         }
-        Self::capture_required(&cache,host,manifest,snapshot,&BTreeMap::from([("runtime".into(),runtime)]),required,now)
+        struct Qualification(Observation);
+        impl Adapter for Qualification {
+            fn supports(&self,key:&Key)->bool{key.mechanism=="permission_callback"&&key.control=="forbidden_call"}
+            fn exercise(&mut self,_:&Key)->Result<Observation,&'static str>{Ok(self.0.clone())}
+        }
+        let enforcement=Key{host:manifest.manifest.profile.host.clone(),host_version:host.version.clone(),executable_sha256:host.executable_sha256.clone(),manifest_version:manifest.manifest.profile.manifest_version.clone(),manifest_sha256:manifest.sha256.as_str().into(),blueprint_sha256:snapshot.as_str().into(),mechanism:"permission_callback".into(),control:"forbidden_call".into()};
+        cache.probe(&mut Qualification(observed.enforcement()),enforcement.clone(),now,900_000);
+        let mut requirements=BTreeMap::from([("runtime".to_owned(),runtime)]);
+        for component in ["EGR","FNC"]{requirements.insert(component.into(),vec![enforcement.clone()]);}
+        // The same attempts show that each call waits for a decision about its
+        // own arguments, made in this process. That is the meaning of POL L2.
+        struct Decision(Observation);
+        impl Adapter for Decision {
+            fn supports(&self,key:&Key)->bool{key.mechanism=="permission_callback"&&key.control=="argument_decision"}
+            fn exercise(&mut self,_:&Key)->Result<Observation,&'static str>{Ok(self.0.clone())}
+        }
+        let decision=Key{control:"argument_decision".into(),..enforcement.clone()};
+        cache.probe(&mut Decision(Observation{level:Level::L2,..observed.enforcement()}),decision.clone(),now,900_000);
+        requirements.insert("POL".into(),vec![decision]);
+        if let Some(isolation)=isolation {
+            struct Container(Observation);
+            impl Adapter for Container {
+                fn supports(&self,key:&Key)->bool{key.mechanism=="container"&&key.control=="forbidden_effect"}
+                fn exercise(&mut self,_:&Key)->Result<Observation,&'static str>{Ok(self.0.clone())}
+            }
+            let key=Key{mechanism:"container".into(),control:"forbidden_effect".into(),..enforcement};
+            cache.probe(&mut Container(isolation),key.clone(),now,900_000);
+            for component in ["EGR","FNC"]{requirements.insert(component.into(),vec![key.clone()]);}
+        }
+        let mut evidence=Self::capture_required(&cache,host,manifest,snapshot,&requirements,required,now)?;
+        evidence.observed_classes=Some(observed.classes());
+        Ok(evidence)
     }
     /// `requirements` is the trusted adapter's complete per-component probe
     /// inventory, never a manifest/host supplied subset. Every listed action
@@ -241,7 +290,7 @@ impl HostEvidence {
             mechanisms,
             expires_at,
             captured_at: now,
-            codex_broker_classes: None,
+            observed_classes: None,
         })
     }
     pub(crate) fn recheck(&self, now: u64) -> Result<(), &'static str> {

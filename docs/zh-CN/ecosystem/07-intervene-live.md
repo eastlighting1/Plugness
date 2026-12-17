@@ -28,7 +28,7 @@ plugness live history --scope domain --id shop
 - **键名**格式为 `<Kind>/<名称>:spec.<键路径>`，例如 `Egress/research-net:spec.allow`、`Policy/migrator-policy:spec.rules`、`Budget/devassist-budget:spec.limits.day_usd`。供 Agent Control 使用的保留键为 `control.stop`、`control.pause`、`control.steer`、`control.class`。
 - **值**为 JSON 格式；字符串值需带双引号，例如 `'"300"'`。
 - **作用域**为 `--scope domain --id <domain>` 或 `--scope session --id <session>`。同一键同时存在时，会话级优先于 Domain 级。
-- 需审批等级的放宽类变更必须附带 `--approval <审批 ID>`。
+- 需审批等级的放宽类变更会创建审批请求并输出请求 ID。用 `plugness approve <请求 ID>` 批准后，该值随即应用，无需重新执行命令。
 
 在库中调用 `plugness.live.set({...})` 与 `plugness.live.get({...})`。
 
@@ -57,7 +57,7 @@ plugness live history --scope domain --id shop
 |---|---|
 | PLG-9044 | 试图修改不可变项或未定义变更等级的项 |
 | PLG-9045 | 试图放宽至比启动基线更宽松（`relaxation_beyond_start`） |
-| PLG-9046 | 放宽需审批项但未提供有效审批 ID |
+| PLG-9046 | 通过 `--approval` 传入的审批 ID 不存在、已被使用，或属于其他变更的审批 |
 | PLG-9050 | 目标会话已结束 |
 
 被拒绝的变更不会消耗 revision。
@@ -98,15 +98,16 @@ Plugness 同时持有启动值与 Live 值，因此无论在 Live 中写入什�
 
 ### 宿主差异
 
-下表中 Codex 一列描述的是普通 SDK 内置工具路径的契约。最新 Native 托管路径中通过 Core adapter 暴露的文件与服务工具均经由 Core 判定路径；请区分普通 SDK 的 P2 选项生效与该 adapter 的逐调用判定，切勿将下表当作全部 Native 运行的实测结论（见 [实际运行范围](../../development/case-studies/codex-native-managed-run.md)）。已中断进程的公开 resume 目前仍未接通。
+两种宿主的生效时机相同，只是生效方式不同。
 
 | | Claude Code | Codex |
 |---|---|---|
-| P1 | hook 每次判定都读取 Live Config（含内置工具） | 内置工具无法按调用拦截；P1 仅作用于 Connector、Egress Proxy、Agent Link |
-| P2 | 通过流式输入保持会话；在下一条输入前切换模型/权限模式，并将 Steering 以 `<plugness-directive rev="r">` 区块前置拼接 | 每次 `run()` 对应 1 个 turn；下一次执行前以新选项（模型、effort、更严格沙箱）resume thread |
-| 内置工具策略收紧 | P1 | P2（以更严格沙箱 resume） |
+| P1 | hook 在每次工具调用时读取 Live Config | Plugness 直接提供文件、Shell、网页与 Connector 工具，并在每次调用时读取 Live Config |
+| P2 | 保持会话，在下一条输入之前切换模型与 effort | 启动下一个 turn 时传入新的模型与 effort |
 
-**设计建议。** 在 Codex 中，对于需要运行中实时管控的操作（如数据库迁移、发布），应关闭 Shell 并改用 Command Connector 暴露，这样即使在 Codex 上也能在同一个 turn 内实现策略收紧。
+在两种宿主中，Steering 都以 `<plugness-directive rev="r">` 区块附加在下一条输入之前。
+
+**设计建议。** 对于需要重点进行运行时控制的操作（数据库迁移、发布），请用 Command Connector 代替 Shell 暴露。要执行的命令和参数形式固定在配置中，因此策略规则更简单，遗漏也会减少。
 
 ### Turn 循环
 
@@ -139,6 +140,7 @@ Plugness 在每个 turn 按以下顺序执行：
 ### Steering
 
 - Steering **不会修改 Brief**，而是作为独立区块附加；若要更改任务目标本身，请开启新会话。
+- 如果 Agent 在读到指令之前就完成了工作，它会在交付结果之前多运行一个 turn 来读取指令。`max_turns` 已用完时则直接结束。
 - 单条指令上限 4096 字节，单个会话最多保留 8 条生效指令，超出报 PLG-9068 拒绝。
 - 撤回指令时可在 `resume` 中指定指令 ID，下一条输入与下一次重注入区块将移除该指令；不存在的 ID 报 PLG-9040。
 
@@ -146,7 +148,7 @@ Plugness 在每个 turn 按以下顺序执行：
 plugness control resume s-lead --clear-steer steer-3
 ```
 
-- 发给 Main Agent 的指令会影响 Main 后续生成的 Brief；如需同步影响已在运行的 Sub-agent，应单独向该 Sub-agent 会话发送。
+- Main 可以把发给它的指令反映到之后生成的 Brief 中。如需同时应用于已在运行的 Sub-agent，请单独向该会话发送。
 
 ### 处理顺序
 
@@ -171,7 +173,7 @@ spec:
 | 字段 | 默认值 | 含义 |
 |---|---|---|
 | `allow` | 全部五个命令 | 允许执行的控制命令 |
-| `issuers` | `[operator]` | 允许签发命令的主体；加入 `main_agent` 后，Main Agent 可控制其名下 Sub-agent |
+| `issuers` | `[operator]` | 允许签发命令的主体；加入 `main_agent` 后，Main Agent 可用 `plugness_control` 工具向其名下 Sub-agent 下达命令 |
 | `stop_grace` | `10s` | 执行 `stop` 后强杀宿主进程前的宽限时间 |
 
 五个命令之外的指令报 PLG-9038；当前状态不允许的命令（如对已停止会话执行 `pause`）报 PLG-9040。
@@ -204,16 +206,17 @@ await session.control.pause();
 
 ```powershell
 plugness approve --list
-plugness approve A-5521 --reason "已核实错发照片，同意退款 39,000"
-plugness deny A-5522
+plugness approve apr-15 --reason "已核实错发照片，退款 39,000 韩元"
+plugness deny apr-16
 ```
 
 ```text
-# 输出示例（仅用于展示格式）
-A-5521  support@cs  orders.issue_refund  {order_id: ORD-20261203, amount: 39000}  rule refund-needs-human  expires 10:52
+apr-15  support@cs  orders.issue_refund {amount: 39000, order_id: ORD-20261203}  rule refund-policy/refund-needs-human  expires in 9m
 ```
 
-- 等待审批期间，Agent 会停在该次调用处，任务状态变为 `waiting(approval)`。
+- 等待审批期间，Agent 会停在该次调用处，任务状态变为 `waiting(approval)`。批准后，停住的调用原样执行；拒绝后，拒绝理由作为工具结果返回。两种宿主相同。
+- 列表中显示的参数已遮盖机密值。如果设置 `retention.payload: hash_only`，则不显示参数。
+- 设置 `notify: webhook` 时，每产生一个请求就向 `notify_target` POST 一份 JSON。`stdout` 会输出到运行 `run` 或 `serve` 的终端。
 - **超时一律按拒绝处理**（PLG-9014），无人回应的请求绝不会自动放行。
 - 批准、拒绝及理由均写入 Action Trail。
 - 无审批权限的主体无法做出决定（PLG-9043）；运维操作需要运维人员令牌（PLG-9049）；Agent 不会获得任何审批工具。
@@ -234,7 +237,7 @@ spec:
 | 字段 | 默认值 | 含义 | 运行时变更 |
 |---|---|---|---|
 | `timeout` | `15m` | 审批等待超时 | 自由，P1（下一次请求） |
-| `grant_ttl` | `10m` | headless 调用重试所用一次性授权的有效期，由首次匹配的调用消费 | 自由，P1 |
+| `grant_ttl` | `10m` | 一次性授权的有效期，用于需要重新尝试已获批调用的宿主。目前支持的两种宿主会由调用直接等待审批，因此该值不影响行为 | 自由，P1 |
 | `notify` | `stdout` | 通知方式：`stdout`、`file`、`webhook` | 不可变 |
 | `notify_target` | — | 文件路径或 Webhook 地址 | 不可变 |
 

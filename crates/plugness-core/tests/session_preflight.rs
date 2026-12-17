@@ -118,6 +118,7 @@ impl Fixture {
             blueprint: &self.blueprint,
             brief: &self.brief,
             brief_file: Some(&self.runtime_brief),
+            contract: None,
             profile: &self.profile,
             manifest_digest: &self.manifest,
             configuration_digest: &self.configuration,

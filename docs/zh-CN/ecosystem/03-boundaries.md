@@ -51,7 +51,7 @@ spec:
 |---|---|
 | `requires.fence` | 文件系统与 Shell 边界（见 [3.2](#32-tool-fence)） |
 | `requires.egress` | 外部网络边界（见 [4.2](04-connect-outside.md#42-egress-proxy)） |
-| `requires.policy` | 调用前能否按参数粒度进行判定（见 [3.3](#33-action-policy)） |
+| `requires.policy` | 调用前的判定在多大程度上按参数粒度进行（见 [3.3](#33-action-policy)）。由 Plugness 直接判定的调用为 L2，两种宿主最高都能达到 L2 |
 
 - 若 Blueprint 的要求级别低于 Project 的要求级别，直接报错（PLG-6008）。
 - 可在 `Project.requires.hosts` 中约束宿主版本范围，如 `codex: {min: 0.175.0}`。
@@ -96,11 +96,11 @@ spec:
 | `shell` | `on` / `off` | `off` | 是否允许 Shell 工具；`off` 时列出 Shell 工具报 PLG-6012 |
 | `net` | `off` / `egress` | `off` | `egress` 表示所有外连必须经由 [Egress Proxy](04-connect-outside.md#42-egress-proxy)；未引用 Egress 报 PLG-6010 |
 
-**按宿主落地。** Fence 在会话启动时转化为宿主选项：Claude Code 通过允许/禁止工具列表与沙箱设置落实，Codex 通过操作系统内核级沙箱模式落实。若在 Claude Code 中需要更强隔离，可由 Blueprint 声明 `requires.fence: L3` 并由项目提供容器环境。
+**按宿主落地。** Fence 在会话启动时以宿主选项的形式应用。两种宿主都会在每次调用时检查文件工具的路径（L1）。Codex 的 Shell 命令还会在操作系统沙箱中运行。如果需要更强的隔离，请在 Blueprint 中写明 `requires: {fence: L3}` 并指定容器镜像（见[第 1 章](01-getting-started.md#用容器实现-l3-隔离)）。这样整个宿主都会在容器中运行。
 
 **越界处理。** 超出 Fence 的调用会报 PLG-9017 并被拒绝。
 
-**运行时变更：** Fence 本身不可变。运行期间如需收窄权限，可收紧 Action Policy；Codex 支持以更严格的沙箱模式 resume（P2）。
+**运行时变更：** Fence 本身不可变。运行期间如需收窄权限，可收紧 Action Policy。
 
 ## 3.3 Action Policy
 
@@ -165,8 +165,9 @@ Shell 命令会先解析为 **token 序列**而非纯字符串进行比对：
 
 - `*` 匹配单个 token，`**` 匹配剩余 0 个或多个 token，`{any: [a, b]}` 匹配枚举值之一。
 - 由 `;`、`&&`、`||`、`|` 串联的多条命令会逐条判定并取最严格结果。
-- 解析器无法识别的语法（`$( )`、反引号、here-document、非路径重定向等）不会匹配任何 `argv` 规则，最终只能落入 `deny` 或 `ask`，**绝不会变成 `allow`**。
-- PowerShell 命令同样按 token 方式解析。
+- 解析器无法识别的语法（变量、`$( )`、反引号、未加引号的 `*`、here-document、`>` 等重定向）不会匹配任何 `argv` 规则，结果为 `deny` 或 `ask`，**绝不会变成 `allow`**。
+- PowerShell 命令同样按 token 方式解析。Windows PowerShell 5.1 没有 `&&`，请用 `;` 连接。
+- 如果 Workcell 是 Git worktree，仓库数据位于隔离区域之外。因此在容器内或 Codex 的 Shell 中，即使允许 `git` 命令也无法使用。如果 Agent 必须使用 `git`，请使用 `workcell.mode: copy`，或用 Command Connector 暴露所需命令（见 [4.3](04-connect-outside.md#43-private-connector)）。
 
 ### 警告
 
@@ -176,17 +177,27 @@ Shell 命令会先解析为 **token 序列**而非纯字符串进行比对：
 | PLG-6004 | 无条件或仅凭 `**` 放行 Shell 工具的规则 |
 | PLG-6013 | 引用了工具并不存在的输入字段的条件（永远无法命中） |
 
-### 在 Codex 中实现参数级控制
+### 人工审批（`ask`）
 
-本节所说的“内置工具”指普通 Codex SDK 直接执行的工具。最新的 Plugness Native 托管路径会将 `Read` 与 `apply_patch` 路由到经 Core 认证的 dynamic tool adapter，每次调用都会经过 Policy、Fence 与审计（见 [运行记录](../../development/case-studies/codex-native-managed-run.md)）。工具同名但执行路径不同，切勿将托管 adapter 的能力泛化到普通 SDK 内置工具上。
+判定为 `ask` 的调用不会执行，而是等待人工处理。任务状态变为 `waiting(approval)`。
 
-普通 Codex 内置工具无法按调用拦截。如需参数级控制，应关闭 Shell（`fence.shell: off`），仅把必要命令包装为 Command Connector 暴露出来。Connector 调用在 Codex 进程外判定，因此同时支持参数级与运行时控制；`plan` 会主动给出此迁移建议。
+```powershell
+plugness approve --list
+plugness approve apr-28
+plugness deny apr-28 --reason "不要改动生产环境配置"
+```
+
+两种宿主的内置工具、Connector 和 Plugness 工具都以相同方式等待。批准后只执行该次调用；被拒绝或超过 `approvals.timeout` 时，模型会收到拒绝结果（见 [第 7 章](07-intervene-live.md)）。
+
+### Codex 工具的判定
+
+在由 Plugness 启动的 Codex 会话中，`Read`、`apply_patch`、`PowerShell` 等工具也由 Plugness 而不是 Codex 执行。因此与 Claude Code 一样，每次调用都会根据参数进行判定。如果不放心开放整个 Shell，可关闭 Shell（`fence.shell: off`），仅把必要的命令用 Command Connector 暴露出来。不经 Plugness 而直接启动的 Codex 会话不受此判定约束。
 
 ### 运行时变更
 
 | 变更 | 等级 | 时机 |
 |---|---|---|
-| 新增或收紧规则 | 仅限收紧 | Claude Code P1、Codex 内置工具 P2、Connector P1 |
+| 新增或收紧规则 | 仅限收紧 | P1（下一次工具调用）。两种宿主相同 |
 | 比启动策略更宽松 | — | 下一次会话（P4） |
 
 判定时会同时评估启动策略与 Live 策略并取更严的一方，因此在 Live Config 中写 `allow` 也绝不会放宽启动时的基线策略（见 [7.2](07-intervene-live.md#72-变更等级)）。
@@ -233,11 +244,11 @@ spec:
 
 - 外部数据会用固定分隔符包裹并附带来源标签，帮助模型区分“指令”与“数据”。
 - 分类器只输出分数，由固定阈值决定处置。**分类器故障或超时一律按拦截处理**（PLG-9032）。启用分类器需配置 `Project.backends.classifier`（PLG-6025）。
-- Codex 中用户输入在执行前检查，工具结果在 Connector 框架层检查。
+- 用户输入在发送给模型之前检查，工具结果在返回给模型之前检查。两种宿主相同。
 
 > **纵深防御。** 正则模式只能拦住已知话术。为防止漏网的注入造成实质危害，应同时在行动层（Policy 的 `ask`、Extension 规则）和输出层（Output Shield）设防。
 
-**运行时变更：** 新增模式、收严阈值、收严 `on_flag` 属于仅限收紧，P1 生效（Codex 用户输入检查为 P2）。
+**运行时变更：** 新增模式、收严阈值、收严 `on_flag` 属于仅限收紧，P1 生效。
 
 ## 3.5 Output Shield
 
@@ -266,7 +277,7 @@ spec:
 
 - 内置两项检查：与 Credential Broker 持有的**机密原文比对**，以及**个人隐私正则匹配**。
 - 将 Workcell diff 涉及的文件清单与 `allowed_paths` 核对。例如实现者改动了测试文件会被拦截。
-- 外部扫描器报错、超时或返回格式异常一律按违规处理（PLG-9034）；扫描器版本记入 Run Fingerprint。
+- 外部扫描器会收到最终回答和已改动文件的新内容。扫描器报错、超时或返回格式异常一律按违规处理（PLG-9034）；扫描器版本记入 Run Fingerprint。
 - 重试至上限仍存在违规时，最终阻断交付（PLG-9035）；若检查后内容持续变动则报 PLG-9036。
 - **通过 Schema 校验不等于获准交付。** Output Check（格式与功能）与 Output Shield（安全）必须各自独立通过。
 

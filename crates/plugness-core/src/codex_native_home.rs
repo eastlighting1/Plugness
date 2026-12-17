@@ -62,8 +62,28 @@ pub struct Config<'a> {
     pub model: &'a str,
     /// Bare loopback origin, e.g. http://127.0.0.1:12345 (no path/query).
     pub gateway_base: &'a str,
+    /// Where Codex itself sees this directory, if it runs in a container.
+    pub inside: Option<&'a Path>,
     /// Optional installed Core for session-identity-bound MCP discovery.
     pub core_executable: Option<&'a Path>,
+}
+
+/// The catalog entry of a model overrides the feature settings. It can wrap
+/// every tool in one script executor, replace `apply_patch` by a built-in of
+/// the same name, or add tools and agents that Plugness did not start. Each
+/// call could then no longer be decided, so these entries are not passed on.
+/// What the model itself accepts stays as the service describes it.
+fn governed(model: &mut Value) {
+    let Some(model) = model.as_object_mut() else { return };
+    for key in ["tool_mode", "multi_agent_version", "multi_agent_reasoning_effort", "apply_patch_tool_type"] {
+        model.remove(key);
+    }
+    for key in ["supports_search_tool", "supports_reasoning_effort_updates", "node_repl_auto_review_required"] {
+        if model.contains_key(key) { model.insert(key.into(), json!(false)); }
+    }
+    if model.contains_key("experimental_supported_tools") {
+        model.insert("experimental_supported_tools".into(), json!([]));
+    }
 }
 
 pub struct ManagedHome {
@@ -84,8 +104,9 @@ impl ManagedHome {
         let catalog = read_source(catalog_path, MAX_CATALOG_BYTES)?;
         let catalog: Value = plugness_ir::document::parse_unique_json(&catalog)
             .map_err(|_| "codex_model_catalog_invalid")?;
-        let models = catalog.get("models").and_then(Value::as_array)
+        let mut models = catalog.get("models").and_then(Value::as_array).cloned()
             .filter(|models| !models.is_empty()).ok_or("codex_model_catalog_invalid")?;
+        models.iter_mut().for_each(governed);
         // The desktop cache can lag a rollout or contain a different surface's
         // listing. Do not invent an entry or reject a configured model solely
         // for cache absence. Actual thread ACK + outgoing model/effort/tool
@@ -123,7 +144,7 @@ impl ManagedHome {
         home.write("auth.json", &credentials.raw)?;
         home.write("models.json", &serde_json::to_vec(&json!({"models":models}))
             .map_err(|_| "codex_model_catalog_invalid")?)?;
-        let content = configuration(&home.path, config.model, &origin, core.as_deref())?;
+        let content = configuration(config.inside.unwrap_or(&home.path), config.model, &origin, core.as_deref())?;
         home.write("config.toml", content.as_bytes())?;
         Ok(home)
     }
@@ -134,6 +155,13 @@ impl ManagedHome {
         plugness_platform::verify_private_file(&file).map_err(|_| "codex_home_private_file_invalid")
     }
     pub fn path(&self) -> &Path { &self.path }
+    /// This home holds nothing to keep. Should its owner be killed, the next
+    /// start removes it.
+    pub(crate) fn disposable(&self) -> Result<(), &'static str> {
+        const FAILED: &str = "codex_home_owner";
+        let seen = plugness_platform::process_identity::capture(std::process::id()).map_err(|_| FAILED)?.ok_or(FAILED)?;
+        self.write(OWNER, json!({"pid":seen.pid,"birth":seen.birth}).to_string().as_bytes())
+    }
     pub fn cleanup(mut self) -> Result<(), &'static str> { self.remove() }
     fn remove(&mut self) -> Result<(), &'static str> {
         if self.cleaned { return Ok(()); }
@@ -164,6 +192,29 @@ impl ManagedHome {
 }
 impl Drop for ManagedHome {
     fn drop(&mut self) { let _ = self.remove(); }
+}
+
+const OWNER: &str = "plugness-owner.json";
+/// Removes the disposable homes of processes that no longer exist.
+pub(crate) fn sweep(parent: &Path) {
+    for entry in fs::read_dir(parent).into_iter().flatten().flatten() {
+        if !entry.file_name().to_str().is_some_and(|name| name.starts_with(".codex-home-")) { continue; }
+        let Ok(path) = private_directory_path(&entry.path()) else { continue };
+        let owner = fs::read(path.join(OWNER)).ok().and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok());
+        let Some((pid, birth)) = owner.as_ref().and_then(|o| Some((o["pid"].as_u64()? as u32, o["birth"].as_str()?))) else { continue };
+        let gone = plugness_platform::process_identity::capture(pid).is_ok_and(|seen| seen.is_none_or(|seen| seen.birth != birth));
+        if gone { let _ = remove_abandoned(&path); }
+    }
+}
+/// A home whose owner was killed. Only an owner-private directory with this
+/// module's own name, directly in the temporary directory, is ever removed.
+pub(crate) fn remove_abandoned(path: &Path) -> Result<(), &'static str> {
+    let name = path.file_name().and_then(|n| n.to_str())
+        .filter(|n| n.starts_with(".codex-home-")).ok_or("codex_home_cleanup_boundary")?.to_owned();
+    let temporary = std::env::temp_dir().canonicalize().map_err(|_| "codex_home_cleanup_boundary")?;
+    let parent = DirectoryBinding::open(&temporary).map_err(|_| "codex_home_cleanup_boundary")?;
+    let private = PrivateDirectory::open(path).map_err(|_| "codex_home_cleanup_identity")?;
+    ManagedHome { parent, private: Some(private), path: path.to_owned(), name, cleaned: false }.cleanup()
 }
 
 #[cfg(windows)]
@@ -205,10 +256,11 @@ fn gateway_origin(value: &str) -> Result<String, &'static str> {
 }
 fn configuration(home: &Path, model: &str, origin: &str, core: Option<&str>) -> Result<String, &'static str> {
     let quote = |s: &str| serde_json::to_string(s).map_err(|_| "codex_home_config_invalid");
-    let catalog = home.join("models.json");
-    let catalog = catalog.to_str().ok_or("codex_home_config_invalid")?;
+    let catalog = if home.starts_with("/state") { "/state/models.json".to_owned() } else {
+        home.join("models.json").to_str().ok_or("codex_home_config_invalid")?.to_owned()
+    };
     let mut config = format!("model = {}\nmodel_provider = \"openai\"\nmodel_catalog_json = {}\nopenai_base_url = {}\nchatgpt_base_url = {}\napproval_policy = \"never\"\nsandbox_mode = \"read-only\"\nweb_search = \"disabled\"\ncheck_for_update_on_startup = false\ncli_auth_credentials_store = \"file\"\n[analytics]\nenabled = false\n[feedback]\nenabled = false\n[features]\nenable_request_compression = false\n",
-        quote(model)?, quote(catalog)?, quote(&format!("{origin}/v1"))?, quote(&format!("{origin}/backend-api/"))?);
+        quote(model)?, quote(&catalog)?, quote(&format!("{origin}/v1"))?, quote(&format!("{origin}/backend-api/"))?);
     for feature in ["shell_tool", "unified_exec", "goals", "multi_agent", "multi_agent_v2", "view_image", "image_generation", "apps", "plugins", "remote_plugin", "tool_suggest", "default_mode_request_user_input", "sleep_tool", "code_mode", "code_mode_only"] {
         config.push_str(&format!("{feature} = false\n"));
     }
@@ -255,7 +307,7 @@ mod tests {
         fs::write(&catalog, br#"{"models":[{"slug":"test-model"}]}"#).unwrap();
         fs::write(root.join("keep.txt"), b"keep").unwrap();
         let home = ManagedHome::create(&root, &credentials(), &catalog,
-            Config { model:"test-model", gateway_base:"http://127.0.0.1:1234", core_executable:None }).unwrap();
+            Config { model:"test-model", gateway_base:"http://127.0.0.1:1234", inside:None, core_executable:None }).unwrap();
         let path = home.path().to_owned();
         assert!(path.join("auth.json").is_file());
         assert!(PrivateDirectory::open(&path).unwrap().open_file("auth.json").is_ok());

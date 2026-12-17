@@ -33,12 +33,37 @@ fn ordinary(metadata: &fs::Metadata) -> bool {
 /// Never delete/replace that file: doing so splits the identity being locked.
 /// No PID/time heuristic is needed; only the OS handle's lock owns exclusivity.
 pub fn acquire(root: &Path) -> Result<Guard, Error> {
+    open(root, PATH)
+}
+/// Agents of one project start at the same time. Each takes its turn.
+pub fn wait(root: &Path, path: &str, limit: std::time::Duration) -> Result<Guard, Error> {
+    let deadline = std::time::Instant::now() + limit;
+    loop {
+        match open(root, path) {
+            Err(Error::Busy) if std::time::Instant::now() < deadline => {
+                std::thread::sleep(std::time::Duration::from_millis(50))
+            }
+            result => return result,
+        }
+    }
+}
+/// Held from reading the applied configuration until it is written for an
+/// Agent that starts, so that two starts never apply over each other.
+pub fn starting(root: &Path) -> Result<Guard, &'static str> {
+    wait(
+        root,
+        ".plugness/state/start.lock",
+        std::time::Duration::from_secs(120),
+    )
+    .map_err(|_| "apply_lock_unavailable")
+}
+fn open(root: &Path, name: &str) -> Result<Guard, Error> {
     let root = root.canonicalize().map_err(Error::Io)?;
     if !root.is_dir() {
         return Err(Error::UnsafePath);
     }
     apply_backup::parents(&root, ".plugness/state", true).map_err(Error::Parents)?;
-    let path = root.join(PATH);
+    let path = root.join(name);
     match fs::symlink_metadata(&path) {
         Ok(metadata) if ordinary(&metadata) => {}
         Ok(_) => return Err(Error::UnsafePath),

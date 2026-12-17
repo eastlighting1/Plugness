@@ -61,11 +61,13 @@ spec:
 
 ### 동작
 
-- `delegate` 표가 있는 Blueprint는 Main Agent가 되고, `plugness_delegate`, `plugness_collect`, `plugness_accept`, `plugness_request_changes`, `plugness_cancel` 도구를 받는다. 표가 없는 Blueprint가 위임 도구를 `tools`에 적으면 오류(PLG-6028)다.
+- `delegate` 표가 있는 Blueprint는 Main Agent가 되고, `plugness_delegate`, `plugness_collect`, `plugness_accept`, `plugness_request_changes`, `plugness_cancel`, `plugness_control` 도구를 받는다. 표가 없는 Blueprint가 위임 도구를 `tools`에 적으면 오류(PLG-6028)다.
 - 위임할 때마다 표와 대조한다. 표에 없는 대상은 PLG-9019로 거부된다.
 - **위임은 자기 권한을 넘을 수 없다.** 맡기는 범위, 도구, 예산이 위임자 자신의 것보다 크면 거부된다(PLG-9027, PLG-9052).
 - **Sub-agent는 다시 위임하지 않는다.** Sub-agent가 위임하려 하면 `depth_limit`으로 거부된다. 위임 구조는 Main Agent 한 단계다. Agent끼리 직접 호출이 필요하면 [Agent Link](06-run-many-agents.md#64-agent-link)를 쓴다.
-- 위임 요청은 Brief로 렌더링되고 Ledger에 `queued` 작업으로 들어간다.
+- 위임 요청은 Brief로 렌더링되고 Ledger에 `queued` 작업으로 들어간다. `plugness run`으로 시작한 Main의 하위 작업은 그 `run`이, 그 밖의 작업은 `plugness serve`가 실행한다.
+- 맡긴 뒤 Main이 기다리는 동안에는 turn을 쓰지 않는다. 하위 작업의 상태가 바뀌면 Plugness가 알림을 주입하고 Main이 이어서 일한다.
+- 앞 작업의 산출물을 뒤 작업의 입력으로 넘기려면 `inputs`에 산출물 키(예: `shop/shop-412.1/workcell.diff`)를 적는다. Plugness가 내용을 확인해 하위 Agent에게 전달한다.
 
 ### 위임 요청의 내용
 
@@ -87,7 +89,7 @@ plugness task delegate --blueprint implementer --task-type bugfix --goal "Charge
 
 **실행 중 변경:** 위임 표의 대상과 `tools`는 축소만, P1이다. 위임할 때마다 Live Config를 읽는다. 작업 유형 정의는 불변이다.
 
-`task_type`은 계약·Brief·감사 기록에 보존된다. 목록 밖 유형, 유형 누락, 잘못된 형식은 작업 생성과 캐시 조회 전에 거부된다. 계약 수정으로 유형을 바꿀 수 없다. 사람의 CLI 호출은 운영자 권한으로 대기 작업을 만드는 별도 경로이며 Main Agent의 위임 표를 대신 검사하지 않는다. 위임 표는 인증된 Main Agent 호출에 적용된다. 어느 경로든 대기 작업의 실제 실행에는 [host provider 연결](06-run-many-agents.md#60-상주-서비스-시작)이 필요하다.
+`task_type`은 계약·Brief·감사 기록에 보존된다. 목록 밖 유형, 유형 누락, 잘못된 형식은 작업 생성과 캐시 조회 전에 거부된다. 계약 수정으로 유형을 바꿀 수 없다. 사람의 CLI 호출은 운영자 권한으로 대기 작업을 만드는 별도 경로이며 Main Agent의 위임 표를 대신 검사하지 않는다. 위임 표는 인증된 Main Agent 호출에 적용된다. 이렇게 넣은 작업은 [`plugness serve`](06-run-many-agents.md#60-상주-서비스-시작)가 실행한다.
 
 ## 5.2 Task Ledger
 
@@ -109,8 +111,8 @@ queued → claimed → running → checking → done
 | `queued` | 배정을 기다림 |
 | `claimed` | 배정기가 가져감(lease 시작) |
 | `running` | Agent가 수행 중 |
-| `checking` | 완료 보고 후 Output Check 중 |
-| `waiting` | 사람 승인, 입력, 예산, 일시 정지를 기다림. 대기 이유가 함께 기록된다 |
+| `checking` | 완료 보고 후 Output Check 중이거나, 검사를 통과하고 수용을 기다림 |
+| `waiting` | 사람 승인, 입력, 예산, 일시 정지를 기다림. 대기 이유가 함께 기록된다(예: `waiting(approval)`) |
 | `reconcile` | Connector 쓰기가 실행됐는지 확인 중 |
 | `cancelling` | 취소를 요청했지만 종료가 아직 확인되지 않음 |
 | `done` / `failed` / `cancelled` | 종료 |
@@ -129,12 +131,13 @@ plugness ledger show shop-412
 ```
 
 ```text
-# 출력 예시 (형태 설명용)
-task     shop-412        state  checking        contract v2
-parent   shop-410        handle implementer@shop
-attempts a1 aborted (lost lease)   a2 submitted 10:42
-waiting  —
-check    pending (regression)
+task       722235dc-e393-4bfa-9890-2afeb7f67d5b   settlement@payments
+state      done (accepted by plugness)
+attempts   1
+           attempt-47269e7d8998d23d7ccc60b34c592d6b   submitted 2026-12-16T12:51:15.020Z   session s-9c34123f5592-54ab5684
+check      pass
+artifacts  payments/722235dc-e393-4bfa-9890-2afeb7f67d5b/workcell.diff
+cost       $0.00
 ```
 
 Agent는 `plugness_status`로 자기 작업과 자기가 맡긴 하위 작업만 조회한다.
@@ -206,11 +209,12 @@ spec:
 
 ```text
 plugness_collect(shop-412)
-→ {attempt_id: a2, state: checking, check: {result: pass}, stale: false,
-   submission: {summary: "..."}, artifacts: [{key: shop/shop-412/diff.patch, checksum: ...}],
+→ {attempt_id: attempt-47269e7d…, state: checking, check: {result: pass}, stale: false, late: false,
+   submission: {summary: "...", evidence: []},
+   artifacts: [{key: shop/shop-412/workcell.diff, checksum: sha256:…, version: "1"}],
    unchecked: ["performance under load"]}
 
-plugness_accept(shop-412, attempt_id: a2, rationale: "회귀 테스트 통과, 검토자 차단 이슈 없음")
+plugness_accept(shop-412, attempt_id: attempt-47269e7d…, rationale: "회귀 테스트 통과, 검토자 차단 이슈 없음")
 → {state: done}
 ```
 
@@ -232,7 +236,7 @@ plugness_request_changes(shop-412, mode: add, changes: {done_criteria: ["Add a r
 - 수정 요청마다 계약 버전이 1 올라간다. 이전 버전으로 수행된 결과는 `stale`이 된다.
 - 수정 요청도 위임과 같이 자기 권한을 넘을 수 없다.
 
-CLI로는 `plugness task accept TASK --attempt a2 --rationale "..."`, `plugness task changes TASK --mode add --changes '{...}'`, `plugness task collect TASK`, `plugness task cancel TASK`를 쓴다.
+CLI로는 `plugness task accept TASK --attempt ATTEMPT --rationale "..."`, `plugness task changes TASK --mode add --changes '{...}'`, `plugness task collect TASK`, `plugness task cancel TASK`를 쓴다. 시도 ID는 `task collect`의 `attempt_id`다. 아직 시도가 없는 작업을 `collect`하면 `no_attempt`와 함께 현재 상태를 돌려준다.
 
 **자동 수용.** `auto_accept: true`면 Check 통과 시 자동으로 `done`이 된다. 검토 판단이 필요 없는 기계적 작업에만 쓴다.
 
@@ -240,7 +244,7 @@ CLI로는 `plugness task accept TASK --attempt a2 --rationale "..."`, `plugness 
 
 ## 5.5 Artifact Store
 
-**Artifact Store는 산출물과 장기 문서를 객체로 보관한다.** Workcell diff, 보고서, 검사 로그가 여기 남는다.
+**Artifact Store는 산출물과 장기 문서를 객체로 보관한다.** Workcell diff, 보고서, 검사 로그가 여기 남는다. 파일 변경은 항상 `workcell.diff`라는 이름으로 저장된다.
 
 - 키 규칙은 `{domain}/{task_id}/{name}`이다. 규칙에 맞지 않는 키는 저장하지 않는다(PLG-9069).
 - **한 번 쓴 키는 덮어쓰지 않는다**(PLG-9071). 수용된 결과가 나중에 바뀌지 않는다.
@@ -273,8 +277,6 @@ CLI로는 `plugness task accept TASK --attempt a2 --rationale "..."`, `plugness 
 
 ## 5.7 Session Volume
 
-> **현재 지원 경계.** 아래는 코어의 저장·복구 계약이다. 공개 `run --resume` / `plugness.resume`은 저장된 시도를 선택하지만 호스트 재개에는 아직 연결되지 않아 `trusted_host_measurement_required`를 반환한다. 이미 실행 중인 세션의 `control resume`(일시 정지 해제)과 구분한다. 실제 모델 재개가 완료된 기능으로 사용하지 않는다.
-
 **Session Volume은 세션 하나의 기록과 작업 파일이다.** 중단된 세션을 이어 갈 수 있게 한다.
 
 - 재개는 항상 **Ledger에 저장된 세션 ID**로 한다. 기억이나 로그에서 찾은 ID를 쓰지 않는다.
@@ -284,10 +286,10 @@ CLI로는 `plugness task accept TASK --attempt a2 --rationale "..."`, `plugness 
 
 ```powershell
 plugness ledger show shop-412        # 저장된 세션 ID 확인
-plugness run --resume s-impl-0412     # 현재는 선택 확인 후 trusted_host_measurement_required
+plugness run --resume s-impl-0412     # 이전 대화와 Workcell에서 이어 간다
 ```
 
-재개의 전체 절차는 [8.6](08-audit-and-recover.md#86-중단에서-이어가기)에 있다.
+일시 정지한 세션을 다시 움직이는 `plugness control resume`과는 다르다. 재개의 전체 절차는 [8.6](08-audit-and-recover.md#86-중단에서-이어가기)에 있다.
 
 **실행 중 변경:** 불변.
 
@@ -302,15 +304,25 @@ spec:
 ```
 
 ```yaml
-# 작성 Agent (일부) — 읽기만 한다
+# 작성 Agent (일부) — 노트를 읽는다. 자기 폴더 이름은 기본값(Blueprint 이름)이다
 spec:
   shared: {path: shared/weekly}
 ```
 
+영역은 Domain마다 나뉘고, 세션을 시작할 때 없는 폴더를 만든다.
+
+```text
+shared/weekly/<domain>/common/            함께 읽는 자료. 사람이 넣어 둔다
+shared/weekly/<domain>/agents/<이름>/     그 Agent만 쓰는 폴더. 이름은 write_subdir
+shared/weekly/<domain>/notes/log.md       공유 노트. 한 줄에 JSON 항목 하나
+```
+
+Agent는 파일 도구에 이 경로를 그대로 쓴다. Workcell이나 컨테이너 안에서도 같은 이름이다. 셸 명령에서는 이 영역이 보이지 않는다.
+
 | 필드 | 뜻 |
 |---|---|
 | `path` | 공유 영역의 경로 |
-| `write_subdir` | 이 Agent가 쓸 수 있는 하위 폴더. 생략하면 읽기만 |
+| `write_subdir` | 이 Agent가 쓸 수 있는 하위 폴더. 생략하면 Blueprint 이름을 쓴다. `fence.fs: read_only`인 Agent는 쓸 수 없다 |
 | `notes` | 공유 노트 파일 이름(경로 조각 하나). `plugness_note_append` 도구가 붙는다 |
 
 ### 규칙

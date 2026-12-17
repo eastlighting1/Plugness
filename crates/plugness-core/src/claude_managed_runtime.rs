@@ -17,11 +17,17 @@ use std::{
 
 pub(super) struct Pending {
     pub model: String,
+    /// The Class effort to apply, only when it differs from the current one.
+    pub effort: Option<Option<String>>,
     checked: CommittedInput,
     observed: ObservedP2,
     items: Vec<Value>,
+    delivered: crate::turn_messages::Delivered,
 }
 pub(super) struct Runtime {
+    steer_no: u64,
+    /// This host process has not yet received the inputs of its task.
+    first: bool,
     admitted: Admitted,
     store: Store,
     domain: plugness_types::DomainId,
@@ -31,6 +37,7 @@ pub(super) struct Runtime {
     owner: String,
     epoch: u64,
     applied: ObservedP2,
+    effort: Option<String>,
     workcell: PathBuf,
     progress: plugness_ir::no_progress::Tracker,
     clock: i64,
@@ -60,8 +67,13 @@ impl Runtime {
         loaded: &[String],
         workcell: &Path,
         model: &str,
+        effort: Option<&str>,
+        effort_unsupported: bool,
         resumed: bool,
     ) -> Result<Self, Error> {
+        // Pair the elapsed-time origin with the supplied clock before any work. A
+        // lagging session clock would date repair input before its failed check.
+        let started = Instant::now();
         let role = if crate::multiagent::authority::delegated_tools(
             store,
             prepared.domain(),
@@ -86,8 +98,17 @@ impl Runtime {
             },
         )
         .map_err(|_| fail("claude_pinned_configuration_failed"))?;
-        if pinned.turn_configuration().effort().is_some() {
-            return Err(fail("claude_initial_effort_unobserved"));
+        // An omitted class effort leaves the choice to the host default.
+        if let Some(required) = pinned.turn_configuration().effort() {
+            match effort {
+                // The qualified binary reported that the model takes none.
+                None if effort_unsupported => {}
+                None => return Err(fail("claude_initial_effort_unobserved")),
+                Some(observed) if observed != required => {
+                    return Err(fail("claude_initial_effort_mismatch"));
+                }
+                Some(_) => {}
+            }
         }
         let shared = prepared.ir()["resources"]
             .as_array()
@@ -123,6 +144,11 @@ impl Runtime {
                 },
             )
             .map_err(|_| fail("claude_host_admission_failed"))?;
+        let class_effort = admitted
+            .pinned()
+            .turn_configuration()
+            .effort()
+            .map(str::to_owned);
         let applied = admitted
             .initial_thread_baseline(
                 workcell.to_str().ok_or(fail("claude_workcell_encoding"))?,
@@ -162,6 +188,8 @@ impl Runtime {
             )
             .map_err(|_| fail("claude_turn_count_failed"))?;
         Ok(Self {
+            steer_no: 0,
+            first: !resumed,
             admitted,
             store: own_store,
             domain: prepared.domain().clone(),
@@ -171,10 +199,11 @@ impl Runtime {
             owner: owner.into(),
             epoch,
             applied,
+            effort: class_effort,
             workcell: workcell.into(),
             progress: plugness_ir::no_progress::Tracker::new(diff_hash(workcell)?),
             clock,
-            started: Instant::now(),
+            started,
             turns,
             usage: None,
             payload_mode,
@@ -184,6 +213,11 @@ impl Runtime {
         self.clock
             .saturating_add(self.started.elapsed().as_millis().min(i64::MAX as u128) as i64)
     }
+    /// The live revision, and the number of turns that were reserved.
+    pub(super) fn position(&self) -> Option<(u64, u64, bool)> {
+        let live = self.admitted.pinned().observe_runtime_p2().ok()?;
+        Some((live.revision(), self.turns, self.usage.is_some()))
+    }
     pub(super) fn prepare(&mut self, input: &str) -> Result<Pending, Error> {
         let clock = self.now();
         let current = self
@@ -191,6 +225,22 @@ impl Runtime {
             .pinned()
             .observe_runtime_p2()
             .map_err(|_| fail("claude_live_read_failed"))?;
+        let (input, delivered) = crate::turn_messages::compose(
+            &mut self.store,
+            self.admitted.pinned(),
+            &crate::turn_messages::Recipient {
+                domain: &self.domain,
+                task: &self.task,
+                attempt: &self.attempt,
+            },
+            input.to_owned(),
+            current.revision(),
+            &mut self.steer_no,
+            clock,
+            self.first,
+        )
+        .map_err(fail)?;
+        let input = input.as_str();
         let strategies = current
             .values()
             .keys()
@@ -246,11 +296,6 @@ impl Runtime {
         if !plan.proceed() {
             return Err(fail(plan.reason()));
         }
-        // No established Claude setter/observation contract exists for effort.
-        // A class switch must not silently pretend that it applied that field.
-        if effective.effort() != self.admitted.pinned().turn_configuration().effort() {
-            return Err(fail("claude_effort_change_unsupported"));
-        }
         if plan.apply().iter().any(|c| c.key().contains("permission")) {
             return Err(fail("claude_permission_change_unsupported"));
         }
@@ -284,6 +329,8 @@ impl Runtime {
         }
         Ok(Pending {
             model: effective.model().into(),
+            effort: (effective.effort() != self.effort.as_deref())
+                .then(|| effective.effort().map(str::to_owned)),
             checked,
             items: plan
                 .apply()
@@ -291,6 +338,7 @@ impl Runtime {
                 .map(|c| json!({"key":c.key(),"from":c.before(),"to":c.after()}))
                 .collect(),
             observed: current,
+            delivered,
         })
     }
     /// Called strictly after a matching setter ACK (or for an unchanged model).
@@ -368,7 +416,23 @@ impl Runtime {
         }
         self.store.connection.execute("INSERT INTO runtime_turns(domain,task_id,attempt_id,session_id,turn_no,started) VALUES(?1,?2,?3,?4,?5,?6)",rusqlite::params![self.domain.as_str(),self.task,self.attempt,self.session,self.turns+1,clock]).map_err(|_|fail("claude_turn_reservation_failed"))?;
         self.turns += 1;
+        self.first = false;
+        pending
+            .delivered
+            .acknowledge(
+                &mut self.store,
+                &crate::turn_messages::Recipient {
+                    domain: &self.domain,
+                    task: &self.task,
+                    attempt: &self.attempt,
+                },
+                clock,
+            )
+            .map_err(fail)?;
         self.applied = pending.observed;
+        if let Some(effort) = pending.effort {
+            self.effort = effort;
+        }
         Ok(pending.checked.input().into())
     }
     pub(super) fn complete(&mut self, usage: &super::Usage) -> Result<(), Error> {
@@ -394,10 +458,66 @@ impl Runtime {
             .map_err(|_| fail("claude_progress_update_failed"))?;
         Ok(())
     }
+    /// Asks a person about a call that the committed decision `seq` left open.
+    pub(super) fn ask(
+        &mut self,
+        seq: u64,
+        tool: &str,
+        input: &Value,
+        reason: &str,
+    ) -> Result<crate::service_agent_gate::Asked, &'static str> {
+        let clock = crate::ipc_runtime::unix_millis().map_err(|_| "clock_unavailable")?;
+        let digest = plugness_ir::canonical::hash(input)
+            .map_err(|_| "session_invalid")?
+            .parse()
+            .map_err(|_| "session_invalid")?;
+        let mode = self.admitted.decision_payload_storage()?;
+        let summary = crate::approval_store::question(tool, reason, input, &mode);
+        crate::service_agent_gate::Asked::open(
+            &mut self.store,
+            &self.domain,
+            Some(&self.task),
+            &crate::approval_store::CreateAsk {
+                decision_seq: seq,
+                session: &self.session.parse().map_err(|_| "session_invalid")?,
+                tool,
+                input_digest: &digest,
+                snapshot_id: self.admitted.pinned().snapshot_id(),
+                summary: &summary,
+                clock,
+                timeout_ms: self.admitted.approval_timeout_ms()?,
+            },
+        )
+    }
+    pub(super) fn answered(
+        &mut self,
+        asked: &crate::service_agent_gate::Asked,
+    ) -> Result<bool, &'static str> {
+        // A stopped session must not stay blocked on a person.
+        self.admitted.approval_timeout_ms()?;
+        let clock = crate::ipc_runtime::unix_millis().map_err(|_| "clock_unavailable")?;
+        asked.answered(&mut self.store, &self.domain, clock)
+    }
+    pub(super) fn consume(
+        &mut self,
+        asked: &crate::service_agent_gate::Asked,
+    ) -> Result<(), &'static str> {
+        let clock = crate::ipc_runtime::unix_millis().map_err(|_| "clock_unavailable")?;
+        asked.consume(&mut self.store, &self.domain, clock)
+    }
     pub(super) fn observe_call(&mut self, tool: &str, input: &Value) -> Result<(), Error> {
         self.progress
             .observe_call(tool, input)
-            .map_err(|_| fail("claude_progress_call_failed"))
+            .map_err(|_| fail("claude_progress_call_failed"))?;
+        if self
+            .admitted
+            .pinned()
+            .repeats(&self.progress)
+            .map_err(|_| fail("claude_live_read_failed"))?
+        {
+            return Err(fail("no_progress"));
+        }
+        Ok(())
     }
     pub(super) fn finish_usage(&mut self) -> Result<(), Error> {
         if let Some(pending) = self.usage.take() {

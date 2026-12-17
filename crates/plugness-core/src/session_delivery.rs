@@ -257,6 +257,10 @@ fn deliver_inner(
         .find(|r| r["kind"] == "Project")
         .ok_or(Error::Invalid("missing_project"))?["spec"];
     let mut summary_broker = crate::credential_broker::from_snapshot(
+        crate::credential_broker::Origin {
+            root: run.prepared.root(),
+            document: run.prepared.ir(),
+        },
         project_spec,
         blueprint_spec,
         &run.workcell,
@@ -349,16 +353,24 @@ fn deliver_inner(
     }
     let verdict = result.as_ref().map_or(Verdict::Pass, |r| r.verdict);
 
-    let check_ref = store.record_ledger_check(
-        run.prepared.domain(),
-        run.prepared.task_id(),
-        &run.attempt,
-        &version,
-        verdict.as_str(),
-        now(clock)?,
-    )?;
-    let details = json!({"event":"output_check_details","check":check.as_ref().map(Contract::name),"check_identity":check.as_ref().map(Contract::identity),"retries":check.as_ref().map(Contract::retries),"unverified":unverified,"artifact_version":version,"check_result_ref":check_ref,"result":result.as_ref().map(|r|r.to_value())});
-    audit_at(run, store, clock, "host_event", details, check_revision)?;
+    // A recorded `pass` lets the delegating Agent accept at once. It is
+    // therefore the last step: after the Output Shield and the storage.
+    let record = |store: &mut Store, verdict: Verdict| -> Result<u64, Error> {
+        let check_ref = store.record_ledger_check(
+            run.prepared.domain(),
+            run.prepared.task_id(),
+            &run.attempt,
+            &version,
+            verdict.as_str(),
+            now(clock)?,
+        )?;
+        let details = json!({"event":"output_check_details","check":check.as_ref().map(Contract::name),"check_identity":check.as_ref().map(Contract::identity),"retries":check.as_ref().map(Contract::retries),"unverified":unverified,"artifact_version":version,"check_result_ref":check_ref,"result":result.as_ref().map(|r|r.to_value())});
+        audit_at(run, store, clock, "host_event", details, check_revision)?;
+        Ok(check_ref)
+    };
+    if verdict != Verdict::Pass {
+        record(store, verdict)?;
+    }
     let retry_limit = check.as_ref().map_or(0, Contract::retries);
     if verdict == Verdict::Error {
         transition(
@@ -387,7 +399,7 @@ fn deliver_inner(
                 Event::CheckRetry {
                     attempt: run.attempt.clone(),
                     retry_limit,
-                    feedback: serde_json::to_string(&result.unwrap().to_value())
+                    feedback: serde_json::to_string(&result.as_ref().unwrap().to_value())
                         .map_err(|_| Error::Invalid("check_feedback"))?,
                 },
             )?;
@@ -436,6 +448,10 @@ fn deliver_inner(
             .find(|r| r["kind"] == "Project")
             .ok_or("missing_project")?["spec"];
         let mut broker = crate::credential_broker::from_snapshot(
+            crate::credential_broker::Origin {
+                root: run.prepared.root(),
+                document: run.prepared.ir(),
+            },
             project,
             spec,
             &run.workcell,
@@ -474,14 +490,7 @@ fn deliver_inner(
     if shield_result.is_err() {
         // The M2 lifecycle owns the failure transition even when the scanner
         // implementation is supplied by a later milestone.
-        store.record_ledger_check(
-            run.prepared.domain(),
-            run.prepared.task_id(),
-            &run.attempt,
-            &version,
-            "fail",
-            now(clock)?,
-        )?;
+        record(store, Verdict::Fail)?;
         let used =
             store.ledger_status(run.prepared.domain(), run.prepared.task_id())?["check_failures"]
                 .as_u64()
@@ -569,6 +578,7 @@ fn deliver_inner(
                 .map_err(Error::Storage)?,
         );
     }
+    let check_ref = record(store, Verdict::Pass)?;
     pending::published(run, store, &version, check_ref, now(clock)?)?;
     if check.as_ref().is_some_and(Contract::auto_accept) {
         transition(

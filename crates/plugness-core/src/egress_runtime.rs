@@ -412,6 +412,7 @@ fn serve(
         }
     }
     let mut address = None;
+    let mut others = Vec::new();
     if reason.is_none() {
         match (t.host.as_str(), t.port).to_socket_addrs() {
             Ok(all) => {
@@ -425,7 +426,8 @@ fn serve(
                 }) {
                     reason = Some("blocked_address")
                 } else {
-                    address = all.first().copied()
+                    address = all.first().copied();
+                    others = all;
                 }
             }
             Err(_) => reason = Some("dns_failed"),
@@ -468,14 +470,19 @@ fn serve(
         );
         return Ok(());
     }
-    let mut upstream =
-        match TcpStream::connect_timeout(&address.ok_or("bad_target")?, Duration::from_secs(10)) {
-            Ok(s) => s,
-            Err(_) => {
-                response(&mut client, 502, "upstream_unreachable");
-                return Ok(());
-            }
-        };
+    // A name can have several addresses, all of them checked above. The first
+    // one may not answer, as with IPv6 on a machine that only has IPv4.
+    let wait = if others.len() > 1 { 3 } else { 10 };
+    let connected = others.iter().find_map(|candidate| {
+        TcpStream::connect_timeout(candidate, Duration::from_secs(wait)).ok()
+    });
+    let Some(mut upstream) = connected else {
+        response(&mut client, 502, "upstream_unreachable");
+        return Ok(());
+    };
+    if let Ok(peer) = upstream.peer_addr() {
+        record["resolved_ip"] = json!(peer.ip().to_string());
+    }
     upstream
         .set_read_timeout(Some(Duration::from_millis(100)))
         .map_err(|_| "upstream_unreachable")?;
@@ -865,12 +872,15 @@ impl Proxy{
 impl BrokerEndpoint{
  pub(crate) fn allows(&self,url:&str)->Result<bool,&'static str>{
   if self.stop.load(Ordering::Acquire)||!self.alive.load(Ordering::Acquire){return Err("egress_down")}
+  allows(&self.start,&self.context.live()?,url)
+ }
+ pub(crate) fn transport(&self)->Result<zeroize::Zeroizing<String>,&'static str>{if self.stop.load(Ordering::Acquire)||!self.alive.load(Ordering::Acquire){return Err("egress_down")}Ok(zeroize::Zeroizing::new(format!("http://plugness:{}@{}",self.token.as_str(),self.address)))}
+}
+/// The proxy's own rule for one URL, without a connection.
+pub(crate) fn allows(start:&Policy,live:&Policy,url:&str)->Result<bool,&'static str>{
   let parsed=url::Url::parse(url).map_err(|_|"bad_target")?;
   if !matches!(parsed.scheme(),"http"|"https")||!parsed.username().is_empty()||parsed.password().is_some()||parsed.fragment().is_some(){return Err("bad_target")}
   let host=parsed.host_str().ok_or("bad_target")?.trim_matches(['[',']']);let port=parsed.port_or_known_default().ok_or("bad_target")?;
-  let live=self.context.live()?;
-  for p in [&self.start,&live]{if !p.web||!p.ports.contains(&port){return Ok(false)}if let Ok(ip)=host.parse::<IpAddr>(){if !allowed_ip(p,ip){return Ok(false)}}else if !matches(host,&p.allow){return Ok(false)}}
+  for p in [start,live]{if !p.web||!p.ports.contains(&port){return Ok(false)}if let Ok(ip)=host.parse::<IpAddr>(){if !allowed_ip(p,ip){return Ok(false)}}else if !matches(host,&p.allow){return Ok(false)}}
   Ok(true)
- }
- pub(crate) fn transport(&self)->Result<zeroize::Zeroizing<String>,&'static str>{if self.stop.load(Ordering::Acquire)||!self.alive.load(Ordering::Acquire){return Err("egress_down")}Ok(zeroize::Zeroizing::new(format!("http://plugness:{}@{}",self.token.as_str(),self.address)))}
 }

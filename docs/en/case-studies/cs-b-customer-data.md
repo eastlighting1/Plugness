@@ -5,7 +5,7 @@
 > **Core question:** Can you entrust an Agent with customer data and actions involving money?
 > **Lead roles:** Private Connector · Credential Broker · Action Policy · Human Attach · Output Shield · Unacknowledged External Writes (`reconcile`) · Default Deny
 > **Supporting roles:** Input Shield (→ [CS-C](cs-c-web-research.md)) · Extension Rules (→ [CS-F](cs-f-shared-platform-audit.md)) · Task Ledger (→ [CS-D](cs-d-resident-service.md)) · Action Trail (→ [CS-F](cs-f-shared-platform-audit.md))
-> **Verification status:** `Design`
+> **Verification status:** `Mock-model run`. The whole flow was run on Codex and Claude Code with the configuration in this document. Model responses and company systems were replaced by test servers.
 
 ## 1. Characters and Situation
 
@@ -92,6 +92,17 @@ spec:
 ```
 
 ```yaml
+# .plugness/egress/orders-net.yaml
+apiVersion: plugness/v1alpha1
+kind: Egress
+metadata: {name: orders-net}
+spec:
+  allow: [orders.internal.example]
+  allow_ip: [10.20.0.15]   # replace with the internal address of orders.internal.example
+  ports: [443]
+```
+
+```yaml
 # .plugness/blueprints/support-agent.yaml
 apiVersion: plugness/v1alpha1
 kind: Blueprint
@@ -107,7 +118,8 @@ spec:
   tools: [orders.get_order, orders.issue_coupon, orders.issue_refund]
   secrets: {orders: [secret://orders_api]}
   fence: {fs: read_only, net: off, shell: off}
-  web: off
+  web: on                 # an HTTP Connector call is also web access; only the addresses in orders-net are open
+  egress: orders-net
   policy: [support-policy]
   shield: [support-shield]
   check: reply-check
@@ -200,19 +212,19 @@ An illustrative flow looks like this:
 ```text
 [support@cs] input  ticket T-88213  flagged override-attempt → wrapped as customer data
 [support@cs] orders.get_order {order_id: ORD-20261208}            allow   (6 fields returned)
-[support@cs] orders.issue_refund {amount: 39000, reason: wrong_item}  ASK  rule refund-needs-human
-[core]       approval A-5521 queued (expires 10m) → webhook sent
+[support@cs] orders.issue_refund {amount: 39000, reason: wrong_item}  ASK  rule support-policy/refund-needs-human
+[core]       approval apr-5521 queued (expires 10m) → webhook sent
 ```
 
 Sua receives the alert and confirms:
 
 ```powershell
 plugness approve --list
-plugness approve A-5521 --reason "Verified wrong-item photo, refund 39,000 KRW"
+plugness approve apr-5521 --reason "Verified wrong-item photo, refund 39,000 KRW"
 ```
 
 ```text
-[core]       approval A-5521 allowed by su-a.lee
+[core]       approval apr-5521 allowed by su-a.lee
 [support@cs] orders.issue_refund → timeout after 5s
 [core]       task T-88213 running → reconcile (write outcome unknown)
 [core]       status /v2/refunds/by-ticket/T-88213 → {refund_id: R-77102, status: completed}
@@ -305,7 +317,7 @@ status: {path: "/v2/refunds/by-ticket/{ticket_id}"}
 
 - **What was done.** The refund tool is marked `write: true` with an idempotency key and a status lookup path. When a call gets no response, Task Ledger moves the task into `reconcile`. Plugness queries the status path to learn the real outcome before deciding how to proceed.
 - **For every write tool.** Coupon issuance is also a write tool, so it carries the same declarations. A write tool without a status path triggers a `validate` warning (`PLG-6014`) advising you to start with `ask` in Policy as an alternative.
-- **Why it is needed.** **Incident 6** happened because "no response" was treated as "failed." The external change may have succeeded while only the response was lost; blind retries duplicate the side effect. Write tools require an idempotency key, and declaring a status path also requires an idempotency key.
+- **Why it is needed.** **Incident 6** happened because "no response" was treated as "failed." The external change may have succeeded while only the response was lost; blind retries duplicate the side effect. Declare an idempotency key on every write tool. Without one, Plugness generates a key and `validate` warns (`PLG-6014`); once you declare a status path, the key is required.
 
 ### Piece 7. Inspect Everything Leaving Through One Gate
 

@@ -74,10 +74,13 @@ pub(super) fn save(
         }
         blobs.push(json!({"name":f.name,"sha256":hash,"size":f.bytes.len()}));
     }
-    let generation =
-        store.ledger_status(run.prepared.domain(), run.prepared.task_id())?["check_failures"]
-            .as_u64()
-            .ok_or(Error::Invalid("pending_generation"))?;
+    // One attempt delivers again after a failed check and after each amendment.
+    let status = store.ledger_status(run.prepared.domain(), run.prepared.task_id())?;
+    let generation = status["check_failures"]
+        .as_u64()
+        .zip(status["contract_version"].as_u64())
+        .map(|(failures, version)| failures + version.saturating_sub(1))
+        .ok_or(Error::Invalid("pending_generation"))?;
     write_row(
         run,
         store,

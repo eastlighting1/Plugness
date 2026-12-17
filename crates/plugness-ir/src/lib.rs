@@ -56,6 +56,7 @@ pub mod plan;
 pub mod plan_aggregate;
 pub mod plan_components;
 pub mod policy_condition;
+pub mod text_search;
 pub mod policy_set;
 pub mod references;
 pub mod retention_policy;

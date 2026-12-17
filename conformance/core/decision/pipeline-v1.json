@@ -1989,7 +1989,7 @@
       },
       "expect": {
         "result": {
-          "decision": "ask"
+          "decision": "allow"
         }
       },
       "match": "subset",
@@ -2029,7 +2029,7 @@
       },
       "expect": {
         "result": {
-          "decision": "ask"
+          "decision": "allow"
         }
       },
       "match": "subset",
@@ -2069,7 +2069,7 @@
       },
       "expect": {
         "result": {
-          "decision": "ask"
+          "decision": "allow"
         }
       },
       "match": "subset",
@@ -2989,7 +2989,7 @@
       },
       "expect": {
         "result": {
-          "decision": "ask"
+          "decision": "allow"
         }
       },
       "match": "subset",

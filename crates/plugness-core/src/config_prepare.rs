@@ -125,8 +125,22 @@ pub fn prepare_with_extra(
     {
         if let Some(extractors) = extractors {
             let inventory = extractors.inventory();
-            let warnings =
-                plugness_ir::semantic_extractors::warnings(&normalized.value, &inventory);
+            let unavailable = host.profile.map_or_else(BTreeSet::new, |profile| {
+                // Core vocabulary only; an unknown name may be a typo and still warns.
+                use plugness_types::parameters::defaults::{SHELL_TOOLS, WRITE_TOOLS};
+                SHELL_TOOLS
+                    .iter()
+                    .chain(WRITE_TOOLS)
+                    .copied()
+                    .filter(|tool| !profile.tools.contains(*tool))
+                    .map(str::to_owned)
+                    .collect()
+            });
+            let warnings = plugness_ir::semantic_extractors::warnings_for_host(
+                &normalized.value,
+                &inventory,
+                &unavailable,
+            );
             let diagnostics = plugness_ir::diagnostic::extractor_issue_diagnostics(
                 &normalized.value,
                 &warnings,
@@ -194,6 +208,13 @@ pub fn prepare_with_extra(
                 PinStatus::Unobserved | PinStatus::Mismatch { .. }
             )
         });
+    if rejected {
+        result.configuration.diagnostics.extend(unusable_extensions(
+            &normalized.value,
+            &extensions,
+            request.frontend,
+        ));
+    }
     result.extensions = Some(extensions);
     if rejected {
         result.state = State::ExtensionRejected;
@@ -208,6 +229,55 @@ pub fn prepare_with_extra(
     });
     result.state = State::PreparedIncomplete;
     Ok(result)
+}
+
+/// Code that is absent, unreadable or not what its pin says is never loaded.
+/// The same key as the missing-pin warning, as an error.
+fn unusable_extensions(
+    document: &serde_json::Value,
+    report: &extension_code::Report,
+    frontend: &str,
+) -> Vec<plugness_ir::diagnostic::Diagnostic> {
+    use plugness_ir::diagnostic::{Diagnostic, Severity};
+    let resource = |name: &str| {
+        document["resources"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .find(|r| r["kind"] == "Extension" && r["name"] == name)
+    };
+    report
+        .pins
+        .iter()
+        .filter_map(|pin| {
+            let (message, hint) = match &pin.status {
+                PinStatus::Mismatch { expected, actual } => (
+                    format!("extension \"{}\" has code sha256:{}, but code_sha256 pins sha256:{}", pin.name, actual.as_str(), expected.as_str()),
+                    "review the code change, then pin the new hash".to_owned(),
+                ),
+                PinStatus::Unobserved => {
+                    let reason = match report.failures.get(&pin.name) {
+                        Some(extension_code::Error::Io(error)) if error.kind() == std::io::ErrorKind::NotFound => "does not exist",
+                        Some(extension_code::Error::TooLarge) => "has too many or too large files",
+                        Some(extension_code::Error::UnsupportedFile) => "contains a link or a special file",
+                        _ => "cannot be read completely",
+                    };
+                    (
+                        format!("extension \"{0}\" has no usable code: plugness_ext/{0} {reason}", pin.name),
+                        format!("keep the code of this extension in the directory plugness_ext/{}", pin.name),
+                    )
+                }
+                _ => return None,
+            };
+            let mut diagnostic =
+                Diagnostic::new("PLG-6021", Severity::Error, message, frontend.to_owned());
+            diagnostic.hint = Some(hint);
+            Some(match resource(&pin.name) {
+                Some(resource) => diagnostic.at_resource(resource, "spec.code_sha256"),
+                None => diagnostic,
+            })
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -244,7 +314,7 @@ mod tests {
                 &"config.json".parse().unwrap(),
             )
             .unwrap();
-        let profile = HostProfile {
+        let host_profile = |tools| HostProfile {
             host: "claude".into(),
             version_range: plugness_ir::version::Range::new(None, None).unwrap(),
             achievable: ["EGR", "FNC", "POL"]
@@ -252,21 +322,22 @@ mod tests {
                 .map(|key| (key.into(), Level::L1))
                 .collect(),
             hook_timeout: Some("5s".parse().unwrap()),
-            tools: tools.clone(),
+            tools,
             instruction_limit: 100,
         };
+        let profile = host_profile(tools.clone());
         let blocks = BTreeMap::from([("worker".into(), "Work".into())]);
         let levels = BTreeMap::new();
         let root =
             std::env::temp_dir().join(format!("plugness-extractor-plan-{}", std::process::id()));
-        let run = |table| {
+        let run_with = |profile: &HostProfile, table| {
             prepare(
                 &outcome,
                 Request {
                     mode: Mode::Plan {
                         host: config_host::Request {
                             selection: None,
-                            profile: Some(&profile),
+                            profile: Some(profile),
                             measured_version: None,
                             measured_levels: &levels,
                             instruction_blocks: &blocks,
@@ -287,6 +358,7 @@ mod tests {
             )
             .unwrap()
         };
+        let run = |table| run_with(&profile, table);
         let empty = Table::new([]).unwrap();
         let configured = Table::new([Binding {
             tool: "Bash".into(),
@@ -321,6 +393,9 @@ mod tests {
         assert_eq!(report.state, State::PreparedIncomplete);
         assert!(!report.configuration.pending_rule_ids.contains(&"CHK-6013"));
         assert_eq!(count(&run(None)), 0); // original evidence was not mutated
+        // A host without this shell refuses the call itself; nothing to warn about.
+        let without_bash = host_profile(BTreeSet::from(["Read".into()]));
+        assert_eq!(count(&run_with(&without_bash, Some(&empty))), 0);
         assert!(!root.exists());
     }
 
@@ -426,6 +501,9 @@ mod tests {
         .unwrap();
         assert_eq!(result.state, State::ExtensionRejected);
         assert_eq!(result.extensions.unwrap().failures.len(), 1);
+        assert!(result.configuration.diagnostics.iter().any(|d| {
+            d.code == "PLG-6021" && d.severity == plugness_ir::diagnostic::Severity::Error
+        }));
         assert!(result.prepared.is_none());
         assert!(!root.exists());
         let mut missing = document.clone();

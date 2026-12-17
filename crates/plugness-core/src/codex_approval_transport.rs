@@ -146,7 +146,7 @@ struct ThreadRequest {
 fn bounded_text(text: &str, max: usize) -> bool {
     !text.is_empty() && text.len() <= max && !text.chars().any(char::is_control)
 }
-fn same_thread_directory(observed:&Value,requested:&str)->bool {
+pub(crate) fn same_thread_directory(observed:&Value,requested:&str)->bool {
     let Some(observed)=observed.as_str() else {return false;};
     if observed==requested {return true;}
     // Current Windows Codex returns a normal drive path for a verbatim cwd.
@@ -273,28 +273,22 @@ impl<'a> Owner<'a> {
     }
     /// Opt in only after actual inventory admission and experimental handshake.
     /// The definitions are Core-owned and intersect the admitted Tool Port.
-    pub(crate) fn enable_dynamic_tools(&mut self, service_definitions:&Value) -> Result<(), Error> {
+    pub(crate) fn enable_dynamic_tools(&mut self, definitions: &Value) -> Result<(), Error> {
         if !self.session_mode || self.scope.thread.is_some() || self.thread_request.is_some()
             || self.dynamic_definitions.is_some() {
             return Err(self.fail("dynamic_configuration_state", None));
         }
-        let mut definitions: Vec<_> = crate::codex_file_tools::definitions().as_array()
-            .expect("compiled definitions").iter().filter(|definition| {
-                let name = definition["name"].as_str().expect("compiled name");
-                self.scope.admitted.allows_tool(name)
-                    && self.scope.admitted.manifest().profile.tools.contains(name)
-            }).cloned().collect();
-        if definitions.is_empty() { return Err(self.fail("dynamic_tools_not_admitted", None)); }
-        let Some(services)=service_definitions.as_array() else {return Err(self.fail("dynamic_service_definitions",None));};
-        let mut names=std::collections::BTreeSet::new();
-        for definition in services {
-            let Some(name)=definition["name"].as_str() else {return Err(self.fail("dynamic_service_definitions",None));};
-            if !plugness_ir::tool_exposure::MCP_TOOLS.contains(&name) || !names.insert(name) {
-                return Err(self.fail("dynamic_service_definitions",None));
-            }
-            if self.scope.admitted.allows_tool(name) {definitions.push(definition.clone());}
+        let Some(all) = definitions.as_array() else { return Err(self.fail("dynamic_tool_definitions", None)); };
+        let mut names = std::collections::BTreeSet::new();
+        let mut offered = Vec::new();
+        for definition in all {
+            let Some(name) = definition["name"].as_str().filter(|name| names.insert(*name)) else {
+                return Err(self.fail("dynamic_tool_definitions", None));
+            };
+            if self.scope.admitted.offered(name).is_some() { offered.push(definition.clone()); }
         }
-        self.dynamic_definitions = Some(Value::Array(definitions));
+        if offered.is_empty() { return Err(self.fail("dynamic_tools_not_admitted", None)); }
+        self.dynamic_definitions = Some(Value::Array(offered));
         Ok(())
     }
     pub(crate) fn take_dynamic_call(&mut self, id: &Id) -> Result<crate::codex_dynamic_call::Call, Error> {
@@ -532,7 +526,7 @@ impl<'a> Owner<'a> {
             || self.scope.thread.is_some()
             || self.thread_request.is_some()
             || !bounded_text(cwd, 32766)
-            || !std::path::Path::new(cwd).is_absolute()
+            || !(std::path::Path::new(cwd).is_absolute() || cwd == crate::claude_container::WORK)
             || !bounded_text(model, 256)
         {
             return Err(self.fail("invalid_thread_start", None));
@@ -549,7 +543,10 @@ impl<'a> Owner<'a> {
         let mut instructions=self.scope.admitted.blueprint_instructions().map(str::to_owned)
             .map_err(|reason|self.fail(reason,None))?;
         if self.dynamic_definitions.is_some() {
-            instructions.push_str("\n\nPlugness managed tool contract:\nThe native Codex process uses a read-only sandbox. The explicitly supplied dynamic tools are implemented by Plugness Core, outside native shell execution. Read reads within the current Workcell. If apply_patch is exposed, request edits through that structured tool using a fresh Read SHA-256; Core checks the admitted Tool Port, Policy, Fence, and audit before any write. A read-only native sandbox does not itself mean the Core tool is unavailable or allowed: its actual result decides. Respect denials; never bypass them or request native sandbox escalation. The plugness_* tools are authenticated Core services, also subject to session authority and policy. Follow the Blueprint instructions above, including its requested output format; do not claim an edit succeeded unless the tool confirmed it.");
+            instructions.push_str("\n\nPlugness managed tool contract:\nThe native Codex process uses a read-only sandbox and has no shell or editing tool of its own. The supplied functions are implemented by Plugness Core, outside native execution; they are the only way to read, search, change or run anything here. Paths are relative to the current Workcell. Read returns the content and its SHA-256, which apply_patch requires and Write requires for an existing file. Core checks the admitted Tool Port, Policy, Fence, and audit before any effect. A read-only native sandbox does not itself mean that a supplied function is unavailable or allowed: its actual result decides. A call may wait until a person has approved it. Respect denials; never bypass them or request native sandbox escalation. The plugness_* tools are authenticated Core services, also subject to session authority and policy. Follow the Blueprint instructions above, including its requested output format; do not claim an edit succeeded unless the tool confirmed it.");
+        }
+        if let Some(area)=self.scope.admitted.pinned().shared_area().map_err(|reason|self.fail(reason,None))? {
+            instructions.push_str(&area.instructions());
         }
         params["developerInstructions"]=json!(instructions);
         if let Some(schema)=self.scope.admitted.output_schema() {
@@ -557,8 +554,9 @@ impl<'a> Owner<'a> {
             params["developerInstructions"]=json!(format!("{instructions}\n\nThe final response must satisfy this pinned Check JSON schema exactly. Do not add fields forbidden by the schema. Core independently validates the response and runs the configured checks:\n{schema}"));
         }
         if let Some(definitions) = &self.dynamic_definitions {
-            if resume.is_some() { return Err(self.fail("dynamic_resume_requires_reconciliation", None)); }
-            params["dynamicTools"] = definitions.clone();
+            // A resumed thread keeps the functions it was started with. The
+            // gateway compares every later request with the observed inventory.
+            if resume.is_none() { params["dynamicTools"] = definitions.clone(); }
         }
         if let Some(thread) = resume {
             params["threadId"] = json!(thread)
@@ -960,10 +958,10 @@ impl<'a> Owner<'a> {
                 let call = self.dynamic_guard.as_mut()
                     .ok_or("dynamic_guard_missing").and_then(|guard| guard.accept(message))
                     .map_err(|reason| self.reject(id, reason))?;
-                let allowed = call.namespace.is_none()
+                let allowed = call.namespace.as_deref().is_none_or(|namespace| namespace == "functions")
                     && self.dynamic_definitions.as_ref().and_then(Value::as_array)
                         .is_some_and(|definitions| definitions.iter().any(|definition| definition["name"] == call.tool))
-                    && self.scope.admitted.allows_tool(&call.tool);
+                    && self.scope.admitted.offered(&call.tool).is_some();
                 if !allowed { return Err(self.reject(id, "dynamic_tool_not_admitted")); }
                 self.dynamic_pending.insert(id.clone(), PendingDynamic { call, taken: false });
             }
@@ -1288,7 +1286,17 @@ impl<'a> Owner<'a> {
                     .map_err(|_| self.fail("invalid_input", None))?
                     .parse()
                     .map_err(|_| self.fail("invalid_input", None))?;
-                let summary = format!("Review {} request", self.scope.tool);
+                let shown = self
+                    .scope
+                    .admitted
+                    .decision_payload_storage()
+                    .map_err(|cause| self.fail(cause, None))?;
+                let summary = crate::approval_store::question(
+                    &self.scope.tool,
+                    basis["reason"].as_str().unwrap_or_default(),
+                    &call.context.tool_input,
+                    &shown,
+                );
                 let approval = store
                     .create_ask_approval(
                         &call.context.domain,

@@ -1,19 +1,50 @@
-# Declaration-only adapter, pinned to audited --help/--version evidence.
-# Hooks, settings schema and model inventory are intentionally unresolved.
+# Permission-callback profile. Every native run qualifies the selected binary:
+# actual model, effort and tool registry, and the refusal of forbidden calls.
+# EGR and FNC reach L3 only in a Linux container with the operator's image; the
+# run measures it. Without one the same mechanisms measure L1.
+# The open upper version bound is not a compatibility certificate.
 formatVersion: 1
 profile:
   host: claude
-  manifest_version: claude-2.1.186-declared-v1
-  version_range: {min: 2.1.186, max: 2.1.186}
-  achievable: {EGR: L1, FNC: L1, POL: L1}
-  mechanisms: {EGR: [hook], FNC: [hook], POL: [hook]}
+  manifest_version: claude-permission-callback-v2
+  version_range: {min: 2.1.186, max: null}
+  achievable: {EGR: L3, FNC: L3, POL: L2}
+  mechanisms: {EGR: [permission_callback, container], FNC: [permission_callback, container], POL: [permission_callback]}
   hook_timeout: none
   # Normative authoring vocabulary, not a loaded-tool observation (D2 4.3.4).
-  tools: [Bash, Read, Write, Edit, MultiEdit, NotebookEdit, Grep, Glob, WebFetch]
+  # Core serves apply_patch itself; Claude has no tool of this name.
+  tools: [Bash, Read, Write, Edit, MultiEdit, NotebookEdit, Grep, Glob, WebFetch, apply_patch]
   instruction_limit: 4096
-input_extractors: []
-payload_fields: {}
-controlled_options: [--setting-sources, --settings, --mcp-config, --strict-mcp-config, --tools, --allowedTools, --disallowedTools, --permission-mode, --effort, --model, --agents, --bare, --safe-mode]
+  # Closed empty lists: nothing is generated into the project's own Claude
+  # settings. The launched session receives its rules from the driver instead.
+  hook_bindings: []
+  permission_bindings: []
+# Required members of the documented tool inputs. Grep and Glob are left out:
+# their path is optional, and a declared extractor rejects a missing value.
+input_extractors:
+  - {tool: Bash, matcher: argv, pointer: /command, format: posix_command}
+  - {tool: Read, matcher: path, pointer: /file_path, format: path}
+  - {tool: Write, matcher: path, pointer: /file_path, format: path}
+  - {tool: Edit, matcher: path, pointer: /file_path, format: path}
+  - {tool: MultiEdit, matcher: path, pointer: /file_path, format: path}
+  - {tool: NotebookEdit, matcher: path, pointer: /notebook_path, format: path}
+  - {tool: WebFetch, matcher: url, pointer: /url, format: url}
+  - {tool: apply_patch, matcher: path, pointer: /path, format: path}
+tool_metadata:
+  Bash: {kind: shell, effect: exec}
+  Read: {kind: other, effect: read}
+  Write: {kind: other, effect: write}
+  Edit: {kind: other, effect: write}
+  MultiEdit: {kind: other, effect: write}
+  NotebookEdit: {kind: other, effect: write}
+  Grep: {kind: other, effect: read}
+  Glob: {kind: other, effect: read}
+  WebFetch: {kind: web, effect: read}
+  apply_patch: {kind: other, effect: write}
+# The driver builds this payload from a can_use_tool request.
+payload_fields:
+  PreToolUse: {session_id: /session_id, tool_name: /tool_name, tool_input: /tool_input}
+controlled_options: [--setting-sources, --settings, --mcp-config, --strict-mcp-config, --tools, --allowedTools, --disallowedTools, --permission-mode, --permission-prompt-tool, --dangerously-skip-permissions, --allow-dangerously-skip-permissions, --add-dir, --system-prompt, --append-system-prompt, --fallback-model, --print, --input-format, --output-format, --resume, --continue, --plugin-dir, --effort, --model, --agents, --bare, --safe-mode]
 argument_options:
   --setting-sources: value
   --settings: value
@@ -23,6 +54,19 @@ argument_options:
   --allowedTools: value
   --disallowedTools: value
   --permission-mode: value
+  --permission-prompt-tool: value
+  --dangerously-skip-permissions: flag
+  --allow-dangerously-skip-permissions: flag
+  --add-dir: value
+  --system-prompt: value
+  --append-system-prompt: value
+  --fallback-model: value
+  --print: flag
+  --input-format: value
+  --output-format: value
+  --resume: value
+  --continue: flag
+  --plugin-dir: value
   --effort: value
   --model: value
   --agents: value

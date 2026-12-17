@@ -12,12 +12,15 @@ use std::{
     time::Instant,
 };
 static WORKERS: AtomicUsize = AtomicUsize::new(0);
+/// Every replaceable backend and resident extension of one process, plus the
+/// concurrent clients of the conformance suite.
+pub(crate) const CAPACITY: usize = 48;
 pub(crate) struct Slot;
 impl Slot {
     pub(crate) fn acquire() -> std::result::Result<Self, Error> {
         WORKERS
             .fetch_update(Ordering::AcqRel, Ordering::Acquire, |n| {
-                (n < 8).then_some(n + 1)
+                (n < CAPACITY).then_some(n + 1)
             })
             .map_err(|_| Error::new("backend_unavailable"))?;
         Ok(Self)

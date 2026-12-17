@@ -21,6 +21,12 @@ pub trait InventoryObserver {
     fn finish(&mut self) -> Result<(), Error> { Ok(()) }
     fn configure_workcell(&mut self, _path: &std::path::Path) {}
     fn configure_session(&mut self, _session: &str) -> Result<(), Error> { Ok(()) }
+    /// Before the process starts: where this session's conversation is kept.
+    fn prepare_session(&mut self, _session: &str, _resume: bool) -> Result<(), Error> { Ok(()) }
+    /// After a turn: a later start can continue from here.
+    fn keep_conversation(&mut self) -> Result<(), Error> { Ok(()) }
+    /// The model and effort that the next turn asks for.
+    fn configure_turn(&mut self, _model: &str, _effort: Option<&str>) -> Result<(), Error> { Ok(()) }
     fn activate(&mut self, _expected: &BTreeSet<String>) -> Result<(), Error> { Ok(()) }
     fn observe(
         &mut self,
@@ -44,11 +50,17 @@ pub struct CodexDriver {
     workcell: Option<PathBuf>,
     resume: Option<String>,
     network_environment: Vec<(String, String)>,
+    /// With a native gateway, Codex itself only ever talks to that gateway. The
+    /// session's egress proxy then serves the tools that Core runs.
+    gateway_environment: Vec<(String, String)>,
     recovery_token:Option<String>,
     inference: Option<(String, zeroize::Zeroizing<String>)>,
     project: Option<(PathBuf, plugness_types::DomainId)>,
     native_gateway: Option<String>,
     startup_session: Option<String>,
+    /// The engine, and the gateway that the container reaches.
+    container: Option<(crate::claude_container::Engine, std::net::SocketAddr)>,
+    isolated: Option<crate::claude_container::Session>,
 }
 impl CodexDriver {
     pub fn new(prepared: Prepared, managed_directory: PathBuf) -> Result<Self, Error> {
@@ -78,11 +90,14 @@ impl CodexDriver {
             workcell: None,
             resume: None,
             network_environment: Vec::new(),
+            gateway_environment: Vec::new(),
             recovery_token:None,
             inference:None,
             project:None,
             native_gateway:None,
             startup_session:None,
+            container:None,
+            isolated:None,
         })
     }
     /// Identity comes from the launcher, not inherited shell variables or the
@@ -106,6 +121,11 @@ impl CodexDriver {
         self.observer = Some(observer);
         self
     }
+    /// Codex itself then runs in a container without a network.
+    pub(crate) fn with_container(mut self, container: Option<(crate::claude_container::Engine, std::net::SocketAddr)>) -> Self {
+        self.container = container;
+        self
+    }
     /// Keep the built-in OpenAI provider and account authentication while
     /// routing Responses through a session-owned loopback gateway. This does
     /// not supply inventory or authorize model execution by itself.
@@ -119,6 +139,9 @@ impl CodexDriver {
                 .is_none_or(|ip| !ip.is_loopback()) {
             return Err(fail("codex_gateway_invalid"));
         }
+        let origin = url.origin().ascii_serialization();
+        self.gateway_environment = ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"].map(|key| (key.to_owned(), origin.clone()))
+            .into_iter().chain([("NO_PROXY".to_owned(), "127.0.0.1,localhost,::1".to_owned())]).collect();
         self.native_gateway = Some(url.to_string());
         Ok(self)
     }
@@ -180,8 +203,10 @@ impl Driver for CodexDriver {
         self.workcell = Some(context.workcell.to_owned());
         if let Some(observer)=&mut self.observer {
             observer.configure_workcell(context.workcell);
+            observer.prepare_session(context.session_id, context.resume_session.is_some())?;
         }
         self.resume = context.resume_session.map(str::to_owned);
+        let contained = self.container.is_some();
         let mut command = Command::new(&self.prepared.executable);
         command
             .args(&self.prepared.arguments)
@@ -194,6 +219,8 @@ impl Driver for CodexDriver {
             }
         }
         if let Some(base) = &self.native_gateway {
+            let inside = format!("{}/v1", crate::claude_container::API);
+            let base = if contained { &inside } else { base };
             command.arg("-c").arg("model_provider=\"openai\"")
                 .arg("-c").arg(format!("openai_base_url={}", serde_json::to_string(base).map_err(|_| fail("codex_gateway_invalid"))?))
                 .arg("-c").arg("features.enable_request_compression=false");
@@ -213,7 +240,8 @@ impl Driver for CodexDriver {
             command.env("PLUGNESS_EVAL_PROXY_TOKEN",token.as_str());
             command.env("HOME",&self.managed_directory).env("USERPROFILE",&self.managed_directory);
         }
-        command.envs(self.network_environment.iter().map(|(k, v)| (k, v)));
+        let network = if self.native_gateway.is_some() { &self.gateway_environment } else { &self.network_environment };
+        command.envs(network.iter().map(|(k, v)| (k, v)));
         // Set last: auxiliary proxy environment must never restore access to
         // the user's ordinary Codex configuration or replace the managed home.
         command.env("CODEX_HOME", &self.managed_directory)
@@ -237,14 +265,25 @@ impl Driver for CodexDriver {
             .get_envs()
             .filter_map(|(k, v)| v.map(|v| (k.to_owned(), v.to_owned())))
             .collect::<Vec<_>>();
-        let mut process = Process::spawn_contained(
-            &self.prepared.executable,
-            &arguments,
-            context.workcell,
-            &environment,
-            Limits::default(),
-        )
-        .map_err(|_| fail("host_start_failed"))?;
+        let mut process = if let Some((engine, gateway)) = &self.container {
+            let (root, _) = self.project.as_ref().ok_or_else(|| fail("codex_project_identity_required"))?;
+            let record = crate::claude_container::record_path(root, context.session_id);
+            let (session, process) = crate::codex_native_runtime::contained(
+                engine, *gateway, context.workcell, &self.managed_directory, &arguments,
+                Some(record), self.recovery_token.as_deref(),
+            ).map_err(fail)?;
+            self.isolated = Some(session);
+            process
+        } else {
+            Process::spawn_contained(
+                &self.prepared.executable,
+                &arguments,
+                context.workcell,
+                &environment,
+                Limits::default(),
+            )
+            .map_err(|_| fail("host_start_failed"))?
+        };
         let initialized = crate::codex_handshake::initialize_with_experimental(
             &mut process,
             &mut self.connection,
@@ -334,6 +373,8 @@ impl Driver for CodexDriver {
             process,
             connection,
             self.native_gateway.is_some(),
+            &self.network_environment,
+            self.container.as_ref().map(|_| crate::claude_container::WORK),
         )?);
         if let Some(observer)=&mut self.observer { observer.activate(&self.inventory)?; }
         Ok(())
@@ -342,25 +383,36 @@ impl Driver for CodexDriver {
         if !self.observed {
             return Err(fail("host_inventory_not_observed"));
         }
-        self.runtime
-            .as_mut()
-            .ok_or_else(|| fail("codex_runtime_not_bound"))?
-            .inject(input)
+        let runtime = self.runtime.as_mut().ok_or_else(|| fail("codex_runtime_not_bound"))?;
+        if let Some(observer) = &mut self.observer {
+            if let Some((model, effort)) = runtime.next_model()? {
+                observer.configure_turn(&model, effort.as_deref())?;
+            }
+        }
+        runtime.inject(input)
     }
     fn compact(&mut self) -> Result<(), Error> {
         self.runtime.as_mut().ok_or_else(||fail("codex_runtime_not_bound"))?.compact()
     }
     fn next(&mut self, timeout: Duration) -> Result<HostEvent, Error> {
-        self.runtime
+        let event = self.runtime
             .as_mut()
             .ok_or_else(|| fail("codex_runtime_not_bound"))?
-            .next(timeout)
+            .next(timeout)?;
+        if matches!(event, HostEvent::Submitted { .. } | HostEvent::Exited) {
+            if let Some(observer) = &mut self.observer {
+                observer.keep_conversation()?;
+            }
+        }
+        Ok(event)
     }
     fn stop(&mut self) -> Result<(), Error> {
         let runtime_result = self.runtime.as_mut().map_or(Ok(()), |runtime| runtime.close());
         self.connection.close();
         let process_result = self.process.as_mut().map_or(Ok(()), |process|
             process.close().map_err(|_| fail("host_close_failed")));
+        let container_result = self.isolated.take().map_or(Ok(()), |mut session| session.stop().map_err(fail));
+        let process_result = process_result.and(container_result);
         let evidence_result = self.observer.as_mut().map_or(Ok(()), |observer| observer.finish());
         runtime_result.and(process_result).and(evidence_result)
     }

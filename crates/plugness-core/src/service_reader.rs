@@ -27,7 +27,18 @@ impl Service<'_> {
             &["operation"],
         )?;
         if p["operation"] == "run_config" || p.get("attempt_id").is_some() {
-            let attempt = text(p, "attempt_id")?;
+            let runs = if p.get("attempt_id").is_some() {
+                Vec::new()
+            } else {
+                self.runs_of(p["snapshot"].as_str().filter(|s| *s != "latest"), p["role"].as_str())?
+            };
+            let attempt = match (p["attempt_id"].as_str(), runs.first()) {
+                (Some(attempt), _) => attempt,
+                (None, Some(run)) => text(run, "attempt_id")?,
+                (None, None) => {
+                    return Ok(ok(read_error(p["snapshot"].as_str().unwrap_or(""), "absent")));
+                }
+            };
             let session: Result<String, _> = self.store.connection.query_row(
                 "SELECT session_id FROM attempts WHERE domain=?1 AND attempt_id=?2",
                 rusqlite::params![self.domain.as_str(), attempt],
@@ -45,11 +56,46 @@ impl Service<'_> {
             let mut response = reader(&ir, &record, p, &blueprints, revision);
             if p["operation"] == "run_config" && response["status"] != "error" {
                 run_application(self.store, self.domain, &record, &mut response)?;
+                if !runs.is_empty() {
+                    // Several runs can share a snapshot. The newest one is shown.
+                    response["result"]["runs"] = json!(runs);
+                }
             }
             archived_diagnostics(self.root,&record,p,&mut response)?;
             return masked_response(response, self.secrets);
         }
         configuration_query(self.root, p, self.secrets)
+    }
+    /// The runs of one snapshot (or of any), the newest first.
+    fn runs_of(&self, snapshot: Option<&str>, role: Option<&str>) -> Result<Vec<Value>, RpcError> {
+        const KEPT: usize = 50;
+        let failed = |_| protocol(-32603, "reader_failure");
+        let snapshot = snapshot.map(|s| s.strip_prefix("sha256:").unwrap_or(s));
+        let mut query = self.store.connection.prepare("SELECT a.attempt_id,a.session_id,a.task_id,t.blueprint,a.host,a.started FROM attempts a JOIN tasks t ON t.domain=a.domain AND t.task_id=a.task_id WHERE a.domain=?1 AND (?2 IS NULL OR t.blueprint=?2) ORDER BY a.started DESC,a.rowid DESC").map_err(failed)?;
+        let rows = query
+            .query_map(rusqlite::params![self.domain.as_str(), role], |r| {
+                Ok(json!({"attempt_id":r.get::<_, String>(0)?,"session_id":r.get::<_, String>(1)?,"task_id":r.get::<_, String>(2)?,"blueprint":r.get::<_, String>(3)?,"host":r.get::<_, String>(4)?,"started":r.get::<_, i64>(5)?}))
+            })
+            .map_err(failed)?;
+        let mut runs = Vec::new();
+        for row in rows {
+            let run = row.map_err(failed)?;
+            let Some(record) = run["session_id"]
+                .as_str()
+                .and_then(|s| s.parse().ok())
+                .and_then(|session| crate::session_record::read(self.root, self.domain, &session).ok())
+            else {
+                continue;
+            };
+            let id = record["snapshot_id"].as_str().unwrap_or_default();
+            if snapshot.is_none_or(|s| id.strip_prefix("sha256:").unwrap_or(id) == s) {
+                runs.push(run);
+                if runs.len() == KEPT {
+                    break;
+                }
+            }
+        }
+        Ok(runs)
     }
 }
 /// Operator configuration projection with no Ledger dependency. Session/run

@@ -10,6 +10,24 @@ use plugness_types::DomainId;
 use rusqlite::{OptionalExtension, params};
 use serde_json::{Value, json};
 use std::{path::Path, time::Duration};
+/// Configuration names an operation `orders.get_order`. Hosts allow no dot in a
+/// tool name, so it travels as `orders__get_order`. Port, Policy and the Trail
+/// use the configured name.
+pub(crate) fn wire_name(declared: &str) -> Option<String> {
+    declared
+        .split_once('.')
+        .or_else(|| declared.split_once("__"))
+        .filter(|(connector, tool)| !connector.is_empty() && !tool.is_empty())
+        .map(|(connector, tool)| format!("{connector}__{tool}"))
+}
+/// The spelling under which this Blueprint declares an operation, if it does.
+pub(crate) fn declared_name<'a>(bp: &'a Value, wire: &str) -> Option<&'a str> {
+    bp["tools"]
+        .as_array()?
+        .iter()
+        .filter_map(Value::as_str)
+        .find(|declared| wire_name(declared).as_deref() == Some(wire))
+}
 pub fn tools(root: &Path, ir: &Value, bp: &Value) -> Result<Vec<Value>, &'static str> {
     let mut out = Vec::new();
     for resource in ir["resources"]
@@ -22,13 +40,14 @@ pub fn tools(root: &Path, ir: &Value, bp: &Value) -> Result<Vec<Value>, &'static
         if bp["tools"].as_array().is_some_and(|a| {
             a.iter()
                 .filter_map(Value::as_str)
+                .filter_map(wire_name)
                 .any(|v| v.starts_with(&format!("{name}__")))
         }) {
             let gateway = Gateway::load_from_snapshot(root, ir, resource)?;
             for tool in gateway.tools() {
-                if bp["tools"]
-                    .as_array()
-                    .is_some_and(|a| a.iter().any(|v| v == &tool["name"]))
+                if tool["name"]
+                    .as_str()
+                    .is_some_and(|wire| declared_name(bp, wire).is_some())
                 {
                     out.push(tool)
                 }
@@ -47,6 +66,22 @@ pub fn call(
     wire_name: &str,
     input: &Value,
     clock: i64,
+) -> Result<Value, &'static str> {
+    call_as(root, store, domain, record, role, wire_name, input, clock, false)
+}
+/// `recovering`: Core settles a write that was permitted before. Asking the
+/// service about it needs no new permission; sending it again does.
+#[allow(clippy::too_many_arguments)]
+fn call_as(
+    root: &Path,
+    store: &mut Store,
+    domain: &DomainId,
+    record: &Value,
+    role: Role,
+    wire_name: &str,
+    input: &Value,
+    clock: i64,
+    recovering: bool,
 ) -> Result<Value, &'static str> {
     let task = record["task_id"].as_str().ok_or("session_invalid")?;
     let expired:bool=store.connection.query_row("SELECT EXISTS(SELECT 1 FROM tasks t JOIN approvals a ON a.domain=t.domain AND a.task_id=t.task_id WHERE t.domain=?1 AND t.task_id=?2 AND t.state='reconcile' AND a.kind='reconcile' AND CAST(substr(a.approval_id,5) AS INTEGER)>COALESCE((SELECT MAX(seq) FROM trail WHERE domain=t.domain AND task=t.task_id AND type='state_transition' AND json_extract(payload,'$.trigger') IN ('T10','T23')),0) AND (a.status='timeout' OR (a.status='pending' AND a.expires<=?3)))",params![domain.as_str(),task,clock],|r|r.get(0)).map_err(|_|"store_unavailable")?;
@@ -77,12 +112,7 @@ pub fn call(
         .iter()
         .find(|r| r["kind"] == "Blueprint" && r["name"] == record["blueprint"])
         .ok_or("blueprint_missing")?["spec"];
-    if !bp["tools"]
-        .as_array()
-        .is_some_and(|a| a.iter().any(|n| n == wire_name))
-    {
-        return Err("not_in_port");
-    }
+    let declared = declared_name(bp, wire_name).ok_or("not_in_port")?;
     let resource = resources
         .iter()
         .find(|r| r["kind"] == "Connector" && r["name"] == connector)
@@ -114,8 +144,10 @@ pub fn call(
         clock,
         connector,
         tool,
+        declared,
         config,
         ir: &ir,
+        recovering,
         credentials: None,
         request: input.clone(),
         mapping: bp["secrets"]
@@ -135,8 +167,10 @@ struct Boundary<'a> {
     clock: i64,
     connector: &'a str,
     tool: &'a str,
+    declared: &'a str,
     config: plugness_ir::decision_configuration::Config,
     ir: &'a Value,
+    recovering: bool,
     credentials: Option<Credentials>,
     request: Value,
     mapping: Value,
@@ -163,6 +197,7 @@ pub fn recover(
     if rows.len() > 1000 {
         return Err("recovery_write_limit");
     }
+    let answer = answered(store, domain, task)?;
     for bytes in rows {
         let value: Value = serde_json::from_slice(&bytes).map_err(|_| "idempotency_corrupt")?;
         let request = &value["request"];
@@ -180,12 +215,16 @@ pub fn recover(
         if !current {
             continue;
         }
+        if let Some(applied) = answer.filter(|_| value["state"] != "complete") {
+            operator_settled(store, domain, &record, &value, applied, clock)?;
+            continue;
+        }
         let role = match request["role"].as_str() {
             Some("main") => Role::Main,
             Some("sub") => Role::Sub,
             _ => return Err("idempotency_corrupt"),
         };
-        let result = call(
+        let result = call_as(
             root,
             store,
             domain,
@@ -194,6 +233,7 @@ pub fn recover(
             request["wire_name"].as_str().ok_or("idempotency_corrupt")?,
             &request["input"],
             clock,
+            true,
         );
         if let Err(reason) = result {
             // A declared unknown or a still-in-flight call is not permission to
@@ -212,6 +252,91 @@ pub fn recover(
         }
     }
     Ok(())
+}
+/// What a person said about the writes of this task since it went to reconcile.
+pub(crate) fn answered(
+    store: &Store,
+    domain: &DomainId,
+    task: &str,
+) -> Result<Option<bool>, &'static str> {
+    let status: Option<String> = store
+        .connection
+        .query_row(
+            "SELECT a.status FROM approvals a JOIN tasks t ON t.domain=a.domain AND t.task_id=a.task_id WHERE a.domain=?1 AND a.task_id=?2 AND a.kind='reconcile' AND t.state='reconcile' AND CAST(substr(a.approval_id,5) AS INTEGER)>COALESCE((SELECT MAX(seq) FROM trail WHERE domain=?1 AND task=?2 AND type='state_transition' AND json_extract(payload,'$.trigger') IN ('T10','T23')),0) ORDER BY CAST(substr(a.approval_id,5) AS INTEGER) DESC LIMIT 1",
+            params![domain.as_str(), task],
+            |r| r.get(0),
+        )
+        .optional()
+        .map_err(|_| "store_unavailable")?;
+    Ok(match status.as_deref() {
+        Some("approved") => Some(true),
+        Some("denied") => Some(false),
+        _ => None,
+    })
+}
+fn operator_settled(
+    store: &mut Store,
+    domain: &DomainId,
+    record: &Value,
+    value: &Value,
+    applied: bool,
+    clock: i64,
+) -> Result<(), &'static str> {
+    let request = &value["request"];
+    let (task, attempt) = (
+        request["task"].as_str().ok_or("idempotency_corrupt")?,
+        request["attempt"].as_str().ok_or("idempotency_corrupt")?,
+    );
+    let wire = request["wire_name"].as_str().ok_or("idempotency_corrupt")?;
+    let (connector, tool) = wire.split_once("__").ok_or("idempotency_corrupt")?;
+    // The intent of this call names its key.
+    let call_key: Option<String> = store
+        .connection
+        .query_row(
+            "SELECT json_extract(payload,'$.idempotency_key') FROM trail WHERE domain=?1 AND task=?2 AND attempt=?3 AND type='write_intent' AND json_extract(payload,'$.connector')=?4 AND json_extract(payload,'$.tool')=?5 AND json_extract(payload,'$.input_hash')=?6 ORDER BY seq DESC LIMIT 1",
+            params![domain.as_str(), task, attempt, connector, tool, value["input_hash"].as_str()],
+            |r| r.get(0),
+        )
+        .optional()
+        .map_err(|_| "store_unavailable")?
+        .flatten();
+    let selected = "domain=?1 AND blueprint_hash='connector-idempotency' AND json_extract(CAST(result AS TEXT),'$.request.task')=?2 AND json_extract(CAST(result AS TEXT),'$.request.attempt')=?3 AND json_extract(CAST(result AS TEXT),'$.request.wire_name')=?4 AND json_extract(CAST(result AS TEXT),'$.input_hash')=?5 AND json_extract(CAST(result AS TEXT),'$.state')!='complete'";
+    let sql = if applied {
+        format!("UPDATE result_cache SET result=CAST(json_set(CAST(result AS TEXT),'$.state','complete','$.settled',json('true'),'$.result',json('{{}}')) AS BLOB) WHERE {selected}")
+    } else {
+        format!("DELETE FROM result_cache WHERE {selected}")
+    };
+    store
+        .append_masked_event(
+            domain,
+            &Event {
+                kind: "write_result".into(),
+                time: clock,
+                session: record["session_id"].as_str().map(str::to_owned),
+                task: Some(task.into()),
+                attempt: Some(attempt.into()),
+                actor: "plugness".into(),
+                live_revision: 0,
+                payload: json!({"type":"write_result","connector":connector,"tool":tool,"idempotency_key":call_key,"outcome":if applied {"success"} else {"not_applied"},"source":"operator"}),
+            },
+        )
+        .map_err(|_| "trail_write_failed")?;
+    store
+        .connection
+        .execute(&sql, params![domain.as_str(), task, attempt, wire, value["input_hash"].as_str()])
+        .map_err(|_| "store_unavailable")?;
+    match store.ledger_transition(
+        domain,
+        &crate::ledger_transition::TransitionRequest {
+            task_id: task,
+            clock,
+            actor: crate::ledger_transition::Actor::Core,
+            event: crate::ledger_transition::Event::Reconciled,
+        },
+    ) {
+        Ok(_) | Err(crate::session_store::Error::Rejected("write_unresolved")) => Ok(()),
+        Err(_) => Err("reconcile_failed"),
+    }
 }
 impl Context for Boundary<'_> {
     fn generated_key(&mut self, tool: &str, input_hash: &str) -> Result<String, &'static str> {
@@ -266,17 +391,40 @@ impl Context for Boundary<'_> {
         tx.commit().map_err(|_| "store_unavailable")?;
         Ok(key)
     }
-    fn authorize(&mut self, tool: &str, input: &Value) -> Result<(), &'static str> {
-        crate::service_agent_gate::check(
+    fn recovering(&self) -> bool {
+        self.recovering
+    }
+    fn authorize_again(&mut self, _wire: &str, input: &Value) -> Result<(), &'static str> {
+        if self.recovering {
+            self.clock = crate::service_agent_gate::check_now(
+                self.root,
+                self.store,
+                self.domain,
+                self.record,
+                self.role,
+                self.declared,
+                input,
+                self.clock,
+            )?;
+        }
+        Ok(())
+    }
+    fn authorize(&mut self, _wire: &str, input: &Value) -> Result<(), &'static str> {
+        if self.recovering {
+            return Ok(());
+        }
+        // Approval may have taken minutes; later records follow that time.
+        self.clock = crate::service_agent_gate::check(
             self.root,
             self.store,
             self.domain,
             self.record,
             self.role,
-            tool,
+            self.declared,
             input,
             self.clock,
-        )
+        )?;
+        Ok(())
     }
     fn live(&mut self, connector: &str, tool: &str) -> Result<Value, &'static str> {
         let controls = Default::default();
@@ -358,6 +506,7 @@ impl Context for Boundary<'_> {
             let mut bp = self.config.blueprint().clone();
             bp["secrets"] = self.mapping.clone();
             let mut broker = crate::credential_broker::from_snapshot(
+                crate::credential_broker::Origin { root: self.root, document: self.ir },
                 self.config.project(),
                 &bp,
                 Path::new(
@@ -528,16 +677,6 @@ impl Context for Boundary<'_> {
     }
     fn reconcile(&mut self, _reason: &str) -> Result<(), &'static str> {
         let task = self.record["task_id"].as_str().ok_or("session_invalid")?;
-        let timeout = self.config.project()["approvals"]["timeout"]
-            .as_str()
-            .unwrap_or("5m")
-            .parse::<plugness_types::Duration>()
-            .map_err(|_| "approval_failed")?
-            .as_millis();
-        let expires = self
-            .clock
-            .checked_add(timeout.try_into().map_err(|_| "approval_failed")?)
-            .ok_or("approval_failed")?;
         let tx = self
             .store
             .connection
@@ -563,6 +702,40 @@ impl Context for Boundary<'_> {
             )
             .map_err(|_| "reconcile_failed")?;
         }
+        tx.commit().map_err(|_| "store_unavailable")?;
+        Ok(())
+    }
+    fn abandon(&mut self, key: &str) -> Result<(), &'static str> {
+        self.store
+            .connection
+            .execute(
+                "DELETE FROM result_cache WHERE domain=?1 AND key=?2 AND blueprint_hash='connector-idempotency' AND json_extract(CAST(result AS TEXT),'$.state')!='complete'",
+                params![self.domain.as_str(), key],
+            )
+            .map_err(|_| "store_unavailable")?;
+        Ok(())
+    }
+    fn confirm(&mut self) -> Result<(), &'static str> {
+        let task = self.record["task_id"].as_str().ok_or("session_invalid")?;
+        let timeout = self.config.project()["approvals"]["timeout"]
+            .as_str()
+            .unwrap_or("5m")
+            .parse::<plugness_types::Duration>()
+            .map_err(|_| "approval_failed")?
+            .as_millis();
+        let expires = self
+            .clock
+            .checked_add(timeout.try_into().map_err(|_| "approval_failed")?)
+            .ok_or("approval_failed")?;
+        let summary = format!(
+            "The result of {}.{} is unknown. Approve if it took effect, deny if it did not",
+            self.connector, self.tool
+        );
+        let tx = self
+            .store
+            .connection
+            .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
+            .map_err(|_| "store_unavailable")?;
         let exists:bool=tx.query_row("SELECT EXISTS(SELECT 1 FROM approvals WHERE domain=?1 AND task_id=?2 AND kind='reconcile' AND status='pending')",params![self.domain.as_str(),task],|r|r.get(0)).map_err(|_|"store_unavailable")?;
         if !exists {
             let id = plugness_ir::approval::ApprovalId::from_sequence(
@@ -571,8 +744,8 @@ impl Context for Boundary<'_> {
             )
             .map_err(|_| "approval_failed")?;
             let id = id.as_str();
-            tx.execute("INSERT INTO approvals(domain,approval_id,kind,session_id,task_id,status,subject_digest,subject_summary,requested,expires) VALUES(?1,?2,'reconcile',?3,?4,'pending',?5,'Connector write outcome requires reconciliation',?6,?7)",params![self.domain.as_str(),id,self.record["session_id"].as_str(),task,plugness_ir::canonical::sha256_hex(task.as_bytes()),self.clock,expires]).map_err(|_|"approval_failed")?;
-            crate::trail_store::append_in(&tx,self.domain,&Event{kind:"approval_request".into(),time:self.clock,session:self.record["session_id"].as_str().map(str::to_owned),task:Some(task.into()),attempt:None,actor:"plugness".into(),live_revision:0,payload:json!({"action":"requested","approval_id":id,"kind":"reconcile","expires":expires,"subject_digest":plugness_ir::canonical::sha256_hex(task.as_bytes()),"summary":"Connector write outcome requires reconciliation"})}).map_err(|_|"trail_write_failed")?;
+            tx.execute("INSERT INTO approvals(domain,approval_id,kind,session_id,task_id,status,subject_digest,subject_summary,requested,expires) VALUES(?1,?2,'reconcile',?3,?4,'pending',?5,?8,?6,?7)",params![self.domain.as_str(),id,self.record["session_id"].as_str(),task,plugness_ir::canonical::sha256_hex(task.as_bytes()),self.clock,expires,summary]).map_err(|_|"approval_failed")?;
+            crate::trail_store::append_in(&tx,self.domain,&Event{kind:"approval_request".into(),time:self.clock,session:self.record["session_id"].as_str().map(str::to_owned),task:Some(task.into()),attempt:None,actor:"plugness".into(),live_revision:0,payload:json!({"action":"requested","approval_id":id,"kind":"reconcile","expires":expires,"subject_digest":plugness_ir::canonical::sha256_hex(task.as_bytes()),"summary":summary})}).map_err(|_|"trail_write_failed")?;
         }
         tx.commit().map_err(|_| "store_unavailable")?;
         Ok(())
@@ -610,7 +783,13 @@ impl Context for Boundary<'_> {
                 .ok_or("egress_missing")?;
         let mut request = request.clone();
         request["proxy"] = json!(proxy.environment().first().ok_or("egress_down")?.1);
-        crate::connector_http::request(self.root, &request, timeout)
+        let begun = std::time::Instant::now();
+        let result = crate::connector_http::request(self.root, &request, timeout);
+        // What follows is recorded at the time when the answer came.
+        self.clock = self
+            .clock
+            .saturating_add(i64::try_from(begun.elapsed().as_millis()).unwrap_or(0));
+        result
     }
 }
 

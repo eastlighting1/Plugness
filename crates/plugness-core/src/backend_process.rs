@@ -12,8 +12,28 @@ use std::{
 };
 const MAX_LINE: usize = 32 * 1024 * 1024;
 type WriteJob = (Vec<u8>, mpsc::SyncSender<bool>);
+/// What an adapter learns in its handshake besides the interface.
+pub struct Startup {
+    pub timeout: Duration,
+    /// `Project.backends.<kind>.options`, with secret references resolved.
+    pub options: Value,
+    /// The conformance suite is calling: keep all data in the scratch place.
+    pub scratch: bool,
+    pub protocol: u64,
+}
+impl Default for Startup {
+    fn default() -> Self {
+        Self {
+            timeout: Duration::from_secs(5),
+            options: Value::Null,
+            scratch: false,
+            protocol: 1,
+        }
+    }
+}
 pub struct Process {
     child: ContainedChild,
+    errors: std::sync::Arc<std::sync::Mutex<Vec<u8>>>,
     input: Option<mpsc::SyncSender<WriteJob>>,
     output: mpsc::Receiver<std::result::Result<Value, ()>>,
     interface: &'static str,
@@ -51,6 +71,25 @@ impl Process {
         interface: &'static str,
         operations: &'static [&'static str],
         timeouts: crate::backend::Timeouts,
+    ) -> std::result::Result<Self, Error> {
+        let startup = Startup {
+            timeout: timeouts.call_timeout(),
+            ..Default::default()
+        };
+        Self::start(
+            program, args, cwd, env, interface, operations, timeouts, startup,
+        )
+    }
+    #[allow(clippy::too_many_arguments)]
+    pub fn start(
+        program: &Path,
+        args: &[OsString],
+        cwd: &Path,
+        env: &[(OsString, OsString)],
+        interface: &'static str,
+        operations: &'static [&'static str],
+        timeouts: crate::backend::Timeouts,
+        startup: Startup,
     ) -> std::result::Result<Self, Error> {
         if !crate::backend::INTERFACES.contains(&interface) {
             return Err(Error::new("invalid_argument"));
@@ -110,14 +149,23 @@ impl Process {
                 }
             })
             .map_err(|_| Error::new("backend_unavailable"))?;
+        let errors = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let kept = errors.clone();
         std::thread::Builder::new()
             .name("plugness-backend-stderr".into())
             .spawn(move || {
-                let _ = std::io::copy(&mut stderr, &mut std::io::sink());
+                let mut buffer = [0u8; 4096];
+                while let Ok(count @ 1..) = stderr.read(&mut buffer) {
+                    if let Ok(mut kept) = kept.lock() {
+                        let free = (64 * 1024usize).saturating_sub(kept.len());
+                        kept.extend_from_slice(&buffer[..count.min(free)]);
+                    }
+                }
             })
             .map_err(|_| Error::new("backend_unavailable"))?;
         let mut process = Self {
             child,
+            errors,
             input: Some(input),
             output,
             interface,
@@ -128,7 +176,14 @@ impl Process {
             timeouts,
             _slot: slot,
         };
-        let response=process.request("handshake",json!({"protocol":1,"interface":interface,"core":{"name":"plugness","version":env!("CARGO_PKG_VERSION")}}),Instant::now()+timeouts.call_timeout())?;
+        let mut hello = json!({"protocol":startup.protocol,"interface":interface,"core":{"name":"plugness","version":env!("CARGO_PKG_VERSION")}});
+        if !startup.options.is_null() {
+            hello["options"] = startup.options;
+        }
+        if startup.scratch {
+            hello["scratch"] = json!(true);
+        }
+        let response = process.request("handshake", hello, Instant::now() + startup.timeout)?;
         if response["protocol"] != 1
             || response["interface"] != interface
             || response["name"].as_str().is_none_or(str::is_empty)
@@ -148,6 +203,34 @@ impl Process {
     }
     pub fn is_closed(&self) -> bool {
         self.closed
+    }
+    /// The first 64 KiB that the adapter wrote to standard error.
+    pub fn errors(&self) -> String {
+        self.errors
+            .lock()
+            .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+            .unwrap_or_default()
+    }
+    /// Wait for an answer that was never requested: the core must give up at
+    /// the deadline and end the process.
+    pub(crate) fn stalled(&mut self, deadline: Instant) -> Error {
+        match self
+            .output
+            .recv_timeout(deadline.saturating_duration_since(Instant::now()))
+        {
+            Err(mpsc::RecvTimeoutError::Timeout) => self.failed("timeout"),
+            _ => self.failed("backend_unavailable"),
+        }
+    }
+    /// A request that the core would refuse to make.
+    pub(crate) fn raw(&mut self, method: &str, params: Value) -> Result {
+        let deadline = Instant::now() + self.timeouts.call_timeout();
+        self.request(method, params, deadline)
+    }
+    /// Send a request and end the process without reading the answer.
+    pub(crate) fn interrupt(&mut self, method: &str, params: Value, after: Duration) {
+        let _ = self.request(method, params, Instant::now() + after);
+        self.close();
     }
     fn close(&mut self) {
         self.closed = true;
@@ -225,11 +308,18 @@ impl Process {
             if error["code"].as_i64().is_none() || error["message"].as_str().is_none() {
                 return Err(self.failed("backend_unavailable"));
             }
-            Err(Error::new(
+            let mut known = Error::new(
                 error["data"]["reason"]
                     .as_str()
                     .unwrap_or("backend_unavailable"),
-            ))
+            );
+            if error["code"] == -32601 {
+                known = Error {
+                    code: -32601,
+                    reason: "unsupported",
+                };
+            }
+            Err(known)
         }
     }
 }

@@ -28,7 +28,7 @@ impl AppContainer{
 }
 impl Sandbox for AppContainer{
     fn spawn(&mut self,program:&Path,args:&[OsString],cwd:&Path,env:&[(OsString,OsString)])->io::Result<ContainedChild>{
-        if !plugness_platform::path_within(cwd,&self.workcell)?{return Err(io::Error::other("check cwd escaped"))}
+        let plain=crate::agent_auth::native_path;if !plugness_platform::path_within(plain(cwd),plain(&self.workcell))?{return Err(io::Error::other("check cwd escaped"))}
         #[cfg(windows)]{
             let runtime_root=program.parent().ok_or_else(||io::Error::other("check runtime parent unavailable"))?;
             let files=self.runtime_files.iter().filter(|path|plugness_platform::path_within(path,runtime_root).unwrap_or(false)).cloned().collect::<Vec<_>>();
@@ -46,6 +46,12 @@ impl Sandbox for AppContainer{
     }
 }
 pub fn recover(project:&Path)->io::Result<()>{
-    #[cfg(windows)]{plugness_platform::app_container::recover(&journal_root(project)?)}
+    #[cfg(windows)]{
+        let journals=journal_root(project)?;
+        // A copied project has inherited permissions here. Tighten only the
+        // directory: a copied journal names the original workcell and is refused.
+        if journals.exists(){crate::private_state::directory(project,".plugness/state/check-sandboxes")?;}
+        plugness_platform::app_container::recover(&journals)
+    }
     #[cfg(not(windows))]{let _=project;Ok(())}
 }

@@ -8,6 +8,8 @@ use std::collections::{BTreeMap, BTreeSet};
 #[derive(Debug)]
 pub struct Manifest {
     framework_connectors: BTreeSet<String>,
+    /// Connector tools that the files of another Domain define.
+    owners: std::collections::BTreeMap<String, plugness_types::DomainId>,
     replay_source: Value,
     pub profile: ProfileFields,
     pub extractors: Table,
@@ -33,8 +35,10 @@ pub(crate) fn core_tool_metadata(tool: &str) -> Option<ToolMetadata> {
         | "plugness_accept"
         | "plugness_request_changes"
         | "plugness_cancel"
+        | "plugness_control"
         | "plugness_report_done"
         | "plugness_hub_send"
+        | "plugness_link"
         | "plugness_note_append" => Effect::Write,
         _ => return None,
     };
@@ -46,6 +50,12 @@ pub(crate) fn core_tool_metadata(tool: &str) -> Option<ToolMetadata> {
 impl Manifest {
     pub(crate) fn mark_framework_connector(&mut self, tool: &str) {
         self.framework_connectors.insert(tool.to_owned());
+    }
+    pub(crate) fn mark_owner(&mut self, tool: &str, owner: plugness_types::DomainId) {
+        self.owners.insert(tool.to_owned(), owner);
+    }
+    pub(crate) fn owner(&self, tool: &str) -> Option<&plugness_types::DomainId> {
+        self.owners.get(tool)
     }
     pub(crate) fn framework_connector(&self, tool: &str) -> bool {
         self.framework_connectors.contains(tool)
@@ -318,6 +328,7 @@ impl Manifest {
             .transpose()?;
         Ok(Self {
             framework_connectors: BTreeSet::new(),
+            owners: Default::default(),
             replay_source: value.clone(),
             profile,
             extractors,

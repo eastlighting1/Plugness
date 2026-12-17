@@ -133,6 +133,7 @@ fn vt_flt_39_native_proxy_kill_denies_web_and_never_rebinds() {
             cwd: run.workcell(),
             workcell: run.workcell(),
             shared: None,
+            own: None,
         },
         web: true,
         on_flag: config.on_flag(),

@@ -67,6 +67,24 @@ pub(crate) fn new_file(path: &Path) -> io::Result<()> {
     }
 }
 
+/// Windows refuses to replace a file while another process has it open. Readers
+/// hold state files only briefly, so that refusal is retried for a moment.
+pub(crate) fn replace_file(from: &Path, to: &Path) -> io::Result<()> {
+    let mut left = if cfg!(windows) { 100 } else { 0 };
+    loop {
+        match std::fs::rename(from, to) {
+            Err(error)
+                if left > 0
+                    && (error.kind() == io::ErrorKind::PermissionDenied
+                        || error.raw_os_error() == Some(32)) =>
+            {
+                left -= 1;
+                std::thread::sleep(std::time::Duration::from_millis(20));
+            }
+            result => return result,
+        }
+    }
+}
 pub(crate) fn write(path: &Path, bytes: &[u8], replace: bool) -> io::Result<()> {
     use std::io::Write;
     use std::sync::atomic::{AtomicU64, Ordering};
@@ -85,7 +103,7 @@ pub(crate) fn write(path: &Path, bytes: &[u8], replace: bool) -> io::Result<()> 
         file.sync_all()?;
         drop(file);
         if replace {
-            std::fs::rename(&temporary, path)
+            replace_file(&temporary, path)
         } else {
             plugness_platform::publish_owned_file(&temporary, path)
         }

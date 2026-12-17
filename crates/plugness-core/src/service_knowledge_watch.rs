@@ -22,15 +22,16 @@ impl Service<'_> {
         if list.is_empty() {
             return Ok(failure("resource_missing"));
         }
+        let remote = crate::external_backend::configured(&ir, "index").is_some();
+        let mut modes = vec![];
         let mut requests = vec![];
         let mut diagnostics = vec![];
         for r in list {
-            if r["spec"]["search"]["mode"]
-                .as_str()
-                .is_some_and(|s| s != "keyword")
-            {
+            let mode = r["spec"]["search"]["mode"].as_str().unwrap_or("keyword");
+            if mode != "keyword" && !remote {
                 return Ok(failure("index_adapter_unavailable"));
             }
+            modes.push(mode.to_owned());
             let (docs, skipped) = match crate::knowledge_index::read_sources(self.root, &r["spec"])
             {
                 Ok(v) => v,
@@ -45,12 +46,19 @@ impl Service<'_> {
                 r["spec"]["chunking"].clone(),
             ));
         }
-        let results = match crate::knowledge_index::build_batch(
-            self.store,
-            self.domain,
-            &requests,
-            self.clock,
-        ) {
+        let built = if remote {
+            let requests: Vec<_> = requests
+                .into_iter()
+                .zip(modes)
+                .map(|((name, docs, chunking), mode)| (name, docs, chunking, mode))
+                .collect();
+            crate::knowledge_index::build_remote(
+                self.root, &ir, self.store, self.domain, &requests, self.clock,
+            )
+        } else {
+            crate::knowledge_index::build_batch(self.store, self.domain, &requests, self.clock)
+        };
+        let results = match built {
             Ok(v) => v,
             Err(e) => return Ok(failure(e)),
         };
@@ -104,14 +112,36 @@ impl Service<'_> {
             versions[0]
         };
         let k = p["k"].as_u64().unwrap_or(5) as usize;
-        let result = crate::knowledge_index::search(
-            self.store,
-            self.domain,
-            version,
-            text(p, "query")?,
-            k,
-            1024,
-        );
+        let active = crate::external_backend::active(self.root)
+            .filter(|d| crate::external_backend::configured(d, "index").is_some());
+        let result = match &active {
+            Some(ir) => {
+                let name: String = self
+                    .store
+                    .connection
+                    .query_row(
+                        "SELECT name FROM knowledge_versions WHERE domain=?1 AND version=?2",
+                        rusqlite::params![self.domain.as_str(), version],
+                        |r| r.get(0),
+                    )
+                    .unwrap_or_default();
+                let mode = crate::knowledge_index::resource(ir, "Knowledge", &name)
+                    .ok()
+                    .and_then(|spec| spec["search"]["mode"].as_str())
+                    .unwrap_or("keyword");
+                crate::knowledge_index::search_remote(
+                    self.root, ir, self.domain, version, text(p, "query")?, k, 1024, mode,
+                )
+            }
+            None => crate::knowledge_index::search(
+                self.store,
+                self.domain,
+                version,
+                text(p, "query")?,
+                k,
+                1024,
+            ),
+        };
         self.store.append_event_with_secrets(self.domain,plugness_ir::trail_record::Event{kind:"message".into(),time:self.clock,session:None,task:None,attempt:None,actor:"operator".into(),live_revision:0,payload:json!({"tool":"plugness_knowledge_search","query_sha256":plugness_ir::canonical::sha256_hex(text(p,"query")?.as_bytes()),"k":k,"version":version,"results":result.as_ref().map_or(0,Vec::len),"error":result.as_ref().err()})},self.secrets,crate::trail_store::PayloadStorage::Full).map_err(|_|protocol(-32603,"trail_write_failed"))?;
         Ok(result
             .map(|results| ok(json!({"index_version":version.to_string(),"results":results})))
@@ -146,10 +176,9 @@ impl Service<'_> {
             .ok_or_else(|| protocol(-32013, "not_in_port"))?;
         let spec = crate::knowledge_index::resource(&ir, "Knowledge", name)
             .map_err(|_| protocol(-32603, "snapshot_invalid"))?;
-        if spec["search"]["mode"]
-            .as_str()
-            .is_some_and(|s| s != "keyword")
-        {
+        let remote = crate::external_backend::configured(&ir, "index").is_some();
+        let mode = spec["search"]["mode"].as_str().unwrap_or("keyword");
+        if mode != "keyword" && !remote {
             return Ok(failure("index_adapter_unavailable"));
         }
         let query = text(p, "query")?;
@@ -160,14 +189,20 @@ impl Service<'_> {
             .as_u64()
             .unwrap_or(spec["search"]["top_k"].as_u64().unwrap_or(5)) as usize;
         let chars = spec["search"]["snippet_max_chars"].as_u64().unwrap_or(800) as usize;
-        let hits = crate::knowledge_index::search(
-            self.store,
-            self.domain,
-            version,
-            query,
-            k,
-            chars.saturating_mul(4),
-        );
+        let hits = if remote {
+            crate::knowledge_index::search_remote(
+                self.root, &ir, self.domain, version, query, k, chars.saturating_mul(4), mode,
+            )
+        } else {
+            crate::knowledge_index::search(
+                self.store,
+                self.domain,
+                version,
+                query,
+                k,
+                chars.saturating_mul(4),
+            )
+        };
         let (mut hits, error) = match hits {
             Ok(h) => (h, None),
             Err(e) => (vec![], Some(e)),
@@ -371,7 +406,7 @@ mod tests {
             result["data"]["results"][0]["snippet"]
                 .as_str()
                 .unwrap()
-                .contains("&lt;plugness-data&gt;")
+                .contains("&lt;plugness-data>")
         );
         crate::knowledge_index::build(
             service.store,

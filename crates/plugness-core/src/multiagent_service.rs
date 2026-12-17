@@ -27,7 +27,7 @@ fn array_strings(v: &Value) -> Result<Vec<String>, Error> {
         .collect()
 }
 // Match the public TaskType grammar without accepting an ignored/malformed label.
-fn request_task_type(p: &Value) -> Result<Option<&str>, Error> {
+pub(crate) fn request_task_type(p: &Value) -> Result<Option<&str>, Error> {
     p.get("task_type").map(|v| {
         let value = v.as_str().ok_or_else(invalid)?;
         if value.is_empty() || value.len() > 64
@@ -37,7 +37,7 @@ fn request_task_type(p: &Value) -> Result<Option<&str>, Error> {
         Ok(value)
     }).transpose()
 }
-fn typed_contract(task: &Value, task_type: Option<&str>) -> Result<Value, Error> {
+pub(crate) fn typed_contract(task: &Value, task_type: Option<&str>) -> Result<Value, Error> {
     // The request has one source for type; stored contracts carry it in their body.
     if task.get("task_type").is_some() { return Err(invalid()); }
     let mut task = task.clone();
@@ -58,6 +58,32 @@ fn subset(request: &Value, authority: &Value) -> bool {
         _ => request == authority,
     }
 }
+/// Creates a queued task with the first version of its contract.
+pub(crate) fn queue_in(
+    tx: &rusqlite::Transaction<'_>,
+    domain: &DomainId,
+    target: &str,
+    task: &Value,
+    source: &str,
+    clock: i64,
+) -> Result<String, Error> {
+    let task_id = uuid()?;
+    let brief = delegation_brief(&task_id, task)?;
+    tx.execute("INSERT INTO tasks(domain,task_id,blueprint,state,created,updated,origin) VALUES(?1,?2,?3,'queued',?4,?4,'plugness')",params![domain.as_str(),task_id,target,clock])?;
+    tx.execute("INSERT INTO task_contracts(domain,task_id,version,body,brief,created) VALUES(?1,?2,1,?3,?4,?5)",params![domain.as_str(),task_id,task.to_string(),brief,clock])?;
+    for step in ["created", "assigned"] {
+        audit(
+            tx,
+            domain,
+            clock,
+            "delegation",
+            Some(&task_id),
+            0,
+            json!({"step":step,"target":target,"task_id":task_id,"contract_version":1,"source":source,"contract_digest":plugness_ir::canonical::hash(task).map_err(|_|invalid())?}),
+        )?;
+    }
+    Ok(task_id)
+}
 /// Operator service boundary. The shared authenticated dispatcher holds its
 /// operator capability through this call; it must never expose this to agents.
 pub fn operator_call(
@@ -74,9 +100,12 @@ pub fn operator_call(
     }
     match method {
         "task.delegate" => {
-            let snapshot = crate::active_reference::read(root)
+            let snapshot = match crate::active_reference::read(root)
                 .map_err(|_| Error::Rejected("snapshot_unavailable"))?
-                .ok_or(Error::Rejected("snapshot_unavailable"))?;
+            {
+                Some(active) => active,
+                None => crate::development_ops::activate(root).map_err(Error::Rejected)?,
+            };
             let ir = crate::snapshot_store::load_artifacts(root, &snapshot)
                 .map_err(|_| Error::Rejected("snapshot_unavailable"))?;
             let target = string(p, "blueprint")?;
@@ -104,24 +133,16 @@ pub fn operator_call(
                 return Err(invalid());
             }
             let task = typed_contract(&task, request_task_type(p)?)?;
-            let task_id = uuid()?;
-            let brief = delegation_brief(&task_id, &task)?;
+            delegation_brief("-", &task)?;
+            if let Some(hit) =
+                cache::intake(root, store, domain, &snapshot, &ir, target, &task, clock)
+            {
+                return Ok(hit);
+            }
             let tx = store
                 .connection
                 .transaction_with_behavior(TransactionBehavior::Immediate)?;
-            tx.execute("INSERT INTO tasks(domain,task_id,blueprint,state,created,updated,origin) VALUES(?1,?2,?3,'queued',?4,?4,'plugness')",params![domain.as_str(),task_id,target,clock])?;
-            tx.execute("INSERT INTO task_contracts(domain,task_id,version,body,brief,created) VALUES(?1,?2,1,?3,?4,?5)",params![domain.as_str(),task_id,task.to_string(),brief,clock])?;
-            for step in ["created", "assigned"] {
-                audit(
-                    &tx,
-                    domain,
-                    clock,
-                    "delegation",
-                    Some(&task_id),
-                    0,
-                    json!({"step":step,"target":target,"task_id":task_id,"contract_version":1,"source":"operator","contract_digest":plugness_ir::canonical::hash(&task).map_err(|_|invalid())?}),
-                )?;
-            }
+            let task_id = queue_in(&tx, domain, target, &task, "operator", clock)?;
             tx.commit()?;
             Ok(
                 json!({"task_id":task_id,"state":"queued","contract_version":1,"handle":bp["handle"]}),
@@ -166,6 +187,7 @@ pub fn operator_call(
                     },
                 },
             )?;
+            cache::remember(root, store, domain, &task.id, clock);
             Ok(json!({"task_id":task.id,"state":task.state}))
         }
         "task.request_changes" => {
@@ -207,7 +229,8 @@ pub fn operator_call(
             }
             let version = before.contract_version + 1;
             tx.execute("INSERT INTO task_contracts(domain,task_id,version,body,brief,created) VALUES(?1,?2,?3,?4,?4,?5)",params![domain.as_str(),task,version,body.to_string(),clock])?;
-            tx.execute("UPDATE tasks SET contract_version=?3,state='running',updated=?4 WHERE domain=?1 AND task_id=?2",params![domain.as_str(),task,version,clock])?;
+            tx.execute("UPDATE tasks SET contract_version=?3,state='running',reason=NULL,updated=?4 WHERE domain=?1 AND task_id=?2",params![domain.as_str(),task,version,clock])?;
+            rebind_lease(&tx, domain, task, clock)?;
             audit(
                 &tx,
                 domain,
@@ -218,10 +241,36 @@ pub fn operator_call(
                 json!({"type":"amend","source":"main-agent","mode":mode,"changes":changes,"old":old,"new":body,"contract_version":version}),
             )?;
             tx.commit()?;
-            Ok(json!({"task_id":task,"state":"running","contract_version":version}))
+            // A `run` ends when it has delivered. Its task then returns to the
+            // queue, where the daemon or `run --resume` continues the session.
+            if before.state == "checking"
+                && !crate::startup_host_recovery::owner_alive(root, domain, task)?
+            {
+                crate::startup_host_recovery::recover_task(
+                    root,
+                    store,
+                    domain,
+                    task,
+                    clock,
+                    u64::MAX,
+                )?;
+            }
+            let state = store.session_task(domain, task)?.state;
+            Ok(json!({"task_id":task,"state":state,"contract_version":version}))
         }
         _ => Err(Error::Rejected("unsupported_operation")),
     }
+}
+/// A delivered task keeps its granted lease but shows none. It shows it again
+/// once it runs, so that a dispatcher knows who is responsible for it.
+fn rebind_lease(
+    tx: &rusqlite::Transaction<'_>,
+    domain: &DomainId,
+    task: &str,
+    clock: i64,
+) -> Result<(), Error> {
+    tx.execute("UPDATE tasks SET (lease_owner,lease_expires)=(SELECT owner,expires FROM leases WHERE domain=?1 AND task_id=?2 AND released IS NULL AND expires>?3 ORDER BY granted DESC LIMIT 1) WHERE domain=?1 AND task_id=?2",params![domain.as_str(),task,clock])?;
+    Ok(())
 }
 impl Service<'_> {
     pub fn hub_send(&mut self, routes: &Value, p: &Value) -> Result<Value, Error> {
@@ -249,24 +298,38 @@ impl Service<'_> {
             .as_u64()
             .unwrap_or(65536)
             .min(65536);
-        let valid = [
-            "assign", "amend", "question", "progress", "submit", "cancel",
-        ]
-        .contains(&kind)
+        let valid = matches!(kind, "question" | "progress" | "submit")
+            && !from.starts_with(super::hub::OPERATOR)
             && payload.is_object()
             && plugness_ir::canonical::to_vec(payload)
                 .map_err(|_| invalid())?
                 .len() as u64
-                <= cap
-            && (kind != "amend" || matches!(payload["mode"].as_str(), Some("add" | "replace")));
+                <= cap;
+        // An answer belongs to the task that asked.
+        let question = if kind == "submit" {
+            super::hub::question_for(self.store, self.domain, &from, to, self.caller_task)?
+        } else {
+            None
+        };
         let cross = target.domain != *self.domain;
-        let inherited:Option<String>=self.store.connection.query_row("SELECT chain FROM hub_queue WHERE domain=?1 AND to_handle=?2 AND task_id=?3 AND state IN ('delivered','acked') ORDER BY seq DESC LIMIT 1",params![self.domain.as_str(),from,self.caller_task],|r|r.get(0)).optional()?;
+        let inherited:Option<String>=self.store.connection.query_row("SELECT chain FROM hub_queue WHERE domain=?1 AND to_handle=?2 AND task_id=?3 AND type<>'submit' AND state IN ('delivered','acked') ORDER BY seq DESC LIMIT 1",params![self.domain.as_str(),from,self.caller_task],|r|r.get(0)).optional()?;
         let mut chain: Vec<String> = inherited
             .map(|raw| serde_json::from_str(&raw).map_err(|_| invalid()))
             .transpose()?
             .unwrap_or_default();
+        if chain.is_empty() {
+            chain = super::link::contract(self.store, self.domain, self.caller_task)?["hub"]["chain"]
+                .as_array()
+                .map(|v| v.iter().filter_map(|h| h.as_str().map(str::to_owned)).collect())
+                .unwrap_or_default();
+        }
         let cycle = chain.iter().any(|h| h == &from) || chain.len() >= 16;
         let active:bool=self.store.connection.query_row("SELECT EXISTS(SELECT 1 FROM handles h JOIN tasks t ON t.domain=h.domain AND t.task_id=h.task_id WHERE h.domain=?1 AND h.handle=?2 AND h.session_id IS NOT NULL AND t.state NOT IN ('done','failed','cancelled'))",params![target.domain.as_str(),to],|r|r.get(0))?;
+        // A question starts an Agent that is configured but not running.
+        let seat = self
+            .target_blueprints
+            .as_object()
+            .is_some_and(|all| all.values().any(|spec| spec["handle"] == to));
         let reason = if !valid {
             Some("schema_violation")
         } else if cycle {
@@ -275,7 +338,9 @@ impl Service<'_> {
             Some("no_route")
         } else if cross && route.is_none_or(|r| r["cross_domain"] != true) {
             Some("domain_mismatch")
-        } else if !active {
+        } else if kind == "submit" && question.is_none() {
+            Some("no_question")
+        } else if !active && !(kind == "question" && seat) && kind != "submit" {
             Some("unknown_handle")
         } else {
             None
@@ -284,17 +349,20 @@ impl Service<'_> {
 
         let task = p["task_id"].as_str().unwrap_or(self.caller_task);
         self.owns(task)?;
+        let task = question.as_deref().unwrap_or(task);
         chain.push(from.clone());
         let message = json!({"message_id":id,"from":from,"to":to,"task_id":task,"type":kind,"payload":payload,"chain":chain});
         if let Some(reason) = reason {
-            return queue::call_store(
+            queue::call_store(
                 self.store,
                 self.domain,
                 "dead_letter",
                 &json!({"message":message,"reason":reason,"max_length":max,"now":self.clock}),
                 std::time::Instant::now() + std::time::Duration::from_secs(5),
             )
-            .map_err(|_| Error::Rejected("hub_unavailable"));
+            .map_err(|_| Error::Rejected("hub_unavailable"))?;
+            // The message is kept for a person; the sender learns why.
+            return Err(Error::Rejected(reason));
         }
         if !cross {
             return queue::call_store(
@@ -333,15 +401,15 @@ impl Service<'_> {
                 domain,
                 self.clock,
                 "message",
-                None,
+                Some(task),
                 self.live_revision,
                 json!({"message_id":id,"from":from,"to":to,"type":kind,"route":route.unwrap()["id"],"cross_domain":true}),
             )?;
         }
         tx.commit()?;
-        Ok(json!({"accepted":true,"message_id":id}))
+        Ok(json!({"accepted":true,"queued":true,"message_id":id}))
     }
-    fn caller(&mut self) -> Result<(), Error> {
+    pub(crate) fn caller(&mut self) -> Result<(), Error> {
         self.store.check_domain(self.domain)?;
         if !session_store::time(self.clock) {
             return Err(invalid());
@@ -613,7 +681,7 @@ impl Service<'_> {
         }
         let contract = typed_contract(task, task_type)?;
         let task = &contract;
-        let id = uuid()?;
+        let id = child_id(&self.store.connection, self.domain, self.caller_task)?;
         // All delegation authority and input checks precede a possible hit.
         delegation_brief(&id, task)?;
         if let Some(cache) = self.cache {
@@ -748,6 +816,7 @@ impl Service<'_> {
         let brief = delegation_brief(task, &body)?;
         tx.execute("INSERT INTO task_contracts(domain,task_id,version,body,brief,created) VALUES(?1,?2,?3,?4,?5,?6)",params![self.domain.as_str(),task,version,body.to_string(),brief,self.clock])?;
         tx.execute("UPDATE tasks SET contract_version=?3,state='running',reason=NULL,waiting_deadline=NULL,updated=?4 WHERE domain=?1 AND task_id=?2",params![self.domain.as_str(),task,version,self.clock])?;
+        rebind_lease(&tx, self.domain, task, self.clock)?;
         audit(
             &tx,
             self.domain,

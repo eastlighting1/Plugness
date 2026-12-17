@@ -70,11 +70,11 @@ fn eco023_five_queued_start_three_native_children_and_renew_owned_leases() {
             prepared,
             fingerprint: fingerprint::Input { plugness_version:Some("0.1.0"),driver_version:Some("1.0.0"),extension_code_hashes:Some(&hashes),live_revision_at_start:Some(0),workcell:Some(fingerprint::Workcell{mode:"copy",base_commit:"none"}),launched_by:Some(fingerprint::LaunchedBy::Plugness),..Default::default() },
             options: Options { owner:"worker",attempt:id,lease:id,lease_ms:10000,max_concurrent:4,budget_open:true,workcell_root:&paths[i],workcell:Workcell::Copy,expected_tools:&tools,tool_check_timeout:Duration::from_secs(2) },
-            execution:plugness_core::config_run::Execution { poll:session_loop::Limits{poll:Duration::from_millis(1),deadline:Duration::from_secs(3),max_attempts:1,retry_delay_ms:0},finish:plugness_core::session_finish::Mode::Copy,workcell_root:&paths[i],handoff:&handoff,artifacts:&[] },
+            execution:plugness_core::config_run::Execution { poll:session_loop::Limits{poll:Duration::from_millis(1),deadline:Duration::from_secs(3),max_attempts:1,retry_delay_ms:0},finish:plugness_core::session_finish::Mode::Copy,workcell_root:&paths[i],handoff:&handoff,artifacts:&[],work:None },
             driver:Box::new(driver),cache:None,
         }).unwrap();
     }
-    let coordinator=Coordinator{worker:"worker".into()};
+    let coordinator=Coordinator{worker:"worker".into(),parent:None};
     let operations=json!({"dispatch":{"max_concurrent":4,"lease":"10m","policies":[{"id":"worker-policy","blueprint":"worker","min_queue":1}]},"scale":{"max":4,"k":2,"idle_timeout":"10m"}});
     let blocked=coordinator.tick(&mut store,&f.domain,&operations,1000,false,&mut hosts).unwrap();
     assert_eq!(blocked["target"],3);assert_eq!(blocked["started"],json!([]));
@@ -415,7 +415,7 @@ fn run_coordinator_retries_output_shield_only_while_ledger_allows_repair() {
             Options {owner:"owner",attempt:"attempt",lease:"lease",lease_ms:10000,max_concurrent:1,budget_open:true,
                 workcell_root:&path,workcell:Workcell::Copy,expected_tools:&tools,tool_check_timeout:Duration::from_millis(100)},
             plugness_core::config_run::Execution {poll:session_loop::Limits {poll:Duration::from_millis(10),deadline:Duration::from_secs(5),
-                max_attempts:2,retry_delay_ms:0},finish:plugness_core::session_finish::Mode::Copy,workcell_root:&path,handoff:&handoff,artifacts:&[]},
+                max_attempts:2,retry_delay_ms:0},finish:plugness_core::session_finish::Mode::Copy,workcell_root:&path,handoff:&handoff,artifacts:&[],work:None},
             &mut store,&mut driver,&mut Executor,&mut shield,&clock);
         assert_eq!(shield.calls,2,"{}",output.data);
         assert_eq!(store.session_task(&f.domain,"task-1").unwrap().state,if always{"failed"}else{"done"},"{}",output.data);
@@ -644,7 +644,9 @@ impl Fixture {
         retention: Option<&str>,
     ) -> Self {
         #[cfg(windows)]
-        let parent = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        // A long checkout path can pass the Windows limit on the Workcell root.
+        let parent = std::env::var_os("PLUGNESS_TEST_PARENT")
+            .map_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../.."), PathBuf::from);
         #[cfg(not(windows))]
         let parent = std::env::temp_dir();
         fs::create_dir_all(&parent).unwrap();
@@ -809,6 +811,7 @@ impl Fixture {
             blueprint: &self.blueprint,
             brief: &self.brief,
             brief_file: Some(&self.runtime_brief),
+            contract: None,
             profile: &self.profile,
             manifest_digest: &self.manifest,
             configuration_digest: &self.configuration,
@@ -993,6 +996,8 @@ fn copy_git_three_steps_include_empty_commit_and_exclude_internal_repository() {
             "plugness: step {step} task task-1 attempt attempt|Plugness <noreply@plugness.local>"
         )));
     }
+    // The first commit holds the files that the session started with.
+    assert!(log.contains("plugness: start task task-1|Plugness <noreply@plugness.local>"));
     let diff = String::from_utf8(run.copy_diff().unwrap()).unwrap();
     assert!(!diff.contains(".git/"));
     fs::write(run.workcell().join("change.txt"), "lost changes").unwrap();
@@ -1734,6 +1739,7 @@ fn shared_run_coordinator_uses_native_driver_and_delivery_for_source_and_golden(
                 workcell_root: &path,
                 handoff: &handoff,
                 artifacts: &[],
+                work: None,
             },
             &mut store,
             &mut driver,
@@ -2230,7 +2236,7 @@ fn artifact_failure_keeps_workcell_and_prevents_done() {
                 output: &output,
                 summary: "Complete",
                 artifacts: &[],
-                diff: b"diff"
+                diff: b"diff --git a/a.txt b/a.txt\nnew file mode 100644\n--- /dev/null\n+++ b/a.txt\n@@ -0,0 +1 @@\n+text\n"
             },
             &mut Executor,
             &mut NoSelectedShield,
@@ -2446,6 +2452,7 @@ fn m4_managed_factory_dispatches_actual_codex_and_delivers() {
                 workcell_root: &path,
                 handoff: &handoff,
                 artifacts: &artifacts,
+                work: None,
             },
             driver: Box::new(driver),
             cache: None,
@@ -2453,6 +2460,7 @@ fn m4_managed_factory_dispatches_actual_codex_and_delivers() {
         .unwrap();
     let coordinator = Coordinator {
         worker: "worker".into(),
+        parent: None,
     };
     let operations = json!({"dispatch":{"max_concurrent":1,"lease":"1m","policies":[{"id":"worker-policy","blueprint":"worker","min_queue":1}]},"scale":{"max":1,"k":1,"idle_timeout":"10m"}});
     let started = coordinator
@@ -2885,7 +2893,7 @@ fn pending_delivery_kill_worker() {
             output: &json!({"ok":true}),
             summary: "Complete",
             artifacts: &["report.txt".parse().unwrap()],
-            diff: b"stable diff",
+            diff: b"diff --git a/a.txt b/a.txt\nnew file mode 100644\n--- /dev/null\n+++ b/a.txt\n@@ -0,0 +1 @@\n+text\n",
         },
         &mut Executor,
         &mut NoSelectedShield,
@@ -2957,7 +2965,7 @@ fn pending_delivery_survives_native_kill_and_partial_publication() {
         let local = plugness_core::artifact_store::Local::open(&root).unwrap();
         for (name, expected) in [
             ("report.txt", b"checked output bytes".as_slice()),
-            ("workcell.diff", b"stable diff".as_slice()),
+            ("workcell.diff", b"diff --git a/a.txt b/a.txt\nnew file mode 100644\n--- /dev/null\n+++ b/a.txt\n@@ -0,0 +1 @@\n+text\n".as_slice()),
         ] {
             let versions = local
                 .list_versions(&store, &owner.domain, "task-1", name)

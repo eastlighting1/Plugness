@@ -114,6 +114,100 @@ pub fn build_batch(
     tx.commit().map_err(|_| "store_failed")?;
     Ok(results)
 }
+/// Build through the configured IndexStore. The adapter has every version
+/// before a session can select it.
+pub fn build_remote(
+    root: &Path,
+    document: &Value,
+    store: &mut Store,
+    domain: &DomainId,
+    requests: &[(String, Vec<Document>, Value, String)],
+    now: i64,
+) -> Result<Vec<Value>> {
+    let mut results = vec![];
+    for (name, docs, chunking, mode) in requests {
+        let previous: i64 = store
+            .connection
+            .query_row(
+                "SELECT MAX(COALESCE((SELECT MAX(version) FROM knowledge_versions WHERE domain=?1),0),COALESCE((SELECT value FROM schema_meta WHERE domain=?1 AND key='knowledge_sequence'),0))",
+                [domain.as_str()],
+                |r| r.get(0),
+            )
+            .map_err(|_| "store_failed")?;
+        let version = previous + 1;
+        let (max, overlap) = chunk_params(chunking)?;
+        let sources: Vec<Value> = docs
+            .iter()
+            .map(|d| json!({"file":d.file,"content_ref":d.content,"doc_version":plugness_ir::canonical::sha256_hex(d.content.as_bytes())}))
+            .collect();
+        let params = json!({"index_version":version,"sources":sources,"params":{"strategy":chunking["strategy"].as_str().unwrap_or("lines"),"max_lines":max,"overlap_lines":overlap,"mode":mode,"name":name}});
+        let call = |operation: &str, params: &Value| {
+            crate::external_backend::call(root, document, "index", operation, domain, params)
+                .map_err(|e| e.reason)
+        };
+        let built = match call("build", &params) {
+            // Left over from a build that ended before its version was recorded.
+            Err("conflict") => {
+                call("drop", &json!({"index_version":version}))?;
+                call("build", &params)
+            }
+            other => other,
+        }?;
+        let tx = store
+            .connection
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .map_err(|_| "store_failed")?;
+        let mut result = build_in(&tx, domain, name, docs, chunking, now, Some(version))?;
+        tx.commit().map_err(|_| "store_failed")?;
+        result["chunks"] = built["chunks"].clone();
+        results.push(result);
+    }
+    Ok(results)
+}
+/// Search through the configured IndexStore, in the shape of `search`.
+#[allow(clippy::too_many_arguments)]
+pub fn search_remote(
+    root: &Path,
+    document: &Value,
+    domain: &DomainId,
+    version: i64,
+    query: &str,
+    k: usize,
+    snippet_bytes: usize,
+    mode: &str,
+) -> Result<Vec<Value>> {
+    if k == 0 || k > 50 || query.len() > 65536 {
+        return Err("invalid_params");
+    }
+    let answer = crate::external_backend::call(
+        root,
+        document,
+        "index",
+        "search",
+        domain,
+        &json!({"index_version":version,"query":query,"k":k,"params":{"mode":mode}}),
+    )
+    .map_err(|e| if e.reason == "not_found" { "index_missing" } else { e.reason })?;
+    answer["hits"]
+        .as_array()
+        .ok_or("integrity_error")?
+        .iter()
+        .take(k)
+        .map(|hit| {
+            let file = hit["file"].as_str().ok_or("integrity_error")?;
+            if file.parse::<plugness_types::ProjectPath>().is_err() || !hit["score"].is_i64() {
+                return Err("integrity_error");
+            }
+            let mut text = hit["snippet"].as_str().ok_or("integrity_error")?.to_owned();
+            let mut end = snippet_bytes.min(text.len());
+            while !text.is_char_boundary(end) {
+                end -= 1;
+            }
+            text.truncate(end);
+            Ok(json!({"doc_id":hit["doc_id"],"version":hit["doc_version"],"chunk_id":hit["chunk_id"],"location":{"file":file,"line_start":hit["line_start"],"line_end":hit["line_end"]},"snippet":text,"score":hit["score"]}))
+        })
+        .collect()
+}
 fn build_in(
     tx: &rusqlite::Transaction<'_>,
     domain: &DomainId,

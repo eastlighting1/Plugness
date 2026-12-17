@@ -28,6 +28,9 @@ pub mod backend_process;
 pub mod backend_sqlite;
 pub mod backend_storage_suite;
 pub mod backend_suite;
+pub mod external_backend;
+pub mod external_suite;
+pub mod external_sync;
 pub mod backend_trail;
 pub mod brief_runtime;
 pub mod budget_gate_store;
@@ -176,6 +179,7 @@ mod session_startup_cleanup;
 pub mod session_step;
 pub mod session_store;
 pub mod session_volume;
+mod shared_area;
 pub mod shell_environment;
 pub mod snapshot_publication;
 pub mod snapshot_store;
@@ -187,6 +191,7 @@ pub mod startup_recovery;
 pub mod tool_port_check;
 pub mod trail_replay;
 pub mod trail_store;
+mod trail_text;
 pub mod trail_verify;
 pub mod turn_count_store;
 pub mod usage_store;
@@ -255,7 +260,17 @@ pub mod claude_headless;
 pub mod hook_invocation;
 
 pub mod check_executor;
+mod claude_api_relay;
+mod claude_container;
+mod claude_container_stream;
+mod claude_file_guard;
+pub(crate) mod claude_credentials;
+pub(crate) mod claude_file_tool;
+pub(crate) mod codex_tools;
+pub(crate) mod codex_conversation;
 pub mod claude_inventory;
+mod claude_launch;
+mod claude_native_gateway;
 
 #[cfg(feature="test-support")]
 pub mod fault_postconditions;
@@ -273,8 +288,15 @@ pub mod claude_driver;
 mod claude_stream_fields;
 
 pub mod native_launcher;
+pub mod host_select;
+pub mod model_choice;
+pub mod task_routing;
+pub mod task_work;
+pub mod task_turns;
+pub mod turn_messages;
+pub mod session_launch;
+pub mod worker_pool;
 
-pub mod claude_probe_hook;
 
 pub mod session_snapshot;
 

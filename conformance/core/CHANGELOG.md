@@ -13,6 +13,13 @@ after daemon termination. This is a targeted regression, not the full hook24 set
 
 # Conformance corpus changes
 
+## Decision pipeline: command lists and link depth
+
+`decision/posix-argv-021` to `-023` and `decision/powershell-argv-016` now expect
+`allow`: a line joined by `;`, `&&` or `||` is decided per simple command (DR-POL-03),
+and every part matches the rule. `decision/delegation-003` and `-004` measure the depth
+limit with `plugness_link`, the tool that `links.max_depth` governs.
+
 ## snapshot-ID, Live, diagnostic and decision expansion — local implementation drafts
 
 Added 60 independently hashed snapshot-ID vectors, 70 Live vectors, 200 diagnostic

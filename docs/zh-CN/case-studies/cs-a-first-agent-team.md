@@ -5,9 +5,9 @@
 > **核心问题：** 要第一次放心地把工作交给 Agent 团队，必须固定哪些要素？
 > **主角：** Agent Blueprint · Boot Brief · Workcell · Tool Port · Tool Fence · Dispatch Table · Output Check · Reader
 > **配角：** Artifact Store · Output Shield（→ [CS-B](cs-b-customer-data.md)） · `doctor`（→ [CS-C](cs-c-web-research.md)） · Run Fingerprint（→ [CS-F](cs-f-shared-platform-audit.md)）
-> **验证状态：** 单一实现者流程为 `实际运行`（[记录](../../development/case-studies/codex-native-managed-run.md)、[示例项目](../../../examples/harness-code-project/README.md)）。包含 Main 与审查者的团队配置及下方日志为 `设计`。配置通过 `validate` 并不意味着团队执行或 host admission 成功。输出中的 digest 仅为示例，会随配置变更而变化。
+> **验证状态：** `模拟模型运行`。我们用本文的配置在 Codex 和 Claude Code 上运行了完整流程。模型响应和公司系统由测试服务器代替。单一实现者流程还用 Codex 的真实模型运行过（[记录](../../development/case-studies/codex-native-managed-run.md)、[示例项目](../../../examples/harness-code-project/README.md)）。
 
-> **团队配置的运行前提。** 以下示例中的所有角色均按 Codex 工具与 Class 设计。此 YAML 中不包含按角色自动选择 Claude/Codex 的功能。公开 `serve` 也尚未接入 worker provider，因此请勿将单一实现者的运行成功解读为整个团队的执行成功。`dist/m7-windows-x64-validated` 中较旧的 host manifest 无法满足此配置的 L3 要求。实际单次运行使用的是上述运行记录中的本地 acceptance bundle，并未通过降低要求级别来绕过这一差异。
+> **运行前提。** 由于要求 `fence: L3`，需要准备容器镜像（见[第 1 章](../ecosystem/01-getting-started.md#用容器实现-l3-隔离)）。宿主由 Class 的模型决定：`gpt-…` 对应 Codex，`claude-…` 对应 Claude Code。要在 Claude Code 上运行，把三个 Class 的 `model` 改为 Claude 模型即可。工具名 `apply_patch` 保持不变，也会对应到 Claude Code 的编辑工具。
 
 ## 1. 人物与场景
 
@@ -284,18 +284,21 @@ plugness --root . doctor --host codex --probe --require L3
 ```
 
 ```text
-host codex 0.175.0 (allowed ≥0.175.0)
-fence   measured L3 (OS sandbox)   required L3   ok
-config  snapshot sha256:c5b8…6d9  ok
+host codex 0.177.4 (allowed ≥0.175.0)
+  reviewer
+    egress  measured L3 (container network policy)   required L1     ok
+    fence   measured L3 (container)   required L3     ok
+    policy  measured L2 (decided by Plugness)   required none     ok
+  config  sha256:c5b8…6d9
 ```
 
-**④ 团队执行设计。** 以下命令和日志展示了接入 worker provider 且所有角色通过 admission 后的集成目标，并非当前公开 CLI 的团队运行成功记录。目前可复现的单一实现者执行请参考文首的实际运行记录。
+**④ 团队执行。** 用一条命令启动 Main。Main 委派任务时，由同一条命令接着启动子 Agent。
 
 ```powershell
 plugness --root . run main --brief tasks/shipping-fee.yaml --host codex
 ```
 
-单次运行可能产生如下流程（每次的措辞会有所不同）：
+以下整理了一次运行中发生的事情。每次的顺序和措辞都会有所不同。
 
 ```text
 [lead@shop]        task shop-412 started (snapshot c5b8…, fingerprint fp-2c80…)
@@ -311,7 +314,7 @@ plugness --root . run main --brief tasks/shipping-fee.yaml --host codex
 [reviewer@shop]    report_done → verdict approve, 1 finding, 2 unchecked items
 [lead@shop]        accept shop-412.1
 [core]             shop-412.1 checking → done (accepted)
-[core]             artifact shop/shop-412.1/patch.diff  sha256:91be…
+[core]             artifact shop/shop-412.1/workcell.diff  sha256:91be…
 [core]             workcell .workcells/shop/shop-412.1 removed
 ```
 
@@ -325,14 +328,15 @@ plugness --root . ledger show shop-412.1
 task       shop-412.1   bugfix   implementer@shop
 state      done (accepted by lead@shop)
 attempts   1
-check      code-check   regression exit 0
-artifacts  shop/shop-412.1/patch.diff   shop/shop-412.1/check.json
-review     shop-412.2   verdict approve
-           finding:   invoice_total 缺少对负数数量的防护（超出本次范围）
-           unchecked: 包邮门槛策略、海外运费费率
+           attempt-47269e7d…   submitted 2026-12-11T01:42:07.318Z   session s-5a1c…
+check      pass
+artifacts  shop/shop-412.1/workcell.diff
+cost       $0.42
 ```
 
-书妍收到的不再是一句轻飘飘的“已经修好了”，而是绑定在同一个任务 ID 下的补丁、测试结果、审查意见以及未核查范围。是否合并回主仓库，仍由书妍亲自决定。
+审查者的意见和未核查范围用 `plugness task collect shop-412.2` 查看。
+
+书妍收到的不再是一句轻飘飘的“已经修好了”，而是通过任务 ID 关联起来的补丁、测试结果、审查意见以及未核查范围。是否合并回主仓库，仍由书妍亲自决定。
 
 ## 4. 深度拆解
 
@@ -379,7 +383,7 @@ tools: [Read, apply_patch]
 ```
 
 - **做了什么。** 将 Tool Port 声明为显式数组，拒绝使用通配符。会话启动时，Plugness 会将**实际加载的工具列表**与声明进行比对，不一致则拒绝启动。
-- **Plugness 工具会自动附加。** `tools` 中只需填写宿主内置工具和 `<connector>.<tool>`，角色所需的 Plugness 工具由 Plugness 自动添加。所有角色都会获得 `plugness_read`、`plugness_report_done`、`plugness_status`、`plugness_hub_send`；配置了 `delegate` 的 Main 还会获得 `plugness_delegate`、`plugness_collect`、`plugness_accept`、`plugness_request_changes`。子 Agent 没有委派工具，因此无法再次转包任务。
+- **Plugness 工具会自动附加。** `tools` 中只需填写宿主内置工具和 `<connector>.<tool>`，角色所需的 Plugness 工具由 Plugness 自动添加。所有角色都会获得 `plugness_read`、`plugness_report_done`、`plugness_status`、`plugness_hub_send`；配置了 `delegate` 的 Main 还会获得 `plugness_delegate`、`plugness_collect`、`plugness_accept`、`plugness_request_changes`、`plugness_cancel`、`plugness_control`。子 Agent 没有委派工具，因此无法再次转包任务。
 - **为什么需要。** 声明与实际情况脱节非常常见，例如用户全局配置里的 MCP 服务器悄悄被加载进来。如果没有启动前的比对环节，就会陷入“写了声明就等于安全”的错觉。
 
 ### 片段 5：审查者不能改代码——靠强制执行，而不是口头指引
@@ -392,7 +396,7 @@ on_unavailable: reject_assignment
 
 - **做了什么。** 将审查者的文件访问限制为只读，并要求该限制在操作系统层面（L3）强制执行。如果无法执行，则直接拒绝分配任务。
 - **为什么需要。** **事故 1** 的原因在于“不要修改代码”只是写入 Prompt 的指引，而指引仅仅是在向模型表达期望。Plugness 在实测强制执行级别低于要求时，不会悄悄退化为 Prompt 提示，而是直接拒绝启动会话。3.3 节中的 `doctor` 可以提前展示这一测量结果。
-- **宿主选择。** 本示例将三个角色全部固定为 Codex。实际隔离级别需按版本与运行路径实测确认。如需混用不同宿主，需另行实现并验证按角色选择 host provider 的能力。SDK 内置工具与 Core 托管 adapter 之间的差异详见 [CS-E](cs-e-live-intervention.md)。
+- **宿主选择。** 本示例的三个角色都使用 Codex。为每个角色分别设置 Class 并更换模型，即可混用不同宿主。隔离级别需针对每个宿主用 `doctor` 测量。
 
 ### 片段 6：用表格明确谁能把什么任务交给谁
 

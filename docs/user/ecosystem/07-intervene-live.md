@@ -26,7 +26,7 @@ plugness live history --scope domain --id shop
 - **키**는 `<Kind>/<이름>:spec.<키 경로>` 형식이다. 예: `Egress/research-net:spec.allow`, `Policy/migrator-policy:spec.rules`, `Budget/devassist-budget:spec.limits.day_usd`. Agent Control용 예약 키는 `control.stop`, `control.pause`, `control.steer`, `control.class`다.
 - **값**은 JSON이다. 문자열은 `'"300"'`처럼 따옴표를 포함해 쓴다.
 - **범위**는 `--scope domain --id <domain>` 또는 `--scope session --id <session>`이다. 같은 키가 둘 다 있으면 세션 값이 우선한다.
-- 승인 등급의 확대 변경은 `--approval <승인 ID>`를 붙인다.
+- 승인 등급의 확대 변경은 승인 요청을 만들고 요청 ID를 출력한다. `plugness approve <요청 ID>`로 승인하면 그때 값이 적용된다. 명령을 다시 실행할 필요는 없다.
 
 라이브러리에서는 `plugness.live.set({...})`, `plugness.live.get({...})`를 쓴다.
 
@@ -55,7 +55,7 @@ plugness live history --scope domain --id shop
 |---|---|
 | PLG-9044 | 불변 항목, 또는 등급이 정의되지 않은 항목을 바꾸려 함 |
 | PLG-9045 | 시작 값보다 느슨하게 바꾸려 함 (`relaxation_beyond_start`) |
-| PLG-9046 | 승인 등급을 확대하면서 유효한 승인 ID가 없음 |
+| PLG-9046 | `--approval`로 준 승인 ID가 없거나, 이미 쓰였거나, 다른 변경의 승인임 |
 | PLG-9050 | 이미 끝난 세션을 대상으로 함 |
 
 거부된 변경은 revision을 쓰지 않는다.
@@ -96,15 +96,16 @@ Plugness는 시작 값과 Live 값을 함께 쓴다. 그래서 Live에 무엇을
 
 ### 호스트별 차이
 
-아래 Codex 열은 일반 SDK 내장 도구 경로의 계약이다. 최신 Native 관리 경로에서 Core adapter로 노출한 파일·서비스 도구는 Core 판정 경로를 거친다. 일반 SDK의 P2 옵션 반영과 이 adapter의 호출별 판정을 구분하며, 아래 표를 모든 Native 실행의 실측 결과로 읽지 않는다([실제 실행 범위](../../development/case-studies/codex-native-managed-run.md)). 중단된 프로세스의 공개 resume은 별도로 미연결 상태다.
+두 호스트에서 반영 시점이 같다. 반영하는 방법만 다르다.
 
 | | Claude Code | Codex |
 |---|---|---|
-| P1 | hook이 판정마다 Live Config를 읽음. 내장 도구 포함 | 내장 도구는 호출 단위로 가로챌 수 없음. P1은 Connector, Egress Proxy, Agent Link에만 적용 |
-| P2 | 스트리밍 입력으로 세션 유지. 다음 입력 전에 모델·권한 모드 변경, Steering을 `<plugness-directive rev="r">` 블록으로 앞에 붙임 | `run()` 1회가 turn 1개. 다음 실행 전에 새 옵션(모델, effort, 더 엄격한 sandbox)으로 thread를 resume |
-| 내장 도구 정책 축소 | P1 | P2 (더 엄격한 sandbox로 resume) |
+| P1 | hook이 도구 호출마다 Live Config를 읽는다 | Plugness가 파일·셸·웹·Connector 도구를 직접 제공하고 호출마다 Live Config를 읽는다 |
+| P2 | 세션을 유지한 채 다음 입력 전에 모델·effort를 바꾼다 | 다음 turn을 시작할 때 새 모델·effort를 준다 |
 
-**설계 팁.** Codex에서 실행 중 통제가 중요한 동작(DB 마이그레이션, 배포)은 셸 대신 Command Connector로 노출한다. 그러면 Codex에서도 그 동작의 정책 축소가 같은 turn 안에 반영된다.
+Steering은 두 호스트 모두 `<plugness-directive rev="r">` 블록으로 다음 입력 앞에 붙는다.
+
+**설계 팁.** 실행 중 통제가 중요한 동작(DB 마이그레이션, 배포)은 셸 대신 Command Connector로 노출한다. 실행할 명령과 인자의 모양이 설정에 고정되므로 정책 규칙이 단순해지고 빠뜨리는 경우가 줄어든다.
 
 ### Turn 루프
 
@@ -137,6 +138,7 @@ Plugness는 turn마다 다음 순서를 실행한다.
 ### Steering
 
 - Steering은 **Brief를 바꾸지 않는다.** 별도 블록으로 붙는다. 목표 자체를 바꾸려면 새 세션을 시작한다.
+- Agent가 지시를 읽기 전에 일을 끝내면, 결과를 내기 전에 한 turn을 더 돌아 지시를 읽는다. `max_turns`를 다 썼으면 그대로 끝난다.
 - 한 지시는 4096바이트 이하, 세션당 활성 지시는 8개 이하다. 넘으면 거부된다(PLG-9068).
 - 지시를 거두려면 `resume`에 지시 ID를 붙인다. 다음 입력과 다음 재주입 블록에서 빠진다. 없는 ID는 PLG-9040이다.
 
@@ -169,7 +171,7 @@ spec:
 | 필드 | 기본값 | 뜻 |
 |---|---|---|
 | `allow` | 다섯 명령 모두 | 허용할 명령 |
-| `issuers` | `[operator]` | 명령을 낼 수 있는 주체. `main_agent`를 넣으면 Main Agent가 자기 Sub-agent에 명령할 수 있다 |
+| `issuers` | `[operator]` | 명령을 낼 수 있는 주체. `main_agent`를 넣으면 Main Agent가 `plugness_control` 도구로 자기 Sub-agent에 명령할 수 있다 |
 | `stop_grace` | `10s` | `stop` 후 호스트 프로세스를 강제 종료하기 전 유예 시간 |
 
 다섯 개 밖의 명령은 PLG-9038, 현재 상태에서 낼 수 없는 명령(이미 멈춘 세션을 `pause` 등)은 PLG-9040이다.
@@ -202,16 +204,17 @@ await session.control.pause();
 
 ```powershell
 plugness approve --list
-plugness approve A-5521 --reason "오배송 사진 확인, 39,000원 환불"
-plugness deny A-5522
+plugness approve apr-15 --reason "오배송 사진 확인, 39,000원 환불"
+plugness deny apr-16
 ```
 
 ```text
-# 출력 예시 (형태 설명용)
-A-5521  support@cs  orders.issue_refund  {order_id: ORD-20261203, amount: 39000}  rule refund-needs-human  expires 10:52
+apr-15  support@cs  orders.issue_refund {amount: 39000, order_id: ORD-20261203}  rule refund-policy/refund-needs-human  expires in 9m
 ```
 
-- 승인을 기다리는 동안 Agent는 그 호출에서 멈추고, 작업은 `waiting(approval)`이 된다.
+- 승인을 기다리는 동안 Agent는 그 호출에서 멈추고, 작업은 `waiting(approval)`이 된다. 승인하면 멈춰 있던 호출이 그대로 실행되고, 거부하면 거부 이유가 도구 결과로 전달된다. 두 호스트가 같다.
+- 목록에 보이는 인자는 비밀값을 가린 것이다. `retention.payload: hash_only`면 인자를 보여 주지 않는다.
+- `notify: webhook`이면 요청이 생길 때마다 `notify_target`으로 JSON을 POST한다. `stdout`은 `run`이나 `serve`를 실행한 터미널에 출력한다.
 - **시한이 지나면 거부다**(PLG-9014). 대답하지 않은 요청이 허용으로 바뀌는 일은 없다.
 - 승인·거부와 사유는 Action Trail에 기록된다.
 - 승인 권한이 없는 주체는 결정할 수 없다(PLG-9043). 운영자 연산에는 운영자 토큰이 필요하다(PLG-9049). Agent에게는 승인 도구가 주어지지 않는다.
@@ -232,7 +235,7 @@ spec:
 | 필드 | 기본값 | 뜻 | 실행 중 변경 |
 |---|---|---|---|
 | `timeout` | `15m` | 승인 시한 | 자유, P1(다음 요청) |
-| `grant_ttl` | `10m` | headless 호출을 재시도할 때 쓰는 1회용 승인의 수명. 처음 일치하는 호출이 소비한다 | 자유, P1 |
+| `grant_ttl` | `10m` | 승인받은 호출을 다시 시도해야 하는 호스트에서 쓰는 1회용 승인의 수명. 지금 지원하는 두 호스트는 호출이 승인을 직접 기다리므로 이 값이 동작에 영향을 주지 않는다 | 자유, P1 |
 | `notify` | `stdout` | 알림 방식: `stdout`, `file`, `webhook` | 불변 |
 | `notify_target` | — | 파일 경로나 웹훅 주소 | 불변 |
 

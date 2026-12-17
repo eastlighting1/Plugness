@@ -24,7 +24,7 @@ Build with `plugness knowledge build manuals`. Search with `plugness knowledge s
 
 `plugness watch --name plugness.queue.length --window 15m` reads metrics and alarm states. Repeat `--name` to select multiple metrics. The daemon runs Watch independently of request workers. OTLP is opt-in through a Watch resource; export failure retains buffered samples and does not change a security decision. Alarm configuration must use the metric names accepted by the frozen Watch schema; the runtime maps those aliases to the fixed metric catalog.
 
-Configured alarms and export run from the active applied snapshot. Merely building a Knowledge index or reading configuration does not activate a Watch. Before host apply is available, `watch` can read stored observations but does not activate the authored alarm/export settings.
+Alarms and export run while `plugness serve` is running, with the configuration that `serve` read when it started. Building a Knowledge index or reading configuration does not activate a Watch. Without a daemon, `watch` reads the stored observations.
 
 ## Network and connectors
 

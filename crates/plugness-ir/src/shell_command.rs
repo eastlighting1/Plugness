@@ -8,16 +8,44 @@ pub const MAX_TOKENS: usize = 4096;
 /// Literal simple-command subset of PowerShell argument mode. Expansion,
 /// expressions, script blocks and invocation operators are never evaluated.
 pub fn parse_powershell(command: &str) -> Result<Vec<String>, Unsupported> {
-    parse_windows(command, true)
+    only(parse_windows(command, true, false)?)
+}
+/// Simple commands of a PowerShell line joined by `;`, `&&`, `||` or `|`.
+pub fn parse_powershell_list(command: &str) -> Result<Vec<Vec<String>>, Unsupported> {
+    parse_windows(command, true, true)
 }
 
 /// Literal cmd command line. Variable/delayed expansion, chaining and cmd
 /// builtins with their own command grammars are deliberately unsupported.
 pub fn parse_cmd(command: &str) -> Result<Vec<String>, Unsupported> {
-    parse_windows(command, false)
+    only(parse_windows(command, false, false)?)
+}
+fn only(mut commands: Vec<Vec<String>>) -> Result<Vec<String>, Unsupported> {
+    commands.pop().ok_or_else(|| unsupported("empty_command"))
+}
+/// The operator that starts with `ch` joins two commands. `Ok(true)` when
+/// another command has to follow it.
+fn joins(
+    ch: char,
+    chars: &mut std::iter::Peekable<std::str::Chars<'_>>,
+) -> Result<bool, Unsupported> {
+    match (ch, chars.peek()) {
+        ('&', Some('&')) | ('|', Some('|')) => {
+            chars.next();
+            Ok(true)
+        }
+        ('&', _) => Err(unsupported("background")),
+        ('|', Some('&')) => Err(unsupported("redirection")),
+        ('|', _) => Ok(true),
+        _ => Ok(false),
+    }
 }
 
-fn parse_windows(command: &str, powershell: bool) -> Result<Vec<String>, Unsupported> {
+fn parse_windows(
+    command: &str,
+    powershell: bool,
+    list: bool,
+) -> Result<Vec<Vec<String>>, Unsupported> {
     if command.len() > MAX_COMMAND_BYTES {
         return Err(unsupported("command_size"));
     }
@@ -26,6 +54,10 @@ fn parse_windows(command: &str, powershell: bool) -> Result<Vec<String>, Unsuppo
     let mut token = String::new();
     let mut quote = None;
     let mut started = false;
+    let mut commands = Vec::new();
+    // A quoted PowerShell command name is a string expression, not invocation.
+    let mut expression = false;
+    let mut open = false;
     while let Some(ch) = chars.next() {
         if ch.is_whitespace() && !ch.is_ascii() {
             return Err(unsupported("unicode_whitespace"));
@@ -83,7 +115,17 @@ fn parse_windows(command: &str, powershell: bool) -> Result<Vec<String>, Unsuppo
                     started = false;
                 }
             }
+            ';' | '&' | '|' if powershell && list => {
+                open = joins(ch, &mut chars)?;
+                if started {
+                    push(&mut tokens, &mut token)?;
+                    started = false;
+                }
+                commands.push(windows_command(std::mem::take(&mut tokens), true, expression)?);
+                expression = false;
+            }
             '"' => {
+                expression |= !started && tokens.is_empty();
                 if !powershell && token.ends_with('\\') {
                     return Err(unsupported("ambiguous_native_quoting"));
                 }
@@ -91,6 +133,7 @@ fn parse_windows(command: &str, powershell: bool) -> Result<Vec<String>, Unsuppo
                 started = true;
             }
             '\'' if powershell => {
+                expression |= !started && tokens.is_empty();
                 quote = Some(ch);
                 started = true;
             }
@@ -124,6 +167,16 @@ fn parse_windows(command: &str, powershell: bool) -> Result<Vec<String>, Unsuppo
     if started {
         push(&mut tokens, &mut token)?;
     }
+    if !tokens.is_empty() || commands.is_empty() || open {
+        commands.push(windows_command(tokens, powershell, expression)?);
+    }
+    Ok(commands)
+}
+fn windows_command(
+    tokens: Vec<String>,
+    powershell: bool,
+    expression: bool,
+) -> Result<Vec<String>, Unsupported> {
     let first = tokens.first().ok_or_else(|| unsupported("empty_command"))?;
     if first.is_empty() {
         return Err(unsupported("empty_executable"));
@@ -145,8 +198,7 @@ fn parse_windows(command: &str, powershell: bool) -> Result<Vec<String>, Unsuppo
     if forbidden || (powershell && (first.starts_with('-') || tokens.iter().any(|t| t == "--%"))) {
         return Err(unsupported("shell_keyword"));
     }
-    // A quoted PowerShell command name is a string expression, not invocation.
-    if powershell && command.trim_start().starts_with(['\'', '"']) {
+    if powershell && expression {
         return Err(unsupported("command_expression"));
     }
     Ok(tokens)
@@ -173,6 +225,14 @@ enum Quote {
 /// lookup. A trailing backslash, unbalanced quote or unsupported syntax fails
 /// the entire command; no successfully parsed prefix is returned.
 pub fn parse(command: &str) -> Result<Vec<String>, Unsupported> {
+    only(parse_posix(command, false)?)
+}
+/// Every simple command of a line joined by `;`, `&&`, `||`, `|` or a line
+/// break. One unsupported part makes the whole line unsupported.
+pub fn parse_list(command: &str) -> Result<Vec<Vec<String>>, Unsupported> {
+    parse_posix(command, true)
+}
+fn parse_posix(command: &str, list: bool) -> Result<Vec<Vec<String>>, Unsupported> {
     if command.len() > MAX_COMMAND_BYTES {
         return Err(unsupported("command_size"));
     }
@@ -181,6 +241,8 @@ pub fn parse(command: &str) -> Result<Vec<String>, Unsupported> {
     }
     let mut chars = command.chars().peekable();
     let mut tokens = Vec::new();
+    let mut commands = Vec::new();
+    let mut open = false;
     let mut token = String::new();
     let mut started = false;
     let mut quote = Quote::None;
@@ -231,6 +293,18 @@ pub fn parse(command: &str) -> Result<Vec<String>, Unsupported> {
                     }
                     None => return Err(unsupported("trailing_escape")),
                 },
+                ';' | '&' | '|' | '\n' if list => {
+                    let joined = joins(ch, &mut chars)?;
+                    if started {
+                        push(&mut tokens, &mut token)?;
+                        started = false;
+                    }
+                    if ch == '\n' && tokens.is_empty() {
+                        continue;
+                    }
+                    open = joined;
+                    commands.push(posix_command(std::mem::take(&mut tokens))?);
+                }
                 '$' => return Err(unsupported("expansion")),
                 '`' => return Err(unsupported("command_substitution")),
                 ';' | '&' | '|' | '\n' => return Err(unsupported("command_list")),
@@ -257,6 +331,12 @@ pub fn parse(command: &str) -> Result<Vec<String>, Unsupported> {
     if started {
         push(&mut tokens, &mut token)?;
     }
+    if !tokens.is_empty() || commands.is_empty() || open {
+        commands.push(posix_command(tokens)?);
+    }
+    Ok(commands)
+}
+fn posix_command(tokens: Vec<String>) -> Result<Vec<String>, Unsupported> {
     let first = tokens.first().ok_or_else(|| unsupported("empty_command"))?;
     if matches!(
         first.as_str(),
@@ -303,6 +383,32 @@ fn push(tokens: &mut Vec<String>, token: &mut String) -> Result<(), Unsupported>
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn joined_commands_are_separate_and_one_unsupported_part_fails_all() {
+        for parse in [parse_list, parse_powershell_list] {
+            assert_eq!(
+                parse("git add 'a;b' && git status|cat ; ls || pwd").unwrap(),
+                [
+                    vec!["git", "add", "a;b"],
+                    vec!["git", "status"],
+                    vec!["cat"],
+                    vec!["ls"],
+                    vec!["pwd"]
+                ]
+            );
+            assert_eq!(parse("git status;").unwrap(), [["git", "status"]]);
+            for command in [
+                "", ";", "a ;; b", "a &&", "a |", "&& a", "a & b", "a &", "a |& b", "a && $(b)",
+                "a; if b", "a > b; c",
+            ] {
+                assert!(parse(command).is_err(), "{command}");
+            }
+        }
+        assert_eq!(parse_list("a\n\nb &&\nc\n").unwrap(), [["a"], ["b"], ["c"]]);
+        assert!(parse_list("a; X=1 b").is_err());
+        assert!(parse_powershell_list("a; 'b' c").is_err());
+        assert!(parse_powershell_list("a 'x'; b").is_err());
+    }
     #[test]
     fn windows_shells_preserve_literals_and_reject_evaluation() {
         assert!(parse_cmd(r#""" arg"#).is_err());

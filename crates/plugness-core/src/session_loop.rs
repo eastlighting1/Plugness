@@ -154,6 +154,72 @@ impl Running {
             Ok(Some(input))
         }
     }
+    /// A task is `waiting(approval)` while a person decides about one of its calls.
+    fn follow_approval(
+        &self,
+        store: &mut Store,
+        task: &crate::session_store::Task,
+        now: i64,
+    ) -> Result<(), Error> {
+        let waits = task.state == "waiting" && task.reason.as_deref() == Some("approval");
+        if !waits && task.state != "running" {
+            return Ok(());
+        }
+        let (domain, id) = (self.prepared.domain(), self.prepared.task_id());
+        let open = store
+            .asks_person(domain, id, now)
+            .map_err(|error| Error::Ledger(error.into()))?;
+        let event = match (waits, open) {
+            (false, true) => Event::Wait {
+                owner: self.owner.clone(),
+                reason: "approval".into(),
+                deadline: None,
+            },
+            (true, false) => Event::Resume {
+                owner: self.owner.clone(),
+                event: "approval".into(),
+                budget_open: false,
+                stop_set: false,
+            },
+            _ => return Ok(()),
+        };
+        let request = TransitionRequest {
+            task_id: id,
+            clock: now,
+            actor: Actor::Core,
+            event,
+        };
+        match store.ledger_transition(domain, &request) {
+            // The person answered in this very moment.
+            Ok(_) | Err(crate::session_store::Error::Rejected("approval_missing")) => Ok(()),
+            Err(error) => Err(Error::Ledger(error)),
+        }
+    }
+    /// A write whose outcome is unknown: ask the service again now and then, and
+    /// follow the answer of a person at once.
+    fn settle_writes(
+        &self,
+        store: &mut Store,
+        now: i64,
+        settle: &mut Option<(Instant, Duration)>,
+    ) -> Result<(), Error> {
+        let (domain, task) = (self.prepared.domain(), self.prepared.task_id());
+        let (next, step) = *settle.get_or_insert((
+            Instant::now() + Duration::from_secs(5),
+            Duration::from_secs(5),
+        ));
+        let answered = crate::connector_service::answered(store, domain, task)
+            .map_err(Error::Driver)?
+            .is_some();
+        if answered || Instant::now() >= next {
+            let step = (step * 2).min(Duration::from_secs(60));
+            *settle = Some((Instant::now() + step, step));
+            // What stays unknown stays in reconcile until its approval expires.
+            let _ = crate::connector_service::recover(self.prepared.root(), store, domain, task, now);
+        }
+        crate::reconcile_sweep::sweep(store, domain, now).map_err(Error::Ledger)?;
+        Ok(())
+    }
     /// Returns the first submitted report. The caller must run Delivery before
     /// acceptance and may re-enter after a bounded Check repair transition.
     pub fn wait_submission(
@@ -174,6 +240,9 @@ impl Running {
         }
         let started = Instant::now();
         let mut injection = 0u64;
+        // A report that arrives while the task waits is delivered afterwards.
+        let mut reported = None;
+        let mut settle = None;
         let pinned = crate::pinned_decision::Pinned::from_preflight(
             &self.prepared,
             crate::pinned_decision::Identity {
@@ -251,9 +320,24 @@ impl Running {
                 driver.stop().map_err(|e|Error::Driver(e.reason))?;
                 return Ok(Outcome::BudgetExhausted);
             }
-            if task.state != "running" {
+            if task.state == "reconcile" {
+                self.settle_writes(store, now, &mut settle)?;
+            } else {
+                settle = None;
+            }
+            if task.state == "failed" && task.reason.as_deref() == Some("unreconciled") {
+                driver.stop().map_err(|e| Error::Driver(e.reason))?;
+                return Err(Error::Driver("unreconciled"));
+            }
+            if !matches!(task.state.as_str(), "running" | "waiting" | "reconcile") {
                 return Err(Error::Invalid);
             }
+            if task.state == "running" {
+                if let Some(submission) = reported.take() {
+                    return Ok(Outcome::Submitted(submission));
+                }
+            }
+            self.follow_approval(store, &task, now)?;
             if store
                 .heartbeat_lease(
                     self.prepared.domain(),
@@ -280,7 +364,11 @@ impl Running {
                         .map_err(Error::Context)?;
                 }
                 Ok(HostEvent::Submitted { output, summary }) => {
-                    return Ok(Outcome::Submitted(Submission { output, summary }));
+                    reported = Some(Submission { output, summary });
+                }
+                // The host lives, but its Agent repeats itself. The caller stops it.
+                Err(error) if error.reason == "no_progress" => {
+                    return Err(Error::Driver("no_progress"));
                 }
                 Ok(HostEvent::Exited) | Err(_) => {
                     // EOF alone does not prove descendants are gone. The adapter
@@ -291,6 +379,11 @@ impl Running {
                         .checked_add(limits.retry_delay_ms)
                         .filter(|n| crate::session_store::time(*n))
                         .ok_or(Error::Invalid)?;
+                    let waits = store
+                        .session_task(self.prepared.domain(), self.prepared.task_id())
+                        .map_err(Error::Ledger)?
+                        .state
+                        == "waiting";
                     store
                         .ledger_transition(
                             self.prepared.domain(),
@@ -298,10 +391,14 @@ impl Running {
                                 task_id: self.prepared.task_id(),
                                 clock: now,
                                 actor: Actor::Core,
-                                event: Event::HostLost {
-                                    confirmed_absent: true,
-                                    max_attempts: limits.max_attempts,
-                                    not_before,
+                                event: if waits {
+                                    Event::WaitExpired { host_gone: true }
+                                } else {
+                                    Event::HostLost {
+                                        confirmed_absent: true,
+                                        max_attempts: limits.max_attempts,
+                                        not_before,
+                                    }
                                 },
                             },
                         )

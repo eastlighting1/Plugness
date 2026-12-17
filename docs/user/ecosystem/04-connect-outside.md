@@ -41,7 +41,7 @@ spec:
 | 변경 | 가능 여부 | 반영 |
 |---|---|---|
 | `off → on` | 불가(불변) | 다음 세션 |
-| `on → off` | 축소만 | Claude Code P1(hook이 웹 도구 호출 거부), Codex P2(네트워크를 끈 sandbox로 resume) |
+| `on → off` | 축소만 | P1(다음 웹 호출부터 거부). 두 호스트 모두 같다 |
 
 ## 4.2 Egress Proxy
 
@@ -75,12 +75,15 @@ spec:
 
 - 세션마다 로컬 루프백 프록시가 시작된다. 프록시 주소와 인증 정보는 호스트 실행 환경에만 전달된다.
 - 허용 목록에 없는 요청에는 403을 돌려준다. 허용·거부와 관계없이 모든 요청이 Action Trail에 기록된다.
-- **프록시만으로는 우회를 막지 못한다.** 프록시 환경 변수는 협조하는 프로그램만 따른다(L2). 프록시를 무시하는 프로그램까지 막으려면 sandbox 네트워크 차단이나 컨테이너 정책이 필요하다(L3). `requires: L3`를 두면 `doctor`가 실측해서 L3가 아니면 세션을 시작하지 않는다.
+- **프록시만으로는 우회를 막지 못한다.** 프록시 환경 변수는 협조하는 프로그램만 따른다(L2). 프록시를 무시하는 프로그램까지 막으려면 sandbox 네트워크 차단이나 컨테이너 정책이 필요하다(L3). `requires: L3`를 두면 세션을 시작할 때 실측해서 L3가 아니면 시작하지 않는다. L3에는 컨테이너 이미지가 필요하다([1장](01-getting-started.md#컨테이너로-l3-격리하기)). 이미지를 지정하지 않으면 `doctor --probe`가 다음처럼 알려준다.
 
 ```text
-# doctor 출력 예시 (형태 설명용)
-egress  required L3  measured L2  (proxy env only; direct socket not blocked)
-PLG-9008 measured level L2 is below the required L3; all calls are denied
+host claude 2.1.186 (supported version)
+  settlement
+    egress  measured L1 (permission callback only)   required L3     FAIL
+    fence   measured L1 (permission callback only)   required L3     FAIL
+    policy  measured L2 (decided by Plugness)   required L2     ok
+            hint: This Blueprint requires operating-system isolation (L2 or L3) … Build an image that contains Claude Code and set PLUGNESS_CLAUDE_IMAGE to its sha256 ID.
 ```
 
 **실행 중 변경.** 허용 목록과 크기 상한은 축소만, P1이다. 프록시가 요청마다 Live Config를 읽는다. 유효 허용 목록은 시작 값과 Live 값의 교집합이다.
@@ -143,7 +146,13 @@ Blueprint에서는 `<connector>.<tool>` 이름으로 부른다.
 spec:
   tools: [orders.get_order, orders.issue_refund]
   secrets: {orders: [secret://orders_api]}
+  web: on
+  egress: orders-net
 ```
+
+HTTP Connector 호출은 웹 접근으로 판정된다. Blueprint에 `web: on`과 `egress`를 선언하고, Egress의 `allow`에 `base_url`의 호스트를 적는다. 내부 주소로 연결되는 호스트는 `allow_ip`도 필요하다([4.2](04-connect-outside.md#42-egress-proxy)). `body`를 적지 않은 쓰기 도구는 경로와 쿼리에 쓰지 않은 입력을 JSON 본문으로 보낸다.
+
+Command Connector의 `argv` 첫 값이 `python`처럼 이름만 있으면 `PATH`에서 찾는다. 명령은 Agent의 Workcell이 아니라 프로젝트 루트의 `cwd`에서 실행된다.
 
 ### Connector 종류
 
@@ -180,13 +189,11 @@ spec:
 - **새 키로 다시 보내 reconcile을 우회하지 않는다.** 중복 실행(이중 환불 등)이 생긴다.
 - `idempotency`·`status`가 없는 쓰기 도구는 경고(PLG-6014)다.
 
-> **현재 빌드의 공백.** `command` 타입 도구에는 `idempotency`·`status` 필드가 없어서, `write: true`인 Command 도구에는 PLG-6014 경고가 항상 남는다. 경고의 힌트는 Policy에서 `ask`로 시작하라고 안내하지만, `ask` 규칙을 두어도 현재 빌드에서는 경고가 남는다. 경고는 스냅샷 생성을 막지 않는다.
+> **Command 도구의 한계.** `idempotency`와 `status`는 `http`와 `sql`에만 있다. 로컬 명령에는 같은 요청을 구분하거나 결과를 나중에 물을 표준 방법이 없기 때문이다. 그래서 `write: true`인 Command 도구에는 PLG-6014 경고가 남는다. 경고는 스냅샷 생성을 막지 않는다. 이런 도구는 Policy에서 `ask`로 두거나, 결과 조회가 필요하면 HTTP Connector로 만든다.
 
-### Codex에서 셸 대신 Command Connector
+### 셸 대신 Command Connector
 
-여기서 내장 셸은 일반 SDK 실행 경로를 뜻한다. Native 관리 경로의 Core 파일 도구 adapter와는 구분한다([3.3](03-boundaries.md#codex에서-인자-단위로-통제하려면)).
-
-Codex 내장 셸은 호출 단위로 가로챌 수 없다. 필요한 명령만 Command Connector로 노출하면 인자 단위 판정과 실행 중 통제(P1)가 가능해진다.
+셸 호출도 명령마다 판정하지만([3.3](03-boundaries.md#셸-명령)), 어떤 명령이 올지는 모델이 정한다. 필요한 명령만 Command Connector로 노출하면 실행할 수 있는 명령과 인자의 모양이 설정에 고정된다. 명령은 Agent의 격리 영역 밖에서 실행되므로 컨테이너에 없는 프로그램도 쓸 수 있다.
 
 ```yaml
 # .plugness/connectors/devtools.yaml
@@ -207,7 +214,7 @@ spec:
       ok_exit: [0, 1]
 ```
 
-`output: lines` 또는 `text`인 도구는 `returns: [output]`을 쓴다.
+`output: lines` 또는 `text`인 도구는 `returns: [output]`을 쓴다. 출력은 UTF-8로 읽고, UTF-8이 아니면 Windows 콘솔 코드 페이지로 읽는다. 첫 값에 적은 프로그램이 `PATH`에 없으면 `plan`과 `run`이 `connector_program_missing`으로 끝난다.
 
 **실행 중 변경.** 도구 목록과 스키마는 불변이다. 반환 필드 목록과 결과 크기 상한은 축소만, P1이다.
 
@@ -248,7 +255,7 @@ spec:
 
 ```powershell
 plugness knowledge build strategy-wiki
-plugness knowledge search "경쟁사 가격 정책" --k 5
+plugness knowledge search "경쟁사 가격 정책" -k 5
 plugness knowledge search "경쟁사 가격 정책" --index-version 14
 ```
 
@@ -293,6 +300,7 @@ spec:
 
 ### 동작
 
+- 결과는 작업을 수용했을 때 저장되고, 같은 작업을 다시 맡길 때 조회한다. 저장된 결과가 있으면 Agent를 실행하지 않고 작업이 바로 `done`이 된다.
 - 캐시 키는 Blueprint 해시, 정규화한 입력, 데이터 버전, Plugness 버전의 해시다. Blueprint를 고치면 자동으로 새 키가 된다.
 - **읽기 전용 작업에만 쓴다.** 캐시를 쓰는 Blueprint가 읽기 전용이 아니면 오류(PLG-6020)다. 쓰기가 섞인 작업을 캐시하면 부작용을 건너뛰게 되기 때문이다.
 - prompt cache 적중률을 위해 Plugness는 시스템 프롬프트와 도구 목록의 순서를 고정한다.
@@ -372,13 +380,25 @@ rule 확장이 받는 요청과 돌려줄 응답은 다음 형태로 고정되�
 
 응답에는 `decision`과 `reason` 두 키만 둔다. 키가 빠지거나 더 있거나 값이 셋 중 하나가 아니면 형식 오류로 보고 `deny`한다. 종료 코드가 0이 아니어도 `deny`다. `mode: resident`는 세션 동안 프로세스를 유지하고 JSON-RPC 2.0(`extension.call`)으로 주고받는다.
 
+scanner와 classifier도 같은 방식으로 호출한다. 봉투의 `protocol`, `extension`, `call_id`, `type`은 같고 나머지만 다르다.
+
+```text
+scanner     요청: {…, "kind":"output", "content_ref":"data:application/octet-stream;base64,…"}
+            응답: {"findings":[{"rule":"company/leak", "location":"text", "kind":"leak"}]}
+classifier  요청: {…, "text":"검사할 입력"}
+            응답: {"scores":{"injection":600}}
+```
+
+- scanner는 최종 답변과 바뀐 파일마다 한 번씩 불린다. `findings`가 비어 있지 않으면 전달이 막힌다.
+- classifier의 점수는 0에서 1000 사이의 정수다. 가장 높은 점수를 Shield의 임계값과 비교한다. 시한은 최대 500ms다.
+
 | 필드 | 뜻 |
 |---|---|
 | `type`, `protocol` | 종류와 계약 버전 |
 | `run` | 실행 명령 |
 | `mode` | `command`(호출마다 실행, 기본) 또는 `resident`(상주) |
 | `timeout`, `startup_timeout` | 호출·시작 시한 |
-| `env`, `cwd` | 실행 환경 |
+| `env`, `cwd` | 실행 환경. `env`에는 확장에 넘길 환경 변수의 이름을 적는다. 적지 않은 변수는 넘기지 않는다 |
 | `code_sha256` | 코드 고정 해시 |
 
 ### 규칙
@@ -389,4 +409,4 @@ rule 확장이 받는 요청과 돌려줄 응답은 다음 형태로 고정되�
 - **코드를 고정한다.** `code_sha256`은 `plugness_ext/<이름>/` 아래 모든 파일의 경로와 SHA-256 쌍을 경로순으로 정렬한 JSON 배열의 SHA-256이다. 값이 다르면 확장을 로드하지 않는다. 생략하면 경고(PLG-6021)다. 해시는 Run Fingerprint에도 기록된다.
 - 확장은 Plugness 프로세스 권한으로 실행되며 sandbox가 없다. `doctor`가 이 사실과 각 확장의 해시를 출력한다. 신뢰할 수 있는 코드만 넣는다.
 
-> **주의.** 현재 빌드에서 `code_sha256`이 실제 코드와 다르면 `validate`가 `Configuration validation failed`만 출력하고 진단 목록을 보여주지 않는다. 진단 없는 실패를 보면 먼저 확장 해시를 다시 계산한다. 선언 파일(`extension.yaml`)을 `plugness_ext/<이름>/` 안에 두면 선언 파일 자체가 해시 대상에 들어가므로, 선언은 `.plugness/extensions/`에 두고 `include`한다.
+> **주의.** `code_sha256`이 실제 코드와 다르면 `validate`가 PLG-6021 오류로 끝나며, 실제 해시와 적힌 해시를 함께 보여준다. 코드 변경을 확인한 다음 실제 해시를 옮겨 적는다. 선언 파일(`extension.yaml`)을 `plugness_ext/<이름>/` 안에 두면 선언 파일 자체가 해시 대상에 들어가므로, 선언은 `.plugness/extensions/`에 두고 `include`한다.

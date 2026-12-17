@@ -62,6 +62,28 @@ impl Service<'_> {
                 },
             );
         }
+        if method == "file.call" {
+            strict(p, &["name", "input"], &["name", "input"])?;
+            let name = text(p, "name")?;
+            if !crate::claude_file_tool::SERVED.contains(&name) {
+                return Ok(failure("not_in_port"));
+            }
+            return Ok(
+                match crate::claude_file_tool::call(
+                    self.root,
+                    self.store,
+                    self.domain,
+                    &record,
+                    role.role,
+                    name,
+                    &p["input"],
+                    self.clock,
+                ) {
+                    Ok(v) => ok(v),
+                    Err(reason) => failure(reason),
+                },
+            );
+        }
         let config = plugness_ir::decision_configuration::Config::compile(&ir, &id.blueprint, role)
             .map_err(|_| protocol(-32603, "snapshot_invalid"))?;
         let controls = plugness_ir::live_control::Controls::default();
@@ -102,6 +124,7 @@ impl Service<'_> {
         let bp = &blueprints[&id.blueprint];
         let exposure = plugness_ir::tool_exposure::BlueprintExposure::from_spec(bp)
             .map_err(|_| protocol(-32603, "blueprint_invalid"))?
+            .with_project(config.project())
             .for_session(role);
         let name = match method {
             "task.delegate" => "plugness_delegate",
@@ -110,9 +133,11 @@ impl Service<'_> {
             "task.accept" => "plugness_accept",
             "task.request_changes" => "plugness_request_changes",
             "task.cancel" => "plugness_cancel",
+            "task.control" => "plugness_control",
             "task.report_done" => "plugness_report_done",
             "reader.query" => "plugness_read",
             "hub.send" => "plugness_hub_send",
+            "link.call" => "plugness_link",
             "note.append" => "plugness_note_append",
             "knowledge.search" => "plugness_knowledge_search",
             _ => return Err(protocol(-32601, "method_not_found")),
@@ -138,6 +163,7 @@ impl Service<'_> {
                 | "task.accept"
                 | "task.request_changes"
                 | "task.cancel"
+                    | "task.control"
         ) && params.get("epoch").is_none()
         {
             return Err(protocol(-32602, "invalid_params"));
@@ -150,6 +176,7 @@ impl Service<'_> {
                     | "task.accept"
                     | "task.request_changes"
                     | "task.cancel"
+                    | "task.control"
             )
         {
             return Err(protocol(-32602, "invalid_params"));
@@ -189,7 +216,13 @@ impl Service<'_> {
         {
             return Err(protocol(-32602, "invalid_params"));
         }
-        if let Err(reason) = crate::service_agent_gate::check(
+        if method == "link.call" {
+            let Some(to) = crate::multiagent::link::target(&blueprints, text(&params, "to")?) else {
+                return Ok(failure("invalid_target"));
+            };
+            params["to"] = json!(to);
+        }
+        match crate::service_agent_gate::check(
             self.root,
             self.store,
             self.domain,
@@ -199,7 +232,14 @@ impl Service<'_> {
             &params,
             self.clock,
         ) {
-            return Ok(failure(reason));
+            Ok(clock) => self.clock = clock,
+            Err(reason) => {
+                let cause = (method == "link.call")
+                    .then(|| crate::multiagent::link::chain(self.store, self.domain, task, &id.blueprint).ok())
+                    .flatten()
+                    .and_then(|chain| crate::multiagent::link::refusal(&id.blueprint, bp, params["to"].as_str()?, &chain));
+                return Ok(failure(cause.unwrap_or(reason)));
+            }
         }
         if method == "knowledge.search" {
             return self.knowledge_session(&record, &params);
@@ -300,6 +340,9 @@ impl Service<'_> {
         if method == "knowledge.search" {
             return Ok(failure("index_unavailable"));
         }
+        if method == "task.control" {
+            return self.control_child(&record, task, &params);
+        }
         if method == "ledger.list" {
             let limit = params["limit"].as_u64().unwrap_or(20);
             let mut q=self.store.connection.prepare("WITH RECURSIVE tree(id) AS (SELECT task_id FROM tasks WHERE domain=?1 AND task_id=?2 UNION ALL SELECT task_id FROM tasks JOIN tree ON parent_task_id=tree.id WHERE domain=?1) SELECT task_id FROM tasks WHERE domain=?1 AND task_id IN (SELECT id FROM tree) AND (?3 IS NULL OR state=?3) ORDER BY task_id LIMIT ?4").map_err(|_|protocol(-32603,"store_failed"))?;
@@ -324,7 +367,7 @@ impl Service<'_> {
         }
         let totals = self
             .store
-            .usage_totals(self.domain, task, &id.session, self.clock)
+            .usage_totals_during_turn(self.domain, task, &id.session, self.clock)
             .map_err(|_| protocol(-32603, "budget_unavailable"))?;
         let caps = if let Some(b) = config.budget() {
             b.effective_limits_authorized(
@@ -357,45 +400,7 @@ impl Service<'_> {
             .get("scope")
             .cloned()
             .unwrap_or_else(|| json!({"tools":bp["tools"],"fs":bp["fence"]["fs"]}));
-        let manifest = std::env::current_exe()
-            .ok()
-            .and_then(|e| e.parent().map(Path::to_owned))
-            .and_then(|bundle| {
-                record["host"]
-                    .as_str()
-                    .and_then(|h| crate::manifest_load::load(&bundle, h).ok())
-            });
-        let classes = Value::Object(
-            manifest
-                .as_ref()
-                .map(|m| {
-                    m.manifest
-                        .tool_metadata
-                        .iter()
-                        .map(|(n, t)| {
-                            (
-                                n.clone(),
-                                json!(match t.effect {
-                                    plugness_ir::decision::Effect::Read => "read",
-                                    plugness_ir::decision::Effect::Write => "write",
-                                    plugness_ir::decision::Effect::Exec => "execute",
-                                    _ => "unknown",
-                                }),
-                            )
-                        })
-                        .collect()
-                })
-                .unwrap_or_default(),
-        );
-        let knowledge = record["fingerprint"]["knowledge_index_version"]
-            .as_i64()
-            .map(|n| n.to_string());
-        let knowledge = knowledge.as_deref().or_else(|| {
-            resources
-                .iter()
-                .all(|r| r["kind"] != "Blueprint" || r["spec"]["knowledge"].is_null())
-                .then_some("none")
-        });
+        let classes = crate::multiagent::cache::tool_classes(&ir);
         let ttl_overrides = Value::Object(
             resources
                 .iter()
@@ -414,10 +419,9 @@ impl Service<'_> {
             root: self.root,
             ir: &ir,
             classes: &classes,
-            knowledge_version: knowledge,
         };
         let mut service = crate::multiagent::Service {
-            cache: manifest.as_ref().map(|_| &cache),
+            cache: Some(&cache),
             store: self.store,
             domain: self.domain,
             caller_task: task,
@@ -451,12 +455,62 @@ impl Service<'_> {
                     .unwrap_or(&json!({"hub":[]})),
                 &params,
             )
+        } else if method == "link.call" {
+            service.link(
+                text(&params, "to")?,
+                &params["input"],
+                record["workcell"]["base_commit"].as_str(),
+            )
         } else {
             service.call(target, &params)
         };
+        // The Policy allowed the tool; the Dispatch Table refused the use of it.
+        if let ("task.delegate", Err(crate::session_store::Error::Rejected(reason))) = (method, &result) {
+            let refused = plugness_ir::trail_record::Event {
+                kind: "decision".into(),
+                time: self.clock,
+                session: Some(id.session.clone()),
+                task: Some(task.to_owned()),
+                attempt: record["attempt_id"].as_str().map(str::to_owned),
+                actor: "plugness".into(),
+                live_revision: live.revision,
+                payload: json!({"decision":"deny","domain":self.domain.as_str(),"live_revision":live.revision,
+                    "phase":"delegate","reason":reason,"role":id.blueprint,"rule_id":null,"session":id.session,
+                    "snapshot_id":record["snapshot_id"],"target":params["blueprint"],"task_type":params["task_type"],
+                    "time":self.clock,"tool":"plugness_delegate"}),
+            };
+            self.store.append_masked_event(self.domain, &refused).map_err(|_| protocol(-32603, "trail_write_failed"))?;
+        }
+        // What another Agent wrote is data for this one.
+        let result = match (method, result) {
+            ("link.call", Ok(mut answer)) => {
+                let from = answer["from"].as_str().unwrap_or_default().to_owned();
+                match self.inspected(&id.session, &from, "link-answer", answer["answer"].as_str().unwrap_or_default()) {
+                    Ok(safe) => {
+                        answer["answer"] = json!(safe);
+                        Ok(answer)
+                    }
+                    Err(reason) => return Ok(failure(reason)),
+                }
+            }
+            ("task.collect", Ok(mut found)) => {
+                let child = found["task_id"].as_str().unwrap_or_default().to_owned();
+                let from = self.author(&child, &blueprints);
+                match self.inspected(&id.session, &from, "submission", found["submission"]["summary"].as_str().unwrap_or_default()) {
+                    Ok(safe) => {
+                        found["submission"]["summary"] = json!(safe);
+                        Ok(found)
+                    }
+                    Err(reason) => return Ok(failure(reason)),
+                }
+            }
+            (_, result) => result,
+        };
         result.map(ok).or_else(|e| match e {
             crate::session_store::Error::InvalidInput => Err(protocol(-32602, "invalid_params")),
-            crate::session_store::Error::Rejected(reason) => Ok(failure(reason)),
+            crate::session_store::Error::Rejected(reason) => {
+                Ok(super::task_failure(self.store, self.domain, &params, reason))
+            }
             crate::session_store::Error::NotFound => Ok(failure("not_found")),
             _ => Err(protocol(-32603, "store_failed")),
         })
@@ -524,4 +578,83 @@ fn visible_reader_ir(ir: &Value, blueprint: &str) -> Value {
             .collect::<Vec<_>>()
     );
     out
+}
+
+impl Service<'_> {
+    fn author(&self, task: &str, blueprints: &Value) -> String {
+        let blueprint: String = self
+            .store
+            .connection
+            .query_row(
+                "SELECT blueprint FROM tasks WHERE domain=?1 AND task_id=?2",
+                rusqlite::params![self.domain.as_str(), task],
+                |r| r.get(0),
+            )
+            .unwrap_or_default();
+        blueprints[&blueprint]["handle"]
+            .as_str()
+            .map(str::to_owned)
+            .unwrap_or_else(|| format!("{blueprint}@{}", self.domain.as_str()))
+    }
+    /// Text of another Agent, inspected by the Input Shield and marked as data.
+    fn inspected(&self, session: &str, from: &str, reference: &str, text: &str) -> Result<String, &'static str> {
+        if text.is_empty() {
+            return Ok(String::new());
+        }
+        crate::claude_hook_binding::inspect_result(
+            self.root,
+            self.domain,
+            &session.parse().map_err(|_| "session_invalid")?,
+            plugness_ir::input_shield::Source::Agent(from),
+            reference,
+            text,
+            crate::ipc_runtime::unix_millis().map_err(|_| "clock_unavailable")?.max(self.clock),
+        )
+    }
+    /// A Main sends one control command to a running Sub-agent of its own task.
+    fn control_child(
+        &mut self,
+        record: &Value,
+        own: &str,
+        params: &Value,
+    ) -> Result<Value, RpcError> {
+        use rusqlite::OptionalExtension;
+        let child = text(params, "task_id")?;
+        let session: Option<Option<String>> = self
+            .store
+            .connection
+            .query_row(
+                "SELECT (SELECT session_id FROM attempts a WHERE a.domain=t.domain AND a.task_id=t.task_id AND a.ended IS NULL ORDER BY a.started DESC LIMIT 1) FROM tasks t WHERE domain=?1 AND task_id=?2 AND parent_task_id=?3",
+                rusqlite::params![self.domain.as_str(), child, own],
+                |r| r.get(0),
+            )
+            .optional()
+            .map_err(|_| protocol(-32603, "store_failed"))?;
+        let Some(session) = session else {
+            return Ok(failure("access_denied"));
+        };
+        let Some(session) = session else {
+            return Ok(failure("session_ended"));
+        };
+        let mut command = json!({"session":session,"command":params["command"]});
+        for key in ["text", "class", "clear_steer"] {
+            if let Some(value) = params.get(key) {
+                command[key] = value.clone();
+            }
+        }
+        let result = crate::live_runtime::Service {
+            root: self.root,
+            store: self.store,
+            domain: self.domain,
+            clock: self.clock,
+            secrets: self.secrets,
+        }
+        .from_main(&command);
+        let _ = record;
+        match result {
+            Ok(data) => Ok(ok(data)),
+            Err(e) if e.0 == "invalid_params" => Err(protocol(-32602, e.0)),
+            Err(e) => Ok(failure(e.0)),
+        }
+    }
 }

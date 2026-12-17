@@ -22,7 +22,7 @@ fn authenticated_domain_operations_update_same_pin_and_next_dispatch() {
     assert!(OperationsPin::bind(&root, &"other".parse().unwrap(), "ops".parse().unwrap()).is_err());
     let mut store = Store::open(&root, &d, Default::default()).unwrap();
     for id in ["first", "second"] { store.create_session_task(&d, id, &"worker".parse().unwrap(), 0).unwrap(); }
-    let claim = |store: &mut Store, operations: &serde_json::Value, clock| store.dispatch_next(&d, &plugness_core::multiagent::runtime::Dispatch { owner:"daemon", lease_id:&format!("lease-{clock}"), clock, operations, budget_open:true }).unwrap();
+    let claim = |store: &mut Store, operations: &serde_json::Value, clock| store.dispatch_next(&d, &plugness_core::multiagent::runtime::Dispatch { parent:None, owner:"daemon", lease_id:&format!("lease-{clock}"), clock, operations, budget_open:true }).unwrap();
     assert!(claim(&mut store, &pin.effective(&root, &d).unwrap(), 1).is_some());
     assert!(claim(&mut store, &pin.effective(&root, &d).unwrap(), 2).is_none());
     let home_path = outer.join("home");

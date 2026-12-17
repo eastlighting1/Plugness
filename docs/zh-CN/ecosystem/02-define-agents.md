@@ -62,7 +62,7 @@ spec:
 
 ## 2.2 Agent Domain
 
-**Domain 是 Agent、工具、数据与记录归属的顶层隔离边界。** 不同 Domain 之间默认无法互相访问数据或呼叫对方 Agent。
+**Domain 是 Agent、工具、数据与记录归属的顶层隔离边界。** 不同 Domain 之间无法互相访问数据和 Agent。
 
 **何时拆分。** 按团队、客户、产品等数据不可混用的维度划分。若仅由单个团队使用的小型项目，一个 Domain 即可满足需求。
 
@@ -86,6 +86,7 @@ spec:
 - 任何会话都不能在缺少 Domain ID 的情况下启动。CLI 可通过 `--domain ID` 指定，省略时解析项目默认 Domain；Node 侧使用 `Plugness.open(root, {domain, executable})` 或 `{domain, endpoint, tokenPath}` 连接。Node 自托管路径若省略 `domain` 会传入字面量 `"default"`，因此应显式指定项目 Domain。
 - Workcell、Trail 记录、Ledger 行、产物键名、Live Config 文件均带有 Domain ID。不带 Domain 的写入会被存储层直接拒绝（PLG-9022）。
 - 判定引擎在每次判定时**最先**检查“请求 Domain = 目标 Domain”，不一致则不等评估其他规则直接拒绝（PLG-9009）。
+- Connector 也归属 Domain。如果声明文件位于某个 Domain 的 `paths` 内，则只有该 Domain 的 Agent 可以使用。不属于任何 Domain 的 `paths` 的 Connector 为公用。
 - 跨 Domain 通信仅允许通过 Agent Hub 路由表中明确标记 `cross_domain: true` 的路径进行（见 [6.5](06-run-many-agents.md#65-agent-hub)）。
 
 **规则。**
@@ -142,7 +143,7 @@ spec:
 ### 运行行为
 
 - 会话启动时，Blueprint 及其合并结果的哈希会写入 Run Fingerprint，作为该会话的身份标识。
-- 在 Claude Code 中会显式限定配置加载范围，屏蔽用户本地配置；在 Codex 中会生成会话专属的 `config.toml` 与 `AGENTS.md`，绝不读取用户全局配置。
+- 在 Claude Code 中会显式限定配置加载范围，屏蔽用户本地配置；在 Codex 中会生成会话专属的 `config.toml` 与 `AGENTS.md`，不使用用户全局配置。
 - 恢复（resume）会话时会重新计算 Blueprint 哈希，若不一致则拒绝恢复（PLG-9067）。
 
 **运行时变更：** Blueprint 本身不可变。运行期间可调整的仅有 `class`（需审批）、`web: on → off`、`delegate` 与 `links`（仅限收紧）。
@@ -262,7 +263,7 @@ const session = await plugness.run({
 });
 ```
 
-连接已有守护进程时，用 `endpoint` 与 `tokenPath` 替代 `executable`。库使用完毕后调用 `await plugness.close()` 清理连接。公开会话恢复接口尚未接入宿主 provider（见 [8.6](08-audit-and-recover.md#86-从中断中继续)）。
+`run()` 在会话启动后立即返回，不会等到结果产出。省略 `executable` 时，使用包内自带的可执行文件。连接已有守护进程时，用 `endpoint` 与 `tokenPath` 替代 `executable`。库使用完毕后调用 `await plugness.close()` 清理连接。中断的会话可用 `plugness run --resume` 或 `plugness.resume()` 继续（见 [8.6](08-audit-and-recover.md#86-从中断中继续)）。
 
 **启动时 Plugness 执行的步骤。**
 
@@ -295,8 +296,9 @@ spec:
 
 **运行行为。**
 
-- 目录路径固定为 `{root}/{domain}/{task_id}`。
-- `mode: auto` 在目标是 git 仓库时自动使用 git worktree，否则采用目录复制；实际使用的模式记录在 Run Fingerprint 中。
+- 目录路径固定为 `{root}/{domain}/{task_id}`。位于项目内的 `root` 应加入 `.gitignore`。
+- `mode: auto` 在目标是 git 仓库时使用 git worktree，否则采用目录复制；实际使用的模式记录在 Run Fingerprint 中。也可以用 `mode: worktree` 和 `mode: copy` 直接指定。git worktree 需要 git 2.45.1 或更高版本。
+- `copy` 复制项目目录中当前的文件。`.git`、`.plugness/state` 和 `.plugness/generated/bin` 不会复制，被 `.gitignore` 忽略的文件会复制。文件总量超过 64 MiB，或存在超过 240 个字符的路径时，会话不会启动，并会说明原因。副本中只有用于检查点的仓库，因此 `git log` 看不到以前的历史。会话启动时的文件是第一个提交，每个步骤结束时再增加一个提交，所以 `git status` 和 `git diff` 只显示上一次提交之后的改动。
 - 基线提交取自 Brief 中的 `base_commit`。
 - 会话结束时，**先将 diff 保存到 Artifact Store，再清理 Workcell**。该顺序严格固定，避免产物在清理阶段丢失；若保存失败则不会删除 Workcell（PLG-9063）。
 
@@ -325,12 +327,12 @@ spec:
 
 | 类别 | 格式 | 示例 |
 |---|---|---|
-| 宿主内置工具 | 宿主原生工具名 | Claude Code：`Read`、`Write`、`Edit`、`MultiEdit`、`Grep`、`Glob`、`Bash`、`WebFetch`、`NotebookEdit` / Codex：`Read`、`apply_patch`、`PowerShell`、`cmd` |
+| 宿主内置工具 | 宿主原生工具名 | Claude Code：`Read`、`Write`、`Edit`、`MultiEdit`、`Grep`、`Glob`、`Bash`、`WebFetch`、`NotebookEdit` / Codex：`Read`、`Write`、`Edit`、`apply_patch`、`Grep`、`Glob`、`PowerShell`、`cmd`、`WebFetch` |
 | Connector 工具 | `<connector>.<tool>` | `orders.get_order`、`devtools.run_tests` |
 
 - 禁止使用通配符（PLG-6002），必须逐一列出。
-- `validate` 按全部宿主工具的并集校验，`plan` 与 `apply` 按选定宿主的清单二次校验。例如 `Grep` 存在于 Claude Code 但不存在于 Codex。
-- 若列出 Shell 工具（`Bash`、`PowerShell`、`cmd`），必须开启 `fence.shell`（PLG-6012）。若需要参数级细粒度控制，应关闭 Shell 并改用 Command Connector 仅暴露所需命令（见 [4.3](04-connect-outside.md#43-private-connector)）。
+- `validate` 按全部宿主工具的并集校验，`plan` 与 `apply` 按选定宿主的清单二次校验。例如 `Bash` 存在于 Claude Code 但不存在于 Codex。
+- 若列出 Shell 工具（`Bash`、`PowerShell`、`cmd`），必须开启 `fence.shell`（PLG-6012）。若需要参数级控制，请不用 Shell，而用 Command Connector 仅暴露所需命令（见 [4.3](04-connect-outside.md#43-private-connector)）。
 
 ### Plugness 自动装配的工具
 
@@ -349,6 +351,8 @@ spec:
 | `plugness_accept` | Main Agent | 同上 | 验收结果 |
 | `plugness_request_changes` | Main Agent | 同上 | 要求修改 |
 | `plugness_cancel` | Main Agent | 同上 | 取消子任务 |
+| `plugness_control` | Main Agent | 同上 | 暂停、恢复子会话并下达指令（见 [7.4](07-intervene-live.md#74-agent-control)） |
+| `plugness_link` | 全部 | 配置了 `links.allow` | 调用其他 Agent 并取得回答（见 [6.4](06-run-many-agents.md#64-agent-link)） |
 
 **运行行为。**
 

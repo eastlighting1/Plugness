@@ -320,7 +320,7 @@ fn session_flow(reader: &mut impl BufRead, writer: &mut impl Write) {
     let instructions=thread["params"]["developerInstructions"].as_str().expect("pinned Blueprint instructions on wire");
     assert!(instructions.starts_with("Work"));
     if dynamic {
-        assert!(instructions.contains("Core checks the admitted Tool Port, Policy, Fence, and audit before any write"));
+        assert!(instructions.contains("Core checks the admitted Tool Port, Policy, Fence, and audit before any effect"));
         assert!(instructions.contains("Respect denials; never bypass them"));
     }
     assert!(instructions.contains("pinned Check JSON schema exactly"));

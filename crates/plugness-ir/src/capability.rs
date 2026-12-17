@@ -578,6 +578,16 @@ pub struct ConnectorProposal {
     pub path: String,
 }
 
+/// Codex gets these tools from Plugness, not from its own built-in set.
+const CORE_TOOLS: [&str; 7] = [
+    "Read",
+    "Write",
+    "Edit",
+    "apply_patch",
+    "PowerShell",
+    "cmd",
+    "WebFetch",
+];
 /// CHK-7008 info proposals; these are never capability errors.
 pub fn connector_proposals(
     document: &Value,
@@ -618,6 +628,8 @@ pub fn connector_proposals(
                 let Some(tool) = rule["tool"]
                     .as_str()
                     .filter(|tool| builtins.contains(*tool))
+                    // Plugness runs these itself and checks every argument.
+                    .filter(|tool| !CORE_TOOLS.contains(tool))
                 else {
                     continue;
                 };
@@ -685,6 +697,14 @@ fn codex_proposals_follow_nested_matchers_and_exact_builtin_names() {
     assert_eq!(proposals.len(), 1);
     assert_eq!(proposals[0].matchers, ["argv", "path"]);
     assert!(connector_proposals(&document, "claude", &tools).is_empty());
+    // Plugness runs these itself and checks every argument.
+    for tool in ["Read", "Write", "Edit", "apply_patch", "PowerShell", "cmd", "WebFetch"] {
+        let document = serde_json::json!({"resources":[{"kind":"Policy","name":"rules","spec":{"rules":[
+            {"id":"own","tool":tool,"match":{"path":{"within":"workcell"}}}
+        ]}}]});
+        let tools = std::collections::BTreeSet::from([tool.into()]);
+        assert!(connector_proposals(&document, "codex", &tools).is_empty(), "{tool}");
+    }
 }
 
 #[test]

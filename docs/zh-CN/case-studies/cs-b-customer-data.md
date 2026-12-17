@@ -5,7 +5,7 @@
 > **核心问题：** 涉及客户数据和资金流转的操作，能交给 Agent 吗？
 > **主角：** Private Connector · Credential Broker · Action Policy · Human Attach · Output Shield · 无响应的外部写入（`reconcile`） · 默认拒绝
 > **配角：** Input Shield（→ [CS-C](cs-c-web-research.md)） · 扩展规则（→ [CS-F](cs-f-shared-platform-audit.md)） · Task Ledger（→ [CS-D](cs-d-resident-service.md)） · Action Trail（→ [CS-F](cs-f-shared-platform-audit.md)）
-> **验证状态：** `设计`
+> **验证状态：** `模拟模型运行`。我们用本文的配置在 Codex 和 Claude Code 上运行了完整流程。模型响应和公司系统由测试服务器代替。
 
 ## 1. 人物与场景
 
@@ -92,6 +92,17 @@ spec:
 ```
 
 ```yaml
+# .plugness/egress/orders-net.yaml
+apiVersion: plugness/v1alpha1
+kind: Egress
+metadata: {name: orders-net}
+spec:
+  allow: [orders.internal.example]
+  allow_ip: [10.20.0.15]   # 替换为 orders.internal.example 的内部地址
+  ports: [443]
+```
+
+```yaml
 # .plugness/blueprints/support-agent.yaml
 apiVersion: plugness/v1alpha1
 kind: Blueprint
@@ -107,7 +118,8 @@ spec:
   tools: [orders.get_order, orders.issue_coupon, orders.issue_refund]
   secrets: {orders: [secret://orders_api]}
   fence: {fs: read_only, net: off, shell: off}
-  web: off
+  web: on                 # HTTP Connector 调用也属于 Web 访问，仅开放 orders-net 中的地址
+  egress: orders-net
   policy: [support-policy]
   shield: [support-shield]
   check: reply-check
@@ -200,19 +212,19 @@ spec:
 ```text
 [support@cs] input  ticket T-88213  flagged override-attempt → wrapped as customer data
 [support@cs] orders.get_order {order_id: ORD-20261208}            allow   (6 fields returned)
-[support@cs] orders.issue_refund {amount: 39000, reason: wrong_item}  ASK  rule refund-needs-human
-[core]       approval A-5521 queued (expires 10m) → webhook sent
+[support@cs] orders.issue_refund {amount: 39000, reason: wrong_item}  ASK  rule support-policy/refund-needs-human
+[core]       approval apr-5521 queued (expires 10m) → webhook sent
 ```
 
 李秀雅收到通知后进行确认：
 
 ```powershell
 plugness approve --list
-plugness approve A-5521 --reason "已核实错发照片，同意退款 39,000 韩元"
+plugness approve apr-5521 --reason "已核实错发照片，同意退款 39,000 韩元"
 ```
 
 ```text
-[core]       approval A-5521 allowed by su-a.lee
+[core]       approval apr-5521 allowed by su-a.lee
 [support@cs] orders.issue_refund → timeout after 5s
 [core]       task T-88213 running → reconcile (write outcome unknown)
 [core]       status /v2/refunds/by-ticket/T-88213 → {refund_id: R-77102, status: completed}
@@ -305,7 +317,7 @@ status: {path: "/v2/refunds/by-ticket/{ticket_id}"}
 
 - **做了什么。** 将退款工具标记为写入工具，并声明幂等键与状态查询路径。一旦请求无响应，Task Ledger 会将任务切入 `reconcile` 状态，Plugness 通过状态查询路径确认实际结果后，再决定是否继续。
 - **每个写入工具均须如此。** 发放优惠券同样属于写入工具，因此也附带了相同声明。缺少状态查询路径的写入工具会触发 `validate` 警告（`PLG-6014`），并提示可在 Policy 中先以 `ask` 起步。
-- **为什么需要。** **事故 6** 是因为把“无响应”当成了“失败”。外部变更可能已经生效，只是响应报文丢了，直接重试就会重复执行。写入工具必须具备幂等键；声明了状态查询路径时，幂等键同样为必填项。
+- **为什么需要。** **事故 6** 是因为把“无响应”当成了“失败”。外部变更可能已经生效，只是响应报文丢了，直接重试就会重复执行。写入工具都应声明幂等键。未声明时由 Plugness 生成键，`validate` 会发出警告（`PLG-6014`）；声明了状态查询路径时，幂等键为必填项。
 
 ### 片段 7：所有对外输出统一经过同一道关卡
 

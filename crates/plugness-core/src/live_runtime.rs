@@ -19,6 +19,53 @@ use std::{
 
 #[derive(Debug)]
 pub struct Error(pub &'static str);
+thread_local! {
+    /// What the last refused change asked for, for the answer to the operator.
+    static DETAIL: std::cell::RefCell<Option<Value>> = const { std::cell::RefCell::new(None) };
+}
+pub fn take_detail() -> Option<Value> {
+    DETAIL.with(std::cell::RefCell::take)
+}
+/// The first rule that asks for more than the start rules give. A session always
+/// applies the stricter of both rule sets, so such a rule could never take effect.
+fn relaxed_rule(start: &Value, proposed: &Value) -> Option<Value> {
+    let level = |rule: &Value| match rule["decide"].as_str() {
+        Some("allow") => 0,
+        Some("ask") => 1,
+        _ => 2,
+    };
+    let when = |rule: &Value| rule.get("match").cloned().unwrap_or(Value::Null);
+    let covers = |outer: &Value, inner: &Value| {
+        let (Some(pattern), Some(tool)) = (outer["tool"].as_str(), inner["tool"].as_str()) else {
+            return false;
+        };
+        (pattern == tool || plugness_ir::policy_condition::glob_match(pattern, tool))
+            && (when(outer).is_null() || when(outer) == when(inner))
+    };
+    let start = start.as_array()?;
+    let proposed = proposed.as_array()?;
+    for rule in proposed {
+        if start.iter().any(|s| {
+            s["tool"] == rule["tool"] && when(s) == when(rule) && level(s) <= level(rule)
+        }) {
+            continue;
+        }
+        let Some(limit) = start
+            .iter()
+            .filter(|s| level(s) > level(rule) && covers(s, rule))
+            .max_by_key(|s| level(s))
+        else {
+            continue;
+        };
+        let effective = proposed
+            .iter()
+            .filter(|p| covers(p, rule))
+            .chain([limit])
+            .max_by_key(|p| level(p))?;
+        return Some(json!({"rule":limit["id"],"requested":rule["decide"],"start":limit["decide"],"effective":effective["decide"]}));
+    }
+    None
+}
 pub struct Service<'a> {
     pub root: &'a Path,
     pub store: &'a mut Store,
@@ -194,7 +241,37 @@ impl Service<'_> {
             .as_u64()
             .ok_or(Error("trail_write_failed"))
     }
+    /// A control command of a Main Agent. The caller has proved that the session
+    /// belongs to a Sub-agent of that Main.
+    pub(crate) fn from_main(&mut self, params: &Value) -> Result<Value, Error> {
+        self.issued("control.send", params, "main_agent")
+    }
+    /// Apply the change that an operator has just approved. The request keeps what
+    /// was asked for, so an approval is enough and nobody has to ask again.
+    pub(crate) fn apply_approved(&mut self, id: &str) -> Option<Result<Value, Error>> {
+        let sequence = id.parse::<plugness_ir::approval::ApprovalId>().ok()?.sequence();
+        let tx = self.store.connection.unchecked_transaction().ok()?;
+        let asked = crate::trail_store::read_in(&tx, self.domain, sequence).ok()??;
+        drop(tx);
+        if asked["payload"]["kind"] != "live_change" {
+            return None;
+        }
+        let change = &asked["payload"]["change"];
+        let method = change["method"].as_str()?;
+        let mut params = change["params"].clone();
+        if method == "live.set" {
+            params["approval_id"] = json!(id);
+        }
+        Some(self.issued(
+            method,
+            &params,
+            change["issuer"].as_str().unwrap_or("operator"),
+        ))
+    }
     fn authorized(&mut self, method: &str, p: &Value) -> Result<Value, Error> {
+        self.issued(method, p, "operator")
+    }
+    fn issued(&mut self, method: &str, p: &Value, issuer: &str) -> Result<Value, Error> {
         if !p.is_object() || !crate::session_store::time(self.clock) {
             return Err(Error("invalid_params"));
         }
@@ -212,11 +289,13 @@ impl Service<'_> {
                 if p.as_object()
                     .unwrap()
                     .keys()
-                    .any(|k| !matches!(k.as_str(), "scope" | "from_revision" | "limit"))
+                    .any(|k| !matches!(k.as_str(), "scope" | "id" | "from" | "from_revision" | "limit"))
                 {
                     return Err(Error("invalid_params"));
                 }
-                let from = p.get("from_revision").cloned().unwrap_or(json!(1));
+                let from = p.get("from_revision").or(p.get("from")).cloned().unwrap_or(json!(1));
+                // The command line gives a number as it was typed.
+                let from = from.as_str().and_then(|s| s.parse::<u64>().ok()).map_or(from.clone(), |n| json!(n));
                 let limit = p.get("limit").cloned().unwrap_or(json!(100));
                 let raw = files
                     .call(
@@ -237,7 +316,9 @@ impl Service<'_> {
                     } else {
                         "session"
                     };
-                    if scope.is_some_and(|s| s != kind) {
+                    if scope.is_some_and(|s| s != kind)
+                        || p.get("id").is_some_and(|id| *id != row["scope"][kind])
+                    {
                         continue;
                     }
                     for (key, change) in row["keys"].as_object().ok_or(Error("live_corrupt"))? {
@@ -327,7 +408,7 @@ impl Service<'_> {
                     .and_then(|r| r.checked_add(1))
                     .ok_or(Error("live_corrupt"))?;
                 let (key, value, point, needs_approval, control) = if method == "control.send" {
-                    let (key, value, point) = self.control(&target, p, &values, rev)?;
+                    let (key, value, point) = self.control(&target, p, &values, rev, issuer)?;
                     (
                         key,
                         value,
@@ -382,7 +463,13 @@ impl Service<'_> {
                                 self.domain,
                                 target.session.as_ref(),
                                 &subject,
-                                &format!("Live change: {key}"),
+                                &match p.get("class").and_then(Value::as_str) {
+                                    Some(class) if control.is_some() => {
+                                        format!("Change the Class of {} to {class}", target.id)
+                                    }
+                                    _ => format!("Live change: {key}"),
+                                },
+                                &json!({"method":method,"params":p,"issuer":issuer}),
                                 self.clock,
                                 approval_timeout,
                             )
@@ -407,7 +494,7 @@ impl Service<'_> {
                 let digest =
                     canonical::hash(&json!(values)).map_err(|_| Error("schema_invalid"))?;
                 let scope = target.scope_value(self.domain);
-                let entry = json!({"rev":rev,"time":self.clock,"scope":scope,"actor":"operator","op":"set","keys":keys,"approval_id":approval,"file_sha256":digest});
+                let entry = json!({"rev":rev,"time":self.clock,"scope":scope,"actor":issuer,"op":"set","keys":keys,"approval_id":approval,"file_sha256":digest});
                 // Intent is durable before any Live publication. A failed publication
                 // cannot leave an accepted=true command record or invoke a driver.
                 if let Some(command) = &control {
@@ -415,11 +502,14 @@ impl Service<'_> {
                         &target,
                         "control",
                         old["revision"].as_u64().unwrap_or(0),
-                        json!({"command":command,"accepted":false,"reason":"pending_publication"}),
+                        json!({"command":command,"issuer":issuer,"accepted":false,"reason":"pending_publication"}),
                     )?;
                 }
+                crate::external_sync::live_ready(self.root, self.store, self.domain)
+                    .map_err(|_| Error("backend_unavailable"))?;
                 files.call(self.domain,"write",&json!({"scope":target.scope,"id":target.id,"expected_revision":old["revision"],"values":values,"history_entry":entry}),deadline).map_err(backend)?;
                 let seq=self.audit(&target,"config_change",rev,json!({"revision":rev,"scope":scope,"keys":keys,"before_digest":canonical::hash(&old["values"]).map_err(|_|Error("live_corrupt"))?,"after_digest":digest,"approval_id":approval,"recovered":false}))?;
+                crate::external_sync::live_changed(self.root, self.store, self.domain);
                 if let Some(command) = control {
                     let state = if values.get("control.stop") == Some(&json!(true)) {
                         "stopping"
@@ -432,7 +522,7 @@ impl Service<'_> {
                         &target,
                         "control",
                         rev,
-                        json!({"command":command,"accepted":true,"reason":null,"state":state}),
+                        json!({"command":command,"issuer":issuer,"accepted":true,"reason":null,"state":state}),
                     )?;
                     return Ok(
                         json!({"revision":rev,"state":state,"apply_point":point,"accepted":true,"command":command,"trail_seq":seq,"live_revision":rev,"control_state":state}),
@@ -505,6 +595,11 @@ impl Service<'_> {
         }
         let kind = b.merge_kind().map_err(Error)?;
         if kind == live_merge::MergeKind::StricterPolicy {
+            if let Some(mut detail) = relaxed_rule(&b.start, value) {
+                detail["key"] = json!(key);
+                DETAIL.with(|cell| cell.replace(Some(detail)));
+                return Err(Error("relaxation_beyond_start"));
+            }
             return Ok((b.apply, false));
         }
         let effective = live_merge::effective(&kind, &b.start, None, Some(value))
@@ -523,6 +618,7 @@ impl Service<'_> {
         p: &Value,
         values: &BTreeMap<String, Value>,
         rev: u64,
+        issuer: &str,
     ) -> Result<(String, Value, &'static str), Error> {
         if p.as_object().unwrap().keys().any(|k| {
             !matches!(
@@ -542,7 +638,7 @@ impl Service<'_> {
             .is_some_and(|a| a.contains(&json!(command)))
             && project["control"]["issuers"]
                 .as_array()
-                .is_some_and(|a| a.contains(&json!("operator")));
+                .is_some_and(|a| a.contains(&json!(issuer)));
         let stopped = values.get("control.stop") == Some(&json!(true));
         let ended = if let Some(record) = &target.record {
             let task = self
@@ -576,7 +672,7 @@ impl Service<'_> {
                 target,
                 "control",
                 rev - 1,
-                json!({"command":command,"accepted":false,"reason":reason}),
+                json!({"command":command,"issuer":issuer,"accepted":false,"reason":reason}),
             )?;
             return Err(Error(reason));
         }
@@ -1048,5 +1144,23 @@ mod tests {
         assert!(f.pinned().read_turn_configuration().is_err());
         recover(&f.root, &mut store, &f.domain, 13, &[]).unwrap();
         assert!(f.pinned().read_turn_configuration().is_ok());
+    }
+}
+#[cfg(test)]
+mod relaxed_rule_tests {
+    use super::{json, relaxed_rule};
+    #[test]
+    fn a_rule_may_tighten_and_return_but_not_go_beyond_its_start() {
+        let rule = |id: &str, decide: &str| json!({"id":id,"tool":"devtools.migrate","decide":decide});
+        let start = json!([{"id":"read","tool":"Read","decide":"allow"}, rule("staging", "ask")]);
+        for decide in ["deny", "ask"] {
+            assert!(relaxed_rule(&start, &json!([rule("freeze", decide)])).is_none());
+        }
+        assert_eq!(
+            relaxed_rule(&start, &json!([rule("freeze", "allow")])).unwrap(),
+            json!({"rule":"staging","requested":"allow","start":"ask","effective":"ask"})
+        );
+        let conditional = json!([{"id":"ok","tool":"Bash","decide":"allow","match":{"argv":["git"]}},{"id":"rest","tool":"*","decide":"deny"}]);
+        assert!(relaxed_rule(&conditional, &conditional).is_none());
     }
 }

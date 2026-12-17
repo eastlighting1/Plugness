@@ -28,7 +28,7 @@ plugness live history --scope domain --id shop
 - **Keys** use the format `<Kind>/<name>:spec.<key path>`—for example, `Egress/research-net:spec.allow`, `Policy/migrator-policy:spec.rules`, or `Budget/devassist-budget:spec.limits.day_usd`. Reserved keys for Agent Control are `control.stop`, `control.pause`, `control.steer`, and `control.class`.
 - **Values** are JSON. Strings must include quotes, e.g., `'"300"'`.
 - **Scope** is `--scope domain --id <domain>` or `--scope session --id <session>`. When both exist for the same key, the session value takes precedence.
-- Expanding an `approval`-tier item requires `--approval <approval ID>`.
+- Expanding an `approval`-tier item creates an approval request and prints the request ID. When it is approved with `plugness approve <request ID>`, the value is applied. You do not need to run the command again.
 
 In the library, use `plugness.live.set({...})` and `plugness.live.get({...})`.
 
@@ -57,7 +57,7 @@ In the library, use `plugness.live.set({...})` and `plugness.live.get({...})`.
 |---|---|
 | `PLG-9044` | Attempting to change an `immutable` field or one without a defined tier |
 | `PLG-9045` | Attempting to loosen beyond the start value (`relaxation_beyond_start`) |
-| `PLG-9046` | Expanding an `approval`-tier item without a valid approval ID |
+| `PLG-9046` | The approval ID given with `--approval` does not exist, was already used, or belongs to a different change |
 | `PLG-9050` | Targeting a session that has already ended |
 
 Rejected changes do not consume a revision number.
@@ -98,15 +98,16 @@ For example, if the start policy sets staging migrations to `ask`, Live can tigh
 
 ### Host Differences
 
-The Codex column below describes the contract for standard SDK built-in tools. On the latest Native managed path, file and service tools exposed via the Core adapter pass through the Core decision path. Distinguish standard SDK P2 option updates from this adapter's per-call decisions, and do not read the table below as measured results for all Native runs ([actual run scope](../../development/case-studies/codex-native-managed-run.md)). Public resume of interrupted processes remains separately unwired.
+The reflection points are the same on both hosts. Only the way they are applied differs.
 
 | | Claude Code | Codex |
 |---|---|---|
-| P1 | Hooks read Live Config on every decision, including built-in tools | Built-in tools cannot be intercepted per call; P1 applies only to Connectors, Egress Proxy, and Agent Link |
-| P2 | Session stays alive with streaming input; model/permission mode updates before next input, and Steering is prepended as a `<plugness-directive rev="r">` block | Each `run()` is one turn; before the next run, the thread resumes with new options (model, effort, stricter sandbox) |
-| Built-in tool policy tightening | P1 | P2 (resume with stricter sandbox) |
+| P1 | Hooks read Live Config on every tool call | Plugness provides the file, shell, web, and Connector tools itself and reads Live Config on every call |
+| P2 | Changes the model and effort before the next input while keeping the session | Passes the new model and effort when the next turn starts |
 
-**Design tip.** On Codex, expose operations where live control matters (DB migrations, deployments) through a Command Connector instead of a shell so policy tightening takes effect within the same turn.
+On both hosts, Steering is prepended to the next input as a `<plugness-directive rev="r">` block.
+
+**Design tip.** Expose operations where live control matters (DB migrations, deployments) through a Command Connector instead of a shell. The commands that run and the shape of their arguments are fixed in configuration, so policy rules become simpler and fewer cases are missed.
 
 ### Turn Loop
 
@@ -139,6 +140,7 @@ Plugness runs the following sequence on every turn:
 ### Steering
 
 - Steering **does not modify the Brief**; it is attached as a separate block. To change the goal itself, start a new session.
+- If the Agent finishes before it has read a directive, it gets one more turn to read it before the result is delivered. If `max_turns` is used up, the task ends as it is.
 - Each directive is capped at 4096 bytes, with at most 8 active directives per session; exceeding either is rejected (`PLG-9068`).
 - To clear a directive, pass its ID to `resume`; it is omitted from the next input and next reinjection block. Unknown IDs fail with `PLG-9040`.
 
@@ -171,7 +173,7 @@ spec:
 | Field | Default | Meaning |
 |---|---|---|
 | `allow` | All five commands | Permitted commands |
-| `issuers` | `[operator]` | Who may issue commands; adding `main_agent` lets a Main Agent control its own Sub-agents |
+| `issuers` | `[operator]` | Who may issue commands; adding `main_agent` lets a Main Agent control its own Sub-agents with the `plugness_control` tool |
 | `stop_grace` | `10s` | Grace period after `stop` before forcefully terminating the host process |
 
 Commands outside the five fail with `PLG-9038`; commands invalid for the current state (such as pausing an already stopped session) fail with `PLG-9040`.
@@ -204,16 +206,17 @@ await session.control.pause();
 
 ```powershell
 plugness approve --list
-plugness approve A-5521 --reason "Verified misdelivery photo, refund 39,000 KRW"
-plugness deny A-5522
+plugness approve apr-15 --reason "Verified misdelivery photo, refund 39,000 KRW"
+plugness deny apr-16
 ```
 
 ```text
-# example output (illustrative)
-A-5521  support@cs  orders.issue_refund  {order_id: ORD-20261203, amount: 39000}  rule refund-needs-human  expires 10:52
+apr-15  support@cs  orders.issue_refund {amount: 39000, order_id: ORD-20261203}  rule refund-policy/refund-needs-human  expires in 9m
 ```
 
-- While waiting for approval, the Agent pauses on that call and the task enters `waiting(approval)`.
+- While waiting for approval, the Agent pauses on that call and the task enters `waiting(approval)`. If you approve, the paused call runs as it is. If you deny, the reason is delivered as the tool result. Both hosts behave the same.
+- The arguments shown in the list have secret values masked. With `retention.payload: hash_only`, the arguments are not shown.
+- With `notify: webhook`, JSON is POSTed to `notify_target` each time a request is created. `stdout` prints to the terminal that runs `run` or `serve`.
 - **Timeouts deny** (`PLG-9014`). An unanswered request never turns into an approval.
 - Approvals, denials, and reasons are recorded in Action Trail.
 - Actors without approval permission cannot decide (`PLG-9043`). Operator operations require an operator token (`PLG-9049`). Agents are never given approval tools.
@@ -234,7 +237,7 @@ spec:
 | Field | Default | Meaning | Live Mutability |
 |---|---|---|---|
 | `timeout` | `15m` | Approval deadline | `free`, P1 (next request) |
-| `grant_ttl` | `10m` | Lifetime of a one-time approval grant used when retrying headless calls; consumed by the first matching call | `free`, P1 |
+| `grant_ttl` | `10m` | Lifetime of the one-time approval used on hosts that must retry an approved call. On the two hosts supported now, the call itself waits for approval, so this value has no effect on behavior | `free`, P1 |
 | `notify` | `stdout` | Notification channel: `stdout`, `file`, `webhook` | `immutable` |
 | `notify_target` | — | File path or webhook URL | `immutable` |
 

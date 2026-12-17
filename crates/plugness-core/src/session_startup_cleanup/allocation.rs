@@ -44,12 +44,14 @@ pub(crate) fn remember(
     }
     Ok(())
 }
+/// The baseline in the record is as large as the project. Once the session has
+/// its own copy, the record keeps nothing.
 pub(crate) fn release(
     prepared: &Prepared,
     session: &str,
     store: &Store,
 ) -> Result<(), &'static str> {
-    store.connection.execute("UPDATE result_cache SET data_version='complete' WHERE domain=?1 AND key=?2 AND blueprint_hash='workcell-allocation' AND data_version=?3",params![prepared.domain().as_str(),key(prepared.task_id()),session]).map_err(|_|"allocation_store")?;
+    store.connection.execute("UPDATE result_cache SET data_version='complete',result=CAST('{}' AS BLOB) WHERE domain=?1 AND key=?2 AND blueprint_hash='workcell-allocation' AND data_version=?3",params![prepared.domain().as_str(),key(prepared.task_id()),session]).map_err(|_|"allocation_store")?;
     Ok(())
 }
 pub(crate) fn recover(

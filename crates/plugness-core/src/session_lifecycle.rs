@@ -67,6 +67,8 @@ pub struct Running {
     pub volume: crate::session_volume::Volume,
     pub live_revision: u64,
     pub copy_manifest: Option<Value>,
+    /// The instructions of the operator that the Agent has read.
+    pub(crate) steered: std::sync::Mutex<BTreeSet<String>>,
 }
 /// M2 task executor is the admitted main session with a bound task. Automatic
 /// Plugness tools are included by Port; callers cannot narrow the comparison.
@@ -207,7 +209,7 @@ pub fn start(
             .ok_or_else(|| err(1, "project_missing"))?;
         // Reject a vault inside the copy source before creating a Workcell: a
         // private original path alone cannot prevent its copied bytes leaking.
-        crate::credential_broker::from_snapshot(&project["spec"], spec, prepared.root(), None)
+        crate::credential_broker::from_snapshot(crate::credential_broker::Origin{root:prepared.root(),document:prepared.ir()},&project["spec"], spec, prepared.root(), None)
             .map_err(|reason| err(1, reason))?;
     }
     let (mode, base) = match &options.workcell {
@@ -268,29 +270,50 @@ pub fn start(
         .map_err(|_| err(5, "claim_failed"))?;
     let mut allocation = crate::session_startup_cleanup::Allocation::new();
     let setup = (|| -> Result<(PathBuf, crate::session_volume::Volume, Option<Value>), Error> {
-        if options
-            .workcell_root
-            .as_str()
-            .starts_with(".plugness/state/")
-        {
-            crate::private_state::directory(prepared.root(), options.workcell_root.as_str())
-                .map_err(|_| err(6, "workcell_root_create_failed"))?;
-        }
+        crate::workcell_paths::reserve(prepared.root(), options.workcell_root)
+            .map_err(|_| err(6, "workcell_root_create_failed"))?;
         let root = WorkcellRoot::open(prepared.root(), options.workcell_root)
-            .map_err(|_| err(6, "workcell_root_bind_failed"))?;
+            .map_err(|e| match e {
+                crate::workcell_paths::Error::RootTooLong => err(6, "workcell_root_too_long"),
+                _ => err(6, "workcell_root_bind_failed"),
+            })?;
         crate::session_startup_cleanup::recover(&prepared,&options,store,now(clock,6)?)
             .map_err(|reason|err(6,reason))?;
+        // A retry continues in the Workcell of its last attempt: replacing it
+        // would lose work. It stays in place when this start fails as well.
+        let earlier = crate::session_step::earlier_workcell(store, &prepared, &root, mode, base)
+            .map_err(|reason| err(6, reason))?;
+        let (workcell, copy_manifest) = if let Some(earlier) = &earlier {
+            (earlier.path.clone(), earlier.copy_manifest.clone())
+        } else {
         let empty = root
             .create_empty(prepared.domain(), prepared.task_id())
             .map_err(|_| err(6, "workcell_reservation_failed"))?;
         allocation.path = Some(empty.path().to_owned());
         crate::session_startup_cleanup::remember(&prepared,&options,&session,&allocation,store,now(clock,6)?)
             .map_err(|reason|err(6,reason))?;
-        let (workcell, copy_manifest) = match &options.workcell {
+        match &options.workcell {
             Workcell::Copy | Workcell::CopyWithGit { .. } => {
+                let shared = crate::knowledge_index::resource(prepared.ir(), "Blueprint", prepared.blueprint().as_str())
+                    .ok()
+                    .and_then(|spec| spec["shared"]["path"].as_str())
+                    .map(|path| format!("{}/{}", path.trim_end_matches('/'), prepared.domain().as_str()));
+                let left_out = shared
+                    .into_iter()
+                    .chain([options.workcell_root.as_str().to_owned()])
+                    .collect::<Vec<_>>();
                 let populated =
-                    crate::workcell_copy::populate(empty, prepared.root(), Default::default())
-                        .map_err(|_| err(6, "workcell_copy_failed"))?;
+                    crate::workcell_copy::populate_without(empty, prepared.root(), Default::default(), &left_out)
+                        .map_err(|error| match error {
+                            crate::workcell_copy::Error::Path(path) => {
+                                let mut error = err(6, "workcell_path_unsupported");
+                                // The session ends here; one path stays in memory.
+                                error.driver_reason = Some(Box::leak(path.into_boxed_str()));
+                                error
+                            }
+                            crate::workcell_copy::Error::LimitExceeded => err(6, "workcell_too_large"),
+                            _ => err(6, "workcell_copy_failed"),
+                        })?;
                 (
                     populated.path().to_owned(),
                     Some(populated.manifest().clone()),
@@ -309,11 +332,15 @@ pub fn start(
                     hooks,
                     Duration::from_secs(30),
                 )
-                .map_err(|_| err(6, "setup_failed"))?
+                .map_err(|error| match error {
+                    crate::workcell_git::Error::UnsupportedVersion => err(6, "git_version_unsupported"),
+                    _ => err(6, "setup_failed"),
+                })?
                 .path()
                 .to_owned(),
                 None,
             ),
+        }
         };
         allocation.git_ready = mode == "worktree";
         if spec["secrets"].as_object().is_some_and(|m| !m.is_empty()) {
@@ -323,20 +350,25 @@ pub fn start(
                 .iter()
                 .find(|r| r["kind"] == "Project")
                 .ok_or_else(|| err(6, "project_missing"))?;
-            crate::credential_broker::from_snapshot(&project["spec"], spec, &workcell, None)
+            crate::credential_broker::from_snapshot(crate::credential_broker::Origin{root:prepared.root(),document:prepared.ir()},&project["spec"], spec, &workcell, None)
                 .map_err(|reason| err(6, reason))?;
         }
         if mode == "copy" {
             allocation.baseline = Some(
                 crate::workcell_diff::capture(&workcell, crate::workcell_diff::SNAPSHOT_MAX_BYTES)
-                    .map_err(|_| err(6, "workcell_baseline_capture_failed"))?,
+                    .map_err(|error| match error {
+                        crate::workcell_diff::Error::Limit => err(6, "workcell_too_large"),
+                        _ => err(6, "workcell_baseline_capture_failed"),
+                    })?,
             );
         }
+        if earlier.is_none() {
         crate::session_startup_cleanup::remember(&prepared,&options,&session,&allocation,store,now(clock,6)?)
             .map_err(|reason|err(6,reason))?;
+        }
         crate::failpoints::hit("FP-SES-STEP-6").map_err(|_| err(6, "setup_failed"))?;
         crate::failpoints::hit("FP-WCL-CREATED").map_err(|_| err(6, "setup_failed"))?;
-        if let Workcell::CopyWithGit { git, hooks } = &options.workcell {
+        if let (Workcell::CopyWithGit { git, hooks }, None) = (&options.workcell, &earlier) {
             crate::session_copy_git::initialize(
                 &workcell,
                 prepared.domain(),
@@ -351,9 +383,14 @@ pub fn start(
             crate::session_volume::Volume::open(prepared.root(), prepared.domain(), &session_name)
                 .map_err(|_| err(7, "setup_failed"))?;
         if mode == "copy" {
-            let baseline = crate::workcell_diff::capture(&workcell, crate::workcell_diff::SNAPSHOT_MAX_BYTES)
-                .map_err(|_| err(6, "workcell_baseline_capture_failed"))?;
-            let bytes = baseline.encode().map_err(|_| err(6, "workcell_baseline_encode_failed"))?;
+            let bytes = match &earlier {
+                // The delivered diff covers the work of every attempt.
+                Some(earlier) => earlier.baseline.clone(),
+                None => crate::workcell_diff::capture(&workcell, crate::workcell_diff::SNAPSHOT_MAX_BYTES)
+                    .map_err(|_| err(6, "workcell_baseline_capture_failed"))?
+                    .encode()
+                    .map_err(|_| err(6, "workcell_baseline_encode_failed"))?,
+            };
             crate::private_state::write(
                 &prepared
                     .root()
@@ -382,7 +419,7 @@ pub fn start(
     let (workcell, volume, copy_manifest) = match setup {
         Ok(result) => result,
         Err(e) => {
-            return Err(failed(
+            let mut failure = failed(
                 store,
                 &prepared,
                 driver,
@@ -392,7 +429,9 @@ pub fn start(
                 &options,
                 &session,
                 &allocation,
-            ));
+            );
+            failure.driver_reason = e.driver_reason;
+            return Err(failure);
         }
     };
     let host_directory = volume.host_directory();
@@ -457,8 +496,8 @@ pub fn start(
         resume_session: None,
     }) {
         Ok(pid) => pid,
-        Err(_) => {
-            return Err(failed(
+        Err(cause) => {
+            let mut error = failed(
                 store,
                 &prepared,
                 driver,
@@ -468,7 +507,9 @@ pub fn start(
                 &options,
                 &session,
                 &allocation,
-            ));
+            );
+            error.driver_reason = Some(cause.reason);
+            return Err(error);
         }
     };
     let ownership=(|| {let identity=driver.recovery_identity().map_err(|_|())?;if let Some(identity)=identity {if identity.pid!=pid{return Err(())}crate::startup_host_recovery::remember(prepared.root(),prepared.domain(),prepared.task_id(),options.attempt,&session,&identity).map_err(|_|())?;}Ok::<(),()>(())})();
@@ -708,6 +749,7 @@ pub fn start(
         volume,
         live_revision,
         copy_manifest,
+        steered: Default::default(),
     })
 }
 impl Running {
@@ -758,6 +800,11 @@ impl Running {
             .transpose()
             .map_err(|_| err(13, "handoff_encoding"))?;
         let injection_clock = now(clock, 13)?;
+        let delegated = crate::task_turns::delegated(store, self.prepared.domain(), &task.id)
+            .map_err(|_| err(13, "task_read_failed"))?
+            .iter()
+            .map(crate::task_turns::Delegated::summary)
+            .collect::<Vec<_>>();
         let block = crate::working_context::build(
             &self.prepared.brief().text,
             &crate::working_context::TaskSummary {
@@ -771,6 +818,7 @@ impl Running {
                 last_check_result: &current.check,
                 artifact_keys: &current.artifacts,
                 handoff: handoff.as_ref().map(|_| handoff_path.as_str()),
+                delegated: &delegated,
             },
             steering,
             revision,
@@ -798,7 +846,7 @@ impl Running {
         })?;
         // The first directive can start a model turn. Apply the same actual
         // four-scope budget gate used between turns before any host injection.
-        let pinned=crate::pinned_decision::Pinned::from_preflight(&self.prepared,crate::pinned_decision::Identity{session:self.session.parse().map_err(|_|err(13,"invalid_session"))?,domain:self.prepared.domain().clone(),role:plugness_ir::tool_exposure::Role::Main,task:Some(self.prepared.task_id().into())}).map_err(|_|err(13,"pin_failed"))?;
+        let pinned=crate::pinned_decision::Pinned::from_preflight(&self.prepared,crate::pinned_decision::Identity{session:self.session.parse().map_err(|_|err(13,"invalid_session"))?,domain:self.prepared.domain().clone(),role:crate::task_turns::role(store,&self.prepared).map_err(|_|err(13,"pin_failed"))?,task:Some(self.prepared.task_id().into())}).map_err(|_|err(13,"pin_failed"))?;
         if pinned.budget().is_some(){
             let owner=crate::pinned_decision::BudgetGateOwner{attempt_id:&self.attempt,lease_owner:&self.owner,expected_epoch:task.epoch,clock:now(clock,13)?};
             let gate=pinned.apply_budget_gate(store,&owner,&[]).map_err(|_|err(13,"budget_gate_failed"))?;
@@ -862,7 +910,8 @@ impl Running {
                     .parse()
                     .map_err(|_| err(13, "invalid_session"))?,
                 domain: self.prepared.domain().clone(),
-                role: plugness_ir::tool_exposure::Role::Main,
+                role: crate::task_turns::role(store, &self.prepared)
+                    .map_err(|_| err(13, "pin_failed"))?,
                 task: Some(self.prepared.task_id().into()),
             },
         )
@@ -891,6 +940,10 @@ impl Running {
             &steering,
             view.revision(),
             injection_id,
-        )
+        )?;
+        if let Ok(mut steered) = self.steered.lock() {
+            steered.extend(steering.iter().map(|d| d.id.to_owned()));
+        }
+        Ok(())
     }
 }
