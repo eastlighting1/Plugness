@@ -6,11 +6,10 @@
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-17
+
 ### Added
 
-- 공개 저장소 기본 파일: `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, 이슈·PR 양식, 기본 CI
-- [Agent Ecosystem 사용 설명서](docs/user/ecosystem/README.md)
-- [케이스 스터디](docs/user/case-studies/README.md) 6편
 - `plugness run --host claude`로 Claude Code(2.1.186 이상) 작업을 실행한다. 시작 전에 설치된 Claude로 금지된 호출을 시도해 거부되는지 확인하고, 세션의 모든 도구 호출을 Policy와 Fence로 판정한다. 자격 증명은 환경 변수로만 받는다. `apply_patch`와 Connector 도구는 Core가 Claude에 제공하며, Connector의 `ask` 판정은 `plugness approve`를 기다린다. 실행 중 모델과 effort 변경은 다음 턴에 적용된다. WebFetch는 Plugness가 Egress 규칙에 따라 실행한다. Bash는 아래의 컨테이너에서만 쓸 수 있다. 사용법과 제한은 [시작하기](docs/user/ecosystem/01-getting-started.md#claude-code에서-실행하기)에 있다.
 - Claude를 Linux 컨테이너에서 실행해 `fence`와 `egress`를 L3로 강제한다. `PLUGNESS_CLAUDE_IMAGE`로 Claude Code가 든 이미지를 지정하면 L3을 요구하는 Blueprint와 Bash를 쓸 수 있다. 실행할 때마다 컨테이너 안에서 격리를 측정한다. `policy`는 두 호스트 모두 L2다. Windows의 Docker Desktop에서만 시험했다. 사용법은 [시작하기](docs/user/ecosystem/01-getting-started.md#컨테이너로-l3-격리하기)에 있다.
 - Codex도 Linux 컨테이너에서 실행해 `fence`와 `egress`를 L3로 강제한다. 이미지는 `PLUGNESS_CODEX_IMAGE`로 지정한다. Codex 세션의 파일·셸·웹·Connector 도구는 Plugness가 직접 실행하며 호출마다 인자를 보고 판정한다.
@@ -29,9 +28,6 @@
 - `plugness diff`가 달라진 리소스와 필드를 하나씩 보여 준다. `--json`의 `changes[]`는 `kind`, `name`, `key_path`, `change`, `before`, `after`를 갖는다.
 - Agent가 실행 중 지시(`control steer`)를 읽기 전에 일을 끝내면 결과를 내기 전에 한 turn을 더 돌아 지시를 읽는다.
 - 복사 방식 Workcell이 `.plugness/generated/bin`을 복사하지 않고, 세션이 끝나면 비교용 기준 사본을 상태 DB에서 지운다. 프로젝트의 상태 파일이 크게 줄었다.
-- **Breaking(소스 빌드)**: Rust crate 22개를 루트 `Cargo.toml` 하나의 workspace(`crates/`)로 합쳤다. `Cargo.lock`과 `target/`도 하나다. 이전의 `plugness/Cargo.toml`, `plugness-iac/Cargo.toml`, `plugness-onto/Cargo.toml`, `test-hosts/Cargo.toml`을 쓰던 빌드 명령은 루트에서 `-p <crate>`로 바꾼다. 의존성 버전은 바뀌지 않았다.
-- 검증 증거 원본(`tracking/`의 실행 결과, 로그, 측정 데이터)을 저장소에서 빼고 릴리스 자산으로 낸다. 저장소에는 검토 기록과 구조 카탈로그, 버전별 해시([docs/history/verification/](docs/history/verification/0.1.0.md))만 남는다.
-- 스키마와 계약 JSON을 `spec/`으로, 적합성 벡터와 시나리오를 `conformance/`로 옮겼다. 바인딩은 `bindings/`, 호스트 선언과 호환성 표는 `hosts/`에 있다. 이동표는 [저장소 구조 기록](docs/development/repository-layout.md)에 있다.
 
 ### Fixed
 
@@ -54,6 +50,20 @@
 - git 2.45.1보다 낮은 버전에서 git worktree Workcell이 이유 없이 `setup_failed`로 끝나던 문제. `git_version_unsupported`로 필요한 버전을 알려 준다.
 - 실행 위치가 프로젝트 밖일 때 명령 목록만 출력하던 문제. 오류 이유를 먼저 보여 준다.
 - npm 패키지에서 Output Check의 `commands`를 쓸 수 없던 문제. `PLUGNESS_CHECK_EXECUTABLES`로 실행 파일 잠금 파일을 지정한다.
+
+## [0.1.5] - 2026-12-14
+
+### Added
+
+- 공개 저장소 기본 파일: `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, 이슈·PR 양식, 기본 CI
+- [Agent Ecosystem 사용 설명서](docs/user/ecosystem/README.md)
+- [케이스 스터디](docs/user/case-studies/README.md) 6편
+
+### Changed
+
+- **Breaking(소스 빌드)**: Rust crate 22개를 루트 `Cargo.toml` 하나의 workspace(`crates/`)로 합쳤다. `Cargo.lock`과 `target/`도 하나다. 이전의 `plugness/Cargo.toml`, `plugness-iac/Cargo.toml`, `plugness-onto/Cargo.toml`, `test-hosts/Cargo.toml`을 쓰던 빌드 명령은 루트에서 `-p <crate>`로 바꾼다. 의존성 버전은 바뀌지 않았다.
+- 검증 증거 원본(`tracking/`의 실행 결과, 로그, 측정 데이터)을 저장소에서 빼고 릴리스 자산으로 낸다. 저장소에는 검토 기록과 구조 카탈로그, 버전별 해시([docs/history/verification/](docs/history/verification/0.1.0.md))만 남는다.
+- 스키마와 계약 JSON을 `spec/`으로, 적합성 벡터와 시나리오를 `conformance/`로 옮겼다. 바인딩은 `bindings/`, 호스트 선언과 호환성 표는 `hosts/`에 있다. 이동표는 [저장소 구조 기록](docs/development/repository-layout.md)에 있다.
 
 ## [0.1.0] - 미출시
 
@@ -78,5 +88,7 @@
 - Command Connector는 `idempotency`·`status`를 선언할 수 없어 쓰기 도구에 PLG-6014 경고가 항상 남는다.
 - kind 폴더 밖에 두고 `include`하지 않은 파일은 경고 없이 무시된다.
 
-[Unreleased]: https://github.com/OWNER/plugness/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/eastlighting1/Plugness/compare/v0.1.6...HEAD
+[0.1.6]: https://github.com/eastlighting1/Plugness/compare/v0.1.5...v0.1.6
+[0.1.5]: https://github.com/eastlighting1/Plugness/releases/tag/v0.1.5
 [0.1.0]: https://github.com/OWNER/plugness/releases/tag/v0.1.0

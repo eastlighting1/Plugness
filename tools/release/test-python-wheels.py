@@ -43,12 +43,12 @@ for package, expected in [
         assert code == 0 and data["frontend"]["name"] == "ir", data
         subprocess.run([scripts / "plugness.exe", "validate", "--ir", "config.json"],
                        cwd=ir, env=env, check=True, timeout=60)
-        for op in ["plan", "apply"]:
-            code, result = cli(ir, op, "--ir", "config.json", "--host", "codex",
-                               *(["--dry-run"] if op == "apply" else []))
-            assert result["inspection"]["snapshot_id"] == data["snapshot_id"], result
-            if op == "apply":
-                assert result["apply"]["written"] is False
+        code, result = cli(ir, "plan", "--ir", "config.json", "--host", "codex")
+        assert code == 0 and result["snapshot_id"] == data["snapshot_id"], result
+        # Codex is not on this PATH, so apply stops before it writes anything.
+        code, result = cli(ir, "apply", "--ir", "config.json", "--host", "codex", "--dry-run")
+        assert code != 0 and result["reason"] == "host_executable_unavailable", result
+        assert result["apply"]["written"] is False and not (ir / "AGENTS.md").exists()
         code, result = cli(ir, "run", "worker", "--brief", "brief.json", "--ir",
                            "config.json", "--host", "codex")
         assert code != 0 and result["reason"] == "host_executable_unavailable", result

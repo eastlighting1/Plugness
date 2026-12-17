@@ -4,7 +4,7 @@
   "apiVersion": "plugness/v1alpha1",
   "irVersion": "plugness.dev/ir/v1alpha1",
   "frontendProtocol": 1,
-  "coreVersion": "0.1.5",
+  "coreVersion": "0.1.6",
   "platforms": [
     "windows-x64",
     "linux-x64"

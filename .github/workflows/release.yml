@@ -7,7 +7,7 @@ on:
       tag:
         description: Existing Core release tag
         required: true
-        default: v0.1.5
+        default: v0.1.6
       pypi_retry_sha256:
         description: With Publish checked, retry only PyPI using the SHA256 of the release SHA256SUMS.txt
         type: string

@@ -1,6 +1,6 @@
 {
   "name": "plugness",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "type": "module",
   "exports": {
     "types": "./index.d.ts",
@@ -27,7 +27,7 @@
     "x64"
   ],
   "dependencies": {
-    "plugness-core": "0.1.5",
+    "plugness-core": "0.1.6",
     "plugness-iac": "^0.1.6",
     "plugness-onto": "^0.1.6"
   }

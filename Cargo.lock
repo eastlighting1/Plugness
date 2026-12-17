@@ -228,7 +228,7 @@ checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
 
 [[package]]
 name = "iac-diagnostics"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "iac-loader",
  "iac-merge",
@@ -242,7 +242,7 @@ dependencies = [
 
 [[package]]
 name = "iac-loader"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "iac-syntax",
  "plugness-types",
@@ -255,7 +255,7 @@ dependencies = [
 
 [[package]]
 name = "iac-merge"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "iac-loader",
  "iac-model",
@@ -268,7 +268,7 @@ dependencies = [
 
 [[package]]
 name = "iac-model"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "iac-loader",
  "iac-syntax",
@@ -280,7 +280,7 @@ dependencies = [
 
 [[package]]
 name = "iac-packs"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "iac-loader",
  "iac-model",
@@ -293,7 +293,7 @@ dependencies = [
 
 [[package]]
 name = "iac-protocol"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "iac-diagnostics",
  "iac-loader",
@@ -312,7 +312,7 @@ dependencies = [
 
 [[package]]
 name = "iac-rules"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "iac-diagnostics",
  "iac-loader",
@@ -328,7 +328,7 @@ dependencies = [
 
 [[package]]
 name = "iac-syntax"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "plugness-types",
  "yaml-rust2 0.13.2",
@@ -336,7 +336,7 @@ dependencies = [
 
 [[package]]
 name = "iac-tools"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "iac-model",
  "iac-syntax",
@@ -513,7 +513,7 @@ checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
 name = "onto-graph"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "serde_json",
  "sha2",
@@ -521,7 +521,7 @@ dependencies = [
 
 [[package]]
 name = "onto-ground"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "onto-graph",
  "onto-infer",
@@ -533,14 +533,14 @@ dependencies = [
 
 [[package]]
 name = "onto-infer"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "onto-graph",
 ]
 
 [[package]]
 name = "onto-project"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "iac-model",
  "onto-graph",
@@ -551,7 +551,7 @@ dependencies = [
 
 [[package]]
 name = "onto-query"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "onto-graph",
  "onto-infer",
@@ -564,7 +564,7 @@ dependencies = [
 
 [[package]]
 name = "onto-shacl"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "onto-graph",
  "onto-infer",
@@ -651,7 +651,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
 name = "plugness-conformance"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "plugness-ir",
  "regex",
@@ -660,7 +660,7 @@ dependencies = [
 
 [[package]]
 name = "plugness-core"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "fs2",
  "getrandom 0.4.3",
@@ -682,7 +682,7 @@ dependencies = [
 
 [[package]]
 name = "plugness-frontend-onto"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "iac-loader",
  "iac-merge",
@@ -703,7 +703,7 @@ dependencies = [
 
 [[package]]
 name = "plugness-ir"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "plugness-types",
  "regex",
@@ -716,7 +716,7 @@ dependencies = [
 
 [[package]]
 name = "plugness-platform"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "getrandom 0.4.3",
  "libc",
@@ -727,14 +727,14 @@ dependencies = [
 
 [[package]]
 name = "plugness-test-hosts"
-version = "0.1.5"
+version = "0.1.6"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "plugness-types"
-version = "0.1.5"
+version = "0.1.6"
 
 [[package]]
 name = "potential_utf"
