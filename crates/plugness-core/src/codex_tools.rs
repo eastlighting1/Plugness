@@ -488,7 +488,21 @@ mod tests {
         assert_eq!((code, output.trim()), (0, "hello"));
         std::fs::write(workcell.join("한글.txt"), "x").unwrap();
         // `dir` asks for the drive, which the sandbox hides. `for` does not.
-        assert!(start(&[], "for %f in (*) do @echo %f").1.contains("한글.txt"));
+        use std::os::windows::process::CommandExt;
+        // cmd may replace characters outside the system OEM code page before
+        // writing to a pipe. Compare against native cmd on this runner.
+        let listing = "for %f in (*) do @echo %f";
+        let native = std::process::Command::new(system.join(r"System32\cmd.exe"))
+            .args(shell_arguments(listing))
+            .current_dir(&workcell)
+            .creation_flags(0x0800_0000) // CREATE_NO_WINDOW
+            .output().unwrap();
+        assert!(native.status.success());
+        let (code, names, _) = start(&[], listing);
+        assert_eq!(code, 0);
+        assert!(names.lines().any(|name| name == "a.txt"));
+        assert_eq!(names.lines().count(), 2);
+        assert_eq!(names, plugness_platform::console_text(&native.stdout));
         assert!(start(&[], "findstr /s hello *.txt").1.contains("a.txt:hello"));
         let shell = |writable: &[plugness_types::ProjectPath], command: &str| run(
             crate::output_check_command::appcontainer::AppContainer::new(&root, &workcell, writable).unwrap(),
