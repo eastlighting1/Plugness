@@ -250,6 +250,8 @@ Kang Taeo messages Jimin: "Another team is running a data migration on the stagi
 
 Live Config keys use `<Kind>/<name>:spec.<key-path>` with a JSON value. She sends the full policy rules array with the staging rule changed to `deny`:
 
+Run this block in PowerShell 7.3 or later (`pwsh`); Windows PowerShell 5.1 strips the quotes inside the JSON argument. A configuration must already be active from `serve` or a run, otherwise the command answers `snapshot_absent`.
+
 ```powershell
 plugness live set "Policy/migrator-policy:spec.rules" `
   ((@(

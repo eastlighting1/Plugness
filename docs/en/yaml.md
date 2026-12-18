@@ -38,6 +38,7 @@ The fastest way to begin is initializing a new directory from one of the seven b
 plugness init --frontend yaml --preset readonly
 plugness pack lock
 plugness validate
+plugness fmt --yes
 plugness fmt --check
 ```
 

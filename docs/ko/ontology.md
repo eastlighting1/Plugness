@@ -82,7 +82,6 @@ RDF에서는 순서가 상관없는 **집합**과 순서가 중요한 **목록**
 ex:worker a plg:Blueprint ;
     plg:class "standard" ;
     plg:uses plg:Read ;
-    plg:uses plg:Grep ;
     plg:fenceFs "read_only" ;
     plg:fenceShell "off" .
 ```

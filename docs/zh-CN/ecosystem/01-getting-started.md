@@ -20,6 +20,8 @@ npm i plugness
 
 若以项目本地方式安装，请将下文所有命令中的 `plugness` 替换为 `uv run plugness` 或 `npx plugness`。如需从代码中直接调用，可使用同一包提供的 Node.js 或 Python API；两者与 CLI 共用同一个 Rust 内核，判定结果完全一致。
 
+在 Windows 上，凡是以 `'["a"]'` 这类 JSON 作为参数的命令，请使用 PowerShell 7.3 及以上；Windows PowerShell 5.1 会去掉内部引号。
+
 ## 1.2 项目文件布局
 
 Plugness 项目由根目录的 `plugness.yaml` 以及 `.plugness/` 下的各类资源目录组成。
@@ -78,7 +80,8 @@ spec: {...}                # 各类型专属主体
 最快的方式是基于内置预设生成项目骨架：
 
 ```sh
-plugness --root my-project init --preset readonly
+mkdir my-project
+plugness --root my-project init --frontend yaml --preset readonly
 ```
 
 可根据目标从七种预设中选择：
@@ -374,7 +377,7 @@ plugness read list --kind Blueprint
 ## 1.8 本章命令速查
 
 ```sh
-plugness init --preset NAME                      # 生成项目初始文件
+plugness init --frontend yaml --preset NAME      # 生成项目初始文件
 plugness validate                                # 校验配置并输出快照 ID
 plugness plan --host claude|codex                # 检查要求级别与宿主可达级别
 plugness doctor --host H --probe --require L3    # 实测宿主拦截能力

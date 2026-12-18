@@ -38,6 +38,13 @@ impl ContainedChild {
         }
         #[cfg(not(any(windows,target_os="linux")))] { Ok(None) }
     }
+    /// The environment of this process, for a child that is Plugness itself.
+    /// Windows keeps entries that no child can be given by name, such as the
+    /// `=C:` that cmd.exe sets for the current directory of a drive. One such
+    /// entry must not stop the child, so they are left out.
+    pub fn inherited_environment() -> Vec<(OsString, OsString)> {
+        passable(std::env::vars_os())
+    }
     /// No arguments or shell. Environment is explicit and does not inherit.
     /// Executable identity/hash and working-directory authorization are caller
     /// responsibilities. Failure never falls back to uncontained execution.
@@ -119,6 +126,44 @@ impl ContainedChild {
     #[cfg(windows)]
     pub fn observe_pid_running(pid: u32) -> io::Result<bool> {
         native::observe_pid_running(pid)
+    }
+}
+
+fn passable(values: impl IntoIterator<Item = (OsString, OsString)>) -> Vec<(OsString, OsString)> {
+    let mut seen = std::collections::BTreeSet::new();
+    values
+        .into_iter()
+        .filter(|(key, _)| {
+            !cfg!(windows)
+                || key.to_str().is_some_and(|key| {
+                    valid_key(key.encode_utf16()) && seen.insert(key.to_ascii_uppercase())
+                })
+        })
+        .collect()
+}
+fn valid_key(key: impl IntoIterator<Item = u16>) -> bool {
+    let mut key = key.into_iter().peekable();
+    key.peek().is_some() && key.all(|c| (33..=127).contains(&c) && c != b'=' as u16)
+}
+#[cfg(all(test, windows))]
+mod environment_tests {
+    use super::*;
+    #[test]
+    fn entries_that_windows_hides_do_not_stop_a_child() {
+        let pair = |key: &str, value: &str| (OsString::from(key), OsString::from(value));
+        let given = [
+            pair("=C:", "C:\\work"),
+            pair("=ExitCode", "00000000"),
+            pair("Path", "first"),
+            pair("PATH", "second"),
+            pair("ProgramFiles(x86)", "kept"),
+            pair("\u{c774}\u{b984}", "not ASCII"),
+        ];
+        let program = std::env::current_exe().unwrap();
+        let cwd = std::env::current_dir().unwrap();
+        assert!(ContainedChild::spawn(&program, &cwd, &given).is_err());
+        let kept = passable(given);
+        assert_eq!(kept, [pair("Path", "first"), pair("ProgramFiles(x86)", "kept")]);
     }
 }
 
@@ -417,11 +462,7 @@ mod native {
         for (key, value) in env {
             let key = wide(key)?;
             let value = wide(value)?;
-            if key.len() == 1
-                || key[..key.len() - 1]
-                    .iter()
-                    .any(|c| *c > 127 || *c == b'=' as u16 || *c < 33)
-            {
+            if !valid_key(key[..key.len() - 1].iter().copied()) {
                 return Err(io::Error::new(
                     io::ErrorKind::InvalidInput,
                     "invalid environment key",

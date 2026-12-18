@@ -221,6 +221,8 @@ spec:
          types: [question], cross_domain: true}
       - {id: settlement-answers, from: settlement@payments, to: support-bot@support,
          types: [submit], cross_domain: true}
+      - {id: operator-asks-settlement, from: operator@payments, to: settlement@payments,
+         types: [question]}
 ```
 
 Hub 配置分为路由表与容量限制：
@@ -230,15 +232,15 @@ Hub 配置分为路由表与容量限制：
 
 ### 运行行为
 
-消息字段固定为 `from`、`to`、`task_id`、`type`、`payload`、`chain`。路由外路径、禁用类型或未授权跨 Domain 发送均以 `PLG-9009` 拒绝；Schema 失败消息进入死信队列，队列满时以 `PLG-9031` 拒收。
+消息字段固定为 `from`、`to`、`task_id`、`type`、`payload`、`chain`。路由外路径与禁用类型以 `no_route` 拒绝，未授权的跨 Domain 发送以 `domain_mismatch` 拒绝；被拒绝或 Schema 校验失败的消息进入死信队列，队列满时以 `PLG-9031` 拒收。
 
 向空闲 Handle 发送 `question` 会启动新会话，其 `submit` 回复返回提问方（等待方不消耗 turn，超时记为 `failed(input_timeout)`）。投递消息经过 Input Shield（`applies_to: agent_message`），默认 SQLite 队列可通过 `Project.backends.queue` 替换。
 
 ```sh
-plugness hub send --to settlement@payments --type question --payload '{"merchant":"M-2231","question":"结算挂起原因"}'
+plugness --domain payments hub send --to settlement@payments --type question --payload '{"merchant":"M-2231","question":"结算挂起原因"}'
 ```
 
-人工消息来源为 `operator@<domain>`，需在路由表中配置对应路径（如 `from: operator@payments, to: settlement@payments`）；Agent 通过 `plugness_hub_send` 发送。
+人工消息来源为 `operator@<domain>`，需在路由表中配置对应路径（如上例的 `operator-asks-settlement`）。修改路由表后请重启 `plugness serve` 或执行 `plugness apply`，在此之前仍按先前生效的路由表判定；Agent 通过 `plugness_hub_send` 发送。
 
 **运行时变更：** 路由表为自由变更，P3（下一条消息）生效；消息 Schema 不可变。
 
@@ -354,9 +356,11 @@ spec:
 适配器以 `type: backend` 的 Extension 实现并通过 `include` 引入，接入前须先通过契约测试：
 
 ```sh
-plugness backend test postgres-ledger
-plugness backend test vault-secrets
+plugness backend test postgres-ledger --interface LedgerStore
+plugness backend test vault-secrets --interface SecretStore
 ```
+
+`--interface` 指定要测试的契约；适配器尚未写入 `backends` 时必须提供。可用名称为 `LedgerStore`、`QueueStore`、`TrailStore`、`LiveStore`、`ArtifactStore`、`CacheStore`、`IndexStore`、`SecretStore`、`MetricsSink` 与 `Notifier`。
 
 测试在隔离临时存储中校验契约并锁定代码哈希；未通过或代码变更的适配器无法启动。
 

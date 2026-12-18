@@ -351,8 +351,8 @@ Every row links the exact `rule`, `live_rev 41`, and artifact digest in chronolo
 Third, reconstruct the exact runtime configuration and code hashes in force at that moment via Reader:
 
 ```sh
-plugness --json read run_config --snapshot sha256:aa19…3e07
-plugness --json read effective_config --role settlement --snapshot sha256:aa19…3e07
+plugness --json --domain payments read run_config --snapshot sha256:aa19…3e07
+plugness --json --domain payments read effective_config --role settlement --snapshot sha256:aa19…3e07
 ```
 
 ```json

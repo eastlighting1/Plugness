@@ -82,7 +82,6 @@ RDF 语法对无序**集合**和有序**列表**采用不同写法：
 ex:worker a plg:Blueprint ;
     plg:class "standard" ;
     plg:uses plg:Read ;
-    plg:uses plg:Grep ;
     plg:fenceFs "read_only" ;
     plg:fenceShell "off" .
 ```

@@ -120,6 +120,8 @@ spec:
   check: code-check
 ```
 
+이 Blueprint는 뒤에서 만드는 리소스 세 개를 참조합니다. `code-policy`와 `code-shield`는 [3장](03-boundaries.md), `code-check`는 [5장](05-delegate-and-collect.md)에 있습니다. 세 파일을 만들기 전에는 `validate`와 `run`이 `PLG-4001` 오류로 멈춥니다.
+
 ### 필드 지도
 
 | 묶음 | 필드 | 기본값 |
@@ -135,7 +137,7 @@ spec:
 
 `instructions`에는 역할의 행동 원칙만 적고, 이슈 번호나 기준 커밋 같은 이번 작업의 세부 사항은 Brief에 적습니다. 긴 지시문은 `instructions: file://prompts/implementer.md`처럼 프로젝트 루트 안의 별도 파일로 분리할 수 있습니다.
 
-시간, 난수, 세션 ID처럼 실행마다 바뀌는 값을 지시문에 넣으면 고정 접두부가 바뀌어 prompt cache가 깨지므로 `PLG-6030` 경고가 발생합니다. 또한 "테스트를 고치지 마라" 같은 금지 문장은 모델에게 주는 안내일 뿐 통제가 아니므로, 실제로 막으려면 Output Shield의 `allowed_paths`나 Policy를 사용해야 합니다.
+시간, 난수, 세션 ID처럼 실행마다 바뀌는 값을 지시문에 넣으면 고정 접두부가 바뀌어 prompt cache가 깨집니다. 시각이 붙은 날짜, UUID, Plugness 세션 ID가 들어 있으면 `validate`가 `PLG-6030` 오류로 멈춥니다. 또한 "테스트를 고치지 마라" 같은 금지 문장은 모델에게 주는 안내일 뿐 통제가 아니므로, 실제로 막으려면 Output Shield의 `allowed_paths`나 Policy를 사용해야 합니다.
 
 세션이 시작되면 Blueprint와 병합 결과의 해시가 Run Fingerprint에 기록되어 세션의 정체성이 됩니다.
 
@@ -179,7 +181,7 @@ spec:
     task_id: shop-412
     issue: "상품 세 개 주문 시 배송비가 세 번 청구됨"
     goal: Charge the shipping fee once per order.
-    base_commit: 3f9c2e1
+    base_commit: 3f9c2e1d8b7a6c5e4f3021a9b8c7d6e5f4a3b2c1  # 40자 전체 해시 (git rev-parse HEAD)
     done_criteria: [All regression tests pass, Only src files change]
 ```
 

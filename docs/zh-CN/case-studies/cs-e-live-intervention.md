@@ -255,6 +255,8 @@ Day 2 09:42 [core]   reinjected fixed block: brief, ledger summary, directive re
 
 智敏无需停止任何会话，直接收紧了策略。Live Config 的键采用 `<Kind>/<名称>:spec.<键路径>` 格式，值为 JSON。提交完整的策略规则列表，仅将预发迁移规则改为 `deny`：
 
+请在 PowerShell 7.3 及以上（`pwsh`）中执行；Windows PowerShell 5.1 会去掉 JSON 参数内的引号。此外须已有由 `serve` 或一次运行激活的配置，否则返回 `snapshot_absent`。
+
 ```powershell
 plugness live set "Policy/migrator-policy:spec.rules" `
   ((@(

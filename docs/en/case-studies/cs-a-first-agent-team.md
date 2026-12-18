@@ -264,7 +264,7 @@ spec:
     task_id: shop-412
     issue: "Shipping fee charged three times when ordering three items (Lee Sua, Support)"
     goal: Charge the shipping fee once per order.
-    base_commit: 3f9c2e1
+    base_commit: 3f9c2e1d8b7a6c5e4f3021a9b8c7d6e5f4a3b2c1  # full 40-character hash (git rev-parse HEAD)
     done_criteria: [All regression tests pass, Only src files change]
 ```
 

@@ -112,6 +112,8 @@ spec:
   check: code-check
 ```
 
+该 Blueprint 引用了后续章节定义的三个资源：`code-policy` 与 `code-shield`（[第 3 章](03-boundaries.md)）、`code-check`（[第 5 章](05-delegate-and-collect.md)）。创建这些文件之前，`validate` 与 `run` 会以 `PLG-4001` 停止。
+
 ### 字段索引
 
 | 分组 | 字段 | 默认值 |
@@ -127,7 +129,7 @@ spec:
 
 `instructions` 只写角色的行为准则，把 Issue 编号、基线提交等本次任务细节留给 Brief。较长指令可通过 `instructions: file://prompts/implementer.md` 拆分为项目根目录内的独立文件。
 
-不要在指令中放入时间、随机数、会话 ID 等动态值，否则会破坏固定前缀导致 prompt cache 失效并触发 `PLG-6030` 警告。“不要修改测试文件”这类语句仅为软指引，实际拦截须使用 Output Shield 的 `allowed_paths` 或 Policy。
+不要在指令中放入时间、随机数、会话 ID 等动态值，否则会破坏固定前缀导致 prompt cache 失效。若其中含有带时刻的日期、UUID 或 Plugness 会话 ID，`validate` 会报 `PLG-6030` 错误。“不要修改测试文件”这类语句仅为软指引，实际拦截须使用 Output Shield 的 `allowed_paths` 或 Policy。
 
 会话启动时，Blueprint 及其合并结果的哈希写入 Run Fingerprint。Claude Code 会限制加载范围以屏蔽用户本地配置，Codex 会生成会话专属的 `config.toml` 与 `AGENTS.md`，均不读取用户全局配置。恢复会话时重新计算 Blueprint 哈希，不一致则以 `PLG-9067` 拒绝恢复。
 
@@ -167,7 +169,7 @@ spec:
     task_id: shop-412
     issue: "下单三件商品时被收取了三次运费"
     goal: Charge the shipping fee once per order.
-    base_commit: 3f9c2e1
+    base_commit: 3f9c2e1d8b7a6c5e4f3021a9b8c7d6e5f4a3b2c1  # 完整 40 位哈希（git rev-parse HEAD）
     done_criteria: [All regression tests pass, Only src files change]
 ```
 

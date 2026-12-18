@@ -13,7 +13,7 @@ plugness plan --host codex
 
 작성 수준 0–3은 보안 강제 수준 L0–L3과 별개입니다. 단계별 예제는 [YAML 사용자 가이드](../ko/yaml.md)와 [Ontology 사용자 가이드](../ko/ontology.md)에서 이어서 확인할 수 있습니다.
 
-- **수준 0** : `plugness init --preset starter`로 시작합니다.
+- **수준 0** : `plugness init --frontend yaml --preset starter`로 시작합니다.
 - **수준 1** : 목적에 맞는 프리셋(`readonly`, `reviewer`, `code-worker`, `net-closed`, `shield-basic`, `multi-agent`)을 선택합니다.
 - **수준 2** : Blueprint, Policy, Check, Brief를 직접 작성하고 `plugness validate`로 검증합니다.
 - **수준 3** : YAML `rules:` 축약 문법이나 온톨로지 클래스 규칙·불변식·감사 질의를 활용합니다.

@@ -15,6 +15,8 @@ flowchart LR
 
 Always pair the binary with the matching `frontends.lock` from your core and frontend bundle.
 
+Python and npm packages do not put `plugness-onto` on `PATH`, so `uv run plugness-onto` and `npx plugness-onto` do not find it. Use the [Windows ZIP](https://github.com/eastlighting1/Plugness/releases), or call the file that the package installed: `.venv\Lib\site-packages\plugness\bin\plugness-onto.exe` (Python) or `node_modules\plugness-onto\bin\plugness-onto.exe` (npm).
+
 ## Explain Effective Values & Derivations (`explain`)
 
 Use `explain` to trace where any effective value came from, including its file and line evidence:

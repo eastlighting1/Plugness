@@ -31,6 +31,9 @@ impl Fixture {
         Self { root, cli, bundle }
     }
     fn run(&self, mode: &str, args: &[&str]) -> (i32, Value) {
+        self.run_with(mode, args, &[])
+    }
+    fn run_with(&self, mode: &str, args: &[&str], env: &[(&str, &str)]) -> (i32, Value) {
         fs::write(self.root.join("fake-mode.txt"), mode).unwrap();
         let output = Command::new(&self.cli)
             .arg("--root")
@@ -41,6 +44,8 @@ impl Fixture {
             .env_remove("PLUGNESS_DOMAIN")
             // No installed host may take part in this test.
             .env("PATH", "")
+            .env_remove("PLAN_TEST_TOKEN")
+            .envs(env.iter().copied())
             .output()
             .unwrap();
         let value = serde_json::from_slice(&output.stdout).unwrap_or_else(|error| {
@@ -126,6 +131,28 @@ fn installed_plan_routes_usage_configuration_host_errors_and_incomplete_evidence
             .any(|file| file["path"] == ".mcp.json"
                 && file["action"] == "create"
                 && file["managed"] == "entries")
+    );
+    // A plan finds what would stop the run: an unknown secret, then a missing program.
+    let (exit, envelope) = fixture.run("plan-connector", &args);
+    assert_eq!(exit, 3, "{envelope}");
+    assert_eq!(envelope["data"]["code"], "PLG-4006");
+    assert!(
+        envelope["diagnostics"].as_array().unwrap().iter().any(|item| {
+            item["code"] == "PLG-4006" && item["keyPath"] == "spec.secrets.devtools"
+        }),
+        "{envelope}"
+    );
+    let token = [("PLAN_TEST_TOKEN", "synthetic-plan-value")];
+    let (exit, envelope) = fixture.run_with("plan-connector", &args, &token);
+    assert_eq!(exit, 4, "{envelope}");
+    assert_eq!(envelope["data"]["reason"], "connector_program_missing");
+    assert!(!envelope.to_string().contains("synthetic-plan-value"));
+    let (exit, envelope) = fixture.run("plan-volatile", &args);
+    assert_eq!(exit, 3, "{envelope}");
+    assert!(
+        envelope["diagnostics"].as_array().unwrap().iter()
+            .any(|item| item["code"] == "PLG-6030"),
+        "{envelope}"
     );
     assert_eq!(fs::read(fixture.root.join("CLAUDE.md")).unwrap(), original);
     assert!(!fixture.root.join(".plugness").exists());

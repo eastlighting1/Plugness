@@ -223,6 +223,8 @@ spec:
          types: [question], cross_domain: true}
       - {id: settlement-answers, from: settlement@payments, to: support-bot@support,
          types: [submit], cross_domain: true}
+      - {id: operator-asks-settlement, from: operator@payments, to: settlement@payments,
+         types: [question]}
 ```
 
 Hub configuration consists of routes and queue limits:
@@ -232,15 +234,15 @@ Hub configuration consists of routes and queue limits:
 
 ### Behavior
 
-Message fields are fixed: `from`, `to`, `task_id`, `type`, `payload`, `chain`. Unlisted routes, disallowed types, and unauthorized cross-Domain sends fail with `PLG-9009`. Invalid messages move to a dead-letter queue for inspection, and a full queue rejects new sends with `PLG-9031`.
+Message fields are fixed: `from`, `to`, `task_id`, `type`, `payload`, `chain`. Unlisted routes and disallowed types are rejected with `no_route`, and unauthorized cross-Domain sends with `domain_mismatch`. Rejected and invalid messages move to a dead-letter queue for inspection, and a full queue rejects new sends with `PLG-9031`.
 
 A `question` sent to an idle Handle starts a new session whose `submit` reply returns to the asker (which waits without consuming turns, timing out as `failed(input_timeout)` if unanswered). Delivered messages pass through Input Shield (`applies_to: agent_message`), and the default SQLite queue can be replaced via `Project.backends.queue`.
 
 ```sh
-plugness hub send --to settlement@payments --type question --payload '{"merchant":"M-2231","question":"Reason for settlement hold"}'
+plugness --domain payments hub send --to settlement@payments --type question --payload '{"merchant":"M-2231","question":"Reason for settlement hold"}'
 ```
 
-Human-sent messages originate from `operator@<domain>` and require a matching route (`from: operator@payments, to: settlement@payments`). Agents send messages with `plugness_hub_send`.
+Human-sent messages originate from `operator@<domain>` and require a matching route such as `operator-asks-settlement` above. After editing the routing table, restart `plugness serve` or run `plugness apply`; until then sends use the previously active table. Agents send messages with `plugness_hub_send`.
 
 **Live mutability:** Routing table is `free`, P3 (next message). Message schema is `immutable`.
 
@@ -356,9 +358,11 @@ spec:
 Build adapters as `type: backend` Extensions loaded via `include`, and run the contract test before attaching:
 
 ```sh
-plugness backend test postgres-ledger
-plugness backend test vault-secrets
+plugness backend test postgres-ledger --interface LedgerStore
+plugness backend test vault-secrets --interface SecretStore
 ```
+
+`--interface` names the contract to test and is required while the adapter is not yet listed in `backends`. The names are `LedgerStore`, `QueueStore`, `TrailStore`, `LiveStore`, `ArtifactStore`, `CacheStore`, `IndexStore`, `SecretStore`, `MetricsSink`, and `Notifier`.
 
 The contract test verifies the adapter against an isolated store and pins its code hash; untested or modified adapters refuse to start.
 

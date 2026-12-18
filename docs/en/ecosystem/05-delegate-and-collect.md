@@ -45,6 +45,25 @@ spec:
     - {to: reviewer,    task_types: [review], tools: [Read]}
 ```
 
+Every target must exist as a Blueprint. `implementer` is the one from Chapter 2; add a read-only `reviewer`:
+
+```yaml
+# .plugness/blueprints/reviewer.yaml
+apiVersion: plugness/v1alpha1
+kind: Blueprint
+metadata: {name: reviewer}
+spec:
+  purpose: Review the implementation and report blocking issues.
+  instructions: |-
+    Review the submitted change against the done criteria.
+    Report blocking issues first. Do not modify files.
+  handle: reviewer@shop
+  domains: [shop]
+  tools: [Read]
+  fence: {fs: read_only, net: off, shell: off}
+  shield: [code-shield]
+```
+
 Each entry in `delegate` specifies three fields:
 
 - `to`: Eligible target Sub-agent Blueprint.
@@ -69,11 +88,11 @@ A Main Agent's `plugness_delegate` call carries the delegation contract:
 {"blueprint": "implementer", "task_type": "bugfix",
  "task": {"goal": "Charge the shipping fee once per order.",
           "done_criteria": ["All regression tests pass", "Only src files change"],
-          "base_commit": "3f9c2e1"},
+          "base_commit": "3f9c2e1d8b7a6c5e4f3021a9b8c7d6e5f4a3b2c1"},
  "budget": {"task_usd": 2.0}}
 ```
 
-A human can queue the same task via CLI:
+`base_commit` takes a full 40-character commit hash or `HEAD`. A human can queue the same task via CLI:
 
 ```sh
 plugness task delegate --blueprint implementer --task-type bugfix --goal "Charge the shipping fee once per order." --done "All regression tests pass" --base-commit HEAD

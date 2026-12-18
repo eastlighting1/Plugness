@@ -45,6 +45,25 @@ spec:
     - {to: reviewer,    task_types: [review], tools: [Read]}
 ```
 
+위임 대상은 모두 Blueprint로 정의되어 있어야 합니다. `implementer`는 2장에서 만든 것을 쓰고, 읽기 전용 `reviewer`를 추가합니다.
+
+```yaml
+# .plugness/blueprints/reviewer.yaml
+apiVersion: plugness/v1alpha1
+kind: Blueprint
+metadata: {name: reviewer}
+spec:
+  purpose: 구현 결과를 검토하고 차단 문제를 보고한다.
+  instructions: |-
+    Review the submitted change against the done criteria.
+    Report blocking issues first. Do not modify files.
+  handle: reviewer@shop
+  domains: [shop]
+  tools: [Read]
+  fence: {fs: read_only, net: off, shell: off}
+  shield: [code-shield]
+```
+
 `delegate` 목록의 각 항목은 세 필드로 구성됩니다.
 
 - `to` : 일을 맡길 대상 Sub-agent Blueprint입니다.
@@ -69,11 +88,11 @@ Main Agent의 `plugness_delegate` 호출은 위임 계약을 담습니다.
 {"blueprint": "implementer", "task_type": "bugfix",
  "task": {"goal": "Charge the shipping fee once per order.",
           "done_criteria": ["All regression tests pass", "Only src files change"],
-          "base_commit": "3f9c2e1"},
+          "base_commit": "3f9c2e1d8b7a6c5e4f3021a9b8c7d6e5f4a3b2c1"},
  "budget": {"task_usd": 2.0}}
 ```
 
-사람이 같은 일을 CLI로 할 수도 있습니다.
+`base_commit`에는 40자 전체 커밋 해시나 `HEAD`를 씁니다. 사람이 같은 일을 CLI로 할 수도 있습니다.
 
 ```sh
 plugness task delegate --blueprint implementer --task-type bugfix --goal "Charge the shipping fee once per order." --done "All regression tests pass" --base-commit HEAD

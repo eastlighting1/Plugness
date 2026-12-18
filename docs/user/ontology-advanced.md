@@ -4,6 +4,8 @@
 
 Use the current core and frontend bundle with its matching `frontends.lock`. `plugness-onto` is a read-only inspection executable; `plugness-frontend-onto` accepts the same commands and continues to serve FEP on stdin/stdout when invoked without arguments.
 
+Python and npm packages do not put `plugness-onto` on `PATH`, so `uv run plugness-onto` and `npx plugness-onto` do not find it. Use the [Windows ZIP](https://github.com/eastlighting1/Plugness/releases), or call the file that the package installed: `.venv\Lib\site-packages\plugness\bin\plugness-onto.exe` (Python) or `node_modules\plugness-onto\bin\plugness-onto.exe` (npm).
+
 ## Explain the Effective Value
 
 ```sh

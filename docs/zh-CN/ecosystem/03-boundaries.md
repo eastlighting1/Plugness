@@ -83,12 +83,11 @@ spec:
     fs: workcell      # read_only | workcell | paths
     shell: off        # on | off
     net: off          # off | egress
-    paths: []         # fs: paths 时的允许路径
 ```
 
 Fence 控制三个边界：
 
-- **文件系统（`fs`）**：默认 `workcell` 仅限自身 Workcell 内读写；`read_only` 禁止写入（`tools` 含写入工具报 `PLG-6001`）；`paths` 仅允许 `fence.paths` 中的路径（越界报 `PLG-6026`）。
+- **文件系统（`fs`）**：默认 `workcell` 仅限自身 Workcell 内读写；`read_only` 禁止写入（`tools` 含写入工具报 `PLG-6001`）；`paths` 仅允许 `fence.paths` 中的路径，且该字段只能与 `fs: paths` 一起使用（越界报 `PLG-6026`）。
 - **Shell（`shell`）**：默认 `off`，关闭状态下列出 Shell 工具报 `PLG-6012`。
 - **网络（`net`）**：默认 `off`，设为 `egress` 表示所有外连经由 Egress Proxy（未引用 Egress 报 `PLG-6010`）。
 
@@ -110,6 +109,7 @@ spec:
     - {id: read-any, tool: Read, decide: allow}
     - {id: write-src, tool: Write, decide: allow,
        match: {arg: {pointer: /file_path, glob: "src/**"}}}
+    - {id: patch, tool: apply_patch, decide: allow}
     - {id: git-readonly, tool: Bash, decide: allow,
        match: {argv: [git, {any: [status, diff, log]}, "**"]}}
     - {id: no-force-push, tool: Bash, decide: deny,
@@ -301,7 +301,7 @@ spec:
 ### 运行行为
 
 - `secrets` 为“Connector 名称 → `secret://名称` 引用”映射表；配置中出现疑似明文机密报 `PLG-6005` 且不打印该值。
-- Connector 所需密钥未映射报 `PLG-4005`，密钥库查无此引用在 `plan` 阶段报 `PLG-4006`。
+- Connector 所需密钥未映射报 `PLG-4005`，密钥库查无此引用在 `plan` 阶段报 `PLG-4006`。默认密钥库读取同名大写环境变量，例如 `secret://orders_api` 对应 `ORDERS_API`。
 - 密钥按次从 Broker 取出并仅传给 Connector 进程，返回值与审计记录均脱敏。
 - Agent 会话环境变量按白名单组装；获取密钥失败直接报 `PLG-9030` 失败不回退。
 - 基于文件的密钥存储须放在 Workcell 与共享路径之外的私有目录。

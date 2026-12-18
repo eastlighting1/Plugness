@@ -127,6 +127,71 @@ fn singleton_and_alarm_checks_have_exact_boundaries() {
     );
 }
 
+/// CHK for DR-RCH-03: the instructions open every session of a Blueprint, so a
+/// date with a time, a UUID or a session ID in them is stale or breaks the prefix.
+pub fn volatile_instruction_errors(document: &Value) -> Vec<Issue> {
+    static VOLATILE: std::sync::OnceLock<regex::Regex> = std::sync::OnceLock::new();
+    let volatile = VOLATILE.get_or_init(|| {
+        regex::Regex::new(concat!(
+            r"\b[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt ][0-9]{2}:[0-9]{2}",
+            r"|\b[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\b",
+            r"|\bs-[0-9a-f]{12}-[0-9a-f]{8}\b",
+        ))
+        .expect("fixed volatile pattern")
+    });
+    document["resources"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .enumerate()
+        .filter(|(_, r)| {
+            r["kind"] == "Blueprint"
+                && r["spec"]["instructions"]
+                    .as_str()
+                    .is_some_and(|text| volatile.is_match(text))
+        })
+        .map(|(resource_index, _)| Issue {
+            code: "PLG-6030",
+            resource_index,
+            path: "spec.instructions".into(),
+        })
+        .collect()
+}
+
+#[test]
+fn volatile_values_in_instructions_are_found_and_stable_text_is_not() {
+    let found = |text: &str| {
+        let document = serde_json::json!({"resources":[
+            {"kind":"Blueprint","name":"coder","spec":{"instructions":text}},
+            {"kind":"Brief","name":"task","spec":{"values":{"goal":"Fix it at 2026-11-05T09:00:00Z"}}}
+        ]});
+        volatile_instruction_errors(&document)
+    };
+    for text in [
+        "Started at 2026-11-05T09:00:00Z",
+        "Started at 2026-11-05 09:00",
+        "Request 3f2504e0-4f89-41d3-9a0c-0305e82c3301",
+        "session s-0123456789ab-cdef0123",
+    ] {
+        assert_eq!(
+            found(text),
+            vec![Issue {
+                code: "PLG-6030",
+                resource_index: 0,
+                path: "spec.instructions".into()
+            }],
+            "{text}"
+        );
+    }
+    for text in [
+        "Follow the policy of 2026-11-05.",
+        "Run the job at 09:00.",
+        "Use the s-curve at commit 3f9c2e1.",
+    ] {
+        assert!(found(text).is_empty(), "{text}");
+    }
+}
+
 pub fn singleton_errors(document: &Value) -> Vec<Issue> {
     let Some(resources) = document["resources"].as_array() else {
         return Vec::new();
@@ -1265,6 +1330,7 @@ pub fn partial_report(
     issues.extend(singleton_errors(document));
     issues.extend(delegation_errors(document));
     issues.extend(delegation_tool_errors(document));
+    issues.extend(volatile_instruction_errors(document));
     issues.extend(required_backend_errors(document));
     issues.extend(secret_findings.iter().map(|finding| Issue {
         code: "PLG-6005",

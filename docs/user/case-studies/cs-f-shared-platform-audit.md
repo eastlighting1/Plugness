@@ -371,8 +371,8 @@ seq 902122  2026-12-03T05:12:58.467Z  artifact    payments/sup-77120/workcell.di
 모든 레코드에 당시 적용된 `live_rev 41`과 규칙 ID, 산출물 해시가 함께 찍혀 있습니다. 마지막으로 `read --snapshot`으로 그날의 설정과 Run Fingerprint를 그대로 꺼냅니다.
 
 ```sh
-plugness --json read run_config --snapshot sha256:aa19…3e07
-plugness --json read effective_config --role settlement --snapshot sha256:aa19…3e07
+plugness --json --domain payments read run_config --snapshot sha256:aa19…3e07
+plugness --json --domain payments read effective_config --role settlement --snapshot sha256:aa19…3e07
 ```
 
 ```json

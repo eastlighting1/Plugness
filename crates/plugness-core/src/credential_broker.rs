@@ -211,19 +211,32 @@ pub(crate) fn read_one(
     let project = crate::external_backend::project(document).ok_or("project_missing")?;
     store(Origin { root, document }, project, vec![name.to_owned()], &[root])?.get(name)
 }
+/// The secrets of a Blueprint that its store does not give, each with the
+/// Connector that it is mapped to. The values are dropped.
+pub(crate) fn unknown(root: &Path, document: &Value, blueprint: &str) -> Vec<(String, String)> {
+    let Ok(spec) = crate::knowledge_index::resource(document, "Blueprint", blueprint) else {
+        return Vec::new();
+    };
+    let mut found: Vec<_> = spec["secrets"]
+        .as_object()
+        .into_iter()
+        .flatten()
+        .flat_map(|(connector, refs)| {
+            refs.as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|r| r.as_str()?.strip_prefix("secret://"))
+                .map(|name| (name.to_owned(), connector.clone()))
+        })
+        .filter(|(name, _)| read_one(root, document, name).is_err())
+        .collect();
+    found.sort();
+    found
+}
 /// Says which secret of a Blueprint its store does not give, without the value.
 pub(crate) fn missing(root: &Path, document: &Value, blueprint: &str) -> Option<String> {
-    let spec = crate::knowledge_index::resource(document, "Blueprint", blueprint).ok()?;
     let options = &crate::external_backend::project(document)?["backends"]["secret"];
-    let names: BTreeSet<&str> = spec["secrets"]
-        .as_object()?
-        .values()
-        .flat_map(|refs| refs.as_array().into_iter().flatten())
-        .filter_map(|r| r.as_str()?.strip_prefix("secret://"))
-        .collect();
-    let name = names
-        .into_iter()
-        .find(|name| read_one(root, document, name).is_err())?;
+    let (name, _) = unknown(root, document, blueprint).into_iter().next()?;
     Some(if let Some(extension) = options["extension"].as_str() {
         format!("the secret store \"{extension}\" gave no value for secret://{name}")
     } else if options["options"]["type"] == "file" {

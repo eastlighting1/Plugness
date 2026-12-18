@@ -282,7 +282,7 @@ spec:
     task_id: shop-412
     issue: "상품 세 개 주문 시 배송비가 세 번 청구됨 (이수아, 고객센터)"
     goal: Charge the shipping fee once per order.
-    base_commit: 3f9c2e1
+    base_commit: 3f9c2e1d8b7a6c5e4f3021a9b8c7d6e5f4a3b2c1  # 40자 전체 해시 (git rev-parse HEAD)
     done_criteria: [All regression tests pass, Only src files change]
 ```
 

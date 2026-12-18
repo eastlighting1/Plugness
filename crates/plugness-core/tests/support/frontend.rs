@@ -192,6 +192,8 @@ fn main() {
             "plan-read-only",
             "plan-heterogeneous",
             "plan-manifest-change",
+            "plan-connector",
+            "plan-volatile",
         ]
         .contains(&mode.as_str())
         {
@@ -233,6 +235,16 @@ fn main() {
                 }
                 if mode == "plan-heterogeneous" {
                     ir["resources"].as_array_mut().unwrap().push(json!({"kind":"Blueprint","name":"writer","spec":{"instructions":"Write","tools":[],"shield":[]},"origin":{"spec":{"layer":"project","source":"config.json"}}}));
+                }
+                if mode == "plan-connector" {
+                    ir["resources"][1]["spec"]["tools"] = json!(["devtools.hello"]);
+                    ir["resources"][1]["spec"]["secrets"] =
+                        json!({"devtools":["secret://plan_test_token"]});
+                    ir["resources"].as_array_mut().unwrap().push(json!({"kind":"Connector","name":"devtools","spec":{"type":"command","tools":[{"name":"hello","description":"Hello","argv":["plugness-no-such-program"],"input":{"type":"object","properties":{},"additionalProperties":false},"output":"text","returns":["output"]}]},"origin":{"spec":{"layer":"project","source":"config.json"}}}));
+                }
+                if mode == "plan-volatile" {
+                    ir["resources"][1]["spec"]["instructions"] =
+                        json!("Started at 2026-11-05T09:00:00Z");
                 }
                 if mode == "plan-class-error" {
                     ir["resources"][0]["spec"]["classes"]["standard"]["effort"] = json!("ultra");

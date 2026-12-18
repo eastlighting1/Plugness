@@ -12,14 +12,10 @@
 Register this adapter in your project configuration under `Extension` (`kind: Extension`, `type: backend`) and run the built-in contract test:
 
 ```sh
-plugness backend test <extension-name>
+plugness backend test <extension-name> --interface LedgerStore
 ```
 
-You can also target a specific backend interface with `--interface`:
-
-```sh
-plugness backend test <extension-name> --interface ledger
-```
+`--interface` takes the interface name as `main.mjs` lists it (`LedgerStore`, `QueueStore`, `SecretStore`, and so on). You can omit it once the extension is attached under `Project.spec.backends`.
 
 ## Adapting for Production
 

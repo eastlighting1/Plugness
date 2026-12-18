@@ -38,6 +38,7 @@ npm i plugness-core plugness-iac
 plugness init --frontend yaml --preset readonly
 plugness pack lock
 plugness validate
+plugness fmt --yes
 plugness fmt --check
 ```
 

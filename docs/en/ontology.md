@@ -82,7 +82,6 @@ RDF represents unordered **sets** and ordered **lists** differently:
 ex:worker a plg:Blueprint ;
     plg:class "standard" ;
     plg:uses plg:Read ;
-    plg:uses plg:Grep ;
     plg:fenceFs "read_only" ;
     plg:fenceShell "off" .
 ```

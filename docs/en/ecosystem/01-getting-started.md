@@ -20,6 +20,8 @@ npm i plugness
 
 If you installed locally in a project, substitute `uv run plugness` or `npx plugness` for `plugness` in the commands below. To call Plugness from code instead of the CLI, use the Node.js or Python API from the same package; both evaluate through the exact same Rust core, so policy decisions are identical.
 
+On Windows, use PowerShell 7.3 or later for commands with a JSON argument such as `'["a"]'`; Windows PowerShell 5.1 strips the inner quotes.
+
 ## 1.2 Project File Layout
 
 A Plugness project consists of `plugness.yaml` at the root and resource directories under `.plugness/`.
@@ -78,7 +80,8 @@ spec: {...}                # kind-specific body
 The fastest way to begin is generating a skeleton from a built-in preset:
 
 ```sh
-plugness --root my-project init --preset readonly
+mkdir my-project
+plugness --root my-project init --frontend yaml --preset readonly
 ```
 
 Choose from seven presets based on your goal:
@@ -374,7 +377,7 @@ All Reader responses share a common JSON envelope. Missing targets, denied acces
 ## 1.8 Command Summary for This Chapter
 
 ```sh
-plugness init --preset NAME                      # Generate initial project files
+plugness init --frontend yaml --preset NAME      # Generate initial project files
 plugness validate                                # Validate config and print snapshot ID
 plugness plan --host claude|codex                # Check required vs. achievable levels
 plugness doctor --host H --probe --require L3    # Probe host enforcement

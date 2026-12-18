@@ -284,15 +284,7 @@ impl Service<'_> {
         let target: Handle = to.parse().map_err(|_| invalid())?;
         let kind = string(p, "type")?;
         let payload = &p["payload"];
-        let route = routes["hub"]["routes"].as_array().and_then(|a| {
-            a.iter().find(|r| {
-                r["from"] == from
-                    && r["to"] == to
-                    && r["types"]
-                        .as_array()
-                        .is_none_or(|a| a.iter().any(|v| v == kind))
-            })
-        });
+        let route = super::hub::route(&routes["hub"], &from, to, kind);
         let max = routes["hub"]["queue_limit"].as_u64().unwrap_or(1000);
         let cap = routes["hub"]["max_payload_bytes"]
             .as_u64()

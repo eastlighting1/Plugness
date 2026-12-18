@@ -237,6 +237,8 @@ spec:
          types: [question], cross_domain: true}
       - {id: settlement-answers, from: settlement@payments, to: support-bot@support,
          types: [submit], cross_domain: true}
+      - {id: operator-asks-settlement, from: operator@payments, to: settlement@payments,
+         types: [question]}
 ```
 
 Hub 스펙은 라우팅 표와 용량 제한으로 구성됩니다.
@@ -248,9 +250,9 @@ Hub 스펙은 라우팅 표와 용량 제한으로 구성됩니다.
 
 메시지 필드는 `from`, `to`, `task_id`, `type`, `payload`, `chain`으로 고정되어 있습니다.
 
-라우팅 표에 없는 경로, 허용되지 않은 유형, `cross_domain: false`인 Domain 간 전송은 모두 `PLG-9009` 오류로 거부됩니다.
+라우팅 표에 없는 경로나 허용되지 않은 유형은 `no_route`로, 허용하지 않은 Domain 간 전송은 `domain_mismatch`로 거부됩니다.
 
-스키마 검증에 실패한 메시지는 dead-letter 대기열로 이동해 나중에 조사할 수 있으며, 대기열이 가득 차면 `PLG-9031` 오류로 새 메시지를 거절합니다.
+거부됐거나 스키마 검증에 실패한 메시지는 dead-letter 대기열로 이동해 나중에 조사할 수 있으며, 대기열이 가득 차면 `PLG-9031` 오류로 새 메시지를 거절합니다.
 
 `question`을 받은 Handle에 실행 중인 세션이 없으면 새 작업으로 세션을 시작합니다. 그 Agent의 답은 물은 쪽에 `submit`으로 돌아가고, 작업은 Check를 통과하면 자동으로 끝납니다.
 
@@ -259,10 +261,10 @@ Hub 스펙은 라우팅 표와 용량 제한으로 구성됩니다.
 전달된 메시지는 Input Shield(`applies_to: agent_message`)를 지나며, 기본 대기열인 SQLite는 `Project.backends.queue`로 교체할 수 있습니다.
 
 ```sh
-plugness hub send --to settlement@payments --type question --payload '{"merchant":"M-2231","question":"정산 보류 사유"}'
+plugness --domain payments hub send --to settlement@payments --type question --payload '{"merchant":"M-2231","question":"정산 보류 사유"}'
 ```
 
-사람이 보낸 메시지의 출발지는 `operator@<domain>`이므로, 이 명령을 쓰려면 라우팅 표에 `from: operator@payments, to: settlement@payments` 경로가 있어야 합니다. Agent는 `plugness_hub_send` 도구로 메시지를 보냅니다.
+사람이 보낸 메시지의 출발지는 `operator@<domain>`이므로, 이 명령을 쓰려면 위 예의 `operator-asks-settlement`처럼 라우팅 표에 경로가 있어야 합니다. 라우팅 표를 고친 뒤에는 `plugness serve`를 다시 시작하거나 `plugness apply`를 실행하세요. 그 전에는 앞서 활성화된 표로 판정합니다. Agent는 `plugness_hub_send` 도구로 메시지를 보냅니다.
 
 **실행 중 변경** : 라우팅 표는 자유, P3(다음 메시지)입니다. 메시지 스키마는 불변입니다.
 
@@ -384,9 +386,11 @@ spec:
 어댑터는 `type: backend` Extension으로 만들고 `include`로 읽습니다. 어댑터를 붙이기 전에 계약 시험을 먼저 돌리세요.
 
 ```sh
-plugness backend test postgres-ledger
-plugness backend test vault-secrets
+plugness backend test postgres-ledger --interface LedgerStore
+plugness backend test vault-secrets --interface SecretStore
 ```
+
+`--interface`는 시험할 계약의 이름이며, 어댑터를 아직 `backends`에 붙이지 않았다면 반드시 적어야 합니다. 쓸 수 있는 이름은 `LedgerStore`, `QueueStore`, `TrailStore`, `LiveStore`, `ArtifactStore`, `CacheStore`, `IndexStore`, `SecretStore`, `MetricsSink`, `Notifier`입니다.
 
 명령에 넘기는 이름은 Extension 이름입니다. 이 시험은 격리된 임시 저장소에서 어댑터 계약을 확인하고 그 코드 해시를 기억합니다. 시험을 통과하지 않았거나 통과한 뒤 코드가 바뀐 어댑터는 쓰지 않으며, 세션은 시작 전에 이유와 함께 종료됩니다.
 

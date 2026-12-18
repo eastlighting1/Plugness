@@ -278,6 +278,8 @@ Day 2 09:42 [core]   reinjected fixed block: brief, ledger summary, directive re
 
 Live Config의 키는 `<Kind>/<이름>:spec.<키 경로>` 형식이고 값은 JSON입니다. 정책 규칙 목록 전체를 보내되, 스테이징 규칙만 `deny`로 바꿉니다.
 
+이 블록은 PowerShell 7.3 이상(`pwsh`)에서 실행하세요. Windows PowerShell 5.1은 JSON 인자 안의 따옴표를 없앱니다. 또 `serve`나 실행으로 설정이 활성화된 상태여야 하며, 아니면 `snapshot_absent`로 끝납니다.
+
 ```powershell
 plugness live set "Policy/migrator-policy:spec.rules" `
   ((@(

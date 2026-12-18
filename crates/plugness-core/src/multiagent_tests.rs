@@ -1126,6 +1126,37 @@ fn cross_domain_hub_uses_authenticated_route_receipts_not_receiver_task_identity
 }
 
 #[test]
+fn the_routing_table_rules_what_the_operator_sends() {
+    let root = Root::new();
+    let raw = json!({"irVersion":plugness_types::IR_VERSION,"frontend":{"name":"ir","version":"0.1.0","binarySha256":"a".repeat(64)},"inputs":[],"resources":[
+        {"kind":"Project","name":"demo","spec":{"domains":[{"id":"default"}],"classes":{"standard":{"model":"m","max_turns":20}}}},
+        {"kind":"Blueprint","name":"expert","spec":{"instructions":"Work","tools":[],"shield":[],"handle":"expert@default"}},
+        {"kind":"Blueprint","name":"other","spec":{"instructions":"Work","tools":[],"shield":[],"handle":"other@default"}},
+        {"kind":"Routes","name":"routes","spec":{"hub":{"routes":[{"id":"ask","from":"operator@default","to":"expert@default","types":["question"]}]}}}
+    ]});
+    let ir = plugness_ir::document::normalize_direct_ir(&raw, &"fixture.json".parse().unwrap()).unwrap();
+    let artifacts = crate::snapshot_publication::Artifacts::from_candidate(
+        plugness_ir::snapshot::candidate(&ir.value).unwrap(),
+        &Default::default(),
+    )
+    .unwrap();
+    crate::snapshot_publication::publish(&root.0, &artifacts).unwrap();
+    crate::active_reference::replace(&root.0, artifacts.digest()).unwrap();
+    let mut store = root.store();
+    let mut send = |to: &str, kind: &str| {
+        let message = json!({"to":to,"type":kind,"payload":{"question":"why"}});
+        hub::operator_send(&root.0, &mut store, &domain(), &message, 4)
+    };
+    assert_eq!(send("expert@default", "question").unwrap()["queued"], true);
+    for (to, kind) in [("expert@default", "progress"), ("other@default", "question")] {
+        assert!(matches!(send(to, kind), Err(Error::Rejected("no_route"))), "{to} {kind}");
+    }
+    let count = |sql: &str| store.connection.query_row(sql, [], |r| r.get::<_, u64>(0)).unwrap();
+    assert_eq!(count("SELECT COUNT(*) FROM hub_queue"), 1);
+    assert_eq!(count("SELECT COUNT(*) FROM hub_dead WHERE reason='no_route'"), 2);
+}
+
+#[test]
 fn hub_question_wakes_the_configured_agent_and_its_answer_returns_to_the_asker() {
     let root = Root::new();
     let mut store = root.store();

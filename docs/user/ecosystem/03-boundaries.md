@@ -87,12 +87,11 @@ spec:
     fs: workcell      # read_only | workcell | paths
     shell: off        # on | off
     net: off          # off | egress
-    paths: []         # fs: paths일 때 허용 경로
 ```
 
 Fence의 세 영역은 다음과 같이 동작합니다.
 
-- **파일 시스템 (`fs`)** : 기본값 `workcell`에서는 자기 Workcell 안에서만 읽고 씁니다. `read_only`는 쓰기를 금지해 `tools`에 쓰기 도구가 들어 있으면 `PLG-6001` 오류가 발생합니다. `paths`는 `paths` 목록의 경로만 허용하며, 프로젝트 루트와 공유 경로 바깥을 지정하면 `PLG-6026` 오류가 납니다.
+- **파일 시스템 (`fs`)** : 기본값 `workcell`에서는 자기 Workcell 안에서만 읽고 씁니다. `read_only`는 쓰기를 금지해 `tools`에 쓰기 도구가 들어 있으면 `PLG-6001` 오류가 발생합니다. `paths`는 `fence.paths: [docs, src]`처럼 적은 경로만 허용하며(`fence.paths`는 이 경우에만 적을 수 있습니다), 프로젝트 루트와 공유 경로 바깥을 지정하면 `PLG-6026` 오류가 납니다.
 - **셸 (`shell`)** : 기본값은 `off`이며, `off` 상태에서 셸 도구를 `tools`에 넣으면 `PLG-6012` 오류가 발생합니다.
 - **네트워크 (`net`)** : 기본값은 `off`입니다. `egress`로 설정하면 외부 통신이 Egress Proxy를 거쳐서만 나가며, 연결된 Egress 참조가 없으면 `PLG-6010` 오류가 발생합니다.
 
@@ -116,6 +115,7 @@ spec:
     - {id: read-any, tool: Read, decide: allow}
     - {id: write-src, tool: Write, decide: allow,
        match: {arg: {pointer: /file_path, glob: "src/**"}}}
+    - {id: patch, tool: apply_patch, decide: allow}
     - {id: git-readonly, tool: Bash, decide: allow,
        match: {argv: [git, {any: [status, diff, log]}, "**"]}}
     - {id: no-force-push, tool: Bash, decide: deny,
@@ -317,7 +317,7 @@ spec:
 ### 동작
 
 - `secrets`는 "Connector 이름 → `secret://이름` 참조"의 대응 표입니다. 비밀값 자체는 설정에 쓰지 마세요. 설정에 평문 비밀처럼 보이는 값이 있으면 `PLG-6005` 오류가 발생하며 값은 출력하지 않습니다.
-- Connector가 쓰는 비밀이 Blueprint에 대응되지 않으면 `PLG-4005` 오류가, 비밀 저장소가 모르는 참조면 `plan` 단계에서 `PLG-4006` 오류가 발생합니다.
+- Connector가 쓰는 비밀이 Blueprint에 대응되지 않으면 `PLG-4005` 오류가, 비밀 저장소가 모르는 참조면 `plan` 단계에서 `PLG-4006` 오류가 발생합니다. 기본 저장소는 이름을 대문자로 바꾼 환경 변수를 읽으므로 `secret://orders_api`의 값은 `ORDERS_API`에 넣습니다.
 - 비밀값은 호출할 때마다 Broker에서 받아 Connector 프로세스에만 전달하며, 반환값과 감사 기록에서는 마스킹합니다.
 - Agent 세션의 환경 변수는 허용 목록으로만 구성합니다.
 - 비밀을 가져오지 못하면 `PLG-9030` 오류로 호출이 실패하며 다른 출처로 대체하지 않습니다.

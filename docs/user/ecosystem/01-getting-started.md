@@ -20,6 +20,8 @@ npm i plugness
 
 프로젝트 로컬로 설치했다면 아래 모든 명령에서 `plugness` 대신 `uv run plugness` 또는 `npx plugness`를 사용하세요. CLI 대신 코드에서 직접 호출해야 한다면 같은 패키지의 Node.js·Python API를 쓸 수 있으며, CLI와 동일한 Rust 코어로 판정하므로 결과는 완전히 같습니다.
 
+Windows에서 `'["a"]'`처럼 JSON을 인자로 넘기는 명령은 PowerShell 7.3 이상에서 실행하세요. Windows PowerShell 5.1은 안쪽 따옴표를 없앱니다.
+
 ## 1.2 프로젝트의 파일 배치
 
 Plugness 프로젝트는 루트의 `plugness.yaml`과 `.plugness/` 아래 리소스 폴더들로 구성됩니다.
@@ -78,7 +80,8 @@ spec: {...}                # 종류별 본문
 가장 빠른 방법은 내장 프리셋으로 기본 뼈대를 만드는 것입니다.
 
 ```sh
-plugness --root my-project init --preset readonly
+mkdir my-project
+plugness --root my-project init --frontend yaml --preset readonly
 ```
 
 목적에 따라 7개 프리셋 중 하나를 고를 수 있습니다.
@@ -398,7 +401,7 @@ plugness read list --kind Blueprint
 ## 1.8 이 장의 명령 요약
 
 ```sh
-plugness init --preset NAME                      # 프로젝트 초기 파일 생성
+plugness init --frontend yaml --preset NAME      # 프로젝트 초기 파일 생성
 plugness validate                                # 설정 검증 및 스냅샷 ID 출력
 plugness plan --host claude|codex                # 요구·가능 집행 수준 확인
 plugness doctor --host H --probe --require L3    # 호스트 실측

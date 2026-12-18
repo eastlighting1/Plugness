@@ -236,6 +236,30 @@ fn assess(request: Request<'_>, found: &Accepted) -> Output {
     output.data["host"] = json!(request.host);
     output.data["components"] = json!(rows);
     output.data["files"] = files;
+    let mut program = None;
+    let mut secrets = Vec::new();
+    for name in &found.names {
+        program = program.or_else(|| {
+            crate::connector_gateway::missing_program(request.project_root, &found.document, name)
+        });
+    }
+    let unready = crate::external_backend::ready(request.project_root, &found.document).err();
+    if let Some(message) = &unready {
+        let _ = writeln!(text, "\nA run cannot start yet: {message}");
+    }
+    // An adapter that is not admitted yet cannot say which secrets it knows.
+    let external = crate::external_backend::project(&found.document)
+        .is_some_and(|project| project["backends"]["secret"].get("extension").is_some());
+    if unready.is_none() || !external {
+        for name in &found.names {
+            for (secret, connector) in
+                crate::credential_broker::unknown(request.project_root, &found.document, name)
+            {
+                secrets.push(format!("{name}: secret://{secret} of connector {connector}"));
+                output.diagnostics.push(unknown_secret(found, name, &connector, &secret));
+            }
+        }
+    }
     let rejected = output.data["reason"] == "host_capability_rejected";
     if rejected && below.is_empty() {
         let codes: Vec<_> = output
@@ -246,7 +270,26 @@ fn assess(request: Request<'_>, found: &Accepted) -> Output {
             .collect();
         output.exit_code = 4;
         let _ = write!(text, "Result: this host cannot run the configuration: {}", codes.join(", "));
-    } else if below.is_empty() {
+    } else if !below.is_empty() {
+        output.exit_code = 4;
+        output.data["reason"] = json!("required_level_not_achievable");
+        output.data["code"] = json!("PLG-7001");
+        let _ = write!(text, "Result: PLG-7001 not achievable on this host: {}", below.join("; "));
+    } else if !secrets.is_empty() {
+        output.exit_code = 3;
+        output.data["reason"] = json!("secret_unknown");
+        output.data["code"] = json!("PLG-4006");
+        let _ = write!(
+            text,
+            "Result: PLG-4006 the secret store does not know: {}",
+            secrets.join("; ")
+        );
+    } else if let Some(message) = program {
+        output.exit_code = 4;
+        output.data["reason"] = json!("connector_program_missing");
+        output.data["message"] = json!(message);
+        let _ = write!(text, "Result: {message}");
+    } else {
         output.exit_code = 0;
         output.data["reason"] = json!("planned");
         let _ = write!(
@@ -254,14 +297,28 @@ fn assess(request: Request<'_>, found: &Accepted) -> Output {
             "Result: OK. Measure this host with: plugness doctor --host {} --probe",
             request.host
         );
-    } else {
-        output.exit_code = 4;
-        output.data["reason"] = json!("required_level_not_achievable");
-        output.data["code"] = json!("PLG-7001");
-        let _ = write!(text, "Result: PLG-7001 not achievable on this host: {}", below.join("; "));
     }
     output.text = text;
     output
+}
+fn unknown_secret(found: &Accepted, blueprint: &str, connector: &str, secret: &str) -> Value {
+    let reference = format!("secret://{secret}");
+    let diagnostic = plugness_ir::diagnostic::Diagnostic::from_catalog(
+        "PLG-4006",
+        "core",
+        &BTreeMap::from([("ref", reference.as_str()), ("connector", connector)]),
+    )
+    .expect("fixed catalog arguments");
+    let resource = found.document["resources"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .find(|r| r["kind"] == "Blueprint" && r["name"] == blueprint);
+    match resource {
+        Some(resource) => diagnostic.at_resource(resource, &format!("spec.secrets.{connector}")),
+        None => diagnostic,
+    }
+    .to_json()
 }
 fn proposal(request: &Request<'_>, found: &Accepted) -> Result<Value, Output> {
     let root = request
@@ -304,9 +361,9 @@ pub fn apply(
         Ok(found) => found,
         Err(output) => return output,
     };
-    // What the host cannot reach needs no measurement.
+    // What a plan already refuses needs no measurement.
     let mut planned = assess(request, &found);
-    if planned.exit_code == 4 {
+    if [3, 4].contains(&planned.exit_code) {
         planned.data["apply"] = json!({"confirmed":options.confirmed,"dry_run":options.dry_run,"written":false});
         planned.text.push_str("\nNothing was written.");
         return planned;

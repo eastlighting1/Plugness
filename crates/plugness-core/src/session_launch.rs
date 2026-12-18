@@ -75,7 +75,8 @@ pub(crate) fn launch(root: &Path, args: &[String]) -> Result<Value, &'static str
     let report = crate::private_state::directory(root, ".plugness/state/requests")
         .map_err(|_| "request_store_failed")?
         .join(format!("session-{}.json", plugness_ir::canonical::sha256_hex(&random)));
-    let environment: Vec<_> = std::env::vars_os()
+    let environment: Vec<_> = ContainedChild::inherited_environment()
+        .into_iter()
         .filter(|(key, _)| key != "PLUGNESS_PROCESS_GROUP_TOKEN" && key != "PLUGNESS_SESSION")
         .collect();
     let mut child = ContainedChild::spawn_with_args(

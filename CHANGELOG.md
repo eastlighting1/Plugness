@@ -6,6 +6,17 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `plugness plan`이 실행 전에 막힐 설정을 찾아냅니다. 비밀 저장소가 모르는 `secret://` 참조는 `PLG-4006`(종료 코드 3)으로, Connector의 프로그램이 없으면 `connector_program_missing`(종료 코드 4)으로 끝납니다. `apply`도 같은 이유로 파일을 쓰지 않습니다.
+- `plugness hub send`가 라우팅 표를 따릅니다. `operator@<domain>`에서 출발하는 경로가 표에 없으면 `no_route`로 거부하고 메시지를 dead-letter 대기열에 남깁니다.
+- `instructions`에 시각이 붙은 날짜, UUID, Plugness 세션 ID가 있으면 `validate`가 `PLG-6030` 오류로 거부합니다.
+
+### Fixed
+
+- Windows에서 `cmd.exe`를 거쳐 `plugness serve`를 실행하면 모든 작업이 `host_start_failed`로 끝나던 문제를 고쳤습니다. `cmd.exe`가 만드는 `=C:` 같은 숨은 환경 변수 때문에 워커가 시작되지 못했습니다. 워커를 시작하지 못한 이유는 이제 Action Trail의 `worker_not_started`에 남습니다.
+- 시작하기, YAML·Ontology 안내, 에코시스템 2·3·5·6장, 사례 A·E·F에서 그대로 실행하면 실패하던 명령과 예제를 고쳤습니다.
+
 ### Removed
 
 - 개발 단계별 인수 기록(`tracking/`, `docs/history/`), 자동 생성 추적표, 쓰지 않는 CI 템플릿과 이 기록만 검사하던 스크립트를 저장소에서 뺐습니다. 이전 내용은 `v0.1.6` 태그에서 볼 수 있습니다. 제품 동작은 바뀌지 않습니다.

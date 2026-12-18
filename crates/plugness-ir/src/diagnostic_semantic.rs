@@ -335,6 +335,11 @@ fn arguments(
                 return None;
             }
         }
+        "PLG-6030" if kind == "Blueprint" => {
+            if !crate::semantic::volatile_instruction_errors(document).contains(issue) {
+                return None;
+            }
+        }
         "PLG-6029" if kind == "Watch" => {
             if !crate::semantic::alarm_window_warnings(document).contains(issue) {
                 return None;

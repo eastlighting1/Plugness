@@ -45,7 +45,7 @@ spec:
   instructions: Read the project and report findings.
 ```
 
-직접 파일을 만드는 대신 새 디렉터리에서 `plugness init --preset readonly`를 실행해 기본 파일 계획을 생성할 수도 있습니다. 지원 프리셋은 `starter`, `readonly`, `code-worker`, `reviewer`, `net-closed`, `shield-basic`, `multi-agent` 총 7종입니다.
+직접 파일을 만드는 대신 새 디렉터리에서 `plugness init --frontend yaml --preset readonly`를 실행해 기본 파일 계획을 생성할 수도 있습니다. 지원 프리셋은 `starter`, `readonly`, `code-worker`, `reviewer`, `net-closed`, `shield-basic`, `multi-agent` 총 7종입니다.
 
 ```sh
 plugness pack lock

@@ -15,6 +15,8 @@ flowchart LR
 
 请始终与当前核心和前端构建包对应的 `frontends.lock` 配套使用。
 
+Python 与 npm 包不会把 `plugness-onto` 加入 `PATH`，因此无法通过 `uv run plugness-onto` 或 `npx plugness-onto` 运行。请使用 [Windows ZIP](https://github.com/eastlighting1/Plugness/releases)，或直接运行包内文件：Python 为 `.venv\Lib\site-packages\plugness\bin\plugness-onto.exe`，npm 为 `node_modules\plugness-onto\bin\plugness-onto.exe`。
+
 ## 解释有效值与推导链 (`explain`)
 
 使用 `explain` 可以追踪任意有效值的来源及其完整推导链，直至附带文件与行号证据的源三元组：

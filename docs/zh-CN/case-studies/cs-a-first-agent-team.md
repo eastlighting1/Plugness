@@ -264,7 +264,7 @@ spec:
     task_id: shop-412
     issue: "下单三件商品时运费被收取三次（李秀雅，客服中心）"
     goal: Charge the shipping fee once per order.
-    base_commit: 3f9c2e1
+    base_commit: 3f9c2e1d8b7a6c5e4f3021a9b8c7d6e5f4a3b2c1  # 完整 40 位哈希（git rev-parse HEAD）
     done_criteria: [All regression tests pass, Only src files change]
 ```
 

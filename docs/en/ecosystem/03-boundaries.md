@@ -85,12 +85,11 @@ spec:
     fs: workcell      # read_only | workcell | paths
     shell: off        # on | off
     net: off          # off | egress
-    paths: []         # allowed paths when fs: paths
 ```
 
 Fence covers three boundaries:
 
-- **Filesystem (`fs`)**: Defaults to `workcell`, restricting reads and writes to the Agent's own Workcell. `read_only` prohibits all writes (`PLG-6001` if write tools are listed). `paths` restricts access to `fence.paths` (`PLG-6026` if paths escape the project root or shared area).
+- **Filesystem (`fs`)**: Defaults to `workcell`, restricting reads and writes to the Agent's own Workcell. `read_only` prohibits all writes (`PLG-6001` if write tools are listed). `paths` restricts access to `fence.paths`, which may be set only with `fs: paths` (`PLG-6026` if paths escape the project root or shared area).
 - **Shell (`shell`)**: Defaults to `off`; listing a shell tool while `off` raises `PLG-6012`.
 - **Network (`net`)**: Defaults to `off`; setting `egress` routes all outbound traffic through Egress Proxy (`PLG-6010` if no Egress is referenced).
 
@@ -112,6 +111,7 @@ spec:
     - {id: read-any, tool: Read, decide: allow}
     - {id: write-src, tool: Write, decide: allow,
        match: {arg: {pointer: /file_path, glob: "src/**"}}}
+    - {id: patch, tool: apply_patch, decide: allow}
     - {id: git-readonly, tool: Bash, decide: allow,
        match: {argv: [git, {any: [status, diff, log]}, "**"]}}
     - {id: no-force-push, tool: Bash, decide: deny,
@@ -305,7 +305,7 @@ spec:
 ### Behavior
 
 - `secrets` maps Connector names to `secret://name` references. Never put plaintext secrets in config; values resembling plaintext secrets fail validation with `PLG-6005` without printing the value.
-- A secret required by a Connector but unmapped in the Blueprint raises `PLG-4005`; an unknown reference raises `PLG-4006` at `plan` time.
+- A secret required by a Connector but unmapped in the Blueprint raises `PLG-4005`; an unknown reference raises `PLG-4006` at `plan` time. The default store reads an environment variable named after the reference: `secret://orders_api` is `ORDERS_API`.
 - Secrets are fetched per call and passed only to the Connector process, then masked in return values and audit logs.
 - Agent session environment variables are built strictly from an allowlist.
 - Failed secret retrieval fails the call with `PLG-9030` without falling back.

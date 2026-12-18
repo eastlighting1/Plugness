@@ -15,6 +15,8 @@ flowchart LR
 
 코어·프런트엔드 번들과 일치하는 `frontends.lock`을 함께 사용하세요. `plugness-frontend-onto`를 인자 없이 실행하면 표준 입출력으로 프런트엔드 프로토콜(FEP)을 제공합니다.
 
+Python·npm 패키지는 `plugness-onto`를 `PATH`에 등록하지 않으므로 `uv run plugness-onto`나 `npx plugness-onto`로는 실행되지 않습니다. [Windows ZIP](https://github.com/eastlighting1/Plugness/releases)을 쓰거나 패키지가 설치한 파일을 직접 실행하세요. Python은 `.venv\Lib\site-packages\plugness\bin\plugness-onto.exe`, npm은 `node_modules\plugness-onto\bin\plugness-onto.exe`에 있습니다.
+
 ## 유효 값과 추론 근거 설명 (`explain`)
 
 어떤 설정 값이 어느 파일과 어떤 추론 규칙에서 비롯됐는지 추적할 때 `explain`을 사용합니다.

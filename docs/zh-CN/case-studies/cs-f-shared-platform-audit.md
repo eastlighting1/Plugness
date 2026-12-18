@@ -360,8 +360,8 @@ seq 902122  2026-12-03T05:12:58.467Z  artifact    payments/sup-77120/workcell.di
 最后，按快照 ID 还原当天真实生效的配置与运行指纹：
 
 ```sh
-plugness --json read run_config --snapshot sha256:aa19…3e07
-plugness --json read effective_config --role settlement --snapshot sha256:aa19…3e07
+plugness --json --domain payments read run_config --snapshot sha256:aa19…3e07
+plugness --json --domain payments read effective_config --role settlement --snapshot sha256:aa19…3e07
 ```
 
 ```json

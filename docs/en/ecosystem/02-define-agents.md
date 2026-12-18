@@ -112,6 +112,8 @@ spec:
   check: code-check
 ```
 
+This Blueprint refers to three resources defined in later chapters: `code-policy` and `code-shield` ([Chapter 3](03-boundaries.md)) and `code-check` ([Chapter 5](05-delegate-and-collect.md)). Create them before running `validate` or `run`; until then both stop with `PLG-4001`.
+
 ### Field Map
 
 | Group | Fields | Defaults |
@@ -127,7 +129,7 @@ spec:
 
 Put role-level principles in `instructions`, and keep task-specific details (issue number, base commit) in the Brief. Long instructions can live in a separate file inside the project root via `instructions: file://prompts/implementer.md`.
 
-Avoid dynamic values such as timestamps, random numbers, or session IDs in `instructions` because mutating the fixed prefix breaks prompt caching (`PLG-6030`). Remember that prohibition sentences like "Never modify tests" are guidance, not enforcement; use Output Shield's `allowed_paths` or Policy to actually block edits.
+Do not put dynamic values such as timestamps, random numbers, or session IDs in `instructions`: they change the fixed prefix and break prompt caching. A date with a time, a UUID, or a Plugness session ID in `instructions` fails validation with `PLG-6030`. Remember that prohibition sentences like "Never modify tests" are guidance, not enforcement; use Output Shield's `allowed_paths` or Policy to actually block edits.
 
 At startup, the hashes of the Blueprint and merged configuration are recorded in the Run Fingerprint. On Claude Code, user-local settings are blocked; on Codex, a session-specific `config.toml` and `AGENTS.md` are generated so user-global settings are never read. On resume, Plugness recomputes the Blueprint hash and rejects resumption with `PLG-9067` if it differs.
 
@@ -167,7 +169,7 @@ spec:
     task_id: shop-412
     issue: "Shipping fee is charged three times when ordering three items"
     goal: Charge the shipping fee once per order.
-    base_commit: 3f9c2e1
+    base_commit: 3f9c2e1d8b7a6c5e4f3021a9b8c7d6e5f4a3b2c1  # full 40-character hash (git rev-parse HEAD)
     done_criteria: [All regression tests pass, Only src files change]
 ```
 

@@ -22,6 +22,7 @@ use std::{
 struct Worker {
     child: plugness_platform::ContainedChild,
     report: Arc<Mutex<Vec<u8>>>,
+    reader: std::thread::JoinHandle<()>,
 }
 pub struct Pool {
     root: PathBuf,
@@ -111,7 +112,7 @@ fn dispatcher_gone(owner: &str) -> bool {
         Err(_) => false,
     }
 }
-fn drain(mut source: std::fs::File, keep: Arc<Mutex<Vec<u8>>>) {
+fn drain(mut source: std::fs::File, keep: Arc<Mutex<Vec<u8>>>) -> std::thread::JoinHandle<()> {
     std::thread::spawn(move || {
         let mut buffer = [0u8; 8192];
         while let Ok(read) = source.read(&mut buffer) {
@@ -123,7 +124,7 @@ fn drain(mut source: std::fs::File, keep: Arc<Mutex<Vec<u8>>>) {
                 kept.extend_from_slice(&buffer[..read.min(room)]);
             }
         }
-    });
+    })
 }
 impl Pool {
     pub fn new(
@@ -177,7 +178,8 @@ impl Pool {
         self.alike = Some((names, host.into()));
     }
     fn spawn(&self, task: &Task) -> Result<Worker, &'static str> {
-        let environment: Vec<_> = std::env::vars_os()
+        let environment: Vec<_> = plugness_platform::ContainedChild::inherited_environment()
+            .into_iter()
             .filter(|(key, _)| key != "PLUGNESS_PROCESS_GROUP_TOKEN" && key != "PLUGNESS_SESSION")
             .collect();
         let cwd = std::env::current_dir().map_err(|_| "working_directory_unavailable")?;
@@ -198,9 +200,9 @@ impl Pool {
             .write_all(input.as_bytes())
             .map_err(|_| "worker_start_failed")?;
         let report = Arc::new(Mutex::new(Vec::new()));
-        drain(child.stdout.take().ok_or("worker_start_failed")?, report.clone());
+        let reader = drain(child.stdout.take().ok_or("worker_start_failed")?, report.clone());
         drain(child.stderr.take().ok_or("worker_start_failed")?, Arc::default());
-        Ok(Worker { child, report })
+        Ok(Worker { child, report, reader })
     }
     /// A child that ended leaves either a finished task or one that another
     /// attempt must continue. Its host processes died with it.
@@ -320,6 +322,11 @@ impl Hosts for Pool {
         }
         for task in ended {
             let worker = self.workers.remove(&task).expect("listed above");
+            // The child has ended; its last lines may still be on their way.
+            let deadline = Instant::now() + Duration::from_secs(2);
+            while !worker.reader.is_finished() && Instant::now() < deadline {
+                std::thread::sleep(Duration::from_millis(5));
+            }
             let report = worker.report.lock().map(|r| r.clone()).unwrap_or_default();
             drop(worker);
             self.settle(store, &task, &report)?;
@@ -354,7 +361,7 @@ impl Hosts for Pool {
         }
         crate::startup_host_recovery::owner_gone(&self.root, &self.domain, &task.id)
     }
-    fn start_claimed(&mut self, _: &mut Store, _: &DomainId, task: &Task) -> Result<(), Error> {
+    fn start_claimed(&mut self, store: &mut Store, _: &DomainId, task: &Task) -> Result<(), Error> {
         match self.spawn(task) {
             Ok(worker) => {
                 self.absent.remove(&task.id);
@@ -363,6 +370,21 @@ impl Hosts for Pool {
             }
             Err(reason) => {
                 self.absent.insert(task.id.clone());
+                // The Ledger only says `host_start_failed`; the Trail says why.
+                let now = crate::ipc_runtime::unix_millis().unwrap_or(task.updated);
+                store.append_masked_event(
+                    &self.domain,
+                    &plugness_ir::trail_record::Event {
+                        kind: "host_event".into(),
+                        time: now.max(task.updated),
+                        session: None,
+                        task: Some(task.id.clone()),
+                        attempt: None,
+                        actor: "plugness".into(),
+                        live_revision: 0,
+                        payload: json!({"event":"worker_not_started","reason":reason}),
+                    },
+                )?;
                 Err(Error::Rejected(reason))
             }
         }

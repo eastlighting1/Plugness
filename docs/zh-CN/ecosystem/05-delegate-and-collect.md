@@ -45,6 +45,25 @@ spec:
     - {to: reviewer,    task_types: [review], tools: [Read]}
 ```
 
+每个委派目标都必须有对应的 Blueprint。`implementer` 沿用第 2 章的定义，再添加只读的 `reviewer`：
+
+```yaml
+# .plugness/blueprints/reviewer.yaml
+apiVersion: plugness/v1alpha1
+kind: Blueprint
+metadata: {name: reviewer}
+spec:
+  purpose: 审查实现结果并报告阻断性问题。
+  instructions: |-
+    Review the submitted change against the done criteria.
+    Report blocking issues first. Do not modify files.
+  handle: reviewer@shop
+  domains: [shop]
+  tools: [Read]
+  fence: {fs: read_only, net: off, shell: off}
+  shield: [code-shield]
+```
+
 `delegate` 列表每项包含三个字段：
 
 - `to`：允许委派的目标 Sub-agent Blueprint。
@@ -69,11 +88,11 @@ Main Agent 调用 `plugness_delegate` 时传入委派契约：
 {"blueprint": "implementer", "task_type": "bugfix",
  "task": {"goal": "Charge the shipping fee once per order.",
           "done_criteria": ["All regression tests pass", "Only src files change"],
-          "base_commit": "3f9c2e1"},
+          "base_commit": "3f9c2e1d8b7a6c5e4f3021a9b8c7d6e5f4a3b2c1"},
  "budget": {"task_usd": 2.0}}
 ```
 
-人工也可通过 CLI 发起：
+`base_commit` 须为完整的 40 位提交哈希或 `HEAD`。人工也可通过 CLI 发起：
 
 ```sh
 plugness task delegate --blueprint implementer --task-type bugfix --goal "Charge the shipping fee once per order." --done "All regression tests pass" --base-commit HEAD

@@ -454,8 +454,18 @@ pub(crate) fn open_questions(
     }
     Ok(open)
 }
-/// `plugness hub send`: a person sends one message. Routes rule what Agents may
-/// send to each other, not what the operator of the project does.
+/// The first row of the routing table that carries this message.
+pub(crate) fn route<'a>(hub: &'a Value, from: &str, to: &str, kind: &str) -> Option<&'a Value> {
+    hub["routes"].as_array()?.iter().find(|r| {
+        r["from"] == from
+            && r["to"] == to
+            && r["types"]
+                .as_array()
+                .is_none_or(|a| a.iter().any(|v| v == kind))
+    })
+}
+/// `plugness hub send`: a person sends one message as `operator@<domain>`. The
+/// routing table rules it like the message of an Agent.
 pub fn operator_send(
     root: &std::path::Path,
     store: &mut Store,
@@ -496,15 +506,20 @@ pub fn operator_send(
         (None, "question" | "assign" | "progress") => uuid()?,
         (None, _) => return Err(invalid()),
     };
-    let message = json!({"message_id":id,"from":format!("{OPERATOR}{}",domain.as_str()),"to":to,"task_id":task,"type":kind,"payload":p["payload"],"chain":[]});
+    let from = format!("{OPERATOR}{}", domain.as_str());
+    let routed = route(routes, &from, to, kind).is_some();
+    let message = json!({"message_id":id,"from":from,"to":to,"task_id":task,"type":kind,"payload":p["payload"],"chain":[]});
     let sent = queue::call_store(
         store,
         domain,
-        "enqueue",
-        &json!({"message":message,"max_length":routes["queue_limit"].as_u64().unwrap_or(1000),"now":clock}),
+        if routed { "enqueue" } else { "dead_letter" },
+        &json!({"message":message,"reason":"no_route","max_length":routes["queue_limit"].as_u64().unwrap_or(1000),"now":clock}),
         std::time::Instant::now() + std::time::Duration::from_secs(5),
     )
     .map_err(|_| Error::Rejected("backpressure"))?;
+    if !routed {
+        return Err(Error::Rejected("no_route"));
+    }
     if sent["dead_letter"] == true {
         return Err(Error::Rejected("schema_violation"));
     }

@@ -51,7 +51,7 @@ fn a_submitted_request_is_routed_and_serve_takes_it_from_the_queue() {
     let body:String=read.query_row("SELECT body FROM task_contracts WHERE task_id=?1",[&task_id],|r|r.get(0)).unwrap();
     assert_eq!(serde_json::from_str::<serde_json::Value>(&body).unwrap()["task_type"],"bugfix");
     drop(read);
-    let mut child=std::process::Command::new(env!("CARGO_BIN_EXE_plugness")).args(["--root"]).arg(&root).args(["--domain","shop","--json","serve"]).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::piped()).spawn().unwrap();
+    let mut child=std::process::Command::new(env!("CARGO_BIN_EXE_plugness")).args(["--root"]).arg(&root).args(["--domain","shop","--json","serve"]).env("=C:","C:\\").stdout(std::process::Stdio::null()).stderr(std::process::Stdio::piped()).spawn().unwrap();
     // No host runs the model `m`, so the start fails. The task does not stay
     // in the queue without a reason.
     let mut state=String::new();
@@ -59,13 +59,14 @@ fn a_submitted_request_is_routed_and_serve_takes_it_from_the_queue() {
         std::thread::sleep(std::time::Duration::from_millis(100));
         let mut store=Store::open(&root,&domain,Default::default()).unwrap();
         state=store.session_task(&domain,&task_id).unwrap().state;
-        if state=="failed" {break;}
+        // The daemon records the end of the worker after the worker ended the task.
+        if state=="failed" && store.query_trail(&domain,&Default::default()).unwrap().records.iter().any(|r|r["payload"]["event"]=="worker_ended" && r["task"]==task_id.as_str()) {break;}
     }
     let _=child.kill(); let output=child.wait_with_output().unwrap();
     assert_eq!(state,"failed","{}",String::from_utf8_lossy(&output.stderr));
     let mut store=Store::open(&root,&domain,Default::default()).unwrap();
     let events=store.query_trail(&domain,&Default::default()).unwrap().records;
-    assert!(events.iter().any(|r|r["payload"]["event"]=="worker_ended" && r["payload"]["reason"].is_string()));
+    assert!(events.iter().any(|r|r["payload"]["event"]=="worker_ended" && r["task"]==task_id.as_str() && r["payload"]["reason"].is_string()));
     drop(store); std::fs::remove_dir_all(root).unwrap();
 }
 
