@@ -1,6 +1,34 @@
-# Plugness
+<h1 align="center">Plugness</h1>
 
-> 语言: [English](README.md) | [한국어](README.ko.md) | **简体中文**
+<p align="center">
+  <strong>面向 AI 编程智能体的声明式执行框架、策略运行时与哈希链审计日志</strong>
+</p>
+
+<p align="center">
+  <a href="https://pypi.org/project/plugness/"><img src="https://img.shields.io/pypi/v/plugness" alt="PyPI version"></a>
+  <a href="https://www.npmjs.com/package/plugness"><img src="https://img.shields.io/npm/v/plugness" alt="npm version"></a>
+  <img src="https://img.shields.io/badge/status-alpha-D97706" alt="Alpha">
+  <img src="https://img.shields.io/badge/engine-Rust-CE412B" alt="Rust">
+  <img src="https://img.shields.io/badge/focus-local--first-0F766E" alt="Local-first">
+  <a href="https://github.com/eastlighting1/Plugness/blob/main/LICENSE.md"><img src="https://img.shields.io/badge/license-MIT_OR_Apache--2.0-4B5563" alt="MIT OR Apache-2.0"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/eastlighting1/Plugness/actions/workflows/ci.yml"><img src="https://github.com/eastlighting1/Plugness/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/eastlighting1/Plugness/actions/workflows/release.yml"><img src="https://github.com/eastlighting1/Plugness/actions/workflows/release.yml/badge.svg" alt="Release"></a>
+</p>
+
+<p align="center">
+  <a href="#核心原则">核心原则</a> |
+  <a href="#快速开始">快速开始</a> |
+  <a href="#架构与组件">架构与组件</a> |
+  <a href="#文档导航">文档导航</a> |
+  <a href="#仓库结构与打包">仓库结构与打包</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/eastlighting1/Plugness/blob/main/README.md">English</a> · <a href="https://github.com/eastlighting1/Plugness/blob/main/README.ko.md">한국어</a> · <strong>简体中文</strong>
+</p>
 
 **Plugness** 是一个面向 Claude Code、Codex 等 AI Agent 的声明式运行框架。与依赖提示词约束模型不同，模型外部的单一 Rust 核心会直接执行工具策略裁决、工作空间隔离、运行时控制和哈希链审计记录。
 

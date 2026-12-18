@@ -1,6 +1,34 @@
-# Plugness
+<h1 align="center">Plugness</h1>
 
-> Languages: **English** | [한국어](README.ko.md) | [简体中文](README.zh-CN.md)
+<p align="center">
+  <strong>A Declarative Execution Harness, Policy Runtime, and Hash-Chained Audit Trail for AI Coding Agents.</strong>
+</p>
+
+<p align="center">
+  <a href="https://pypi.org/project/plugness/"><img src="https://img.shields.io/pypi/v/plugness" alt="PyPI version"></a>
+  <a href="https://www.npmjs.com/package/plugness"><img src="https://img.shields.io/npm/v/plugness" alt="npm version"></a>
+  <img src="https://img.shields.io/badge/status-alpha-D97706" alt="Alpha">
+  <img src="https://img.shields.io/badge/engine-Rust-CE412B" alt="Rust">
+  <img src="https://img.shields.io/badge/focus-local--first-0F766E" alt="Local-first">
+  <a href="https://github.com/eastlighting1/Plugness/blob/main/LICENSE.md"><img src="https://img.shields.io/badge/license-MIT_OR_Apache--2.0-4B5563" alt="MIT OR Apache-2.0"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/eastlighting1/Plugness/actions/workflows/ci.yml"><img src="https://github.com/eastlighting1/Plugness/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/eastlighting1/Plugness/actions/workflows/release.yml"><img src="https://github.com/eastlighting1/Plugness/actions/workflows/release.yml/badge.svg" alt="Release"></a>
+</p>
+
+<p align="center">
+  <a href="#core-principles">Core Principles</a> |
+  <a href="#quick-start">Quick Start</a> |
+  <a href="#architecture--components">Architecture &amp; Components</a> |
+  <a href="#documentation">Documentation</a> |
+  <a href="#repository-layout--packaging">Repository Layout &amp; Packaging</a>
+</p>
+
+<p align="center">
+  <strong>English</strong> · <a href="https://github.com/eastlighting1/Plugness/blob/main/README.ko.md">한국어</a> · <a href="https://github.com/eastlighting1/Plugness/blob/main/README.zh-CN.md">简体中文</a>
+</p>
 
 **Plugness** is a declarative harness for running AI agents such as Claude Code and Codex inside deterministic boundaries. Instead of relying on prompt instructions to keep an agent in check, a Rust core outside the model enforces tool policies, isolated workcells, live runtime controls, and hash-chained audit trails.
 

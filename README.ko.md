@@ -1,6 +1,34 @@
-# Plugness
+<h1 align="center">Plugness</h1>
 
-> 언어 : [English](README.md) | **한국어** | [简体中文](README.zh-CN.md)
+<p align="center">
+  <strong>AI 코딩 에이전트를 위한 선언형 실행 하네스, 정책 런타임, 해시 체인 감사 로그</strong>
+</p>
+
+<p align="center">
+  <a href="https://pypi.org/project/plugness/"><img src="https://img.shields.io/pypi/v/plugness" alt="PyPI version"></a>
+  <a href="https://www.npmjs.com/package/plugness"><img src="https://img.shields.io/npm/v/plugness" alt="npm version"></a>
+  <img src="https://img.shields.io/badge/status-alpha-D97706" alt="Alpha">
+  <img src="https://img.shields.io/badge/engine-Rust-CE412B" alt="Rust">
+  <img src="https://img.shields.io/badge/focus-local--first-0F766E" alt="Local-first">
+  <a href="https://github.com/eastlighting1/Plugness/blob/main/LICENSE.md"><img src="https://img.shields.io/badge/license-MIT_OR_Apache--2.0-4B5563" alt="MIT OR Apache-2.0"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/eastlighting1/Plugness/actions/workflows/ci.yml"><img src="https://github.com/eastlighting1/Plugness/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/eastlighting1/Plugness/actions/workflows/release.yml"><img src="https://github.com/eastlighting1/Plugness/actions/workflows/release.yml/badge.svg" alt="Release"></a>
+</p>
+
+<p align="center">
+  <a href="#핵심-원칙">핵심 원칙</a> |
+  <a href="#빠른-시작">빠른 시작</a> |
+  <a href="#아키텍처와-구성-요소">아키텍처와 구성 요소</a> |
+  <a href="#문서-안내">문서 안내</a> |
+  <a href="#저장소-구조와-패키징">저장소 구조와 패키징</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/eastlighting1/Plugness/blob/main/README.md">English</a> · <strong>한국어</strong> · <a href="https://github.com/eastlighting1/Plugness/blob/main/README.zh-CN.md">简体中文</a>
+</p>
 
 **Plugness**는 Claude Code나 Codex 같은 AI Agent를 정해진 규칙 안에서 안전하게 실행하는 도구입니다. 프롬프트에 금지 문장을 적어 두는 대신, 모델 바깥의 Rust 코어가 도구 정책 판정, 작업 공간 격리, 실행 중 제어, 감사 기록을 직접 강제합니다.
 
