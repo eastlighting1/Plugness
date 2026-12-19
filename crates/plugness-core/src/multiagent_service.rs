@@ -109,7 +109,8 @@ fn list_named_artifacts(
                 }
             }
         }
-        if !found && let Some(rest) = text.strip_prefix(&format!("{}/", domain.as_str())) {
+        let rest = text.strip_prefix(&format!("{}/", domain.as_str()));
+        if let Some(rest) = rest.filter(|_| !found) {
             let known: bool = connection.query_row(
                 "SELECT EXISTS(SELECT 1 FROM tasks WHERE domain=?1 AND task_id=?2)",
                 params![domain.as_str(), rest.split('/').next().unwrap_or_default()],
