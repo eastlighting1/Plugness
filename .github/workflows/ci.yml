@@ -4,8 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-  schedule:
-    - cron: '23 17 * * *'
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -41,7 +39,7 @@ jobs:
       - id: plan
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-          FULL: ${{ inputs.release_tag != '' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+          FULL: ${{ inputs.release_tag != '' || github.event_name == 'workflow_dispatch' }}
         run: python ci/check_scope.py
       - run: python tools/release/package-readme.py
 
