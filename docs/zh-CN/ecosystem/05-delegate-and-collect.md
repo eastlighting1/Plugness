@@ -78,7 +78,7 @@ spec:
 - **Sub-agent 不可二次委派。** 尝试二次委派以 `depth_limit` 拒绝；如需 Agent 间直接调用，请使用第 6 章的 Agent Link。
 - 委派请求渲染为 Brief 并写入 Ledger（`queued`）。由 `plugness run` 启动的 Main 的子任务由该 `run` 执行，其余由 `plugness serve` 执行。
 - Main 在等待子任务期间不消耗 turn，子任务状态变化时 Plugness 注入通知使其继续。
-- 把前序产物传给后续任务时，在 `inputs` 中填写产物键（如 `shop/shop-412.1/workcell.diff`）。
+- 把前序产物传给后续任务时，在 `inputs` 中填写产物键（如 `shop/shop-412.1/workcell.diff`）。Plugness 检查内容后交给 Sub-agent。通过 `plugness_request_changes` 追加的键在下一轮送达。任务存在但键不正确时，以 `artifact_not_found` 拒绝。
 
 ### 委派请求内容
 

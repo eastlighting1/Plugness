@@ -597,7 +597,7 @@ pub fn verify_private_file(file: &File) -> io::Result<()> {
 // Narrow process-creation/termination boundary; callers still verify binaries.
 #[allow(unsafe_code)]
 mod process_tree;
-pub use process_tree::{ContainedChild,Containment};
+pub use process_tree::{ContainedChild,Containment,SpawnAlone};
 /// Atomically publishes a closed staged file without replacing an existing name.
 pub fn publish_owned_file(source: &Path, target: &Path) -> io::Result<()> {
     #[cfg(windows)]

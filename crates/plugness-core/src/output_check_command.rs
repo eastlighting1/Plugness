@@ -233,7 +233,8 @@ impl<S: Sandbox> Runner<S> {
         }
         cleanup?;
         if !drained {
-            return Err("capture_cleanup_failed");
+            // A slow end of the output must not hide why the command failed.
+            return result.and(Err("capture_cleanup_failed"));
         }
         result
     }

@@ -401,6 +401,27 @@ fn physical_note_append_preserves_prefix_and_detects_file_corruption() {
         2,
     )
     .unwrap();
+    let mut read = |session: &str, path: &std::path::Path| {
+        notes::authorize(
+            &mut s,
+            &manifest,
+            &domain(),
+            session,
+            &r.0.join("shared"),
+            &r.0,
+            "Read",
+            &json!({"path":path.to_str().unwrap()}),
+            2,
+        )
+    };
+    // A name that never was a note is a wrong guess, not tampering.
+    read("guesser", &file.with_file_name("research.jsonl")).unwrap();
+    read("guesser", &file).unwrap();
+    // A note that was recorded and is gone is tampering.
+    let aside = r.0.join("aside");
+    std::fs::rename(&file, &aside).unwrap();
+    assert!(matches!(read("witness", &file), Err(Error::Rejected("PLG-9073"))));
+    std::fs::rename(&aside, &file).unwrap();
     std::fs::write(&file, b"changed").unwrap();
     assert!(matches!(
         notes::authorize(
@@ -936,6 +957,141 @@ fn scaler_formula_retry_boundaries_and_idle_exclusions() {
     for state in ["waiting", "checking", "reconcile", "cancelling"] {
         assert!(!idle(state, 0, 9999999, 1));
     }
+}
+/// A coordinator copies the key from `plugness_collect`, often with a remark.
+#[test]
+fn inputs_name_artifacts_of_earlier_tasks_and_an_unknown_one_is_refused() {
+    let r = Root::new();
+    let mut s = r.store();
+    for id in ["parent", "fix-1"] {
+        running(&mut s, id);
+    }
+    for (key, version) in [("default/fix-1/workcell.diff", 1), ("default/fix-1/workcell.diff@v2", 2)] {
+        s.connection.execute("INSERT INTO artifact_index(domain,key,task_id,attempt_id,name,version,checksum,size,location,created) VALUES('default',?1,'fix-1','fix-1','workcell.diff',?2,?3,1,?1,4)",params![key,version,format!("sha256:{}","a".repeat(64))]).unwrap();
+    }
+    let spec = json!({"delegate":[{"to":"child","tools":["Read"]}]});
+    let targets =
+        json!({"child":{"tools":["Read"],"handle":"child@default","domains":["default"]}});
+    let scope = json!({});
+    let mut svc = Service {
+        store: &mut s,
+        domain: &domain(),
+        caller_task: "parent",
+        caller_blueprint: "worker",
+        caller_session: "parent",
+        epoch: 1,
+        effective_blueprint: &spec,
+        target_blueprints: &targets,
+        remaining_budget: 0,
+        scope: &scope,
+        live_revision: 0,
+        clock: 5,
+        cache: None,
+    };
+    let ask = |inputs: Value| json!({"blueprint":"child","task":{"goal":"review","done_criteria":["ok"],"inputs":inputs}});
+    let saved = |svc: &Service<'_>, id: &str| -> Value {
+        let text: String = svc
+            .store
+            .connection
+            .query_row(
+                "SELECT body FROM task_contracts WHERE task_id=?1 ORDER BY version DESC LIMIT 1",
+                [id],
+                |r| r.get(0),
+            )
+            .unwrap();
+        serde_json::from_str::<Value>(&text).unwrap()["inputs"].clone()
+    };
+    let remark = "default/fix-1/workcell.diff (version 1, sha256:ab)";
+    let result = svc
+        .call("delegate", &ask(json!([remark, "src/a.js", "default/notes.txt"])))
+        .unwrap();
+    let id = result["task_id"].as_str().unwrap().to_owned();
+    assert_eq!(
+        saved(&svc, &id),
+        json!(["default/fix-1/workcell.diff", remark, "src/a.js", "default/notes.txt"])
+    );
+    // The task exists, so this is a mistake and not a path of the project.
+    assert!(matches!(
+        svc.call("delegate", &ask(json!(["default/fix-1/other.diff"]))),
+        Err(Error::Rejected("artifact_not_found"))
+    ));
+    svc.store
+        .connection
+        .execute("UPDATE tasks SET state='running' WHERE task_id=?1", [&id])
+        .unwrap();
+    let again = "The new diff is `default/fix-1/workcell.diff@v2`.";
+    svc.call(
+        "request_changes",
+        &json!({"task_id":id,"mode":"replace","changes":{"inputs":[again]}}),
+    )
+    .unwrap();
+    assert_eq!(saved(&svc, &id), json!(["default/fix-1/workcell.diff@v2", again]));
+    // The next turn brings what the amendment added, and only that.
+    let since = |version| crate::turn_messages::named_inputs(svc.store, &domain(), &id, version).unwrap();
+    assert_eq!(since(None), ["default/fix-1/workcell.diff@v2"]);
+    assert_eq!(since(Some(1)), ["default/fix-1/workcell.diff@v2"]);
+    assert!(since(Some(2)).is_empty());
+}
+#[test]
+fn agent_report_is_validated_and_recorded_without_a_transition() {
+    let r = Root::new();
+    let mut s = r.store();
+    running(&mut s, "parent");
+    let empty = json!({});
+    let mut svc = Service {
+        store: &mut s,
+        domain: &domain(),
+        caller_task: "parent",
+        caller_blueprint: "worker",
+        caller_session: "parent",
+        epoch: 1,
+        effective_blueprint: &empty,
+        target_blueprints: &empty,
+        remaining_budget: 0,
+        scope: &empty,
+        live_revision: 7,
+        clock: 3,
+        cache: None,
+    };
+    let good = json!({"summary":"fixed","artifacts":["src/a.js","default/parent/workcell.diff"],
+        "evidence":[{"kind":"command","ref":"npm test","result":"pass"}]});
+    for (key, value) in [
+        ("summary", json!("")),
+        ("evidence", Value::Null),
+        ("artifacts", json!(["../outside"])),
+        ("artifacts", json!(["C:\\outside"])),
+    ] {
+        let mut bad = good.clone();
+        bad[key] = value;
+        assert!(matches!(
+            svc.call("plugness_report_done", &bad),
+            Err(Error::Rejected("bad_report_format"))
+        ));
+    }
+    let reply = svc.call("plugness_report_done", &good).unwrap();
+    assert_eq!(reply, json!({"task_id":"parent","state":"running"}));
+    let saved: String = svc
+        .store
+        .connection
+        .query_row("SELECT payload FROM trail WHERE type='message' AND task='parent'", [], |r| r.get(0))
+        .unwrap();
+    let saved: Value = serde_json::from_str(&saved).unwrap();
+    assert_eq!(saved["type"], "report");
+    assert_eq!(saved["evidence"], good["evidence"]);
+    // A coordinator must not take an unchecked report for the result.
+    assert!(matches!(
+        svc.store.multiagent_collect(&domain(), "parent"),
+        Err(Error::Rejected("no_attempt"))
+    ));
+    // Only a running attempt can report.
+    svc.store
+        .connection
+        .execute("UPDATE tasks SET state='checking',lease_owner=NULL,lease_expires=NULL WHERE task_id='parent'", [])
+        .unwrap();
+    assert!(matches!(
+        svc.call("plugness_report_done", &good),
+        Err(Error::Rejected("undefined_transition"))
+    ));
 }
 #[test]
 fn delegation_creates_two_audits_enforces_authority_and_amend_stales_result() {

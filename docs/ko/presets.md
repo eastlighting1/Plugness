@@ -28,6 +28,43 @@ Plugness는 자주 쓰이는 시작 역할에 맞춰 7개 기본 프리셋을 �
 
 프리셋이 정상 컴파일되더라도 실제 호스트가 해당 강제 수준을 충족하는지는 별개이므로, 실행 전에 생성된 Blueprint와 참조 리소스를 반드시 확인하세요.
 
+## 업무 프리셋
+
+업무 프리셋은 역할 하나가 아니라 업무 흐름 전체의 설정을 만듭니다. 역할, 역할마다 쓸 수 있는 도구, Brief 양식, 완료 조건(Check)이 들어 있습니다. 작업 파일이나 자료는 만들지 않습니다.
+
+| 프리셋 | 역할 | 함께 설정하는 것 | 처음 실행하기 전에 고칠 곳 |
+|---|---|---|---|
+| `paper-writing` | `lead`, `researcher`, `writer`, `reviewer` | Crossref 논문 검색, 허용 사이트, 자료 검색 | 허용 사이트, 내 자료 폴더 |
+| `market-research` | `lead`, `scout`, `writer` | 허용 사이트, 자료 검색, 조사 결과 재사용 | 허용 사이트, 내 문서 폴더 |
+| `bug-fix` | `lead`, `implementer`, `reviewer` | 테스트 자동 실행, 수정 가능한 폴더 제한 | 테스트 명령, 소스 폴더 |
+| `data-analysis` | `lead`, `analyst`, `writer` | 고정된 조회 전용 SQLite 쿼리, 개인정보 차단 | 쿼리, `SALES_DB`, 차단할 식별 정보 |
+| `translation` | `lead`, `translator`, `reviewer` | 용어집 검색, 누락 검사 | 용어집 폴더, 결과 폴더 |
+| `customer-support` | `product-support`, `order-support` | 문의 분류, 헬프데스크·주문 API, 답변마다 사람 승인 | API 주소와 필드, `HELPDESK_API`, `ORDERS_API`, 분류 키워드 |
+
+고쳐야 할 파일은 `EDIT` 주석으로 시작합니다. `knowledge` 폴더가 있는 프리셋은 문서를 넣은 뒤 `plugness knowledge build`를 실행하세요. 셸을 쓰는 업무 프리셋은 없으므로 Codex에서도 도구를 바꿀 필요가 없습니다.
+
+### `bug-fix`의 테스트 프로그램 등록
+
+`bug-fix`의 테스트 명령은 Plugness가 샌드박스 안에서 직접 실행하며, 미리 등록한 프로그램만 시작합니다. 목록이 없으면 `implementer`가 `check_inventory_unavailable`로 끝납니다. `check-executables.lock` 파일을 만들고, npm이나 Python 패키지를 시작하기 전에 `PLUGNESS_CHECK_EXECUTABLES`에 그 절대 경로를 지정하세요. 아래는 Windows에서 Node.js를 등록하는 예입니다.
+
+```json
+{
+  "schema": 2,
+  "platform": "windows-x64",
+  "sandbox": {"kind": "appcontainer", "executable": null},
+  "executables": {
+    "node": {"path": "C:\\check\\node\\node.exe", "sha256": "node.exe의 SHA-256"}
+  },
+  "runtime_files": [],
+  "environment": {"SystemRoot": "C:\\Windows"}
+}
+```
+
+- `executables` 아래의 이름은 `fix` Check의 `run` 첫 단어와 같아야 합니다. 해시는 `(Get-FileHash C:\check\node\node.exe).Hash.ToLower()`로 구합니다.
+- 프로그램은 내 계정이 소유한 폴더에 복사해 두세요. `C:\Program Files`에 있는 프로그램에는 샌드박스가 접근 권한을 줄 수 없습니다.
+- `runtime_files`에는 DLL처럼 프로그램에 더 필요한 파일을 `path`와 `sha256`으로 적습니다.
+- Node.js는 `run: [node, --preserve-symlinks, --preserve-symlinks-main, tests/cart.mjs]`처럼 쓰세요. 두 옵션이 없으면 Node.js가 Workcell 위쪽 폴더를 읽으려다 실패합니다.
+
 ## Codex에서 프리셋 쓰기
 
 `starter`, `readonly`, `reviewer`, `shield-basic`은 도구를 바꾸지 않아도 Claude Code와 Codex 양쪽에서 `plan`을 통과합니다. Codex로 실행할 때는 아래 예시처럼 Class의 모델을 Codex 모델로 지정하세요.

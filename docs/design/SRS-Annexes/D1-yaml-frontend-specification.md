@@ -1180,6 +1180,14 @@ The method `init(preset)` returns the files of a new project. The project name i
 | `net-closed` | `plugness.yaml`, `.plugness/blueprints/offline-worker.yaml` | Project with `starter@1` and `net-closed@1`; Blueprint with `code-worker@1` |
 | `shield-basic` | `plugness.yaml`, `.plugness/blueprints/guarded.yaml` | Project with `starter@1` and `shield-basic@1`; Blueprint `guarded` with `readonly@1` and an explicit `shield` |
 | `multi-agent` | `plugness.yaml`, `.plugness/blueprints/agents.yaml` (two documents) | Project with `starter@1`; Blueprints `lead` and `worker` with `delegate` and `links` |
+| `paper-writing` (task preset) | `plugness.yaml` and 16 files under `.plugness/`: 4 Blueprints, 1 Brief, 3 Checks, 1 Connector, 1 Egress, 1 Knowledge, 4 Policies, 1 Shield | Project with `starter@1`; Blueprints `lead`, `researcher`, `writer` and `reviewer` for writing a paper |
+| `market-research` (task preset) | `plugness.yaml` and 13 files under `.plugness/`: 3 Blueprints, 1 Brief, 1 Cache, 2 Checks, 1 Egress, 1 Knowledge, 3 Policies, 1 Shield | Project with `starter@1`; Blueprints `lead`, `scout` and `writer` for market research |
+| `bug-fix` (task preset) | `plugness.yaml` and 10 files under `.plugness/`: 3 Blueprints, 1 Brief, 2 Checks, 3 Policies, 1 Shield | Project with `starter@1`; Blueprints `lead`, `implementer` and `reviewer` for fixing a bug |
+| `data-analysis` (task preset) | `plugness.yaml` and 11 files under `.plugness/`: 3 Blueprints, 1 Brief, 2 Checks, 1 Connector, 3 Policies, 1 Shield | Project with `starter@1`; Blueprints `lead`, `analyst` and `writer` for a data analysis report |
+| `translation` (task preset) | `plugness.yaml` and 11 files under `.plugness/`: 3 Blueprints, 1 Brief, 2 Checks, 1 Knowledge, 3 Policies, 1 Shield | Project with `starter@1`; Blueprints `lead`, `translator` and `reviewer` for translating a document |
+| `customer-support` (task preset) | `plugness.yaml` and 12 files under `.plugness/`: 2 Blueprints, 1 Brief, 1 Check, 2 Connectors, 1 Egress, 1 Knowledge, 2 Policies, 1 Routes, 1 Shield | Project with `starter@1`; Blueprints `product-support` and `order-support` for answering support tickets |
+
+A task preset holds the configuration of a whole workflow. It contains no task file and no working material. A Blueprint with a `delegate` table in a task preset has Policy rules that allow `plugness_delegate`, `plugness_collect`, `plugness_accept` and `plugness_request_changes`.
 
 Content of the `code-worker` preset (the example of 19 lines in the two authored files):
 
@@ -1208,7 +1216,7 @@ spec:
     Fix the code so that the tests of the repository pass.
 ```
 
-Content of the `multi-agent` preset (`agents.yaml`, 23 lines; with the 9 lines of `plugness.yaml` the preset has 32 lines):
+Content of the `multi-agent` preset (`agents.yaml`, 35 lines; with the 8 lines of `plugness.yaml` the preset has 43 lines). The Policy `team-policy` allows the delegation tools: without a rule they are denied like any other call, so the lead could not delegate.
 
 ```yaml
 # .plugness/blueprints/agents.yaml
@@ -1219,8 +1227,9 @@ spec:
   use: [plugness:pack/readonly@1]
   handle: lead@default
   tools: [Read]
+  policy: [readonly-policy, team-policy]
   instructions: |
-    Split the task, delegate coding to the worker, and check the result.
+    Split the task, delegate coding to the blueprint worker without a scope, and check the result.
   delegate:
     - {to: worker, tools: [Read, Write]}
   links: {allow: [{to: worker}], max_depth: 2}
@@ -1232,11 +1241,23 @@ spec:
   use: [plugness:pack/code-worker@1]
   handle: worker@default
   tools: [Bash, Read, Write]
+  policy: [code-worker-policy, code-worker-shell-ask]
   instructions: |
     Make the change that the delegated task asks for and report what you did.
+---
+apiVersion: plugness/v1alpha1
+kind: Policy
+metadata: {name: team-policy}
+spec:
+  rules:
+    - {id: delegate, tool: plugness_delegate, decide: allow}
+    - {id: check-status, tool: plugness_status, decide: allow}
+    - {id: collect, tool: plugness_collect, decide: allow}
+    - {id: accept, tool: plugness_accept, decide: allow}
+    - {id: request-changes, tool: plugness_request_changes, decide: allow}
 ```
 
-The other five presets follow the same shape: `plugness.yaml` with the `use:` list of the table, and one Blueprint file with `tools`, `instructions`, and the `use:` of the table (`starter`: `assistant` uses `readonly@1`, tools `[Read]`; `readonly`: `explorer`, no `use`, tools `[Read]`; `reviewer`: `reviewer@1`, tools `[Read]`; `net-closed`: `offline-worker`, `code-worker@1`, tools as `coder`; `shield-basic`: `guarded`, `readonly@1`, tools `[Read]`, `shield: [shield-basic]`).
+The other five presets with one role follow the same shape: `plugness.yaml` with the `use:` list of the table, and one Blueprint file with `tools`, `instructions`, and the `use:` of the table (`starter`: `assistant` uses `readonly@1`, tools `[Read]`; `readonly`: `explorer`, no `use`, tools `[Read]`; `reviewer`: `reviewer@1`, tools `[Read]`; `net-closed`: `offline-worker`, `code-worker@1`, tools as `coder`; `shield-basic`: `guarded`, `readonly@1`, tools `[Read]`, `shield: [shield-basic]`).
 
 ### 8.2 `fmt` canonical form
 
@@ -1267,8 +1288,8 @@ Style. 2-space indentation; a sequence under a key is indented by 2 spaces; `key
 
 | ID | Requirement | Parameters / Defaults | Failure behavior | Verification | Src / PROPOSED | Parent | Pri | MS |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| YF-TLS-01 | The method `init` shall support exactly the seven presets of 8.1 and shall return for each the files listed there with the content described. | Presets: `starter`, `readonly`, `code-worker`, `reviewer`, `net-closed`, `shield-basic`, `multi-agent`. | `-32602`, reason `unknown_preset`, `data.available` = the preset list. | C: Given each preset Then the listed paths. | FR-YML-14, IF-FEP-23 ("YAML presets include `code-worker`, `reviewer`, `multi-agent`; both frontends provide the six pack equivalents") | FR-YML-14 | M | M1 |
-| YF-TLS-02 | Every preset except `multi-agent` shall consist of two authored files with at most 20 lines in total (comments included), and `multi-agent` shall consist of two authored files with at most 40 lines in total; the core writes `.plugness/packs.lock` after `init` by `plugness pack lock` and it is not a file of the preset. | The 20-line target follows the minimal two-file example (18 lines; 19 with the required `tools` key). | CI failure. | D/U: Given each preset Then the line count. | FR-YML-15 (S); `multi-agent` limit PROPOSED (ISS-D1-13) | FR-YML-15 | S | M1 |
+| YF-TLS-01 | The method `init` shall support exactly the 13 presets of 8.1 and shall return for each the files listed there with the content described. | Presets: `starter`, `readonly`, `code-worker`, `reviewer`, `net-closed`, `shield-basic`, `multi-agent`, `paper-writing`, `market-research`, `bug-fix`, `data-analysis`, `translation`, `customer-support`. | `-32602`, reason `unknown_preset`, `data.available` = the preset list. | C: Given each preset Then the listed paths. | FR-YML-14, IF-FEP-23 ("YAML presets include `code-worker`, `reviewer`, `multi-agent`; both frontends provide the six pack equivalents") | FR-YML-14 | M | M1 |
+| YF-TLS-02 | Every preset except `multi-agent` shall consist of two authored files with at most 20 lines in total (comments included), and `multi-agent` shall consist of two authored files with at most 50 lines in total; these limits do not apply to a task preset; the core writes `.plugness/packs.lock` after `init` by `plugness pack lock` and it is not a file of the preset. | The 20-line target follows the minimal two-file example (18 lines; 19 with the required `tools` key). | CI failure. | D/U: Given each preset Then the line count. | FR-YML-15 (S); `multi-agent` limit PROPOSED (ISS-D1-13) | FR-YML-15 | S | M1 |
 | YF-TLS-03 | The files of every preset shall compile without error and without warning in an empty project with only those files and the `packs.lock` written by `plugness pack lock`, and `validate` shall give a snapshot ID. | Warning-free includes PLG-6009 (the core check). | CI failure. | E: Given each preset When `plugness validate` runs on the output Then exit code 0 and no diagnostic. | FR-YML-15 M1 end criterion ("the 20-line example compiles") | FR-YML-15 | M | M1 |
 | YF-TLS-04 | The method `fmt` shall write the keys of every mapping in the order of 8.2 and shall not reorder sequence items, documents, or comments. | Unknown keys keep their relative order after the known keys. | none. | U: Given a Blueprint with `tools` before `use` Then `use` first. | FR-YML-14 ("normalizes key order") | FR-YML-14 | M | M3 |
 | YF-TLS-05 | The method `fmt` shall write the style of 8.2 and shall quote a string scalar if and only if the plain form would not read back as the same string under YF-SYN-09 or would contain an indicator character, using double quotes unless the original was single-quoted and the text has a backslash. | A literal block scalar stays literal; a string with a line feed is written as a literal block. | none. | U/P: Given random scalars Then read-back equality. | PROPOSED | FR-YML-14 | M | M3 |

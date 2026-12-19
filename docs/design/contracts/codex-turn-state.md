@@ -41,7 +41,7 @@ steering (IF-HOST-33). Start failure/transport ambiguity requires disconnect and
 reconciliation; no method silently resets it for a blind retry.
 
 Local bounds: IDs 4096 UTF-8 bytes, 4096 remembered turn IDs, 256 items per turn,
-256 deltas per item, each JSON payload/delta at most 1 MiB, total retained item
+256 retained delta entries per item (later deltas join the last entry), each JSON payload/delta at most 1 MiB, total retained item
 data 8 MiB. JSON payload traversal limits depth to 32 and nodes to 65,536 before
 serialization. JSON numeric data is preserved; canonical configuration's
 safe-integer subset is not imposed on host snapshots. Reconcile validates all

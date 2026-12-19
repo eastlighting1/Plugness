@@ -1,4 +1,5 @@
 //! Native production decision materialization; expected values stay in the corpus.
+use plugness_platform::SpawnAlone;
 use super::*;
 use serde_json::Value;
 use std::path::Path;
@@ -27,11 +28,11 @@ fn snapshot(f:&mut Fixture,raw:&Value){
 fn overwrite(path:&Path,bytes:&[u8]){#[cfg(windows)]if path.is_file(){let mut p=fs::metadata(path).unwrap().permissions();p.set_readonly(false);fs::set_permissions(path,p).unwrap();}fs::write(path,bytes).unwrap();}
 struct WebOrigin{port:u16,hits:std::sync::Arc<std::sync::atomic::AtomicUsize>,stop:std::sync::Arc<std::sync::atomic::AtomicBool>,thread:Option<std::thread::JoinHandle<()>>}
 impl WebOrigin{
- fn new()->Self{use std::io::{Read,Write};use std::sync::{Arc,atomic::{AtomicBool,AtomicUsize,Ordering}};let listener=std::net::TcpListener::bind("127.0.0.1:0").unwrap();let port=listener.local_addr().unwrap().port();listener.set_nonblocking(true).unwrap();let hits=Arc::new(AtomicUsize::new(0));let stop=Arc::new(AtomicBool::new(false));let h=hits.clone();let s=stop.clone();let thread=std::thread::spawn(move||{while !s.load(Ordering::Acquire){match listener.accept(){Ok((mut stream,_))=>{stream.set_read_timeout(Some(Duration::from_millis(500))).unwrap();let mut bytes=[0u8;8192];let n=stream.read(&mut bytes).unwrap();assert!(std::str::from_utf8(&bytes[..n]).unwrap().starts_with("GET / HTTP/1."));h.fetch_add(1,Ordering::AcqRel);stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 11\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"ok\":true}").unwrap();},Err(e) if e.kind()==std::io::ErrorKind::WouldBlock=>std::thread::sleep(Duration::from_millis(5)),Err(e)=>panic!("origin: {e}")}}});Self{port,hits,stop,thread:Some(thread)}}
+ fn new()->Self{use std::io::{Read,Write};use std::sync::{Arc,atomic::{AtomicBool,AtomicUsize,Ordering}};let listener=std::net::TcpListener::bind("127.0.0.1:0").unwrap();let port=listener.local_addr().unwrap().port();listener.set_nonblocking(true).unwrap();let hits=Arc::new(AtomicUsize::new(0));let stop=Arc::new(AtomicBool::new(false));let h=hits.clone();let s=stop.clone();let thread=std::thread::spawn(move||{while !s.load(Ordering::Acquire){match listener.accept(){Ok((mut stream,_))=>{stream.set_nonblocking(false).unwrap();stream.set_read_timeout(Some(Duration::from_millis(500))).unwrap();let mut request=Vec::new();while !request.ends_with(b"\r\n\r\n"){let mut bytes=[0u8;8192];let n=stream.read(&mut bytes).unwrap();assert!(n>0,"origin: request ended early");request.extend_from_slice(&bytes[..n]);}assert!(request.starts_with(b"GET / HTTP/1."));h.fetch_add(1,Ordering::AcqRel);stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 11\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n{\"ok\":true}").unwrap();},Err(e) if e.kind()==std::io::ErrorKind::WouldBlock=>std::thread::sleep(Duration::from_millis(5)),Err(e)=>panic!("origin: {e}")}}});Self{port,hits,stop,thread:Some(thread)}}
  fn count(&self)->usize{self.hits.load(std::sync::atomic::Ordering::Acquire)}
  fn url(&self)->String{format!("http://127.0.0.1:{}/",self.port)}
 }
-impl Drop for WebOrigin{fn drop(&mut self){self.stop.store(true,std::sync::atomic::Ordering::Release);if let Some(thread)=self.thread.take(){thread.join().unwrap();}}}
+impl Drop for WebOrigin{fn drop(&mut self){self.stop.store(true,std::sync::atomic::Ordering::Release);if let Some(thread)=self.thread.take(){let ended=thread.join();if !std::thread::panicking(){ended.unwrap();}}}}
 struct DecisionSandbox{root:PathBuf,writable:Vec<String>}
 impl plugness_core::output_check_command::Sandbox for DecisionSandbox{
  fn spawn(&mut self,program:&Path,args:&[std::ffi::OsString],cwd:&Path,env:&[(std::ffi::OsString,std::ffi::OsString)])->std::io::Result<plugness_platform::ContainedChild>{
@@ -58,16 +59,34 @@ fn directory_link(target:&Path,link:&Path,junction:bool){
   else{std::os::windows::fs::symlink_dir(target,link).expect("native symlink fixture requires OS symlink privilege");}
  }
 }
+/// Windows gives the right to make symbolic links to administrators and to
+/// developer mode only. CI has it, so there a missing right stays a failure.
+fn symlinks_allowed(directory:&Path)->bool{
+ #[cfg(windows)]{
+  let link=directory.join("symlink-probe");let made=std::os::windows::fs::symlink_dir(directory,&link);
+  if made.is_ok(){fs::remove_dir(&link).unwrap();}
+  std::env::var_os("CI").is_some()||made.err().and_then(|e|e.raw_os_error())!=Some(1314)
+ }
+ #[cfg(not(windows))]{let _=directory;true}
+}
+fn python()->std::ffi::OsString{
+ std::env::var_os("PLUGNESS_DECISION_PYTHON").or_else(||["python3","python"].iter().find_map(|name|{
+  let found=Command::new(name).args(["-c","import sys; print(sys.executable)"]).output_alone().ok().filter(|o|o.status.success())?;
+  Some(String::from_utf8(found.stdout).ok()?.trim().into())
+ })).expect("Python 3 is required: put it on PATH or set PLUGNESS_DECISION_PYTHON")
+}
 #[test]
+#[cfg_attr(not(feature = "failpoints"), ignore = "needs --features failpoints")]
 fn stored_decision_pipeline_native_surfaces(){
  let root=PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");let corpus:Value=serde_json::from_slice(&fs::read(root.join("conformance/core/decision/pipeline-v1.json")).unwrap()).unwrap();
- let out=PathBuf::from(std::env::var_os("PLUGNESS_DECISION_VECTORS_OUT").expect("decision output required"));fs::create_dir_all(&out).unwrap();
- let core=PathBuf::from(std::env::var_os("PLUGNESS_DECISION_CORE").unwrap_or_else(||env!("CARGO_BIN_EXE_plugness").into()));let python=std::env::var_os("PLUGNESS_DECISION_PYTHON").expect("Python required");
+ let kept=Fixture::new(None);let out=std::env::var_os("PLUGNESS_DECISION_VECTORS_OUT").map_or_else(||kept.root.join("decision-vectors"),PathBuf::from);fs::create_dir_all(&out).unwrap();let symlinks=symlinks_allowed(&out);
+ let core=PathBuf::from(std::env::var_os("PLUGNESS_DECISION_CORE").unwrap_or_else(||env!("CARGO_BIN_EXE_plugness").into()));let python=python();
  let mut ids=Vec::new();
  for vector in corpus["vectors"].as_array().unwrap(){
   let platform=if cfg!(windows){"windows"}else{"linux"};if !vector["platforms"].as_array().unwrap().iter().any(|p|p=="any"||p==platform){continue;}
   let input=&vector["input"];let category=input["category"].as_str().unwrap();let case=input["case"].as_str().unwrap();
   if std::env::var("PLUGNESS_DECISION_CASE").ok().is_some_and(|only|only!=vector["id"].as_str().unwrap()){continue;}
+  if !symlinks&&category=="path"&&case.starts_with("symlink"){eprintln!("SKIPPED {}: this account cannot make symbolic links",vector["id"]);continue;}
   eprintln!("decision vector {}",vector["id"]);
   let web_origin=(category=="web").then(WebOrigin::new);
   let mut f=Fixture::new(None);f.profile.host="claude".into();let mut raw=plugness_core::snapshot_store::load_artifacts(&f.root,&f.digest).unwrap();
@@ -152,7 +171,7 @@ fn stored_decision_pipeline_native_surfaces(){
   // begin against an already-running daemon, just as the Rust hook does.
   let mut fault_daemon=if category=="error-matrix"&&matches!(case,"corrupt-live"|"unreadable-live"){
    let ready=home.join("daemon-ready.log");let errors=home.join("daemon-startup.log");
-   let mut process=ChildGuard(Command::new(&core).args(["--root",f.root.to_str().unwrap(),"--domain",f.domain.as_str(),"serve"]).env("PLUGNESS_HOME",&home).stdout(fs::File::create(&ready).unwrap()).stderr(fs::File::create(&errors).unwrap()).spawn().unwrap());
+   let mut process=ChildGuard(Command::new(&core).args(["--root",f.root.to_str().unwrap(),"--domain",f.domain.as_str(),"serve"]).env("PLUGNESS_HOME",&home).stdout(fs::File::create(&ready).unwrap()).stderr(fs::File::create(&errors).unwrap()).spawn_alone().unwrap());
    let deadline=Instant::now()+Duration::from_secs(30);while fs::read_to_string(&ready).unwrap().is_empty(){assert!(process.0.try_wait().unwrap().is_none(),"{}",fs::read_to_string(&errors).unwrap());assert!(Instant::now()<deadline,"daemon readiness timeout");std::thread::sleep(Duration::from_millis(20));}
    Some(process)
   }else{None};
@@ -175,7 +194,7 @@ fn stored_decision_pipeline_native_surfaces(){
   let case_out=out.join(vector["id"].as_str().unwrap().replace('/',"-"));fs::create_dir_all(&case_out).unwrap();fs::write(case_out.join("rust-reply.json"),serde_json::to_vec_pretty(&json!({"exit_code":reply.exit_code,"reply":reply.value})).unwrap()).unwrap();let requests=case_out.join("requests.json");fs::write(&requests,json!([{"id":vector["id"],"root":f.root,"home":home,"domain":request_domain.as_str(),"session":run.session,"event":event,"payload":payload,"daemon_started":fault_daemon.is_some(),"actual":{"result":{"decision":decision}},"expect":vector["expect"],"match":vector["match"]}]).to_string()).unwrap();
   let mut command=Command::new("node");command.arg(root.join("tools/conformance/test-decision-vectors.mjs")).arg(&core).arg(&python).arg(&requests).arg(&case_out).stdout(fs::File::create(case_out.join("stdout.log")).unwrap()).stderr(fs::File::create(case_out.join("stderr.log")).unwrap());
   #[cfg(windows)]{use std::os::windows::process::CommandExt;command.creation_flags(0x08000000);}
-  let mut child=ChildGuard(command.spawn().unwrap());let deadline=Instant::now()+Duration::from_secs(240);let mut heartbeat=Instant::now();loop{if let Some(status)=child.0.try_wait().unwrap(){assert!(status.success(),"{}",fs::read_to_string(case_out.join("stderr.log")).unwrap());break;}if heartbeat.elapsed()>Duration::from_secs(2){store.heartbeat_lease(&f.domain,"task-1","owner",plugness_core::ipc_runtime::unix_millis().unwrap()).unwrap();heartbeat=Instant::now();}assert!(Instant::now()<deadline);std::thread::sleep(Duration::from_millis(20));}
+  let mut child=ChildGuard(command.spawn_alone().unwrap());let deadline=Instant::now()+Duration::from_secs(240);let mut heartbeat=Instant::now();loop{if let Some(status)=child.0.try_wait().unwrap(){assert!(status.success(),"{}",fs::read_to_string(case_out.join("stderr.log")).unwrap());break;}if heartbeat.elapsed()>Duration::from_secs(2){store.heartbeat_lease(&f.domain,"task-1","owner",plugness_core::ipc_runtime::unix_millis().unwrap()).unwrap();heartbeat=Instant::now();}assert!(Instant::now()<deadline);std::thread::sleep(Duration::from_millis(20));}
   let summary:Value=serde_json::from_slice(&fs::read(case_out.join("result.json")).unwrap()).unwrap();assert_eq!(summary["passed"],true);
   if let Some((id,pending))=web_pending{assert_eq!(web_origin.as_ref().unwrap().count(),0,"observing any surface must not fetch before commit");if decision=="allow"{let result=pending.commit(web_decision_seq.unwrap()).expect("exact committed allow must execute through owned proxy");driver.complete_web_fetch(&id,&result).expect("actual sandbox child must receive exact broker result");assert_eq!(web_origin.as_ref().unwrap().count(),1);fs::write(case_out.join("web-effect.json"),json!({"decision_seq":web_decision_seq,"upstream_requests":1,"native_result_delivery":"acknowledged","result":result}).to_string()).unwrap();}else{drop(pending);driver.deny_web_fetch(&id).expect("actual sandbox child must receive denial");assert_eq!(web_origin.as_ref().unwrap().count(),0);}}
   for surface in ["rust","node","python","cli","daemon","hook"]{let relative=format!("{surface}/{}.json",vector["id"].as_str().unwrap());let target=out.join(&relative);fs::create_dir_all(target.parent().unwrap()).unwrap();fs::copy(case_out.join(relative),target).unwrap();}

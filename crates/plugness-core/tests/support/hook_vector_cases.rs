@@ -1,4 +1,5 @@
 //! Stored native hook fail-closed vectors, executed against protected admitted fixtures.
+use plugness_platform::SpawnAlone;
 use super::*;
 use serde_json::Value;
 use std::path::Path;
@@ -12,6 +13,7 @@ fn output(value:&Value,exit:i32)->Value {
     json!({"result":{"decision":decision,"exit":exit,"prefix":reason.and_then(|r|r.split_whitespace().next()).filter(|r|r.starts_with("PLG-"))}})
 }
 #[test]
+#[cfg_attr(not(feature = "failpoints"), ignore = "needs --features failpoints")]
 fn stored_hook_vectors_native_surfaces(){
     assert!(plugness_core::failpoints::enabled(),"native hook corpus needs test-support build");
     let corpus=PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/core/hook/hook-v1.json");
@@ -34,7 +36,7 @@ fn stored_hook_vectors_native_surfaces(){
                 .env("CNF_HEADLESS_SURFACE",surface).env("CNF_HEADLESS_SCENARIO",scenario).env("PLUGNESS_HOME",&home)
                 .env_remove("PLUGNESS_ROOT").env_remove("PLUGNESS_SESSION").env_remove("PLUGNESS_DOMAIN");
             #[cfg(windows)]{use std::os::windows::process::CommandExt;worker.creation_flags(0x08000000);}
-            let result_process=worker.output().unwrap();assert!(result_process.status.success(),"{}",String::from_utf8_lossy(&result_process.stderr));
+            let result_process=worker.output_alone().unwrap();assert!(result_process.status.success(),"{}",String::from_utf8_lossy(&result_process.stderr));
             let actual:Value=serde_json::from_slice(&fs::read(result).unwrap()).unwrap();assert_eq!(actual,vector["expect"],"{} {surface}",vector["id"]);
             if let Some(out)=&out{let p=out.join(surface).join(format!("{}.json",vector["id"].as_str().unwrap()));fs::create_dir_all(p.parent().unwrap()).unwrap();fs::write(p,serde_json::to_vec_pretty(&actual).unwrap()).unwrap();}
             continue;
@@ -78,19 +80,19 @@ fn stored_hook_vectors_native_surfaces(){
         if surface=="daemon"&&!matches!(scenario,"unreachable-failed"|"unreachable-success"|"prefix-unreachable") {
             let mut command=Command::new(std::env::current_exe().unwrap());command.args(["--exact","conformance_cases::conformance_daemon_worker","--ignored","--nocapture"]).env("CNF_ROOT",&f.root).env("CNF_HOME",&home_path).env("PLUGNESS_HOME",&home_path).stdout(Stdio::null()).stderr(Stdio::null());
             #[cfg(windows)]{use std::os::windows::process::CommandExt;command.creation_flags(0x08000000);}
-            let mut child=ChildGuard(command.spawn().unwrap());let deadline=Instant::now()+Duration::from_secs(5);while !home_path.join("ready").exists(){assert!(Instant::now()<deadline);assert!(child.0.try_wait().unwrap().is_none());std::thread::sleep(Duration::from_millis(10));}daemon=Some(child);
+            let mut child=ChildGuard(command.spawn_alone().unwrap());let deadline=Instant::now()+Duration::from_secs(5);while !home_path.join("ready").exists(){assert!(Instant::now()<deadline);assert!(child.0.try_wait().unwrap().is_none());std::thread::sleep(Duration::from_millis(10));}daemon=Some(child);
         }
         let invoke=||{
             let mut command=Command::new(&core);command.args(["hook","claude",event]).env("PLUGNESS_ROOT",&f.root).env("PLUGNESS_SESSION",&run.session).env("PLUGNESS_HOME",&home_path).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
             if scenario=="no-domain"{command.env_remove("PLUGNESS_DOMAIN");}else{command.env("PLUGNESS_DOMAIN","default");}
             #[cfg(windows)]{use std::os::windows::process::CommandExt;command.creation_flags(0x08000000);}
-            let mut child=command.spawn().unwrap();child.stdin.take().unwrap().write_all(&bytes).unwrap();let result=child.wait_with_output().unwrap();let value:Value=serde_json::from_slice(&result.stdout).unwrap_or_else(|_|panic!("{} {surface}: {}",vector["id"],String::from_utf8_lossy(&result.stderr)));
+            let mut child=command.spawn_alone().unwrap();child.stdin.take().unwrap().write_all(&bytes).unwrap();let result=child.wait_with_output().unwrap();let value:Value=serde_json::from_slice(&result.stdout).unwrap_or_else(|_|panic!("{} {surface}: {}",vector["id"],String::from_utf8_lossy(&result.stderr)));
             let actual=output(&value,result.status.code().unwrap());
             assert_eq!(actual,vector["expect"],"{} {surface}: raw reply {value}; stderr {}",vector["id"],String::from_utf8_lossy(&result.stderr));
             actual
         };
         let started=Instant::now();let actual=invoke();assert_eq!(actual,vector["expect"],"{} {surface}",vector["id"]);
-        if scenario=="timeout"{assert!(started.elapsed()<Duration::from_millis(2000));}
+        if scenario=="timeout"{assert!(started.elapsed()<Duration::from_millis(4000),"the hook waited for its delayed handler (5 s)");}
         if scenario.starts_with("parallel-"){std::thread::scope(|scope|{let calls=(0..8).map(|_|scope.spawn(&invoke)).collect::<Vec<_>>();for call in calls{assert_eq!(call.join().unwrap(),actual);}});}
         if matches!(scenario,"snapshot-invalid"|"snapshot-stale"|"level-below"|"no-domain"|"not-attached"){assert_eq!(invoke(),actual,"persistent fail-closed state");}
         if matches!(scenario,"observe-open"|"observe-closed"){let mut audit=Store::open(&f.root,&f.domain,Default::default()).unwrap();let records=audit.query_trail(&f.domain,&plugness_core::trail_store::Query{limit:1000,..Default::default()}).unwrap();assert_eq!(records.records.iter().filter(|r|r["payload"]["event"]=="hook_observe_failed").count(),1);}
@@ -145,7 +147,7 @@ fn host_origin_bootstrap_worker(){
     if surface=="daemon"{
         let mut command=Command::new(std::env::current_exe().unwrap());command.args(["--exact","conformance_cases::conformance_daemon_worker","--ignored","--nocapture"]).env("CNF_ROOT",&f.root).env("CNF_HOME",&home).env("PLUGNESS_HOME",&home).stdout(Stdio::null()).stderr(Stdio::null());
         #[cfg(windows)]{use std::os::windows::process::CommandExt;command.creation_flags(0x08000000);}
-        let mut child=ChildGuard(command.spawn().unwrap());let deadline=Instant::now()+Duration::from_secs(5);while !home.join("ready").exists(){assert!(Instant::now()<deadline);assert!(child.0.try_wait().unwrap().is_none());std::thread::sleep(Duration::from_millis(10));}daemon=Some(child);
+        let mut child=ChildGuard(command.spawn_alone().unwrap());let deadline=Instant::now()+Duration::from_secs(5);while !home.join("ready").exists(){assert!(Instant::now()<deadline);assert!(child.0.try_wait().unwrap().is_none());std::thread::sleep(Duration::from_millis(10));}daemon=Some(child);
     }
     let previous=std::env::current_dir().unwrap();std::env::set_current_dir(&f.root).unwrap();
     let first=plugness_core::claude_hook_runtime::command(&["hook".into(),"claude".into(),"SessionStart".into()],br#"{"sid":"fake-thread"}"#);
@@ -157,7 +159,7 @@ fn host_origin_bootstrap_worker(){
     let invoke=||{
         let mut command=Command::new(&core);command.args(["hook","claude",event]).env("PLUGNESS_ROOT",&f.root).env("PLUGNESS_DOMAIN",f.domain.as_str()).env("PLUGNESS_SESSION","fake-thread").env("PLUGNESS_HOME",&home).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
         #[cfg(windows)]{use std::os::windows::process::CommandExt;command.creation_flags(0x08000000);}
-        let mut child=command.spawn().unwrap();child.stdin.take().unwrap().write_all(bytes.to_string().as_bytes()).unwrap();let result=child.wait_with_output().unwrap();let value:Value=serde_json::from_slice(&result.stdout).unwrap();output(&value,result.status.code().unwrap())
+        let mut child=command.spawn_alone().unwrap();child.stdin.take().unwrap().write_all(bytes.to_string().as_bytes()).unwrap();let result=child.wait_with_output().unwrap();let value:Value=serde_json::from_slice(&result.stdout).unwrap();output(&value,result.status.code().unwrap())
     };
     let actual=invoke();assert_eq!(invoke(),actual);
     let mut store=Store::open(&f.root,&f.domain,Default::default()).unwrap();

@@ -78,7 +78,7 @@ spec:
 - **Sub-agent는 다시 위임하지 않습니다.** Sub-agent가 위임하려 하면 `depth_limit`으로 거부됩니다. Agent끼리 직접 호출이 필요하면 6장의 Agent Link를 쓰세요.
 - 위임 요청은 Brief로 렌더링되어 Ledger에 `queued` 작업으로 들어갑니다. `plugness run`으로 시작한 Main의 하위 작업은 그 `run`이, 그 밖의 작업은 `plugness serve`가 실행합니다.
 - 맡긴 뒤 Main이 기다리는 동안에는 turn을 쓰지 않습니다. 하위 작업의 상태가 바뀌면 Plugness가 알림을 주입하고 Main이 이어서 일합니다.
-- 앞 작업의 산출물을 뒤 작업의 입력으로 넘기려면 `inputs`에 산출물 키(예 : `shop/shop-412.1/workcell.diff`)를 적으세요. Plugness가 내용을 확인해 하위 Agent에게 전달합니다.
+- 앞 작업의 산출물을 뒤 작업의 입력으로 넘기려면 `inputs`에 산출물 키(예 : `shop/shop-412.1/workcell.diff`)를 적으세요. Plugness가 내용을 확인해 하위 Agent에게 전달합니다. 수정 요청(`plugness_request_changes`)에 추가한 키의 내용은 다음 턴에 전달됩니다. 이미 있는 작업의 산출물인데 키가 틀리면 `artifact_not_found`로 거부합니다.
 
 ### 위임 요청의 내용
 

@@ -1,3 +1,4 @@
+use plugness_platform::SpawnAlone;
 use super::*;
 use serde_json::Value;
 #[test]
@@ -113,7 +114,7 @@ fn reader_stored_session_vectors_and_authenticated_visibility() {
             use std::os::windows::process::CommandExt;
             command.creation_flags(0x08000000);
         }
-        let mut child = command.spawn().unwrap();
+        let mut child = command.spawn_alone().unwrap();
         let deadline = std::time::Instant::now() + Duration::from_secs(180);
         let mut heartbeat = std::time::Instant::now();
         loop {

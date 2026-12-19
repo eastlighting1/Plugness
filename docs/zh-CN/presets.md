@@ -26,6 +26,43 @@ Plugness 内置了 7 套面向常见起始角色的预设：
 
 所有生成文件都是可直接编辑的起点，而非固定模板。`validate` 校验声明完整性，`plan --host HOST` 展示在宿主实测与 `apply` 之前所需的控制要求。预设编译通过并不代表目标宿主满足强制执行条件，运行会话前请务必审查生成的 Blueprint 及引用资源。
 
+## 任务预设
+
+任务预设生成的是整个工作流程的配置，而不是单个角色：包括各个角色、每个角色可用的工具、Brief 表单和完成条件（Check）。它不会生成任务文件或工作资料。
+
+| 预设 | 角色 | 同时配置 | 首次运行前需修改 |
+|---|---|---|---|
+| `paper-writing` | `lead`、`researcher`、`writer`、`reviewer` | Crossref 论文检索、允许站点、资料检索 | 允许站点、个人资料目录 |
+| `market-research` | `lead`、`scout`、`writer` | 允许站点、资料检索、调研结果复用 | 允许站点、个人文档目录 |
+| `bug-fix` | `lead`、`implementer`、`reviewer` | 自动运行测试、限制可修改目录 | 测试命令、源码目录 |
+| `data-analysis` | `lead`、`analyst`、`writer` | 固定的只读 SQLite 查询、拦截个人信息 | 查询语句、`SALES_DB`、需拦截的标识信息 |
+| `translation` | `lead`、`translator`、`reviewer` | 术语表检索、遗漏检查 | 术语表目录、输出目录 |
+| `customer-support` | `product-support`、`order-support` | 请求分类、工单与订单 API、每条回复需人工批准 | API 地址与字段、`HELPDESK_API`、`ORDERS_API`、分类关键词 |
+
+需要修改的文件以 `EDIT` 注释开头。若预设包含 `knowledge` 目录，请在放入文档后运行 `plugness knowledge build`。所有任务预设都不使用 shell，因此在 Codex 上无需更换工具。
+
+### 为 `bug-fix` 登记测试程序
+
+`bug-fix` 的测试命令由 Plugness 在沙箱中直接运行，并且只会启动事先登记的程序。缺少清单时，`implementer` 会以 `check_inventory_unavailable` 结束。请编写 `check-executables.lock`，并在启动 npm 或 Python 包之前，将 `PLUGNESS_CHECK_EXECUTABLES` 设为它的绝对路径。以下是在 Windows 上登记 Node.js 的示例：
+
+```json
+{
+  "schema": 2,
+  "platform": "windows-x64",
+  "sandbox": {"kind": "appcontainer", "executable": null},
+  "executables": {
+    "node": {"path": "C:\\check\\node\\node.exe", "sha256": "node.exe 的 SHA-256"}
+  },
+  "runtime_files": [],
+  "environment": {"SystemRoot": "C:\\Windows"}
+}
+```
+
+- `executables` 下的名称须与 `fix` Check 中 `run` 的第一个词一致。哈希可用 `(Get-FileHash C:\check\node\node.exe).Hash.ToLower()` 获取。
+- 请将程序复制到您自己拥有的文件夹。沙箱无法为 `C:\Program Files` 中的程序授予访问权限。
+- `runtime_files` 列出程序所需的其他文件（例如 DLL），每项包含 `path` 和 `sha256`。
+- Node.js 请写成 `run: [node, --preserve-symlinks, --preserve-symlinks-main, tests/cart.mjs]`。缺少这两个选项时，Node.js 会尝试读取 Workcell 的上级目录并失败。
+
 ## 在 Codex 上使用预设
 
 `starter`、`readonly`、`reviewer` 和 `shield-basic` 无需更换工具即可在 Claude Code 与 Codex 上通过 `plan`。在 Codex 上运行时，参照下方的 `classes` 为 Class 指定 Codex 模型即可。

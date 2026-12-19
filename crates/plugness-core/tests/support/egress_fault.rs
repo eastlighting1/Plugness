@@ -102,9 +102,18 @@ fn vt_flt_39_native_proxy_kill_denies_web_and_never_rebinds() {
             Err(e) => panic!("{e}"),
         }
     };
+    // Windows gives an accepted socket the mode of its listener.
+    peer.set_nonblocking(false).unwrap();
     peer.set_read_timeout(Some(Duration::from_secs(2))).unwrap();
-    let mut buffer = [0; 4096];
-    assert!(peer.read(&mut buffer).unwrap() > 0);
+    // Read the whole request: closing with unread bytes resets the connection
+    // and can discard the reply.
+    let mut received = Vec::new();
+    while !received.windows(4).any(|end| end == b"\r\n\r\n") {
+        let mut buffer = [0; 4096];
+        let count = peer.read(&mut buffer).unwrap();
+        assert!(count > 0);
+        received.extend_from_slice(&buffer[..count]);
+    }
     peer.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok")
         .unwrap();
     drop(peer);

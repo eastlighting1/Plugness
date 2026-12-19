@@ -274,7 +274,7 @@ If anyone forgets `base_commit` or passes `done_criteria` in the wrong shape, Pl
 
 The post-run hook in **Incident 4** failed because it checked only one signal: whether the test command exited with `0`. Running tests alone cannot catch an implementer that rewrites test expectations, while restricting file paths alone cannot prove the bug is actually fixed. Plugness layers four controls together: **regression tests (`code-check`)**, **structured review output (`review-check`)**, **allowed-path inspection (`code-shield`)**, and **default-deny tool policies (`Policy`)**.
 
-When the implementer calls `plugness_report_done`, core runs `code-check` directly.
+When the implementer calls `plugness_report_done` and ends its turn, core runs `code-check` directly.
 
 ```yaml
 # .plugness/checks/code-check.yaml

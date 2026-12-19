@@ -4,6 +4,38 @@
 //! privileged actors and external broker-created processes are outside scope.
 use std::{ffi::OsString, fs::File, io, path::Path, process::ExitStatus};
 
+/// Windows gives an ordinary `Command` child every inheritable handle of this
+/// process. While a contained child is created, its pipe ends are inheritable.
+/// An ordinary child started in that moment would keep them open, and the pipes
+/// of the contained child would not end when it does. Contained children name
+/// their handles, so they share this lock; an ordinary start takes it alone.
+#[cfg(windows)]
+static SPAWN: std::sync::RwLock<()> = std::sync::RwLock::new(());
+
+/// Start an ordinary child without passing on the pipes of a contained child.
+/// Use this in place of the `std` methods in a process that also starts
+/// contained children.
+pub trait SpawnAlone {
+    fn spawn_alone(&mut self) -> io::Result<std::process::Child>;
+    /// Like `Command::output`: no input, both outputs captured.
+    fn output_alone(&mut self) -> io::Result<std::process::Output>;
+}
+impl SpawnAlone for std::process::Command {
+    fn spawn_alone(&mut self) -> io::Result<std::process::Child> {
+        #[cfg(windows)]
+        let _alone = SPAWN.write().unwrap_or_else(|e| e.into_inner());
+        self.spawn()
+    }
+    fn output_alone(&mut self) -> io::Result<std::process::Output> {
+        use std::process::Stdio;
+        self.stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn_alone()?
+            .wait_with_output()
+    }
+}
+
 /// Fresh observation of an owned, still-running native container. Constructible
 /// only by the launcher; callers must request it again for every invocation.
 pub struct Containment {
@@ -518,6 +550,8 @@ mod native {
         {
             return Err(io::Error::last_os_error());
         }
+        // Declared before the pipes, so it is released after their child ends close.
+        let _shared = SPAWN.read().unwrap_or_else(|e| e.into_inner());
         let (stdin, input) = pipe(false)?;
         let (stdout, output) = pipe(true)?;
         let (stderr, error) = pipe(true)?;

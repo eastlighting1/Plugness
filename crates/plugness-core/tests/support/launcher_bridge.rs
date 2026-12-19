@@ -1,4 +1,5 @@
 //! A compiled native-fixture adapter, never registered in the product binary.
+use plugness_platform::SpawnAlone;
 use super::*;
 use plugness_core::{
     config_launcher::{Admission, TrustedLauncher},
@@ -417,7 +418,7 @@ fn cli_run_admission_reaches_shared_execute_through_native_compiled_fixture() {
             "--ignored",
             "--nocapture",
         ])
-        .output()
+        .output_alone()
         .unwrap();
     assert!(
         result.status.success(),

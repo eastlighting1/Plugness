@@ -292,7 +292,7 @@ spec:
 
 **사고 4**에서 완료 hook 스크립트가 뚫린 이유는 "테스트 종료 코드가 0인가" 하나만 보았기 때문입니다. 테스트만 돌리면 구현자가 테스트 기대값을 고쳐서 통과시키는 우회를 못 잡고, 반대로 경로 제한만 걸면 코드가 실제로 고쳐졌는지 확인할 길이 없습니다. 그래서 Plugness에서는 회귀 테스트(`code-check`), 허용 경로 검사(`code-shield`), 구조화된 검토 보고서(`review-check`), 명시적 허용 정책(`Policy`)을 겹쳐 놓습니다.
 
-먼저 구현자가 `plugness_report_done`을 호출하면 코어가 `code-check`를 직접 실행합니다.
+먼저 구현자가 `plugness_report_done`을 호출하고 턴을 마치면 코어가 `code-check`를 직접 실행합니다.
 
 ```yaml
 # .plugness/checks/code-check.yaml

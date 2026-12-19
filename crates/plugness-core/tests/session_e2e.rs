@@ -1,4 +1,5 @@
 #![cfg(feature = "test-support")]
+use plugness_platform::SpawnAlone;
 #[path = "support/ecosystem_local_closure_001_030.rs"]
 mod ecosystem_local_closure_001_030;
 #[path="support/ecosystem_claude_p2.rs"] mod ecosystem_claude_p2;
@@ -426,6 +427,125 @@ fn run_coordinator_retries_output_shield_only_while_ledger_allows_repair() {
         driver.stop().unwrap();
     }
 }
+/// The Agent reports completion itself and then ends its turn, as the fixed
+/// project instructions ask. The report must not end the session: the final
+/// answer still goes through the Output Check.
+#[test]
+fn a_report_by_the_agent_is_recorded_and_the_finished_turn_is_checked_and_delivered() {
+    use plugness_core::session_driver::{Driver, Error, HostEvent, StartContext};
+    struct Reports {
+        driver: NativeFakeDriver,
+        root: PathBuf,
+        domain: plugness_types::DomainId,
+        artifacts: serde_json::Value,
+        replies: Vec<String>,
+        pending: Option<HostEvent>,
+    }
+    impl Driver for Reports {
+        fn configure_recovery(&mut self, token: &str) -> Result<bool, Error> {
+            self.driver.configure_recovery(token)
+        }
+        fn configure_network(&mut self, environment: &[(String, String)]) -> Result<(), Error> {
+            self.driver.configure_network(environment)
+        }
+        fn start(&mut self, context: &StartContext<'_>) -> Result<u32, Error> {
+            self.driver.start(context)
+        }
+        fn loaded_tools(
+            &mut self,
+            timeout: Duration,
+        ) -> Result<std::collections::BTreeSet<String>, Error> {
+            self.driver.loaded_tools(timeout)
+        }
+        fn inject(&mut self, block: &str) -> Result<(), Error> {
+            self.driver.inject(block)
+        }
+        fn stop(&mut self) -> Result<(), Error> {
+            self.driver.stop()
+        }
+        fn next(&mut self, timeout: Duration) -> Result<HostEvent, Error> {
+            if let Some(event) = self.pending.take() {
+                return Ok(event);
+            }
+            let event = self.driver.next(timeout)?;
+            if matches!(event, HostEvent::Submitted { .. }) {
+                let mut store = Store::open(&self.root, &self.domain, Default::default()).unwrap();
+                let session = store.ledger_status(&self.domain, "task-1").unwrap()["attempts"][0]
+                    ["session_id"]
+                    .as_str()
+                    .unwrap()
+                    .to_owned();
+                let task = store.session_task(&self.domain, "task-1").unwrap();
+                let empty = json!({});
+                let reply = plugness_core::multiagent::Service {
+                    store: &mut store,
+                    domain: &self.domain,
+                    caller_task: "task-1",
+                    caller_blueprint: &task.blueprint,
+                    caller_session: &session,
+                    epoch: task.epoch,
+                    effective_blueprint: &empty,
+                    target_blueprints: &empty,
+                    remaining_budget: 0,
+                    scope: &empty,
+                    live_revision: 0,
+                    clock: 1000,
+                    cache: None,
+                }
+                .call(
+                    "plugness_report_done",
+                    &json!({"summary":"reported by the agent","artifacts":self.artifacts,
+                        "evidence":[{"kind":"note","result":"read the input"}]}),
+                );
+                self.replies.push(match reply {
+                    Ok(value) => value["state"].as_str().unwrap().to_owned(),
+                    Err(error) => format!("{error:?}"),
+                });
+                // One more poll happens between the report and the end of the turn.
+                self.pending = Some(event);
+                return Ok(HostEvent::Idle);
+            }
+            Ok(event)
+        }
+    }
+    // A key of the task and a path in the Workcell are both valid references.
+    for artifacts in [json!([]), json!(["default/task-1/workcell.diff"]), json!(["input.txt"])] {
+        let f = Fixture::new(Some(json!({"schema":{"type":"object","required":["ok"]},"auto_accept":true})));
+        let mut driver = Reports {
+            driver: f.driver(Some(json!(["Read"])), false),
+            root: f.root.clone(),
+            domain: f.domain.clone(),
+            artifacts,
+            replies: vec![],
+            pending: None,
+        };
+        let mut store = Store::open(&f.root, &f.domain, StoreOptions::default()).unwrap();
+        let clock = FakeClock::new(1000).unwrap();
+        let prepared = session_preflight::prepare(f.request()).unwrap();
+        let tools = session_lifecycle::expected_tools(&prepared).unwrap();
+        let hashes = BTreeMap::new();
+        let path = ".plugness/state/w".parse().unwrap();
+        let handoff=plugness_core::session_volume::Handoff {attempt_id:"attempt",contract_version:1,generated:"1000",
+            goal:"Report",completed:&[],verification:&[],failed:&[],uncertain:None,next:None,idempotency_keys:&[]};
+        let output=plugness_core::config_run::execute(prepared,fingerprint::Input {
+            plugness_version:Some("0.1.0"),driver_version:Some("1.0.0"),extension_code_hashes:Some(&hashes),
+            live_revision_at_start:Some(0),workcell:Some(fingerprint::Workcell {mode:"copy",base_commit:"none"}),
+            launched_by:Some(fingerprint::LaunchedBy::Plugness),..Default::default()},
+            Options {owner:"owner",attempt:"attempt",lease:"lease",lease_ms:10000,max_concurrent:1,budget_open:true,
+                workcell_root:&path,workcell:Workcell::Copy,expected_tools:&tools,tool_check_timeout:Duration::from_millis(100)},
+            plugness_core::config_run::Execution {poll:session_loop::Limits {poll:Duration::from_millis(10),deadline:Duration::from_secs(5),
+                max_attempts:2,retry_delay_ms:0},finish:plugness_core::session_finish::Mode::Copy,workcell_root:&path,handoff:&handoff,artifacts:&[],work:None},
+            &mut store,&mut driver,&mut Executor,&mut NoSelectedShield,&clock);
+        assert_eq!(driver.replies, ["running"], "{}", output.data);
+        assert_eq!(output.exit_code, 0, "{}", output.data);
+        assert_eq!(store.session_task(&f.domain, "task-1").unwrap().state, "done");
+        let trail=store.query_trail(&f.domain,&plugness_core::trail_store::Query {limit:1000,..Default::default()}).unwrap();
+        assert!(trail.records.iter().any(|r|r["payload"]["type"]=="report"&&r["payload"]["summary"]=="reported by the agent"));
+        assert!(trail.records.iter().any(|r|r["type"]=="check_result"&&r["payload"]["result"]=="pass"));
+        assert_eq!(trail.records.iter().filter(|r|r["payload"]["trigger"]=="T06").count(),1);
+    }
+}
+
 #[test]
 fn output_shield_block_uses_check_retry_budget_and_never_delivers() {
     struct Block;
@@ -882,7 +1002,7 @@ fn copy_git_three_steps_include_empty_commit_and_exclude_internal_repository() {
     let f = Fixture::new(None);
     let discovery = std::process::Command::new(if cfg!(windows) { "where.exe" } else { "which" })
         .arg(if cfg!(windows) { "git.exe" } else { "git" })
-        .output()
+        .output_alone()
         .unwrap();
     let executable = PathBuf::from(
         String::from_utf8(discovery.stdout)
@@ -987,7 +1107,7 @@ fn copy_git_three_steps_include_empty_commit_and_exclude_internal_repository() {
     let output = std::process::Command::new(&executable)
         .current_dir(run.workcell())
         .args(["log", "--format=%s|%an <%ae>"])
-        .output()
+        .output_alone()
         .unwrap();
     assert!(output.status.success());
     let log = String::from_utf8(output.stdout).unwrap();
@@ -1204,7 +1324,7 @@ fn git_auto_plan_resolves_head_then_real_session_finish_commits_delivers_and_cle
     fs::write(&f.runtime_brief, runtime.to_string()).unwrap();
     let discovery = std::process::Command::new(if cfg!(windows) { "where.exe" } else { "which" })
         .arg(if cfg!(windows) { "git.exe" } else { "git" })
-        .output()
+        .output_alone()
         .unwrap();
     assert!(discovery.status.success());
     let executable = PathBuf::from(
@@ -1235,7 +1355,7 @@ fn git_auto_plan_resolves_head_then_real_session_finish_commits_delivers_and_cle
                 "commit.gpgsign=false",
             ])
             .args(args)
-            .output()
+            .output_alone()
             .unwrap();
         assert!(
             output.status.success(),
@@ -1444,7 +1564,7 @@ fn attached_fake_claude_pre_tool_context_and_post_tool_cross_real_cli() {
         .env("PLUGNESS_DOMAIN", f.domain.as_str())
         .env("PLUGNESS_SESSION", &run.session)
         .env("PLUGNESS_HOME", home)
-        .output()
+        .output_alone()
         .unwrap();
     assert!(
         result.status.success(),
@@ -2521,7 +2641,7 @@ fn m7_frontend_call(
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::inherit())
-        .spawn()
+        .spawn_alone()
         .unwrap();
     let mut stdout = child.stdout.take().unwrap();
     let reader = std::thread::spawn(move || {
@@ -2675,7 +2795,7 @@ fn m7_admitted_fake_claude_daemon_and_hook_measurements() {
         use std::os::windows::process::CommandExt;
         command.creation_flags(0x08000000);
     }
-    let mut daemon = ChildGuard(command.spawn().unwrap());
+    let mut daemon = ChildGuard(command.spawn_alone().unwrap());
     let token = home_path.join("operator.token");
     let deadline = std::time::Instant::now() + Duration::from_secs(20);
     // Readiness is emitted only after mandatory startup recovery. Admit the
@@ -2740,7 +2860,7 @@ fn m7_admitted_fake_claude_daemon_and_hook_measurements() {
         use std::os::windows::process::CommandExt;
         command.creation_flags(0x08000000);
     }
-    let mut sampler = ChildGuard(command.spawn().unwrap());
+    let mut sampler = ChildGuard(command.spawn_alone().unwrap());
     let deadline = std::time::Instant::now() + Duration::from_secs(if full { 7200 } else { 600 });
     let mut heartbeat = std::time::Instant::now();
     loop {
@@ -2929,7 +3049,7 @@ fn pending_delivery_survives_native_kill_and_partial_publication() {
                 "--nocapture",
             ])
             .env("PLUGNESS_HOME", &home)
-            .output()
+            .output_alone()
             .unwrap();
         assert!(!output.status.success());
         assert!(
@@ -3023,7 +3143,7 @@ fn native_host_start_kill_recovers_lost_attempt_before_claims() {
         let private=plugness_platform::PrivateDirectory::create(&home).unwrap();
         private.create_file("failpoints.json").unwrap().write_all(br#"{"FP-HST-STARTED":{"nth":1,"action":"kill"}}"#).unwrap();
         drop(private);
-        let output=std::process::Command::new(std::env::current_exe().unwrap()).args(["--exact","pending_delivery_kill_worker","--ignored","--nocapture"]).env("PLUGNESS_HOME",&home).output().unwrap();
+        let output=std::process::Command::new(std::env::current_exe().unwrap()).args(["--exact","pending_delivery_kill_worker","--ignored","--nocapture"]).env("PLUGNESS_HOME",&home).output_alone().unwrap();
         assert!(!output.status.success());
         assert!(String::from_utf8_lossy(&output.stderr).contains("PLUGNESS_FAILPOINT_FIRED FP-HST-STARTED kill"),"{}",String::from_utf8_lossy(&output.stderr));
         let info:serde_json::Value=serde_json::from_slice(&fs::read(home.join("delivery-root.json")).unwrap()).unwrap();

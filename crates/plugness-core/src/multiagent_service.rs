@@ -58,6 +58,72 @@ fn subset(request: &Value, authority: &Value) -> bool {
         _ => request == authority,
     }
 }
+/// The artifact that `text` names, in the spelling of the index.
+fn artifact_key(
+    connection: &rusqlite::Connection,
+    domain: &DomainId,
+    text: &str,
+) -> Result<Option<String>, Error> {
+    if !text.starts_with(&format!("{}/", domain.as_str())) {
+        return Ok(None);
+    }
+    Ok(connection
+        .query_row(
+            "SELECT key FROM artifact_index WHERE domain=?1 AND lower(key)=lower(?2)",
+            params![domain.as_str(), text],
+            |r| r.get(0),
+        )
+        .optional()?)
+}
+/// Agents copy an artifact key together with its version or a remark. List the
+/// key itself before such an entry, so that the content reaches the next task.
+/// An entry that can only mean a missing artifact is an error of the caller:
+/// skipping it would leave the next Agent without the work that it must judge.
+fn list_named_artifacts(
+    connection: &rusqlite::Connection,
+    domain: &DomainId,
+    inputs: &mut Value,
+) -> Result<(), Error> {
+    let Some(entries) = inputs.as_array_mut() else {
+        return Ok(());
+    };
+    let mut listed: Vec<Value> = Vec::new();
+    for entry in std::mem::take(entries) {
+        let Some(text) = entry.as_str().map(str::trim) else {
+            listed.push(entry);
+            continue;
+        };
+        if let Some(key) = artifact_key(connection, domain, text)? {
+            if !listed.contains(&json!(key)) {
+                listed.push(json!(key));
+            }
+            continue;
+        }
+        let mut found = false;
+        for word in text.split_whitespace() {
+            let word = word.trim_matches(|c: char| !c.is_alphanumeric() && !matches!(c, '_' | '-'));
+            if let Some(key) = artifact_key(connection, domain, word)? {
+                found = true;
+                if !listed.contains(&json!(key)) {
+                    listed.push(json!(key));
+                }
+            }
+        }
+        if !found && let Some(rest) = text.strip_prefix(&format!("{}/", domain.as_str())) {
+            let known: bool = connection.query_row(
+                "SELECT EXISTS(SELECT 1 FROM tasks WHERE domain=?1 AND task_id=?2)",
+                params![domain.as_str(), rest.split('/').next().unwrap_or_default()],
+                |r| r.get(0),
+            )?;
+            if known {
+                return Err(Error::Rejected("artifact_not_found"));
+            }
+        }
+        listed.push(entry);
+    }
+    *entries = listed;
+    Ok(())
+}
 /// Creates a queued task with the first version of its contract.
 pub(crate) fn queue_in(
     tx: &rusqlite::Transaction<'_>,
@@ -67,6 +133,11 @@ pub(crate) fn queue_in(
     source: &str,
     clock: i64,
 ) -> Result<String, Error> {
+    let mut task = task.clone();
+    if let Some(inputs) = task.get_mut("inputs") {
+        list_named_artifacts(tx, domain, inputs)?;
+    }
+    let task = &task;
     let task_id = uuid()?;
     let brief = delegation_brief(&task_id, task)?;
     tx.execute("INSERT INTO tasks(domain,task_id,blueprint,state,created,updated,origin) VALUES(?1,?2,?3,'queued',?4,?4,'plugness')",params![domain.as_str(),task_id,target,clock])?;
@@ -196,7 +267,11 @@ pub fn operator_call(
             if !matches!(mode, "add" | "replace") {
                 return Err(invalid());
             }
-            let changes = p["changes"].as_object().ok_or_else(invalid)?;
+            let mut changes = p["changes"].as_object().ok_or_else(invalid)?.clone();
+            if let Some(inputs) = changes.get_mut("inputs") {
+                list_named_artifacts(&store.connection, domain, inputs)?;
+            }
+            let changes = &changes;
             let tx = store
                 .connection
                 .transaction_with_behavior(TransactionBehavior::Immediate)?;
@@ -529,19 +604,21 @@ impl Service<'_> {
                         json!({"state":current.state,"stale":contract<current.contract_version,"late":late}),
                     );
                 }
-                let task = self.store.ledger_transition(
+                // The run that owns this attempt is still reading the turn. It
+                // makes T06 with the files it captured when the turn ends, so
+                // the report is recorded here and changes no state.
+                let task = self.store.record_agent_report(
                     self.domain,
-                    &TransitionRequest {
+                    &crate::ledger_transition::AgentReport {
                         task_id: t,
+                        session: self.caller_session,
+                        attempt: &attempt,
+                        contract_version: contract,
+                        summary: string(p, "summary")?,
+                        artifacts: &artifacts,
+                        evidence: &p["evidence"],
+                        live_revision: self.live_revision,
                         clock: self.clock,
-                        actor: Actor::Coordinator { epoch: self.epoch },
-                        event: Transition::ReportDone {
-                            attempt,
-                            contract_version: contract,
-                            summary: string(p, "summary")?.into(),
-                            artifacts,
-                            evidence: p["evidence"].clone(),
-                        },
                     },
                 )?;
                 Ok(json!({"task_id":task.id,"state":task.state}))
@@ -671,7 +748,10 @@ impl Service<'_> {
                 }
             }
         }
-        let contract = typed_contract(task, task_type)?;
+        let mut contract = typed_contract(task, task_type)?;
+        if let Some(inputs) = contract.get_mut("inputs") {
+            list_named_artifacts(&self.store.connection, self.domain, inputs)?;
+        }
         let task = &contract;
         let id = child_id(&self.store.connection, self.domain, self.caller_task)?;
         // All delegation authority and input checks precede a possible hit.
@@ -771,6 +851,11 @@ impl Service<'_> {
                 }
             }
         }
+        let mut changes = changes.clone();
+        if let Some(inputs) = changes.get_mut("inputs") {
+            list_named_artifacts(&self.store.connection, self.domain, inputs)?;
+        }
+        let changes = &changes;
         let tx = self
             .store
             .connection

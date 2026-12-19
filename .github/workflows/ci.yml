@@ -87,6 +87,10 @@ jobs:
               integration) cargo test "${args[@]}" --test '*' ;;
             esac
           fi
+          # These sessions need the test clock, so no other suite builds them.
+          if [[ "$RUNNER_OS" == Windows && "${{ matrix.suite }}" != unit ]]; then
+            cargo test --locked -p plugness-core --features test-fixtures,failpoints --test session_e2e
+          fi
 
   packages:
     needs: scope

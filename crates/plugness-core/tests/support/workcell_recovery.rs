@@ -1,3 +1,4 @@
+use plugness_platform::SpawnAlone;
 use super::*;
 use plugness_core::ledger_transition::{Actor, Event, TransitionRequest};
 use std::io::Write;
@@ -233,7 +234,7 @@ fn git_fixture(
 ) {
     let output = std::process::Command::new(if cfg!(windows) { "where.exe" } else { "which" })
         .arg("git")
-        .output()
+        .output_alone()
         .unwrap();
     assert!(output.status.success());
     let exe = PathBuf::from(
@@ -321,7 +322,7 @@ fn vt_flt_05_native_kill_allocation_reclaims_same_task_directory() {
         if git_mode {
             cmd.env("WORKCELL_GIT", "1");
         }
-        let child = cmd.output().unwrap();
+        let child = cmd.output_alone().unwrap();
         assert!(!child.status.success());
         assert!(
             String::from_utf8_lossy(&child.stderr)
@@ -544,7 +545,7 @@ fn vt_flt_12_native_kill_cleanup_resumes_once_and_preserves_changed_files() {
             if git_mode {
                 cmd.env("WORKCELL_GIT", "1");
             }
-            let child = cmd.output().unwrap();
+            let child = cmd.output_alone().unwrap();
             assert!(!child.status.success());
             assert!(
                 String::from_utf8_lossy(&child.stderr)

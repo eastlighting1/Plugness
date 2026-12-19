@@ -6,6 +6,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- 업무 프리셋 여섯 개를 추가했습니다: `paper-writing`(논문 작성), `market-research`(시장 조사), `bug-fix`(버그 수정), `data-analysis`(데이터 분석), `translation`(번역), `customer-support`(고객 문의). `plugness init --preset NAME`이 업무에 필요한 역할, 권한, 외부 연결, 완료 조건 설정을 YAML이나 Turtle로 만듭니다. 자세한 내용은 [프리셋 안내](docs/ko/presets.md#업무-프리셋)에 있습니다.
+
 ### Changed
 
 - `plugness plan`이 실행 전에 막힐 설정을 찾아냅니다. 비밀 저장소가 모르는 `secret://` 참조는 `PLG-4006`(종료 코드 3)으로, Connector의 프로그램이 없으면 `connector_program_missing`(종료 코드 4)으로 끝납니다. `apply`도 같은 이유로 파일을 쓰지 않습니다.
@@ -14,6 +18,14 @@
 
 ### Fixed
 
+- Codex가 한 항목을 256조각보다 잘게 나눠 보내면 작업이 `run_host_lost`로 끝나던 문제를 고쳤습니다. 긴 답변이 중간에 끊기지 않습니다. 크기 제한은 그대로입니다.
+- Agent가 `plugness_report_done`으로 직접 완료를 보고하면 세션이 `run_driver_failed`로 끝나고 Output Check가 실행되지 않던 문제를 고쳤습니다. 이제 보고는 기록만 하고, Agent가 턴을 마치면 Plugness가 최종 결과를 검사하고 전달합니다. 이 도구의 응답은 `checking`이 아니라 `running`입니다.
+- 앞 작업의 산출물을 `inputs`로 넘길 때 키 옆에 버전이나 설명을 덧붙이면 내용이 전달되지 않고 아무 안내도 없던 문제를 고쳤습니다. 이제 설명이 붙어도 키를 찾아 전달하고, 이미 있는 작업의 산출물인데 키가 틀리면 `artifact_not_found`로 거부합니다. `plugness_request_changes`로 추가한 산출물도 다음 턴에 전달합니다.
+- 다른 프로세스가 상태 저장소를 닫는 순간에 저장소를 열면, SQLite가 지우는 `-wal`·`-shm` 파일 때문에 열기가 드물게 실패하던 문제를 고쳤습니다.
+- Windows에서 호스트와 git 같은 일반 명령을 동시에 시작하면 그 명령이 호스트의 파이프를 물려받아, 호스트가 끝난 뒤에도 종료가 실패(`host_stop_failed`)하던 문제를 고쳤습니다.
+- Output Check 명령이 시간 제한을 넘긴 뒤 출력 정리까지 늦어지면 실패 이유가 `command_timeout` 대신 `capture_cleanup_failed`로 기록되던 문제를 고쳤습니다.
+- 공유 노트에 아직 아무도 쓰지 않았을 때 Agent가 노트 파일을 읽으면 변조로 판단해 그 뒤의 파일 쓰기까지 막던 문제를 고쳤습니다. 기록이 있는 노트 파일이 사라지면 지금처럼 변조로 처리합니다.
+- `multi-agent` 프리셋의 `lead`가 위임 도구를 쓸 권한이 없어 `worker`에게 일을 맡기지 못하던 문제를 고쳤습니다. 위임에 필요한 규칙을 `team-policy`로 추가했습니다.
 - Windows에서 `cmd.exe`를 거쳐 `plugness serve`를 실행하면 모든 작업이 `host_start_failed`로 끝나던 문제를 고쳤습니다. `cmd.exe`가 만드는 `=C:` 같은 숨은 환경 변수 때문에 워커가 시작되지 못했습니다. 워커를 시작하지 못한 이유는 이제 Action Trail의 `worker_not_started`에 남습니다.
 - 시작하기, YAML·Ontology 안내, 에코시스템 2·3·5·6장, 사례 A·E·F에서 그대로 실행하면 실패하던 명령과 예제를 고쳤습니다.
 

@@ -78,7 +78,7 @@ Each entry in `delegate` specifies three fields:
 - **Sub-agents do not re-delegate.** Attempts are denied with `depth_limit`; use Agent Link in Chapter 6 for direct Agent-to-Agent calls.
 - Delegations render into Briefs and enter the Ledger as `queued`. Subtasks of a Main started with `plugness run` are run by that `run`; other queued tasks are run by `plugness serve`.
 - While waiting for subtasks, the Main consumes no turns; Plugness notifies it when subtask state changes.
-- Pass earlier deliverables to later tasks by listing artifact keys (e.g., `shop/shop-412.1/workcell.diff`) in `inputs`.
+- Pass earlier deliverables to later tasks by listing artifact keys (e.g., `shop/shop-412.1/workcell.diff`) in `inputs`. Plugness checks the content and gives it to the Sub-agent. A key added with `plugness_request_changes` is delivered in the next turn. A wrong key of an existing task is rejected with `artifact_not_found`.
 
 ### Delegation Request Payload
 

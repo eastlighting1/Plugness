@@ -24,6 +24,43 @@ plugness --root DIRECTORY init --frontend onto --preset NAME
 
 Generated files are editable authoring examples. `validate` checks declarations, and `plan --host HOST` shows requirements before host measurement and `apply`. An example compiling successfully does not assert that a host meets its controls, so always review the generated Blueprint and references before running it.
 
+## Task Presets
+
+A task preset writes the configuration for a whole workflow instead of one role: the roles, what each one may use, the Brief form and the completion Checks. It does not create task files or working material.
+
+| Preset | Roles | Also configures | Edit before the first run |
+|---|---|---|---|
+| `paper-writing` | `lead`, `researcher`, `writer`, `reviewer` | Crossref search, web allowlist, document search | Allowed sites, your notes folder |
+| `market-research` | `lead`, `scout`, `writer` | Web allowlist, document search, result reuse | Allowed sites, your documents folder |
+| `bug-fix` | `lead`, `implementer`, `reviewer` | Automatic tests, limit on changed folders | Test command, source folder |
+| `data-analysis` | `lead`, `analyst`, `writer` | Fixed read-only SQLite queries, personal data block | Queries, `SALES_DB`, identifiers to block |
+| `translation` | `lead`, `translator`, `reviewer` | Glossary search, omission check | Glossary folder, output folder |
+| `customer-support` | `product-support`, `order-support` | Request routing, help desk and order APIs, approval before each reply | API addresses and fields, `HELPDESK_API`, `ORDERS_API`, keywords |
+
+Files to change start with an `EDIT` comment. If the preset has a `knowledge` folder, run `plugness knowledge build` after you add your documents. No task preset uses a shell, so the tools need no change on Codex.
+
+### Test Program for `bug-fix`
+
+Plugness runs the test command of `bug-fix` itself, inside a sandbox, and starts only programs that you listed beforehand. Without the list the implementer ends with `check_inventory_unavailable`. Write `check-executables.lock` and set `PLUGNESS_CHECK_EXECUTABLES` to its absolute path before you start the npm or Python package. This is an example for Node.js on Windows:
+
+```json
+{
+  "schema": 2,
+  "platform": "windows-x64",
+  "sandbox": {"kind": "appcontainer", "executable": null},
+  "executables": {
+    "node": {"path": "C:\\check\\node\\node.exe", "sha256": "SHA-256 of node.exe"}
+  },
+  "runtime_files": [],
+  "environment": {"SystemRoot": "C:\\Windows"}
+}
+```
+
+- The name under `executables` is the first word of `run` in the `fix` Check. Get the hash with `(Get-FileHash C:\check\node\node.exe).Hash.ToLower()`.
+- Copy the program to a folder that you own. The sandbox cannot grant itself access to a program in `C:\Program Files`.
+- `runtime_files` lists other files that the program needs, such as DLLs, each with its `path` and `sha256`.
+- For Node.js, use `run: [node, --preserve-symlinks, --preserve-symlinks-main, tests/cart.mjs]`. Without the two options Node.js tries to read the folders above the Workcell and fails.
+
 ## Use a Preset on Codex
 
 `starter`, `readonly`, `reviewer`, and `shield-basic` pass `plan` on both hosts without a tool change. For a Codex run, set the Class models as shown under `classes` below.

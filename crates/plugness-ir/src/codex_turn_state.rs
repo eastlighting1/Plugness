@@ -339,9 +339,6 @@ impl Tracker {
         }
         let old = self.items.get(&id);
         let old_bytes = old.map_or(Ok(0), item_bytes)?;
-        if delta.is_some() && old.is_some_and(|item| item.deltas.len() >= MAX_DELTAS) {
-            return Err(Error::BoundExceeded);
-        }
         let mut item = old.cloned().unwrap_or(Item {
             provisional: None,
             deltas: vec![],
@@ -356,7 +353,14 @@ impl Tracker {
                 item.provisional = snapshot;
             }
             if let Some(delta) = delta {
-                item.deltas.push(delta);
+                // The host chooses how many pieces a message has. Only the
+                // retained bytes are bounded, so a long answer is not an error.
+                match item.deltas.last_mut() {
+                    Some(last) if old.is_some_and(|item| item.deltas.len() >= MAX_DELTAS) => {
+                        last.push_str(&delta)
+                    }
+                    _ => item.deltas.push(delta),
+                }
             }
         }
         let bytes = self.bytes - old_bytes + item_bytes(&item)?;
@@ -699,16 +703,26 @@ mod tests {
             })
             .unwrap();
         }
+        // One more piece joins the last one: no text is lost, no entry is added.
+        t.apply(Event::ItemDelta {
+            thread_id: "thread".into(),
+            turn_id: "turn".into(),
+            item_id: "i".into(),
+            delta: "y".into(),
+        })
+        .unwrap();
+        assert_eq!(t.items()["i"].deltas.len(), MAX_DELTAS);
+        assert_eq!(t.items()["i"].deltas[MAX_DELTAS - 1], "xy");
         assert_eq!(
             t.apply(Event::ItemDelta {
                 thread_id: "thread".into(),
                 turn_id: "turn".into(),
                 item_id: "i".into(),
-                delta: "x".into()
+                delta: "x".repeat(MAX_PAYLOAD_BYTES + 1),
             }),
             Err(Error::BoundExceeded)
         );
-        assert_eq!(t.items()["i"].deltas.len(), MAX_DELTAS);
+        assert_eq!(t.items()["i"].deltas[MAX_DELTAS - 1], "xy");
         assert_eq!(
             t.apply(Event::ItemCompleted {
                 thread_id: "thread".into(),

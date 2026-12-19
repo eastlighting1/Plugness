@@ -32,6 +32,17 @@ fn verify(store: &Store, domain: &DomainId, name: &str, bytes: &[u8]) -> Result<
     }
     Ok(())
 }
+/// Whether Core holds entries of this note. An unreadable store counts as yes.
+fn recorded(store: &Store, domain: &DomainId, name: &str) -> bool {
+    store
+        .connection
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM shared_notes WHERE domain=?1 AND name=?2 COLLATE NOCASE)",
+            params![domain.as_str(), name],
+            |r| r.get(0),
+        )
+        .unwrap_or(true)
+}
 #[allow(clippy::too_many_arguments)]
 pub fn authorize(
     store: &mut Store,
@@ -75,9 +86,12 @@ pub fn authorize(
             .ok()
             .is_some_and(|binding| {
                 crate::apply_backup::observe(binding.path(), &relative, 16 * 1024 * 1024)
-                    .ok()
-                    .flatten()
-                    .is_some_and(|bytes| verify(store, domain, name, &bytes).is_ok())
+                    .is_ok_and(|bytes| match bytes {
+                        Some(bytes) => verify(store, domain, name, &bytes).is_ok(),
+                        // A name that never was a note is a wrong guess. A note
+                        // whose file is gone is not: its entries are still here.
+                        None => !recorded(store, domain, name),
+                    })
             });
         if !valid {
             let tx = store

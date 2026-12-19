@@ -167,7 +167,7 @@ impl Process {
             use std::os::windows::process::CommandExt;
             command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
         }
-        let child = Child::direct(command.spawn().map_err(|e| bare_error(Failure::Spawn(e)))?);
+        let child = Child::direct(plugness_platform::SpawnAlone::spawn_alone(command).map_err(|e| bare_error(Failure::Spawn(e)))?);
         Self::from_child(child, limits)
     }
     /// Production startup with an OS-owned Job/process group. Explicit argv,

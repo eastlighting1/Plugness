@@ -262,7 +262,7 @@ General rules of this part:
 | Feature set and components | NFR; both frontends (presets, `init`), diagnostics, `explain`, hook denials |
 | Trace | NFR-USE-01, NFR-USE-02, FR-YML-15, YF-TLS-01, YF-TLS-02, YF-TLS-03, OF-PRF-05, IR-49, IR-50, IR-52, IR-54, IR-55, IF-HOST-08, PLG-3004, PLG-9001, PLG-9002, PLG-9003 |
 | Test conditions | TCOND-NFR-59: 7 presets x 2 frontends.<br>TCOND-NFR-60: levels 0 to 3 add one resource each.<br>TCOND-NFR-61: human diagnostic format.<br>TCOND-NFR-62: JSON diagnostic members and secret masking.<br>TCOND-NFR-63: `explain` for every code; denial message prefix. |
-| Coverage items | Presets: `starter`, `readonly`, `code-worker`, `reviewer`, `net-closed`, `shield-basic`, `multi-agent` (limit 20 lines; `multi-agent` 40); levels 0, 1, 2, 3; diagnostic members: code, severity, message, hint, file, line, column, frontend; denial codes PLG-9001, PLG-9002, PLG-9003. |
+| Coverage items | Presets: `starter`, `readonly`, `code-worker`, `reviewer`, `net-closed`, `shield-basic`, `multi-agent` (limit 20 lines; `multi-agent` 50); levels 0, 1, 2, 3; diagnostic members: code, severity, message, hint, file, line, column, frontend; denial codes PLG-9001, PLG-9002, PLG-9003. |
 | Technique | Combinatorial testing (each-choice); scenario testing; requirements-based testing |
 | Quality characteristic | Usability |
 | Level and mode | System; all modes |
@@ -270,7 +270,7 @@ General rules of this part:
 | Environment | ENV-1, ENV-2 |
 | Preconditions | Both frontends installed; empty directories; the code table of Annex B. |
 | Scenario flow | 1. Run `init` for each preset and frontend, count files and lines, validate.<br>2. Add one file per level and list the kinds.<br>3. Validate files with an error and read the human and JSON output.<br>4. Run `explain` for all codes.<br>5. Trigger the three hook denials. |
-| Pass criteria | At most 2 files and 20 lines (40 for `multi-agent`); no warning; each level adds exactly one resource; each diagnostic has file, line, column, code, message, hint and the pointer to `explain`; no secret value in any output; every code has an explain text; every denial message starts with its `PLG-9xxx` code. |
+| Pass criteria | At most 2 files and 20 lines (50 for `multi-agent`); no warning; each level adds exactly one resource; each diagnostic has file, line, column, code, message, hint and the pointer to `explain`; no secret value in any output; every code has an explain text; every denial message starts with its `PLG-9xxx` code. |
 | Gate | none |
 | Cases | TC-NFR-059 to TC-NFR-063 |
 

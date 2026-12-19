@@ -91,6 +91,7 @@ fn result(driver: &mut plugness_core::claude_driver::ClaudeDriver) -> serde_json
     }
 }
 #[test]
+#[cfg_attr(not(feature = "test-fixtures"), ignore = "needs --features test-fixtures")]
 fn claude_p2_native_ack_audit_before_input_and_turn_count() {
     let f = fixture();
     let mut driver = driver(&f, "success");
@@ -116,6 +117,7 @@ fn claude_p2_native_ack_audit_before_input_and_turn_count() {
     driver.stop().unwrap();
 }
 #[test]
+#[cfg_attr(not(feature = "test-fixtures"), ignore = "needs --features test-fixtures")]
 fn claude_p2_native_effort_is_applied_and_confirmed_before_input() {
     let f = fixture();
     let mut driver = driver(&f, "success");
@@ -141,6 +143,7 @@ fn claude_p2_native_effort_is_applied_and_confirmed_before_input() {
     driver.stop().unwrap();
 }
 #[test]
+#[cfg_attr(not(feature = "test-fixtures"), ignore = "needs --features test-fixtures")]
 fn claude_p2_native_unconfirmed_effort_sends_no_input() {
     for (mode, reason) in [
         ("ignored-effort", "claude_effort_mismatch"),
@@ -159,6 +162,7 @@ fn claude_p2_native_unconfirmed_effort_sends_no_input() {
     }
 }
 #[test]
+#[cfg_attr(not(feature = "test-fixtures"), ignore = "needs --features test-fixtures")]
 fn claude_p2_native_live_turn_cap_stops_next_input() {
     let f = fixture();
     let mut driver = driver(&f, "success");
@@ -175,6 +179,7 @@ fn claude_p2_native_live_turn_cap_stops_next_input() {
     assert_eq!(trace.iter().filter(|v| v["type"] == "user").count(), 1);
 }
 #[test]
+#[cfg_attr(not(feature = "test-fixtures"), ignore = "needs --features test-fixtures")]
 fn claude_p2_native_rejection_stale_and_audit_failure_send_no_input() {
     for mode in ["reject", "stale", "timeout", "audit-failure"] {
         let f = fixture();

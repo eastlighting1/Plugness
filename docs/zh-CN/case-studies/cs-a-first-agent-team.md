@@ -274,7 +274,7 @@ spec:
 
 **事故 4** 中的后置 hook 之所以被轻易绕过，是因为它只盯着“测试退出码是否为 0”。单跑测试拦不住实现者修改测试期望值来蒙混过关，单限路径又无从证明代码真的修好了 Bug。Plugness 的做法是把**回归测试（`code-check`）**、**允许路径检查（`code-shield`）**、**结构化审查报告（`review-check`）**与**显式白名单策略（`Policy`）**四层叠加在一起。
 
-首先，实现者调用 `plugness_report_done` 后，由内核直接执行 `code-check`。
+首先，实现者调用 `plugness_report_done` 并结束本轮后，由内核直接执行 `code-check`。
 
 ```yaml
 # .plugness/checks/code-check.yaml

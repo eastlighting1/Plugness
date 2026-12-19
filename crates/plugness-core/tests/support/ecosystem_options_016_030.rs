@@ -1,6 +1,7 @@
 use super::*;
 
 #[test]
+#[cfg_attr(not(feature = "test-fixtures"), ignore = "needs --features test-fixtures")]
 fn eco018_approved_class_changes_only_next_native_turn_and_tightened_cap_stops_third() {
     struct Observer;
     impl plugness_core::codex_driver::InventoryObserver for Observer {

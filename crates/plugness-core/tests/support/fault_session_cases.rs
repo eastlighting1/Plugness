@@ -1,4 +1,5 @@
 //! Native fault cases sharing admitted session setup, without vendor assumptions.
+use plugness_platform::SpawnAlone;
 use super::*;
 use std::{
     io::Write,
@@ -20,7 +21,7 @@ fn invoke(
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
-        .spawn()
+        .spawn_alone()
         .unwrap();
     child
         .stdin
@@ -133,7 +134,7 @@ fn admitted(case: u32) {
                 .env("FLT_HOME", &home_path)
                 .stdout(Stdio::null())
                 .stderr(Stdio::piped())
-                .spawn()
+                .spawn_alone()
                 .unwrap();
             let start = Instant::now();
             while !home_path.join("server-ready").exists() {
@@ -889,7 +890,7 @@ fn native_operator(
         .args(["--domain", "default", "--json"])
         .args(args)
         .env("PLUGNESS_HOME", home)
-        .output()
+        .output_alone()
         .unwrap();
     let value = serde_json::from_slice(&output.stdout).unwrap_or_else(|_| {
         panic!(

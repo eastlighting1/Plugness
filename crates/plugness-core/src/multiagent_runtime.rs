@@ -12,6 +12,8 @@ pub struct Dispatch<'a> {
 }
 #[derive(Debug)]
 pub struct Amendment {
+    /// The contract version that this amendment made.
+    pub contract_version: u64,
     pub sequence: u64,
     pub live_revision: u64,
     pub text: String,
@@ -542,6 +544,7 @@ impl Store {
                 }
                 out.push(Amendment {
                     sequence,
+                    contract_version: p["contract_version"].as_u64().ok_or_else(invalid)?,
                     live_revision,
                     text: text[start..end].into(),
                 });

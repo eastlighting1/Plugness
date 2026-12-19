@@ -1,3 +1,4 @@
+use plugness_platform::SpawnAlone;
 use serde_json::{Value, json};
 use std::io::{self, BufRead, Write};
 fn main() {
@@ -29,7 +30,7 @@ fn main() {
             }
             // Normally reap; the timeout regression terminates the whole group
             // while this parent and its pipe-inheriting child are still alive.
-            command.spawn().unwrap().wait().unwrap();
+            command.spawn_alone().unwrap().wait().unwrap();
             return;
         }
         if mode == "files-method-missing" && method == "fmt" {

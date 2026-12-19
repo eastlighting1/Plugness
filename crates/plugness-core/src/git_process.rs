@@ -207,8 +207,9 @@ impl Runner {
         }
         let out_permit = Permit::acquire().map_err(before_spawn)?;
         let err_permit = Permit::acquire().map_err(before_spawn)?;
+        use plugness_platform::SpawnAlone;
         let mut child = command(&self.executable, cwd, args)
-            .spawn()
+            .spawn_alone()
             .map_err(|e| before_spawn(Failure::Spawn(e)))?;
         let deadline = Instant::now() + timeout;
         let (sender, receiver) = mpsc::sync_channel(2);

@@ -868,7 +868,7 @@ Common conventions in the tables: "JSON `data`" refers to the operation result i
 | Human output | One line per written file. |
 | JSON `data` | `init` result of 3.5.7. |
 | Exit codes | 0; 1 (file exists, unsupported); 2; 3 (frontend failure). |
-| Side effects | Writes files under the project root. A new project shall be at most 2 files and 20 lines for a preset (FR-YML-15). |
+| Side effects | Writes files under the project root. A new project shall be at most 2 files and 20 lines for a preset (FR-YML-15); D1 8.1 lists the presets with other limits. |
 | Caller / CI | operator. Not for CI. |
 
 ##### `plugness validate` (IF-CLI-14)
@@ -1352,7 +1352,7 @@ Input schema:
 }
 ```
 
-Field notes: `blueprint` shall be a Sub-agent Blueprint named in the caller's `delegate` table. `goal`, `inputs`, `done_criteria`, `base_commit` fill the Brief fields `goal`, input list, `done_criteria`, `base_commit` (the Brief requires `task_id`, `goal`, `done_criteria`, `base_commit`, FR-BRF-02; `task_id` is assigned by the Ledger). `scope` shape (`paths`, `tools`, `web`) is PROPOSED from the term "scope" in the original design text. `budget` keys follow the `Budget.spec.limits` names of Annex B (`session_usd`, `task_usd`, `day_usd`); the core converts them to integer micro-dollars (no floating point in decisions).
+Field notes: `blueprint` shall be a Sub-agent Blueprint named in the caller's `delegate` table. `goal`, `inputs`, `done_criteria`, `base_commit` fill the Brief fields `goal`, input list, `done_criteria`, `base_commit` (the Brief requires `task_id`, `goal`, `done_criteria`, `base_commit`, FR-BRF-02; `task_id` is assigned by the Ledger). An entry of `inputs` that names an artifact key of the same Domain gives the content of that artifact to the Sub-agent in its first turn; a key that `plugness_request_changes` adds is given in the next turn. The key may stand next to a remark (`default/t-1/workcell.diff (version 1)`): the core then lists the key itself before the entry. An entry that starts with `<domain>/<existing task>/` and names no artifact is rejected with `artifact_not_found`. `scope` shape (`paths`, `tools`, `web`) is PROPOSED from the term "scope" in the original design text. `budget` keys follow the `Budget.spec.limits` names of Annex B (`session_usd`, `task_usd`, `day_usd`); the core converts them to integer micro-dollars (no floating point in decisions).
 
 Output schema:
 
@@ -1550,7 +1550,7 @@ Input schema:
 }
 ```
 
-`task_id` is optional; when given it shall equal the session's own task. `artifacts` are workcell-relative paths or artifact references to deliver; delivery into the Artifact Store is performed by Plugness code, never by the agent (FR-ART-01). `evidence.kind` values are PROPOSED. `uncertain` and `next_step` feed items 5 and 6 of `handoff.md`. Output: `{"state":"checking"}`. A report is not an acceptance: the task moves to `done` only after Output Check `pass` and a valid acceptance (FR-LDG-02). Errors: `invalid_state` (the task is not `running`), `invalid_input` (format check failed), `not_authorized`, `not_found`.
+`task_id` is optional; when given it shall equal the session's own task. `artifacts` are workcell-relative paths or artifact references to deliver; delivery into the Artifact Store is performed by Plugness code, never by the agent (FR-ART-01). `evidence.kind` values are PROPOSED. `uncertain` and `next_step` feed items 5 and 6 of `handoff.md`. Output: `{"state":"running"}` with `task_id`. The report is recorded in the Trail (`plugness_collect` does not return it), and the Agent then ends its turn with the final result; Plugness captures that result and the files, moves the task to `checking`, and runs the Output Check. A report is not an acceptance: the task moves to `done` only after Output Check `pass` and a valid acceptance (FR-LDG-02). Errors: `invalid_state` (the task is not `running`), `invalid_input` (format check failed), `not_authorized`, `not_found`.
 
 #### 5.2.8 `plugness_read` (IF-MCP-14)
 

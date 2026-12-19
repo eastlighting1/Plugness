@@ -248,6 +248,27 @@ fn private_sqlite_file(path: &Path) -> io::Result<()> {
         Err(e) => Err(e),
     }
 }
+/// SQLite removes the WAL and SHM files when another process closes the last
+/// connection. Such a file can vanish between any two calls here. Windows then
+/// reports it as missing, access denied or shared. A file that stays unsafe is
+/// still refused when the time is over.
+fn sidecar(path: &Path, timeout: Duration, mut action: impl FnMut(&Path) -> io::Result<()>) -> io::Result<()> {
+    let deadline = Instant::now() + timeout;
+    loop {
+        let error = match action(path) {
+            Ok(()) => return Ok(()),
+            Err(error) => error,
+        };
+        let transient = error.kind() == io::ErrorKind::NotFound
+            || (cfg!(windows)
+                && (error.kind() == io::ErrorKind::PermissionDenied
+                    || matches!(error.raw_os_error(), Some(32 | 303))));
+        if !transient || Instant::now() >= deadline {
+            return Err(error);
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
+}
 impl Store {
     /// Isolated conformance fixture: the production schema and transaction APIs
     /// operate on a private in-memory database, never an operator's project.
@@ -315,7 +336,8 @@ impl Store {
         }
         private_sqlite_file(&path).map_err(Error::Io)?;
         for suffix in ["-wal", "-shm"] {
-            private_sqlite_file(&root.join(format!("{PATH}{suffix}"))).map_err(Error::Io)?;
+            sidecar(&root.join(format!("{PATH}{suffix}")), options.busy_timeout, private_sqlite_file)
+                .map_err(Error::Io)?;
         }
         let mut connection = Connection::open(&path)?;
         connection.busy_timeout(options.busy_timeout)?;
@@ -334,9 +356,12 @@ impl Store {
         connection.pragma_update(None, "foreign_keys", "ON")?;
         for suffix in ["", "-wal", "-shm"] {
             let file = root.join(format!("{PATH}{suffix}"));
-            if file.exists() {
-                plugness_platform::restrict_owned_sqlite_file(&file).map_err(Error::Io)?;
-            }
+            sidecar(&file, options.busy_timeout, |file| match fs::symlink_metadata(file) {
+                Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
+                Err(error) => Err(error),
+                Ok(_) => plugness_platform::restrict_owned_sqlite_file(file),
+            })
+            .map_err(Error::Io)?;
         }
         // A current-schema opener is a reader until its actual operation writes.
         // Do not contend for SQLite's single writer merely to check migrations.
@@ -592,6 +617,20 @@ mod tests {
         assert_eq!(fs::read(root.0.join(PATH)).unwrap(), before);
         assert!(!root.0.join(format!("{PATH}-wal")).exists());
         assert!(!root.0.join(format!("{PATH}-shm")).exists());
+    }
+    #[test]
+    fn open_survives_another_connection_removing_the_sidecars() {
+        let root = Root::new();
+        let domain: DomainId = "default".parse().unwrap();
+        std::thread::scope(|scope| {
+            for _ in 0..4 {
+                scope.spawn(|| {
+                    for _ in 0..60 {
+                        drop(Store::open(&root.0, &domain, Options::default()).unwrap());
+                    }
+                });
+            }
+        });
     }
     #[test]
     fn readonly_observes_committed_live_wal_and_rejects_writes_and_newer_schema() {

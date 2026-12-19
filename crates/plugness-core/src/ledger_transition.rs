@@ -170,6 +170,66 @@ fn attempt(
     }
     Ok(row)
 }
+/// What an Agent says about its own work before its turn ends.
+pub(crate) struct AgentReport<'a> {
+    pub task_id: &'a str,
+    pub session: &'a str,
+    pub attempt: &'a str,
+    pub contract_version: u64,
+    pub summary: &'a str,
+    /// Artifact keys of the task, or paths in the Workcell.
+    pub artifacts: &'a [String],
+    pub evidence: &'a Value,
+    pub live_revision: u64,
+    pub clock: i64,
+}
+impl Store {
+    /// Record the completion report of a running attempt. The state does not
+    /// change: the owning run delivers the finished turn and makes T06 there,
+    /// so a report can neither skip the Output Check nor end the session. It is
+    /// not a submission: `multiagent_collect` must not show unchecked work.
+    pub(crate) fn record_agent_report(
+        &mut self,
+        domain: &DomainId,
+        report: &AgentReport<'_>,
+    ) -> Result<Task, Error> {
+        let tx = self
+            .connection
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let task = session_store::read(&tx, domain, report.task_id)?;
+        state(&task, "running")?;
+        attempt(&tx, domain, &task, report.attempt)?;
+        if report.contract_version != task.contract_version {
+            return Err(reject("stale_contract"));
+        }
+        if report.summary.is_empty()
+            || report.evidence.is_null()
+            || report
+                .artifacts
+                .iter()
+                .any(|path| path.parse::<plugness_types::ProjectPath>().is_err())
+        {
+            return Err(reject("bad_report_format"));
+        }
+        trail_store::append_in(
+            &tx,
+            domain,
+            &TrailEvent {
+                kind: "message".into(),
+                time: report.clock,
+                session: Some(report.session.into()),
+                task: Some(report.task_id.into()),
+                attempt: Some(report.attempt.into()),
+                actor: "agent".into(),
+                live_revision: report.live_revision,
+                payload: json!({"type":"report","summary":report.summary,
+                    "artifacts":report.artifacts,"evidence":report.evidence}),
+            },
+        )?;
+        tx.commit()?;
+        Ok(task)
+    }
+}
 fn unmatched(tx: &Transaction<'_>, domain: &DomainId, task: &str) -> Result<bool, Error> {
     Ok(tx.query_row("SELECT EXISTS(SELECT 1 FROM trail i WHERE i.domain=?1 AND i.task=?2 AND i.type='write_intent' AND NOT EXISTS(SELECT 1 FROM trail r WHERE r.domain=i.domain AND r.task=i.task AND r.type='write_result' AND json_extract(r.payload,'$.idempotency_key')=json_extract(i.payload,'$.idempotency_key')))",params![domain.as_str(),task],|r|r.get(0))?)
 }

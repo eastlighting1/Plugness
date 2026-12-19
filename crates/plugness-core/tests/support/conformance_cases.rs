@@ -1,4 +1,5 @@
 //! Native transport conformance fixtures. Every permission comes from production.
+use plugness_platform::SpawnAlone;
 use super::*;
 use std::{io::Write,process::{Command,Stdio},time::Instant};
 struct ChildGuard(std::process::Child);
@@ -52,13 +53,13 @@ fn native_hook_daemon_authentication_failure_never_replays_direct(){
         let mut command=Command::new(env!("CARGO_BIN_EXE_plugness"));
         command.args(["hook","claude","PreToolUse"]).env("PLUGNESS_ROOT",&f.root).env("PLUGNESS_DOMAIN","default").env("PLUGNESS_SESSION",&run.session).env("PLUGNESS_HOME",&home_path).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
         #[cfg(windows)]{use std::os::windows::process::CommandExt;command.creation_flags(0x08000000);}
-        let mut child=command.spawn().unwrap();child.stdin.take().unwrap().write_all(json!({"sid":run.session,"name":"Read","input":{}}).to_string().as_bytes()).unwrap();
+        let mut child=command.spawn_alone().unwrap();child.stdin.take().unwrap().write_all(json!({"sid":run.session,"name":"Read","input":{}}).to_string().as_bytes()).unwrap();
         let output=child.wait_with_output().unwrap();let value:serde_json::Value=serde_json::from_slice(&output.stdout).unwrap();(output.status.code(),value)
     };
     let direct=invoke();assert_eq!(direct.0,Some(0));assert_eq!(direct.1["hookSpecificOutput"]["permissionDecision"],"allow");
     let mut command=Command::new(std::env::current_exe().unwrap());command.args(["--exact","conformance_cases::conformance_daemon_worker","--ignored","--nocapture"]).env("CNF_ROOT",&f.root).env("CNF_HOME",&home_path).stdout(Stdio::null()).stderr(Stdio::piped());
     #[cfg(windows)]{use std::os::windows::process::CommandExt;command.creation_flags(0x08000000);}
-    let mut daemon=ChildGuard(command.spawn().unwrap());let deadline=Instant::now()+Duration::from_secs(5);
+    let mut daemon=ChildGuard(command.spawn_alone().unwrap());let deadline=Instant::now()+Duration::from_secs(5);
     while !home_path.join("ready").exists(){assert!(Instant::now()<deadline);assert!(daemon.0.try_wait().unwrap().is_none());std::thread::sleep(Duration::from_millis(10));}
     let through_daemon=invoke();assert_eq!(through_daemon,direct);
     let token_path=f.root.join(format!(".plugness/state/sessions/{}/agent.token",run.session));let token=fs::read(&token_path).unwrap();

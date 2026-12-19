@@ -18,23 +18,51 @@ pub struct Delivered {
 }
 /// More than this belongs in files, not in one message.
 const INPUTS: usize = 256 * 1024;
+const FAILED: &str = "artifact_input_unavailable";
+/// Possible artifact keys among the inputs of the current contract, without
+/// those that the contract version `known` already had.
+pub(crate) fn named_inputs(
+    store: &Store,
+    domain: &DomainId,
+    task: &str,
+    known: Option<u64>,
+) -> Result<Vec<String>, &'static str> {
+    let read = |version: Option<u64>| -> Result<Vec<String>, &'static str> {
+        let contract: Option<String> = rusqlite::OptionalExtension::optional(store.connection.query_row(
+            "SELECT body FROM task_contracts WHERE domain=?1 AND task_id=?2 AND (?3 IS NULL OR version=?3) ORDER BY version DESC LIMIT 1",
+            rusqlite::params![domain.as_str(), task, version],
+            |row| row.get(0),
+        ))
+        .map_err(|_| FAILED)?;
+        let contract: Value = contract.map_or(Ok(Value::Null), |text| serde_json::from_str(&text)).map_err(|_| FAILED)?;
+        let prefix = format!("{}/", domain.as_str());
+        let mut keys: Vec<String> = Vec::new();
+        for key in contract["inputs"].as_array().into_iter().flatten().filter_map(Value::as_str) {
+            if key.starts_with(&prefix) && !keys.iter().any(|seen| seen == key) {
+                keys.push(key.to_owned());
+            }
+        }
+        Ok(keys)
+    };
+    let mut keys = read(None)?;
+    if known.is_some() {
+        let seen = read(known)?;
+        keys.retain(|key| !seen.contains(key));
+    }
+    Ok(keys)
+}
 /// Results of earlier tasks that this contract names as inputs, such as the
 /// diff that a reviewer judges. They are data of their own Domain only.
-fn inputs(store: &mut Store, pinned: &Pinned, to: &Recipient<'_>, clock: i64) -> Result<String, &'static str> {
-    const FAILED: &str = "artifact_input_unavailable";
-    let contract: Option<String> = rusqlite::OptionalExtension::optional(store.connection.query_row(
-        "SELECT body FROM task_contracts WHERE domain=?1 AND task_id=?2 ORDER BY version DESC LIMIT 1",
-        rusqlite::params![to.domain.as_str(), to.task],
-        |row| row.get(0),
-    ))
-    .map_err(|_| FAILED)?;
-    let contract: Value = contract.map_or(Ok(Value::Null), |text| serde_json::from_str(&text)).map_err(|_| FAILED)?;
-    let prefix = format!("{}/", to.domain.as_str());
+fn inputs(
+    store: &mut Store,
+    pinned: &Pinned,
+    to: &Recipient<'_>,
+    clock: i64,
+    known: Option<u64>,
+) -> Result<String, &'static str> {
     let mut text = String::new();
-    for key in contract["inputs"].as_array().into_iter().flatten().filter_map(Value::as_str) {
-        if !key.starts_with(&prefix) {
-            continue;
-        }
+    for key in named_inputs(store, to.domain, to.task, known)? {
+        let key = key.as_str();
         let local = crate::artifact_store::Local::open(pinned.root()).map_err(|_| FAILED)?;
         let bytes = match local.get(store, to.domain, key, clock) {
             Ok(bytes) => bytes,
@@ -80,7 +108,7 @@ pub fn compose(
     first: bool,
 ) -> Result<(String, Delivered), &'static str> {
     if first {
-        input.push_str(&inputs(store, pinned, to, clock)?);
+        input.push_str(&inputs(store, pinned, to, clock, None)?);
     }
     let amendments = store
         .pending_amendments(to.domain, to.task, to.attempt)
@@ -89,6 +117,12 @@ pub fn compose(
         .pending_hub_inputs(to.domain, to.task, to.attempt)
         .map_err(|_| "hub_input_read_failed")?;
     if !amendments.is_empty() {
+        if !first {
+            // A resumed attempt already has the new version, so the oldest
+            // amendment that this turn brings tells what the Agent knows.
+            let known = amendments[0].contract_version.saturating_sub(1);
+            input.push_str(&inputs(store, pinned, to, clock, Some(known))?);
+        }
         // From this turn on the attempt works under the amended contract.
         store
             .connection
