@@ -9,7 +9,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3019c0b8d883a8a17df3129e417ef463c087807d245e8881a31d583dee1c0519"
 dependencies = [
  "cfg-if",
- "getrandom 0.4.3",
+ "getrandom",
  "once_cell",
  "version_check",
  "zerocopy",
@@ -162,17 +162,6 @@ dependencies = [
 
 [[package]]
 name = "getrandom"
-version = "0.2.17"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ff2abc00be7fca6ebc474524697ae276ad847ad0a6b3faa4bcb027e9a4614ad0"
-dependencies = [
- "cfg-if",
- "libc",
- "wasi",
-]
-
-[[package]]
-name = "getrandom"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099"
@@ -218,130 +207,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a596f1b20ed2cc5ecac41a164aaebc7258057060f06c0cf7a2ba3991ee7990fb"
 dependencies = [
  "hashbrown 0.17.2",
-]
-
-[[package]]
-name = "hex"
-version = "0.4.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
-
-[[package]]
-name = "iac-diagnostics"
-version = "0.1.6"
-dependencies = [
- "iac-loader",
- "iac-merge",
- "iac-model",
- "iac-packs",
- "iac-syntax",
- "plugness-ir",
- "plugness-types",
- "serde_json",
-]
-
-[[package]]
-name = "iac-loader"
-version = "0.1.6"
-dependencies = [
- "iac-syntax",
- "plugness-types",
- "serde_json",
- "sha2",
- "unicode-casefold",
- "unicode-normalization",
- "windows-sys",
-]
-
-[[package]]
-name = "iac-merge"
-version = "0.1.6"
-dependencies = [
- "iac-loader",
- "iac-model",
- "iac-packs",
- "iac-syntax",
- "plugness-ir",
- "plugness-types",
- "serde_json",
-]
-
-[[package]]
-name = "iac-model"
-version = "0.1.6"
-dependencies = [
- "iac-loader",
- "iac-syntax",
- "plugness-ir",
- "plugness-types",
- "serde_json",
- "unicode-normalization",
-]
-
-[[package]]
-name = "iac-packs"
-version = "0.1.6"
-dependencies = [
- "iac-loader",
- "iac-model",
- "iac-syntax",
- "plugness-ir",
- "regex",
- "serde_json",
- "sha2",
-]
-
-[[package]]
-name = "iac-protocol"
-version = "0.1.6"
-dependencies = [
- "iac-diagnostics",
- "iac-loader",
- "iac-merge",
- "iac-model",
- "iac-packs",
- "iac-rules",
- "iac-syntax",
- "iac-tools",
- "plugness-core",
- "plugness-ir",
- "plugness-types",
- "serde_json",
- "sha2",
-]
-
-[[package]]
-name = "iac-rules"
-version = "0.1.6"
-dependencies = [
- "iac-diagnostics",
- "iac-loader",
- "iac-merge",
- "iac-model",
- "iac-packs",
- "iac-syntax",
- "iac-tools",
- "plugness-ir",
- "plugness-types",
- "serde_json",
-]
-
-[[package]]
-name = "iac-syntax"
-version = "0.1.6"
-dependencies = [
- "plugness-types",
- "yaml-rust2 0.13.2",
-]
-
-[[package]]
-name = "iac-tools"
-version = "0.1.6"
-dependencies = [
- "iac-model",
- "iac-syntax",
- "plugness-ir",
- "serde_json",
 ]
 
 [[package]]
@@ -463,12 +328,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "json-event-parser"
-version = "0.2.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "574b0cd5e90ee2ba03a66d0611fc9a09c9a0c28b2ecc2dc8a181dd31a53ca5d7"
-
-[[package]]
 name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -490,16 +349,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "47d9d19d1d6efa0109d2f65ff4c85cddd50bd572e5a00127ab10987290bcefae"
 
 [[package]]
-name = "md-5"
-version = "0.10.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d89e7ee0cfbedfc4da3340218492196241d89eefb6dab27de5df917a6d2e78cf"
-dependencies = [
- "cfg-if",
- "digest",
-]
-
-[[package]]
 name = "memchr"
 version = "2.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -510,132 +359,6 @@ name = "once_cell"
 version = "1.21.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
-
-[[package]]
-name = "onto-graph"
-version = "0.1.6"
-dependencies = [
- "serde_json",
- "sha2",
-]
-
-[[package]]
-name = "onto-ground"
-version = "0.1.6"
-dependencies = [
- "onto-graph",
- "onto-infer",
- "onto-project",
- "plugness-ir",
- "serde_json",
- "sha2",
-]
-
-[[package]]
-name = "onto-infer"
-version = "0.1.6"
-dependencies = [
- "onto-graph",
-]
-
-[[package]]
-name = "onto-project"
-version = "0.1.6"
-dependencies = [
- "iac-model",
- "onto-graph",
- "plugness-ir",
- "serde_json",
- "sha2",
-]
-
-[[package]]
-name = "onto-query"
-version = "0.1.6"
-dependencies = [
- "onto-graph",
- "onto-infer",
- "oxrdf",
- "serde_json",
- "sparesults",
- "spareval",
- "spargebra",
-]
-
-[[package]]
-name = "onto-shacl"
-version = "0.1.6"
-dependencies = [
- "onto-graph",
- "onto-infer",
- "onto-project",
- "regex",
- "serde_json",
-]
-
-[[package]]
-name = "oxilangtag"
-version = "0.1.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5d3b4eb570abd4a1dcb062c31fd37b832264d9dc7292c3e69acfe926c87b063f"
-dependencies = [
- "serde",
-]
-
-[[package]]
-name = "oxiri"
-version = "0.2.11"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "54b4ed3a7192fa19f5f48f99871f2755047fabefd7f222f12a1df1773796a102"
-
-[[package]]
-name = "oxrdf"
-version = "0.2.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a04761319ef84de1f59782f189d072cbfc3a9a40c4e8bded8667202fbd35b02a"
-dependencies = [
- "oxilangtag",
- "oxiri",
- "oxsdatatypes",
- "rand",
- "thiserror",
-]
-
-[[package]]
-name = "oxsdatatypes"
-version = "0.2.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "06fa874d87eae638daae9b4e3198864fe2cce68589f227c0b2cf5b62b1530516"
-dependencies = [
- "thiserror",
-]
-
-[[package]]
-name = "peg"
-version = "0.8.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0aad070be5b63aa72103f2fcdd70a83adbd5e90112ce5b574171ff1c65501773"
-dependencies = [
- "peg-macros",
- "peg-runtime",
-]
-
-[[package]]
-name = "peg-macros"
-version = "0.8.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ddd8ef6825cae95355031ae26a99b616a2a21f22ba2de0197c43dfb05acbe7ee"
-dependencies = [
- "peg-runtime",
- "proc-macro2",
- "quote",
-]
-
-[[package]]
-name = "peg-runtime"
-version = "0.8.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7011d97b484a5ebdc4b1fdb3b12d5e4bbbea56e9d22b688f2e79e04b65a7d8a6"
 
 [[package]]
 name = "percent-encoding"
@@ -663,7 +386,7 @@ name = "plugness-core"
 version = "0.1.6"
 dependencies = [
  "fs2",
- "getrandom 0.4.3",
+ "getrandom",
  "plugness-conformance",
  "plugness-ir",
  "plugness-platform",
@@ -676,29 +399,8 @@ dependencies = [
  "unicode-casefold",
  "unicode-normalization",
  "url",
- "yaml-rust2 0.13.2 (registry+https://github.com/rust-lang/crates.io-index)",
+ "yaml-rust2",
  "zeroize",
-]
-
-[[package]]
-name = "plugness-frontend-onto"
-version = "0.1.6"
-dependencies = [
- "iac-loader",
- "iac-merge",
- "iac-model",
- "iac-packs",
- "iac-syntax",
- "onto-graph",
- "onto-ground",
- "onto-infer",
- "onto-project",
- "onto-query",
- "onto-shacl",
- "plugness-ir",
- "plugness-types",
- "serde_json",
- "sha2",
 ]
 
 [[package]]
@@ -718,7 +420,7 @@ dependencies = [
 name = "plugness-platform"
 version = "0.1.6"
 dependencies = [
- "getrandom 0.4.3",
+ "getrandom",
  "libc",
  "serde_json",
  "sha2",
@@ -746,30 +448,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "ppv-lite86"
-version = "0.2.21"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "85eae3c4ed2f50dcfe72643da4befc30deadb458a9b590d720cde2f2b1e97da9"
-dependencies = [
- "zerocopy",
-]
-
-[[package]]
 name = "proc-macro2"
 version = "1.0.107"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
 dependencies = [
  "unicode-ident",
-]
-
-[[package]]
-name = "quick-xml"
-version = "0.41.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e660451e55124f798a69a5af3f49ccfbefbd41910eefd25caf2393e1f3473ec1"
-dependencies = [
- "memchr",
 ]
 
 [[package]]
@@ -786,36 +470,6 @@ name = "r-efi"
 version = "6.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
-
-[[package]]
-name = "rand"
-version = "0.8.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e058c7de0b26af77780c769414d6257830bb240f3c38477dbc2c16e5f54d6d4c"
-dependencies = [
- "libc",
- "rand_chacha",
- "rand_core",
-]
-
-[[package]]
-name = "rand_chacha"
-version = "0.3.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e6c10a63a0fa32252be49d21e7709d4d4baf8d231c2dbce1eaa8141b9b127d88"
-dependencies = [
- "ppv-lite86",
- "rand_core",
-]
-
-[[package]]
-name = "rand_core"
-version = "0.6.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ec0be4795e2f6a28069bec0b5ff3e2ac9bafc99e6a9a7dc3547996c5c816922c"
-dependencies = [
- "getrandom 0.2.17",
-]
 
 [[package]]
 name = "regex"
@@ -859,12 +513,6 @@ dependencies = [
  "libsqlite3-sys",
  "smallvec",
 ]
-
-[[package]]
-name = "rustc-hash"
-version = "2.1.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6b1e7f9a428571be2dc5bc0505c13fb6bf936822b894ec87abf8a08a4e51742d"
 
 [[package]]
 name = "rustversion"
@@ -915,17 +563,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "sha1"
-version = "0.10.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a978451301f4db1d02937a4ab3ccce137717b81826e79b7d49ffe3244a13c3b8"
-dependencies = [
- "cfg-if",
- "cpufeatures",
- "digest",
-]
-
-[[package]]
 name = "sha2"
 version = "0.10.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -947,65 +584,6 @@ name = "smallvec"
 version = "1.16.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
-
-[[package]]
-name = "sparesults"
-version = "0.2.4"
-dependencies = [
- "json-event-parser",
- "memchr",
- "oxrdf",
- "quick-xml",
- "thiserror",
-]
-
-[[package]]
-name = "spareval"
-version = "0.1.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "acb76cffbf7fdac0858ac8e96a8e0d46c554e17e139d0b66aa64e1324181ebe7"
-dependencies = [
- "hex",
- "json-event-parser",
- "md-5",
- "oxiri",
- "oxrdf",
- "oxsdatatypes",
- "rand",
- "regex",
- "rustc-hash",
- "sha1",
- "sha2",
- "sparesults",
- "spargebra",
- "sparopt",
- "thiserror",
-]
-
-[[package]]
-name = "spargebra"
-version = "0.3.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dcb1d732ed4ee0c59c184e0c091d18a0f5de03774dc5c0295ad5e78f9e563d9a"
-dependencies = [
- "oxilangtag",
- "oxiri",
- "oxrdf",
- "peg",
- "rand",
- "thiserror",
-]
-
-[[package]]
-name = "sparopt"
-version = "0.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7a4472692b50bfb0220ca522553d86a6cda597edd0e01386b30e29cacd7aada8"
-dependencies = [
- "oxrdf",
- "rand",
- "spargebra",
-]
 
 [[package]]
 name = "stable_deref_trait"
@@ -1046,26 +624,6 @@ name = "synstructure"
 version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "901704edd0dfe137f1987838ee4f259e4e063c31371bdb423f7ae38ec6f77f02"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 3.0.10",
-]
-
-[[package]]
-name = "thiserror"
-version = "2.0.21"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e"
-dependencies = [
- "thiserror-impl",
-]
-
-[[package]]
-name = "thiserror-impl"
-version = "2.0.21"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1155,12 +713,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
-name = "wasi"
-version = "0.11.1+wasi-snapshot-preview1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ccf3ec651a847eb01de73ccad15eb7d99f80485de043efb2f370cd654f4ea44b"
-
-[[package]]
 name = "wasm-bindgen"
 version = "0.2.130"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1228,15 +780,15 @@ checksum = "712e227841d057c1ee1cd2fb22fa7e5a5461ae8e48fa2ca79ec42cfc1931183f"
 
 [[package]]
 name = "windows-link"
-version = "0.2.1"
+version = "0.101.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
+checksum = "f4e57b2aae53a240c62b65069a63eaf8d5fa747f5d0d8e670c5210a98847bce4"
 
 [[package]]
 name = "windows-sys"
-version = "0.61.2"
+version = "0.101.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc"
+checksum = "eed2df9f5f458664c87437f6758f0d93085b06433bf66b2b84c23c19f3d2012c"
 dependencies = [
  "windows-link",
 ]
@@ -1246,13 +798,6 @@ name = "writeable"
 version = "0.6.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"
-
-[[package]]
-name = "yaml-rust2"
-version = "0.13.2"
-dependencies = [
- "arraydeque",
-]
 
 [[package]]
 name = "yaml-rust2"
