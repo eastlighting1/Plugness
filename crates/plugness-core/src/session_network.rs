@@ -287,8 +287,9 @@ fn worker_executable()->Result<PathBuf,&'static str>{
     // Integration tests execute the same shipped core entry point. This
     // compile-time test seam is absent from normal product binaries.
     #[cfg(feature="test-support")]
-    if let Some(parent)=executable.parent().filter(|p|p.file_name().is_some_and(|n|n=="deps")) {
-        return parent.parent().ok_or("proxy_executable")?.join(format!("plugness{}",std::env::consts::EXE_SUFFIX)).canonicalize().map_err(|_|"proxy_executable");
+    // Cargo runs a test from `deps`, or since 1.100 from `build/<package>/<hash>/out`.
+    if let Some(profile)=executable.ancestors().find(|p|p.file_name().is_some_and(|n|n=="deps"||n=="build")).and_then(|p|p.parent()) {
+        return profile.join(format!("plugness{}",std::env::consts::EXE_SUFFIX)).canonicalize().map_err(|_|"proxy_executable");
     }
     Err("proxy_executable")
 }

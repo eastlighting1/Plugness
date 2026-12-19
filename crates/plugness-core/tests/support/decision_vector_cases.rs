@@ -38,7 +38,9 @@ impl plugness_core::output_check_command::Sandbox for DecisionSandbox{
  fn spawn(&mut self,program:&Path,args:&[std::ffi::OsString],cwd:&Path,env:&[(std::ffi::OsString,std::ffi::OsString)])->std::io::Result<plugness_platform::ContainedChild>{
   let writable=self.writable.iter().map(|p|if p=="."{cwd.to_owned()}else{cwd.join(p)}).collect::<Vec<_>>();for path in &writable{fs::create_dir_all(path)?;}
   #[cfg(windows)]{
-   let program=fs::canonicalize(program)?;
+   // Cargo links its executables, and the sandbox accepts no file with a second name.
+   let hosts=self.root.join("decision-host");fs::create_dir_all(&hosts)?;let own=hosts.join(program.file_name().unwrap());if !own.exists(){fs::copy(program,&own)?;}
+   let program=fs::canonicalize(own)?;
    let journal=self.root.join(".plugness/state/decision-sandboxes");
    let journal=PathBuf::from(journal.to_str().unwrap().trim_start_matches("\\\\?\\"));
    let context=plugness_platform::app_container::Context::new_with_readonly(&journal,cwd,&writable,&program,&[self.root.join("agent.json")]).map_err(|error|{eprintln!("decision sandbox preparation: {error}");error})?;

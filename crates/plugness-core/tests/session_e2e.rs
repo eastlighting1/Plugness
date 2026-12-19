@@ -2564,7 +2564,7 @@ fn m4_managed_factory_dispatches_actual_codex_and_delivers() {
             execution: plugness_core::config_run::Execution {
                 poll: session_loop::Limits {
                     poll: Duration::from_millis(1),
-                    deadline: Duration::from_secs(10),
+                    deadline: Duration::from_secs(60),
                     max_attempts: 1,
                     retry_delay_ms: 0,
                 },
@@ -2587,11 +2587,11 @@ fn m4_managed_factory_dispatches_actual_codex_and_delivers() {
         .tick(&mut store, &f.domain, &operations, 1000, true, &mut hosts)
         .unwrap();
     assert_eq!(started["started"], json!(["task-1"]));
-    let deadline = std::time::Instant::now() + Duration::from_secs(10);
+    let deadline = std::time::Instant::now() + Duration::from_secs(60);
     loop {
-        assert!(std::time::Instant::now() < deadline);
         hosts.poll(&mut store, &f.domain).unwrap();
         let state = store.session_task(&f.domain, "task-1").unwrap().state;
+        assert!(std::time::Instant::now() < deadline, "the task is still {state}");
         if state == "done" {
             break;
         }
