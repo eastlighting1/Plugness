@@ -7,9 +7,9 @@ license.workspace = true
 
 [dependencies]
 fs2 = "0.4.3"
-getrandom = "=0.4.3"
+getrandom = "=0.4.4"
 subtle = { version = "=2.6.1", default-features = false, features = ["std"] }
-zeroize = "=1.8.2"
+zeroize = "=1.9.2"
 plugness-ir = { version = "0.1.0", path = "../plugness-ir" }
 plugness-conformance = { version = "0.1.0", path = "../plugness-conformance" }
 plugness-types = { version = "0.1.0", path = "../plugness-types" }
